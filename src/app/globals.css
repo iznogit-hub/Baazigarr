@@ -1,0 +1,157 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* ==========================================================================
+   1. CORE RENDERING & BASE STYLES
+   ========================================================================== */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-white text-slate-900 overflow-x-hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Clean, standard text selection */
+  ::selection {
+    background-color: var(--primary);
+    color: white;
+  }
+}
+
+/* ==========================================================================
+   2. TAILWIND V4 THEME ENGINE
+   ========================================================================== */
+@theme inline {
+  /* --- Colors --- */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* --- Radii --- */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* --- Standard Animations --- */
+  --animate-fade-in: fade-in 0.5s ease-out forwards;
+  
+  @keyframes fade-in {
+    0% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* ==========================================================================
+   3. CSS VARIABLES (STANDARD LIGHT THEME)
+   ========================================================================== */
+:root {
+  --radius: 0.5rem;
+
+  /* Foundation - Plain White */
+  --background: #ffffff;
+  --foreground: #0f172a; /* Slate 900 */
+  
+  /* Cards and Popovers */
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* Primary - Trustworthy Blue */
+  --primary: #2563eb; /* Blue 600 */
+  --primary-foreground: #ffffff;
+
+  /* Secondary - Light Gray for subtle backgrounds */
+  --secondary: #f1f5f9; /* Slate 100 */
+  --secondary-foreground: #0f172a;
+
+  /* Muted backgrounds & Accent (Orange for buttons/highlights) */
+  --muted: #f8fafc; /* Slate 50 */
+  --muted-foreground: #64748b; /* Slate 500 */
+  --accent: #ea580c; /* Orange 600 */
+  --accent-foreground: #ffffff;
+
+  /* Alerts / Destructive */
+  --destructive: #ef4444; /* Red 500 */
+  --destructive-foreground: #ffffff;
+
+  /* Borders & Inputs */
+  --border: #e2e8f0; /* Slate 200 */
+  --input: #e2e8f0;
+  --ring: #2563eb; /* Matches Primary */
+
+  /* Basic Charts */
+  --chart-1: #2563eb;
+  --chart-2: #ea580c;
+  --chart-3: #16a34a;
+  --chart-4: #eab308;
+  --chart-5: #8b5cf6;
+}
+
+/* ==========================================================================
+   4. SYSTEM UTILITIES & OVERRIDES
+   ========================================================================== */
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Kept for JS/GSAP logic if you are still using it for standard fade-ins */
+  .invisible-hold {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
+/* --- Third-Party Cleanup --- */
+a[href*="liveblocks.io"],
+#liveblocks-badge {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* --- Accessibility: Respect user motion preferences --- */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
