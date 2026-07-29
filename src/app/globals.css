@@ -9,6 +9,10 @@
     color-scheme: light;
   }
 
+  .dark {
+    color-scheme: dark;
+  }
+
   html {
     scroll-behavior: smooth;
     text-rendering: optimizeLegibility;
@@ -16,12 +20,12 @@
   }
 
   body {
-    @apply bg-white text-slate-900 overflow-x-hidden;
+    @apply bg-background text-foreground overflow-x-hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Clean, standard text selection */
+  /* Clean, high-contrast selection */
   ::selection {
     background-color: var(--primary);
     color: white;
@@ -48,6 +52,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -70,54 +75,82 @@
 }
 
 /* ==========================================================================
-   3. CSS VARIABLES (STANDARD LIGHT THEME)
+   3. CSS VARIABLES (LIGHT & DARK THEMES)
    ========================================================================== */
 :root {
   --radius: 0.5rem;
 
-  /* Foundation - Plain White */
+  /* Light Foundation (kept for completeness) */
   --background: #ffffff;
-  --foreground: #0f172a; /* Slate 900 */
+  --foreground: #0f172a;
   
-  /* Cards and Popovers */
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
 
-  /* Primary - Trustworthy Blue */
-  --primary: #2563eb; /* Blue 600 */
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
 
-  /* Secondary - Light Gray for subtle backgrounds */
-  --secondary: #f1f5f9; /* Slate 100 */
+  --secondary: #f1f5f9;
   --secondary-foreground: #0f172a;
 
-  /* Muted backgrounds & Accent (Orange for buttons/highlights) */
-  --muted: #f8fafc; /* Slate 50 */
-  --muted-foreground: #64748b; /* Slate 500 */
-  --accent: #ea580c; /* Orange 600 */
+  --muted: #f8fafc;
+  --muted-foreground: #64748b;
+  --accent: #ea580c;
   --accent-foreground: #ffffff;
 
-  /* Alerts / Destructive */
-  --destructive: #ef4444; /* Red 500 */
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
 
-  /* Borders & Inputs */
-  --border: #e2e8f0; /* Slate 200 */
+  --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #2563eb; /* Matches Primary */
+  --ring: #2563eb;
+}
 
-  /* Basic Charts */
-  --chart-1: #2563eb;
-  --chart-2: #ea580c;
-  --chart-3: #16a34a;
-  --chart-4: #eab308;
-  --chart-5: #8b5cf6;
+.dark {
+  --radius: 0.625rem; /* slightly softer for the new UI */
+
+  /* ──────────────────────────────────────────────
+     DEEP NOIR SYNDICATE FOUNDATION
+     Near-black with cool cyan undertones
+  ────────────────────────────────────────────── */
+  --background: #030306;           /* True noir black */
+  --foreground: #f1f5f9;           /* Soft white */
+
+  --card: #08080c;                 /* Slightly lifted surface */
+  --card-foreground: #f1f5f9;
+  --popover: #0a0a0f;
+  --popover-foreground: #f1f5f9;
+
+  /* Primary = Cyan (action, pot, secure) */
+  --primary: #22d3ee;              /* Cyan-400 – brighter & more electric */
+  --primary-foreground: #000000;
+
+  /* Secondary = Deep slate */
+  --secondary: #12121a;
+  --secondary-foreground: #e2e8f0;
+
+  /* Muted = very dark panels */
+  --muted: #0c0c12;
+  --muted-foreground: #94a3b8;
+
+  /* Accent = Electric purple (VIP / Syndicate) */
+  --accent: #c084fc;               /* Purple-400 – richer glow */
+  --accent-foreground: #ffffff;
+
+  /* Destructive = Hot red (pack / lose / warrant) */
+  --destructive: #f43f5e;          /* Rose-500 – more cinematic */
+  --destructive-foreground: #ffffff;
+
+  /* Borders & inputs – subtle, never pure black */
+  --border: #1c1c26;
+  --input: #1c1c26;
+  --ring: #22d3ee;
 }
 
 /* ==========================================================================
-   4. SYSTEM UTILITIES & OVERRIDES
+   4. SYSTEM UTILITIES & OVERRIDES (3D CARDS & SCROLLBARS)
    ========================================================================== */
 @layer utilities {
   .scrollbar-hide::-webkit-scrollbar {
@@ -128,11 +161,47 @@
     scrollbar-width: none;
   }
 
-  /* Kept for JS/GSAP logic if you are still using it for standard fade-ins */
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
   .invisible-hold {
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
+  }
+
+  /* --- 3D Card Physics Utilities --- */
+  .card-perspective {
+    perspective: 1200px;
+  }
+  .transform-style-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+  .rotate-y-0 {
+    transform: rotateY(0deg);
+  }
+
+  /* Extra glow helpers used by the new components */
+  .glow-cyan {
+    box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+  }
+  .glow-purple {
+    box-shadow: 0 0 20px rgba(192, 132, 252, 0.3);
+  }
+  .glow-red {
+    box-shadow: 0 0 20px rgba(244, 63, 94, 0.3);
   }
 }
 

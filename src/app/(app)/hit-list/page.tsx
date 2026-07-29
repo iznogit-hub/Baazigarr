@@ -3,108 +3,135 @@
 import React, { useState } from "react";
 import { 
   ArrowLeft, MessageSquare, Trophy, Megaphone, 
-  ThumbsUp, MessageCircle, User, Award, Calendar, ChevronRight
+  Flame, MessageCircle, Crown, Calendar, ChevronRight,
+  Spade, Zap, Skull
 } from "lucide-react";
 import { useAuth } from "@/lib/context/auth-context"; 
 import { Button } from "@/components/ui/button";
 import { TransitionLink } from "@/components/ui/transition-link";
+import { cn } from "@/lib/utils";
 
-// --- MOCK DATA (To be replaced with your Firebase fetches later) ---
+// --- MOCK DATA (Themed for Famous Society RPG Social Casino) ---
 
 const MOCK_DISCUSSIONS = [
-  { id: 1, author: "Rahul M.", avatar: "RM", time: "2 hours ago", title: "How to get the first 100 followers on a new page?", content: "I just started the Social Media Marketing module. Any practical tips for getting those initial followers without spending money on ads?", likes: 24, replies: 8 },
-  { id: 2, author: "Priya S.", avatar: "PS", time: "5 hours ago", title: "Finished the Canva Design Course!", content: "Just wanted to say the recent module on thumbnail design was super helpful. I've already started getting clients from local shops.", likes: 56, replies: 12 },
-  { id: 3, author: "Amit K.", avatar: "AK", time: "1 day ago", title: "Doubt regarding freelance billing", content: "When pitching to a local client, do you guys charge per post or a monthly retainer? What works better in Tier 2 cities?", likes: 18, replies: 5 },
+  { id: 1, author: "Rahul M.", avatar: "RM", time: "2 hours ago", title: "Just swept Agent 12 (Goa Cabana) in Teen Patti 🎬", content: "That dramatic slap sound effect on a kill is too addictive. Who wants to run a 5k PopCoin private room?", likes: 24, replies: 8, isVIP: true },
+  { id: 2, author: "Priya S.", avatar: "PS", time: "5 hours ago", title: "Neon Cyber Decks in the VIP Shop", content: "Just unlocked the Syndicate Pass. The way the 3D cards leave neon trails when you fold is so clean. Worth the 49 INR.", likes: 56, replies: 12, isVIP: true },
+  { id: 3, author: "Amit K.", avatar: "AK", time: "1 day ago", title: "Andar Bahar Strategy?", content: "I keep getting trapped by Agent 4's Mulligan lifeline. Does anyone have a good counter strategy for dodging the AI's predictions?", likes: 18, replies: 5, isVIP: false },
 ];
 
 const MOCK_LEADERBOARD = [
-  { id: 1, name: "Naina Sharma", points: 15400, badge: "Gold" },
-  { id: 2, name: "Vikash Singh", points: 14250, badge: "Silver" },
-  { id: 3, name: "Anjali Gupta", points: 13800, badge: "Bronze" },
-  { id: 4, name: "Mohammed R.", points: 12100, badge: "Member" },
-  { id: 5, name: "Sneha P.", points: 11950, badge: "Member" },
+  { id: 1, name: "Don_Mumbai", points: 154000, badge: "Kingpin" },
+  { id: 2, name: "Vikash_007", points: 142500, badge: "Boss" },
+  { id: 3, name: "Anjali_G", points: 138000, badge: "Boss" },
+  { id: 4, name: "Mohammed R.", points: 121000, badge: "Hustler" },
+  { id: 5, name: "Sneha P.", points: 119500, badge: "Hustler" },
 ];
 
 const MOCK_ANNOUNCEMENTS = [
-  { id: 1, date: "Oct 24, 2026", title: "🔥 New Course Drop: Video Editing Basics", content: "Learn how to edit reels directly on your smartphone. The course is free for the first 500 users who enroll!" },
-  { id: 2, date: "Oct 20, 2026", title: "Live Q&A Session this Sunday", content: "Join our top instructors for a live session on finding freelance clients. Link will be shared here 1 hour before the event." },
+  { id: 1, date: "Saturday, 8:00 PM", title: "🏆 The 10K PopCoin Weekend Cup", content: "Registration is open! Entry fee is 500 PopCoins. Winner takes home 10,000 Tokens and the permanent 'Champion' gold badge. Secure your spot now." },
+  { id: 2, date: "Friday Update", title: "🔥 New AI Agent Drop: The Underworld", content: "High stakes only. Agent 58 (The Don) is dropping this Friday in the Story Mode. Blood-red safe zones and intense intimidation mechanics." },
 ];
 
-export default function CommunityHubPage() {
+export default function HitList() {
   const { userData } = useAuth();
-  const [activeTab, setActiveTab] = useState<"DISCUSSIONS" | "LEADERBOARD" | "ANNOUNCEMENTS">("DISCUSSIONS");
+  const [activeTab, setActiveTab] = useState<"BANTER" | "KINGS" | "DROPS">("BANTER");
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-24 selection:bg-blue-200">
+    <main className="min-h-screen bg-neutral-950 text-slate-50 font-sans pb-24 selection:bg-cyan-500/30 overflow-hidden relative">
       
+      {/* Ambient Background Glows */}
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-cyan-600/10 blur-[150px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-pink-600/10 blur-[120px] rounded-full pointer-events-none" />
+
       {/* HEADER */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+      <header className="bg-neutral-900/60 backdrop-blur-xl border-b border-neutral-800/50 sticky top-0 z-40 shadow-sm">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <TransitionLink 
               href="/dashboard" 
-              className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-600 transition-colors"
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-neutral-800/50 hover:bg-neutral-700 text-neutral-300 transition-colors"
             >
               <ArrowLeft size={20} />
             </TransitionLink>
-            <h1 className="text-xl font-bold text-slate-800">Community Hub</h1>
+            <h1 className="text-xl font-black text-white uppercase tracking-tight flex items-center gap-2">
+              <Spade className="text-cyan-500" /> Syndicate Hub
+            </h1>
           </div>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg hidden sm:flex">
-            + New Post
+          <Button className="bg-gradient-to-r from-cyan-600 to-pink-600 hover:from-cyan-500 hover:to-pink-500 text-white text-sm font-black uppercase tracking-widest rounded-xl shadow-[0_0_15px_rgba(6,182,212,0.4)] hidden sm:flex transition-all">
+            + Issue Warrant
           </Button>
         </div>
       </header>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 relative z-10">
         
         {/* TAB NAVIGATION */}
-        <div className="flex overflow-x-auto hide-scrollbar gap-2 mb-8 bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
+        <div className="flex overflow-x-auto hide-scrollbar gap-2 mb-8 bg-neutral-900/50 backdrop-blur-md p-2 rounded-2xl border border-neutral-800 shadow-2xl">
           <button 
-            onClick={() => setActiveTab("DISCUSSIONS")}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${activeTab === "DISCUSSIONS" ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50"}`}
+            onClick={() => setActiveTab("BANTER")}
+            className={cn(
+              "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-black uppercase tracking-widest transition-all whitespace-nowrap border",
+              activeTab === "BANTER" 
+                ? "bg-cyan-500/20 text-cyan-400 border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.2)]" 
+                : "bg-transparent text-neutral-500 border-transparent hover:bg-neutral-800/50 hover:text-neutral-300"
+            )}
           >
-            <MessageSquare size={18} /> Discussions
+            <MessageSquare size={18} /> Wire Chatter
           </button>
           <button 
-            onClick={() => setActiveTab("LEADERBOARD")}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${activeTab === "LEADERBOARD" ? "bg-orange-50 text-orange-700" : "text-slate-600 hover:bg-slate-50"}`}
+            onClick={() => setActiveTab("KINGS")}
+            className={cn(
+              "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-black uppercase tracking-widest transition-all whitespace-nowrap border",
+              activeTab === "KINGS" 
+                ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/50 shadow-[0_0_15px_rgba(234,179,8,0.2)]" 
+                : "bg-transparent text-neutral-500 border-transparent hover:bg-neutral-800/50 hover:text-neutral-300"
+            )}
           >
-            <Trophy size={18} /> Leaderboard
+            <Trophy size={18} /> Hit List
           </button>
           <button 
-            onClick={() => setActiveTab("ANNOUNCEMENTS")}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${activeTab === "ANNOUNCEMENTS" ? "bg-green-50 text-green-700" : "text-slate-600 hover:bg-slate-50"}`}
+            onClick={() => setActiveTab("DROPS")}
+            className={cn(
+              "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-black uppercase tracking-widest transition-all whitespace-nowrap border",
+              activeTab === "DROPS" 
+                ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.2)]" 
+                : "bg-transparent text-neutral-500 border-transparent hover:bg-neutral-800/50 hover:text-neutral-300"
+            )}
           >
-            <Megaphone size={18} /> Announcements
+            <Megaphone size={18} /> Synd. Drops
           </button>
         </div>
 
-        {/* TAB CONTENT: DISCUSSIONS */}
-        {activeTab === "DISCUSSIONS" && (
+        {/* TAB CONTENT: BANTER (DISCUSSIONS) */}
+        {activeTab === "BANTER" && (
           <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Mobile New Post Button */}
-            <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl h-12 mb-4 sm:hidden">
-              Ask a Question
+            <Button className="w-full bg-gradient-to-r from-cyan-600 to-pink-600 text-white font-black uppercase tracking-widest rounded-xl h-14 mb-4 sm:hidden shadow-[0_0_15px_rgba(6,182,212,0.4)]">
+              Drop Comms
             </Button>
 
             {MOCK_DISCUSSIONS.map((post) => (
-              <div key={post.id} className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <div key={post.id} className="bg-neutral-900/40 backdrop-blur-md p-5 sm:p-6 rounded-3xl border border-neutral-800 shadow-xl hover:border-cyan-500/30 transition-all cursor-pointer group">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 bg-blue-100 text-blue-700 font-bold flex items-center justify-center rounded-full text-sm">
+                  <div className={cn(
+                    "w-12 h-12 font-black flex items-center justify-center rounded-xl text-sm shrink-0 border",
+                    post.isVIP ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/50 shadow-[0_0_10px_rgba(234,179,8,0.2)]" : "bg-neutral-800 text-neutral-400 border-neutral-700"
+                  )}>
                     {post.avatar}
                   </div>
                   <div>
-                    <div className="font-semibold text-slate-900">{post.author}</div>
-                    <div className="text-xs text-slate-500">{post.time}</div>
+                    <div className="font-black text-white flex items-center gap-2">
+                      @{post.author} {post.isVIP && <Crown size={14} className="text-yellow-400" />}
+                    </div>
+                    <div className="text-xs font-bold text-neutral-500 uppercase tracking-widest">{post.time}</div>
                   </div>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-2">{post.title}</h3>
-                <p className="text-slate-600 text-sm mb-4 line-clamp-2">{post.content}</p>
-                <div className="flex items-center gap-6 border-t border-slate-100 pt-4 text-slate-500 text-sm font-medium">
-                  <div className="flex items-center gap-1.5 hover:text-blue-600 transition-colors">
-                    <ThumbsUp size={16} /> {post.likes} Likes
+                <h3 className="text-xl font-black text-white mb-2 uppercase tracking-tight group-hover:text-pink-400 transition-colors">{post.title}</h3>
+                <p className="text-neutral-400 text-sm mb-4 line-clamp-2 font-medium leading-relaxed">{post.content}</p>
+                <div className="flex items-center gap-6 border-t border-neutral-800/50 pt-4 text-neutral-500 text-xs font-black uppercase tracking-widest">
+                  <div className="flex items-center gap-1.5 hover:text-pink-400 transition-colors">
+                    <Flame size={16} /> {post.likes} Hype
                   </div>
-                  <div className="flex items-center gap-1.5 hover:text-blue-600 transition-colors">
+                  <div className="flex items-center gap-1.5 hover:text-cyan-400 transition-colors">
                     <MessageCircle size={16} /> {post.replies} Replies
                   </div>
                 </div>
@@ -113,33 +140,40 @@ export default function CommunityHubPage() {
           </div>
         )}
 
-        {/* TAB CONTENT: LEADERBOARD */}
-        {activeTab === "LEADERBOARD" && (
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="bg-orange-50 p-6 border-b border-orange-100 text-center">
-              <Trophy size={48} className="text-orange-500 mx-auto mb-3" />
-              <h2 className="text-2xl font-bold text-orange-900">Top Learners</h2>
-              <p className="text-orange-700 text-sm mt-1">Earn reward points by completing courses to climb the ranks.</p>
+        {/* TAB CONTENT: CITY KINGS (LEADERBOARD) */}
+        {activeTab === "KINGS" && (
+          <div className="bg-neutral-900/40 backdrop-blur-md rounded-3xl border border-neutral-800 shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="bg-gradient-to-br from-yellow-900/40 to-neutral-900/80 p-8 border-b border-yellow-500/20 text-center relative overflow-hidden">
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-yellow-500/10 blur-[80px] rounded-full pointer-events-none" />
+              <Crown size={48} className="text-yellow-400 mx-auto mb-4 drop-shadow-[0_0_15px_rgba(234,179,8,0.5)]" />
+              <h2 className="text-3xl font-black text-white uppercase tracking-widest drop-shadow-md">Hit List</h2>
+              <p className="text-yellow-400/80 text-sm font-bold uppercase tracking-widest mt-2">Dominate AI agents to climb the ranks.</p>
             </div>
             
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-neutral-800/50">
               {MOCK_LEADERBOARD.map((user, index) => (
-                <div key={user.id} className="p-4 sm:p-6 flex items-center gap-4 hover:bg-slate-50 transition-colors">
-                  <div className={`w-8 font-bold text-lg text-center ${index < 3 ? 'text-orange-500' : 'text-slate-400'}`}>
+                <div key={user.id} className="p-4 sm:p-6 flex items-center gap-4 hover:bg-neutral-800/50 transition-colors border border-transparent hover:border-neutral-700">
+                  <div className={cn(
+                    "w-10 text-center font-black text-2xl drop-shadow-md", 
+                    index === 0 ? "text-yellow-400" : index === 1 ? "text-slate-300" : index === 2 ? "text-amber-600" : "text-neutral-600"
+                  )}>
                     #{index + 1}
                   </div>
-                  <div className="w-10 h-10 bg-slate-100 text-slate-600 flex items-center justify-center rounded-full shrink-0">
-                    <User size={20} />
+                  <div className="w-12 h-12 bg-neutral-950 text-neutral-500 border border-neutral-700 flex items-center justify-center rounded-xl shrink-0 shadow-inner">
+                    {index === 0 ? <Crown size={24} className="text-yellow-400" /> : <Skull size={20} />}
                   </div>
                   <div className="flex-1">
-                    <div className="font-semibold text-slate-900">{user.name}</div>
-                    <div className="text-xs text-slate-500">{user.badge}</div>
+                    <div className="font-black text-white uppercase tracking-tight">@{user.name}</div>
+                    <div className={cn(
+                      "text-[10px] font-black uppercase tracking-widest mt-1",
+                      index < 3 ? "text-yellow-500" : "text-neutral-500"
+                    )}>{user.badge}</div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-bold text-slate-900 flex items-center justify-end gap-1">
-                      {user.points.toLocaleString()} <Award size={16} className="text-blue-500" />
+                  <div className="text-right bg-neutral-950 border border-neutral-800 px-4 py-2 rounded-xl shadow-inner">
+                    <div className="font-black text-white flex items-center justify-end gap-1.5">
+                      {user.points.toLocaleString()} <Zap size={16} className="text-cyan-500" />
                     </div>
-                    <div className="text-xs text-slate-500">Points</div>
+                    <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">PopCoins</div>
                   </div>
                 </div>
               ))}
@@ -147,22 +181,24 @@ export default function CommunityHubPage() {
           </div>
         )}
 
-        {/* TAB CONTENT: ANNOUNCEMENTS */}
-        {activeTab === "ANNOUNCEMENTS" && (
-          <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        {/* TAB CONTENT: SYNDICATE DROPS (ANNOUNCEMENTS) */}
+        {activeTab === "DROPS" && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             {MOCK_ANNOUNCEMENTS.map((announcement) => (
-              <div key={announcement.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-4 sm:gap-6">
-                <div className="w-12 h-12 bg-green-100 text-green-600 rounded-xl flex items-center justify-center shrink-0">
+              <div key={announcement.id} className="bg-neutral-900/40 backdrop-blur-md p-6 rounded-3xl border border-neutral-800 shadow-2xl flex flex-col sm:flex-row gap-4 sm:gap-6 relative overflow-hidden group hover:border-emerald-500/30 transition-all">
+                <div className="absolute top-0 right-0 w-32 h-full bg-emerald-500/5 blur-[50px] pointer-events-none group-hover:bg-emerald-500/10 transition-colors" />
+                
+                <div className="w-14 h-14 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 rounded-2xl flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
                   <Megaphone size={24} />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-slate-500 mb-2">
+                <div className="relative z-10">
+                  <div className="flex items-center gap-2 text-xs font-black text-emerald-500 uppercase tracking-widest mb-3">
                     <Calendar size={14} /> {announcement.date}
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 mb-2">{announcement.title}</h3>
-                  <p className="text-slate-600 text-sm mb-4">{announcement.content}</p>
-                  <Button variant="ghost" className="text-blue-600 font-semibold p-0 h-auto flex items-center gap-1">
-                    Read More <ChevronRight size={16} />
+                  <h3 className="text-xl font-black text-white mb-2 uppercase tracking-tight">{announcement.title}</h3>
+                  <p className="text-neutral-400 text-sm font-medium leading-relaxed mb-4">{announcement.content}</p>
+                  <Button variant="ghost" className="text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 font-black uppercase tracking-widest p-0 h-auto flex items-center gap-1 rounded-lg px-3 py-2 transition-all">
+                    Open Briefing <ChevronRight size={16} />
                   </Button>
                 </div>
               </div>

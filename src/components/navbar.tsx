@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { 
-  Terminal, ShieldAlert, ChevronRight, Globe 
+  ShieldAlert, ChevronRight, Swords, Gamepad2 
 } from "lucide-react";
 import { useAuth } from "@/lib/context/auth-context";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -30,7 +30,7 @@ export function Navbar() {
 
   // 2. VISIBILITY LOGIC 
   // Hide on these pages because they have the Sidebar Dock / System UI
-  const appPages = ["/dashboard", "/store", "/niche", "/council", "/dossier", "/overseer"];
+  const appPages = ["/dashboard", "/store", "/niche", "/community", "/profile", "/admin", "/networking"];
   const isAppPage = appPages.some(page => pathname.startsWith(page));
 
   if (isAppPage) return null;
@@ -39,19 +39,25 @@ export function Navbar() {
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b border-transparent",
-        scrolled ? "bg-black/80 backdrop-blur-xl border-white/5 py-3 shadow-2xl" : "bg-transparent py-6"
+        scrolled ? "bg-slate-950/80 backdrop-blur-xl border-white/5 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.5)]" : "bg-transparent py-6"
       )}
     >
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         
         {/* LEFT: LOGO */}
         <Link href="/" className="flex items-center gap-4 group" onClick={() => play("click")}>
-          <div className="relative flex items-center justify-center w-10 h-10 bg-cyan-950/30 border border-cyan-500/30 rounded-xl group-hover:border-cyan-400 transition-colors shadow-[0_0_15px_rgba(6,182,212,0.1)]">
-             <Terminal size={18} className="text-cyan-500 group-hover:text-cyan-300" />
+          <div className="relative flex items-center justify-center w-10 h-10 bg-purple-900/30 border border-purple-500/30 rounded-xl group-hover:border-pink-500 transition-colors shadow-[0_0_15px_rgba(168,85,247,0.2)] overflow-hidden">
+             {/* Inner glow */}
+             <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+             <Swords size={20} className="text-purple-400 group-hover:text-pink-400 transition-colors drop-shadow-md relative z-10" />
           </div>
           <div className="flex flex-col">
-             <span className="font-black uppercase tracking-tighter text-white leading-none text-xl">LOYALTIES</span>
-             <span className="font-mono text-[9px] text-cyan-500 tracking-[0.2em] uppercase mt-1 hidden sm:block">Trustless_Marketing</span>
+             <span className="font-black uppercase tracking-tighter text-white leading-none text-xl drop-shadow-sm">
+               LUDO SYNDICATE
+             </span>
+             <span className="font-mono text-[9px] text-fuchsia-500 font-bold tracking-[0.2em] uppercase mt-1 hidden sm:block">
+               Underground_Arena
+             </span>
           </div>
         </Link>
 
@@ -66,27 +72,27 @@ export function Navbar() {
              userData ? (
                 <div className="flex items-center gap-3">
                    {isAdmin && (
-                       <Link href="/overseer">
-                          <Button variant="outline" size="sm" className="hidden sm:flex h-10 border-red-500/50 text-red-500 hover:bg-red-500/10 transition-colors">
+                       <Link href="/admin">
+                          <Button variant="outline" size="sm" className="hidden sm:flex h-10 bg-red-950/30 border-red-500/50 text-red-500 hover:bg-red-500/20 hover:text-red-400 transition-colors font-bold tracking-widest uppercase text-xs">
                              <ShieldAlert size={14} className="mr-2" /> OVERSEER
                           </Button>
                        </Link>
                    )}
                    <Link href="/dashboard">
-                      <Button className="h-10 px-6 bg-cyan-600 text-black hover:bg-cyan-500 font-bold text-xs uppercase tracking-widest rounded-full transition-all flex items-center gap-2 shadow-[0_0_20px_rgba(8,145,178,0.3)]">
-                         Access_Dashboard <ChevronRight size={14} />
+                      <Button className="h-10 px-6 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-black text-xs uppercase tracking-widest rounded-full transition-all flex items-center gap-2 shadow-[0_0_20px_rgba(168,85,247,0.4)] border border-pink-500/30">
+                         Access_Lobby <ChevronRight size={14} />
                       </Button>
                    </Link>
                 </div>
              ) : (
                 <div className="flex items-center gap-4">
-                   <Link href="/auth/login" className="hidden sm:block text-xs font-bold text-neutral-400 hover:text-white uppercase tracking-widest transition-colors">
+                   <Link href="/auth/login" className="hidden sm:block text-xs font-bold text-slate-400 hover:text-white uppercase tracking-widest transition-colors">
                       Login
                    </Link>
                    <Link href="/auth/signup">
-                      <Button className="h-10 px-6 bg-white hover:bg-cyan-500 text-black font-black text-xs uppercase tracking-widest rounded-full transition-all flex items-center gap-2 group shadow-[0_0_20px_rgba(255,255,255,0.1)]">
-                         <Globe size={14} className="group-hover:animate-pulse" />
-                         CLAIM FREE SITE
+                      <Button className="h-10 px-6 bg-white hover:bg-slate-200 text-slate-950 font-black text-xs uppercase tracking-widest rounded-full transition-all flex items-center gap-2 group shadow-[0_0_20px_rgba(255,255,255,0.15)] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)]">
+                         <Gamepad2 size={16} className="group-hover:animate-pulse text-purple-600" />
+                         PLAY FOR FREE
                       </Button>
                    </Link>
                 </div>

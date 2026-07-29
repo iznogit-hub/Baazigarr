@@ -1,21 +1,21 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
-import { onAuthStateChanged, User } from "firebase/auth";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { onAuthStateChanged, User, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { doc, onSnapshot, updateDoc, serverTimestamp, Timestamp, setDoc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { toast } from "sonner";
 
-// --- 1. LOYALTIES DATA STRUCTURES ---
-
 export interface UserWallet {
   credits: number;
+  popCoins?: number;
 }
 
 export interface UserMembership {
   tier: "member" | "verified" | "partner" | "sovereign";
   joinedAt?: string;
   paymentId?: string;
+  isVIP?: boolean; // False = Tourist, True = Syndicate
 }
 
 export interface UserReputation {
@@ -23,117 +23,60 @@ export interface UserReputation {
   successfulDeployments?: number;
 }
 
-export interface ActiveUpgrade {
-  upgradeId: string;
-  name: string;
-  status: string; 
-  purchasedAt: string;
-}
-
-export interface InventoryItem {
-  itemId: string;
-  name: string;
-  purchasedAt: string;
-}
-
-// 🛡️ UPDATED: Deployment State Interface (Academy Playbook Spec)
-export interface DeploymentState {
-  step?: number;
-  brandData?: {
-    name: string;
-    mission: string;
-    colors: string;
-    domain: string; 
-  };
-  
-  // ✅ NEW: Array to hold multiple owned playbooks
-  ownedPlaybooks?: string[]; 
-  
-  // ✅ NEW: Track progress within playbooks (e.g., { "ig-blueprint": ["mod1", "mod2"] })
-  playbookProgress?: Record<string, string[]>;
-
-  // Legacy field (Kept for backward compatibility)
-  selectedTemplate?: string | null; 
-  
-  selectedAddons?: string[];        
-  selectedUpgrades?: string[];
-  selectedMarketing?: string[];
-  
-  paymentStatus?: "idle" | "pending_verification" | "verified";
-  status?: string; 
-  vercelUrl?: string; 
-  totalCredits?: number;
-  txnRef?: string;
-  deployedAt?: string;
-  startTime?: number;
-}
-
 export interface UserData {
   uid: string;
   email: string | null;
   username: string; 
-  brandName?: string; 
-  mission?: string;
-  aesthetic?: string;
-  preferredFoundation?: string; 
   avatar?: string;
-  
   instagramHandle?: string; 
-  inventory?: InventoryItem[]; 
-  websiteStatus?: string;
-  prDistributions?: any[];
-  
-  deployment?: DeploymentState;
-
   wallet: UserWallet;
   membership: UserMembership;
   reputation: UserReputation;
-
-  activeUpgrades: ActiveUpgrade[]; 
   status: "active" | "banned" | "review";
   createdAt: string;
   lastActive?: Timestamp;
 }
 
-const DEFAULT_USER_DATA: Partial<UserData> = {
-  wallet: { credits: 0 },
-  membership: { tier: "member" },
+const DEFAULT_USER_DATA: UserData = {
+  uid: "guest_local",
+  email: null,
+  username: "Operative_Guest",
+  wallet: { credits: 500, popCoins: 500 }, // The Zero-Friction Drop starting bankroll
+  membership: { tier: "member", isVIP: false },
   reputation: { trustScore: 100, successfulDeployments: 0 },
-  activeUpgrades: [],
   status: "active",
+  createdAt: new Date().toISOString(),
 };
-
-// --- 2. CONTEXT SETUP ---
 
 interface AuthContextType {
   user: User | null;
-  userData: UserData | null;
+  userData: UserData; 
+  isGuest: boolean;
   loading: boolean;
   isAdmin: boolean;
   isVIP: boolean;
-  updateDeployment: (data: Partial<DeploymentState>) => Promise<void>;
   commitFeedback: (message: string) => Promise<void>;
-  addPoints: (points: number) => Promise<void>; // ✅ NEW: Gamification helper
+  addPoints: (points: number) => Promise<void>;
+  upgradeToSyndicate: () => Promise<void>; // The Google Auth Gateway
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
-  userData: null,
+  userData: DEFAULT_USER_DATA,
+  isGuest: true,
   loading: true,
   isAdmin: false,
   isVIP: false,
-  updateDeployment: async () => {},
   commitFeedback: async () => {},
   addPoints: async () => {},
+  upgradeToSyndicate: async () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
 
-// --- 3. PROVIDER ---
-
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [userData, setUserData] = useState<UserData | null>(null);
+  const [userData, setUserData] = useState<UserData>(DEFAULT_USER_DATA);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -141,16 +84,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setUser(currentUser);
 
       if (currentUser) {
+        // SYNDICATE MEMBER: Cloud Sync & Real-Time Monitoring
         const userDocRef = doc(db, "users", currentUser.uid);
-        
         const docSnap = await getDoc(userDocRef);
+        
         if (!docSnap.exists()) {
+          // If upgrading from Ghost, we could inject local storage balance here, 
+          // but for security against client-side manipulation, we initialize fresh.
           await setDoc(userDocRef, {
             uid: currentUser.uid,
             email: currentUser.email,
-            username: currentUser.displayName || "New operative",
+            username: currentUser.displayName || "Operative_" + Math.floor(Math.random() * 9000 + 1000),
             createdAt: new Date().toISOString(),
-            ...DEFAULT_USER_DATA
+            wallet: { credits: 500, popCoins: 500 },
+            membership: { tier: "member", isVIP: false },
+            reputation: { trustScore: 100, successfulDeployments: 0 },
+            status: "active",
           });
         } else {
           updateDoc(userDocRef, { lastActive: serverTimestamp() }).catch(() => null);
@@ -160,19 +109,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           userDocRef, 
           (snap) => {
             if (snap.exists()) {
-              const data = snap.data() as UserData;
-              
-              // 🛡️ DATA MIGRATION: If they have a legacy `selectedTemplate`, move it to the new `ownedPlaybooks` array silently.
-              if (data.deployment?.selectedTemplate && (!data.deployment.ownedPlaybooks || !data.deployment.ownedPlaybooks.includes(data.deployment.selectedTemplate))) {
-                 const currentPlaybooks = data.deployment.ownedPlaybooks || [];
-                 if (data.deployment.paymentStatus === "verified") {
-                    updateDoc(userDocRef, {
-                       "deployment.ownedPlaybooks": [...currentPlaybooks, data.deployment.selectedTemplate]
-                    }).catch(console.error);
-                 }
-              }
-
-              setUserData(data);
+              setUserData(snap.data() as UserData);
             }
             setLoading(false);
           },
@@ -184,7 +121,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         return () => unsubscribeSnapshot();
       } else {
-        setUserData(null);
+        // GHOST PROTOCOL: Zero-Friction Local Storage Drop
+        setUser(null);
+        const storedGhost = localStorage.getItem("famous_society_ghost");
+        
+        if (storedGhost) {
+          // Resurrect existing guest session
+          setUserData(JSON.parse(storedGhost));
+        } else {
+          // Initialize fresh recruit
+          const newGhost: UserData = {
+            ...DEFAULT_USER_DATA,
+            username: "Operative_" + Math.floor(Math.random() * 9000 + 1000),
+          };
+          localStorage.setItem("famous_society_ghost", JSON.stringify(newGhost));
+          setUserData(newGhost);
+        }
         setLoading(false);
       }
     });
@@ -192,61 +144,78 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => unsubscribeAuth();
   }, []);
 
-  const updateDeployment = async (data: Partial<DeploymentState>) => {
-    if (!user) return;
-    const userDocRef = doc(db, "users", user.uid);
-    try {
-      const updatePayload: Record<string, any> = {};
-      Object.keys(data).forEach((key) => {
-        updatePayload[`deployment.${key}`] = data[key as keyof DeploymentState];
-      });
-      await updateDoc(userDocRef, updatePayload);
-    } catch (error) {
-      console.error("FAILED_TO_SYNC_DEPLOYMENT:", error);
-      toast.error("SYSTEM SYNC FAILED"); 
-    }
-  };
-
   const commitFeedback = async (message: string) => {
-    if (!user) return;
+    if (!user) {
+      toast.error("Transmission Blocked", { description: "Only verified operatives can send feedback."});
+      return;
+    }
     const feedbackRef = doc(db, "feedback", `${user.uid}_${Date.now()}`);
     await setDoc(feedbackRef, {
       uid: user.uid,
-      username: userData?.username || "Unknown",
-      brandName: userData?.deployment?.brandData?.name || "N/A",
+      username: userData.username,
       message,
       timestamp: serverTimestamp(),
       status: "unread"
     });
   };
 
-  // ✅ NEW: Helper function to award points for completing modules
   const addPoints = async (pointsToAdd: number) => {
-     if (!user || !userData) return;
-     const userDocRef = doc(db, "users", user.uid);
-     try {
-        const currentCredits = userData.wallet?.credits || 0;
-        await updateDoc(userDocRef, {
-           "wallet.credits": currentCredits + pointsToAdd
-        });
-     } catch (e) {
-        console.error("Failed to add points", e);
+     if (user) {
+       // Cloud Write for Authenticated Users
+       const userDocRef = doc(db, "users", user.uid);
+       try {
+          const currentCredits = userData.wallet?.credits || 0;
+          const currentCoins = userData.wallet?.popCoins || 0;
+          await updateDoc(userDocRef, {
+              "wallet.credits": currentCredits + pointsToAdd,
+              "wallet.popCoins": currentCoins + pointsToAdd
+          });
+       } catch (e) {
+          console.error("Cloud Transaction Failed:", e);
+       }
+     } else {
+       // Ghost Mutation: Update React State AND Local Storage instantly
+       setUserData(prev => {
+         const updatedState = {
+           ...prev,
+           wallet: {
+             ...prev.wallet,
+             credits: (prev.wallet.credits || 0) + pointsToAdd,
+             popCoins: (prev.wallet.popCoins || 0) + pointsToAdd,
+           }
+         };
+         localStorage.setItem("famous_society_ghost", JSON.stringify(updatedState));
+         return updatedState;
+       });
      }
   };
 
-  const isAdmin = userData?.email === "iznoatwork@gmail.com";
-  const isVIP = userData?.membership?.tier === "partner" || userData?.membership?.tier === "sovereign";
+  const upgradeToSyndicate = async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+      toast.success("Identity Verified", { description: "Welcome to the Famous Society." });
+    } catch (error) {
+      console.error("Authentication Failed", error);
+      toast.error("Authentication Failed", { description: "The grid rejected your signature." });
+    }
+  };
+
+  const isGuest = !user;
+  const isAdmin = userData?.email === "iznoatwork@gmail.com"; // Maintain your admin override
+  const isVIP = userData?.membership?.tier === "partner" || userData?.membership?.tier === "sovereign" || userData?.membership?.isVIP === true;
 
   return (
     <AuthContext.Provider value={{ 
       user, 
       userData, 
+      isGuest,
       loading, 
       isAdmin, 
       isVIP, 
-      updateDeployment,
       commitFeedback,
-      addPoints
+      addPoints,
+      upgradeToSyndicate
     }}>
       {children}
     </AuthContext.Provider>

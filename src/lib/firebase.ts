@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { isSupported } from "firebase/analytics";
 
@@ -12,6 +12,7 @@ const firebaseConfig = {
   messagingSenderId: "992553228672",
   appId: "1:992553228672:web:729f4ffd7e30fe4ca74965"
 };
+
 // 1. INITIALIZE APP (SINGLETON PATTERN)
 // This prevents "Firebase App already initialized" errors during hot reloads
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
@@ -33,4 +34,15 @@ if (typeof window !== "undefined") {
   });
 }
 
-export { app, auth, db, googleProvider, analytics };
+// 4. AUTHENTICATION HELPERS
+const signInWithGoogle = async () => {
+  try {
+    const result = await signInWithPopup(auth, googleProvider);
+    return result.user;
+  } catch (error) {
+    console.error("Google Auth Error:", error);
+    throw error;
+  }
+};
+
+export { app, auth, db, googleProvider, analytics, signInWithGoogle };

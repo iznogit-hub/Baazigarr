@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 
 // --- PROVIDERS ---
 import { AuthProvider } from "@/lib/context/auth-context";
+// REMOVED: import { GameProvider } from "@/store/gameStore"; -> Zustand does not use a Provider wrapper
 import { ThemeProvider } from "@/components/theme-provider";
 import { SoundProvider } from "@/components/sound-provider";
 import { RealtimeProvider } from "@/providers/realtime-provider"; 
@@ -31,31 +32,30 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-// --- METADATA (Link Previews & SEO) ---
 export const metadata: Metadata = {
-  title: "Loyalties | Fast & Custom Websites",
-  description: "Launch your custom, high-speed website today. Stop renting space on standard platforms and own your brand online. Perfect for creators and businesses.",
+  title: "Famous Society | Underground Syndicate Arena",
+  description: "Play high-stakes card games like never before. Zero downloads. Bankrupt your rivals, claim your turf, and flex your wins. Enter the Syndicate.",
   openGraph: {
-    title: "Loyalties | Fast & Custom Websites",
-    description: "Launch your custom, high-speed website today. Stop renting space on standard platforms and own your brand online.",
-    url: "https://yourwebsite.com", // TODO: Update this to your actual domain later
-    siteName: "Loyalties Network",
+    title: "Famous Society | Underground Syndicate Arena",
+    description: "The most ruthless underground arena. Play instantly in your browser, steal tokens, and dominate the city leaderboards.",
+    url: "https://famous-web.store",
+    siteName: "Famous Society",
     images: [
       {
-        url: "/opengraph-image.jpg", // This is the image that will show up in link previews!
+        url: "/opengraph-image.jpg", 
         width: 1200,
         height: 630,
-        alt: "Loyalties Network Custom Websites",
+        alt: "Famous Society - Enter the Arena",
       },
     ],
-    locale: "en_IN", // Tells social platforms your primary audience is in India
+    locale: "en_IN", 
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Loyalties | Fast & Custom Websites",
-    description: "Launch your custom, high-speed website today. Stop renting space on standard platforms and own your brand online.",
-    images: ["/opengraph-image.jpg"], // The same image for Twitter previews
+    title: "Famous Society | Underground Syndicate Arena",
+    description: "The most ruthless underground arena. Play instantly in your browser, steal tokens, and dominate.",
+    images: ["/opengraph-image.jpg"], 
   },
   icons: {
     icon: "/favicon.ico",
@@ -63,13 +63,12 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
 };
 
-// --- VIEWPORT (MOBILE SCALING) ---
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  userScalable: false, // Prevents zooming for "App-like" feel
-  themeColor: "#000000",
+  userScalable: false, 
+  themeColor: "#020617",
 };
 
 export default function RootLayout({
@@ -80,45 +79,41 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${orbitron.variable} ${mono.variable} font-sans bg-black text-white antialiased selection:bg-cyan-900 selection:text-white overflow-x-hidden min-h-screen`}
+        className={`${inter.variable} ${orbitron.variable} ${mono.variable} font-sans bg-slate-950 text-slate-50 antialiased selection:bg-purple-500/30 selection:text-white overflow-hidden touch-none min-h-[100dvh] w-full`}
       >
-        {/* THEME PROVIDER */}
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
           enableSystem={false}
           disableTransitionOnChange
         >
-          {/* SOUND ENGINE */}
           <SoundProvider>
-            {/* AUTHENTICATION STATE */}
             <AuthProvider>
-              {/* REALTIME DB LISTENERS */}
               <RealtimeProvider>
                 
-                {/* 🔴 TACTICAL OVERLAY: Pointer Events None is CRITICAL here */}
                 <div className="hidden lg:block pointer-events-none fixed inset-0 z-[9999]">
                   <Cursor />
                 </div>
 
-                {/* 🔴 CORE ARCHITECTURE (Handles Global State/Loading) */}
                 {children}
 
-                {/* 🔴 INDUSTRIAL NOTIFICATIONS (Updated to Loyalties Cyan) */}
                 <Toaster 
                   position="bottom-right" 
                   toastOptions={{
                     style: {
-                      background: 'rgba(5, 5, 5, 0.95)',
-                      border: '1px solid rgba(8, 145, 178, 0.3)', // Cyan border
+                      background: 'rgba(2, 6, 23, 0.95)',
+                      border: '1px solid rgba(168, 85, 247, 0.4)',
+                      boxShadow: '0 0 20px rgba(168, 85, 247, 0.2)',
                       color: 'white',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '11px',
+                      fontFamily: 'var(--font-sans)',
+                      fontWeight: '800',
+                      fontSize: '12px',
                       textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
                       backdropFilter: 'blur(12px)',
-                      borderRadius: '8px', 
+                      borderRadius: '12px', 
                     },
-                    className: "font-mono"
+                    className: "font-sans tracking-widest"
                   }} 
                 />
 
