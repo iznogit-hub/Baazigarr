@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/context/auth-context";
 import { useGameStore } from "@/store/gameStore";
@@ -25,7 +25,6 @@ import {
   EyeOff,
   ListOrdered,
   Grid,
-  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
@@ -39,7 +38,7 @@ interface PostMatchProps {
 }
 
 const ALL_PROTOCOLS = [
-  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-cyan-400" },
+  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#ffb185]" },
   { id: "POKER", name: "Texas Hold'em", icon: Spade, color: "text-yellow-400" },
   { id: "BLACKJACK", name: "Blackjack", icon: Crown, color: "text-indigo-400" },
   { id: "HI_LO", name: "Hi-Lo Arcade", icon: ArrowUpRight, color: "text-pink-400" },
@@ -70,13 +69,46 @@ export default function PostMatchReport({
 
   const isWin = status === "WIN";
 
-  const shareToInstagram = () => {
+  // Display-only count-up so the token number lands with a bit of weight
+  const [displayTokens, setDisplayTokens] = useState(0);
+  useEffect(() => {
+    let raf: number;
+    const duration = 700;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayTokens(Math.round(eased * tokensExchanged));
+      if (progress < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [tokensExchanged]);
+
+  const shareToInstagram = async () => {
     const message = isWin
       ? `Just bankrupted @${opponentHandle} for ${tokensExchanged.toLocaleString()} PopCoins on the Syndicate. Who's next?`
       : `@${opponentHandle} outsmarted me in the arena. Preparing my revenge now!`;
 
-    if (navigator.share) {
-      navigator.share({ title: "Famous Society", text: message, url: window.location.href });
+    // IG's in-app browser frequently no-ops or throws on navigator.share —
+    // fall back to clipboard so the action always does *something* visible.
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Famous Society", text: message, url: window.location.href });
+        return;
+      }
+      throw new Error("share unsupported");
+    } catch {
+      try {
+        await navigator.clipboard.writeText(`${message} ${window.location.href}`);
+        toast.success("Copied to clipboard", {
+          description: "Paste it into your Instagram Story.",
+        });
+      } catch {
+        toast.error("Couldn't share", {
+          description: "Try again from your device's share menu.",
+        });
+      }
     }
   };
 
@@ -107,12 +139,21 @@ export default function PostMatchReport({
   };
 
   return (
-    <div className="fixed inset-0 z-[150] bg-[#030306]/95 backdrop-blur-2xl flex flex-col items-center justify-center p-5 select-none">
+    <div className="fixed inset-0 z-[150] bg-[#08060a]/95 backdrop-blur-2xl flex flex-col items-center justify-center p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none overflow-y-auto">
       {/* Ambient glow */}
       <div
         className={cn(
           "absolute inset-0 opacity-25 blur-[140px] pointer-events-none transition-colors duration-1000",
-          isWin ? "bg-cyan-600" : "bg-red-700"
+          isWin ? "bg-[#ff8c5a]" : "bg-red-700"
+        )}
+      />
+      {/* Overhead spotlight, same device as the arena/splash screens */}
+      <div
+        className={cn(
+          "pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 w-[70%] h-[30%] z-0",
+          isWin
+            ? "bg-[radial-gradient(ellipse_at_top,rgba(255,177,133,0.12)_0%,transparent_70%)]"
+            : "bg-[radial-gradient(ellipse_at_top,rgba(239,68,68,0.12)_0%,transparent_70%)]"
         )}
       />
 
@@ -123,26 +164,37 @@ export default function PostMatchReport({
         className={cn(
           "relative w-full max-w-sm rounded-[1.75rem] p-7 flex flex-col items-center text-center shadow-2xl border-2 z-10",
           isWin
-            ? "bg-cyan-950/35 border-cyan-500/45 shadow-[0_0_60px_rgba(6,182,212,0.18)]"
+            ? "bg-[#1a0f0a]/60 border-[#ffb185]/40 shadow-[0_0_60px_rgba(255,177,133,0.16)]"
             : "bg-neutral-950/90 border-red-500/55 shadow-[0_0_60px_rgba(239,68,68,0.22)]"
         )}
       >
-        {/* Status icon */}
+        {/* Rail trim */}
         <div
+          className={cn(
+            "absolute -top-px left-10 right-10 h-px bg-gradient-to-r from-transparent to-transparent",
+            isWin ? "via-[#ffb185]/60" : "via-red-500/50"
+          )}
+        />
+
+        {/* Status icon */}
+        <motion.div
+          initial={{ scale: 0.4, rotate: -8 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: "spring", damping: 14, stiffness: 260, delay: 0.1 }}
           className={cn(
             "w-16 h-16 rounded-full mb-4 flex items-center justify-center border-2",
             isWin
-              ? "bg-cyan-900/50 border-cyan-400 text-cyan-300"
+              ? "bg-[#ff8c5a]/15 border-[#ffb185] text-[#ffb185] shadow-[0_0_24px_rgba(255,177,133,0.3)]"
               : "bg-red-950 border-red-500 text-red-400 animate-pulse"
           )}
         >
           {isWin ? <Swords size={30} /> : <Skull size={30} />}
-        </div>
+        </motion.div>
 
         <div
           className={cn(
             "text-[10px] font-black tracking-[0.3em] uppercase mb-1",
-            isWin ? "text-cyan-400" : "text-red-400"
+            isWin ? "text-[#ffb185]" : "text-red-400"
           )}
         >
           {isWin ? "MISSION SUCCESSFUL" : "MISSION FAILED"}
@@ -163,19 +215,19 @@ export default function PostMatchReport({
           <div
             className={cn(
               "text-[10px] font-bold tracking-[0.25em] uppercase mb-1",
-              isWin ? "text-cyan-500" : "text-neutral-500"
+              isWin ? "text-[#ff8c5a]" : "text-neutral-500"
             )}
           >
             Token Shift
           </div>
           <div
             className={cn(
-              "text-3xl font-mono font-black tracking-tighter",
-              isWin ? "text-cyan-300" : "text-red-400"
+              "text-3xl font-mono font-black tracking-tighter tabular-nums",
+              isWin ? "text-[#ffb185]" : "text-red-400"
             )}
           >
             {isWin ? "+" : "-"}
-            {tokensExchanged.toLocaleString()}
+            {displayTokens.toLocaleString()}
             <span className="text-[11px] ml-2 text-white/40 tracking-widest">TKN</span>
           </div>
         </div>
@@ -188,7 +240,7 @@ export default function PostMatchReport({
             className={cn(
               "w-full font-black uppercase tracking-widest h-13 text-xs shadow-lg transition-all rounded-xl",
               isWin
-                ? "bg-cyan-600 hover:bg-cyan-500 text-white shadow-[0_0_20px_rgba(6,182,212,0.35)]"
+                ? "bg-gradient-to-r from-[#ff8c5a] to-[#ff7a59] hover:from-[#ffb185] hover:to-[#ff8c5a] text-[#1a0d06] shadow-[0_0_20px_rgba(255,140,90,0.4)]"
                 : "bg-red-600 hover:bg-red-500 text-white shadow-[0_0_22px_rgba(239,68,68,0.35)]"
             )}
             onClick={onRematch}
@@ -203,7 +255,7 @@ export default function PostMatchReport({
               size="lg"
               onClick={handleGoogleLogin}
               disabled={isAuthenticating}
-              className="w-full bg-cyan-950/25 border-cyan-500/35 text-cyan-200 hover:bg-cyan-900/35 font-black uppercase tracking-widest h-12 text-xs rounded-xl"
+              className="w-full bg-[#ff8c5a]/10 border-[#ffb185]/35 text-[#ffd9bf] hover:bg-[#ff8c5a]/20 font-black uppercase tracking-widest h-12 text-xs rounded-xl"
             >
               <LogIn className="mr-2" size={15} />
               {isAuthenticating ? "Securing..." : "Sign Up Free for 100+ Tokens"}
@@ -213,7 +265,7 @@ export default function PostMatchReport({
           <div className="flex gap-2 mt-0.5">
             <Button
               variant="outline"
-              className="flex-1 h-11 uppercase font-black tracking-widest text-[11px] border-purple-500/35 text-purple-200 hover:bg-purple-950/35 rounded-xl"
+              className="flex-1 h-11 uppercase font-black tracking-widest text-[11px] border-[#ffb185]/30 text-[#ffb185] hover:bg-[#ff8c5a]/10 rounded-xl"
               onClick={() => setShowGameSelector(!showGameSelector)}
             >
               Switch Game
@@ -246,9 +298,9 @@ export default function PostMatchReport({
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 28 }}
-            className="absolute bottom-5 z-30 w-[92%] max-w-md bg-neutral-950 border border-purple-500/45 rounded-2xl p-4 shadow-2xl backdrop-blur-xl"
+            className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 w-[92%] max-w-md bg-neutral-950 border border-[#ffb185]/35 rounded-2xl p-4 shadow-2xl backdrop-blur-xl"
           >
-            <div className="text-[10px] font-black uppercase tracking-[0.25em] text-purple-400 mb-3 text-center">
+            <div className="text-[10px] font-black uppercase tracking-[0.25em] text-[#ffb185] mb-3 text-center">
               Select Protocol ({ALL_PROTOCOLS.length} Available)
             </div>
             <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1 mb-3 hide-scrollbar">
@@ -258,7 +310,7 @@ export default function PostMatchReport({
                   <button
                     key={p.id}
                     onClick={() => handleProtocolRematch(p.id)}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-black/55 border border-white/6 hover:border-purple-500/40 text-left transition-all"
+                    className="flex items-center gap-2 p-2.5 rounded-xl bg-black/55 border border-white/6 hover:border-[#ffb185]/40 text-left transition-all"
                   >
                     <Icon size={15} className={p.color} />
                     <span className="text-[11px] font-black uppercase tracking-wider text-white">

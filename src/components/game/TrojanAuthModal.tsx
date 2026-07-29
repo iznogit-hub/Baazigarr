@@ -76,17 +76,17 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
     <Dialog open={true} onOpenChange={() => {}}>
       <DialogContent
         showCloseButton={false}
-        className="sm:max-w-md bg-neutral-950 border-cyan-500/45 shadow-[0_0_50px_rgba(6,182,212,0.18)]"
+        className="sm:max-w-md bg-neutral-950 border-[#ffb185]/40 shadow-[0_0_50px_rgba(255,177,133,0.18)]"
       >
         <DialogHeader className="flex flex-col items-center text-center space-y-3 pt-6">
           <div className="flex flex-col items-center space-y-1 mb-2">
             <span className="text-[10px] text-neutral-500 font-mono uppercase tracking-[0.3em]">
               Identity Status
             </span>
-            <span className="text-xl text-cyan-400 font-mono font-black tracking-widest uppercase">
+            <span className="text-xl text-[#ffb185] font-mono font-black tracking-widest uppercase">
               <HackerText text={userData?.username || "GHOST_OPERATIVE"} />
             </span>
-            <span className="text-xs text-emerald-500 font-mono font-bold flex items-center gap-1 mt-1">
+            <span className="text-xs text-[#ff7a59] font-mono font-bold flex items-center gap-1 mt-1">
               <Coins size={14} /> + {userData?.wallet?.popCoins || 500} Free Tokens
               Secured
             </span>
@@ -98,7 +98,7 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
           <DialogDescription className="text-neutral-400 text-xs leading-relaxed px-4">
             Sign up free for <span className="text-white font-bold">100+ tokens</span> to
             get started. Defeat your AI agent opponent in any game protocol to secure up
-            to <span className="text-cyan-400 font-bold">1,000 tokens</span>!
+            to <span className="text-[#ffb185] font-bold">1,000 tokens</span>!
           </DialogDescription>
         </DialogHeader>
 
@@ -111,7 +111,7 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
                 "w-full h-12 font-black uppercase tracking-widest rounded-xl flex items-center justify-center gap-3 transition-all duration-300 shadow-lg border text-xs",
                 googleLoading
                   ? "bg-neutral-800 border-neutral-700 text-neutral-500 cursor-not-allowed"
-                  : "bg-white/5 hover:bg-white/10 border-white/10 text-white hover:shadow-[0_0_20px_rgba(255,255,255,0.1)]"
+                  : "bg-white/5 hover:bg-white/10 border-white/10 text-white hover:shadow-[0_0_20px_rgba(255,177,133,0.15)]"
               )}
             >
               {googleLoading ? (
@@ -151,7 +151,7 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
             size="lg"
             onClick={handleInfiltration}
             disabled={isDecrypting || googleLoading}
-            className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-black uppercase tracking-widest h-12 text-xs flex items-center justify-center gap-2 shadow-[0_0_18px_rgba(6,182,212,0.35)] rounded-xl"
+            className="w-full bg-gradient-to-r from-[#ff8c5a] to-[#ff7a59] hover:from-[#ffb185] hover:to-[#ff8c5a] text-[#1a0d06] font-black uppercase tracking-widest h-12 text-xs flex items-center justify-center gap-2 shadow-[0_0_18px_rgba(255,140,90,0.4)] rounded-xl transition-all duration-300"
           >
             {isDecrypting ? (
               "DECRYPTING..."

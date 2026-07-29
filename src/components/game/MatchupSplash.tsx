@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Play,
   Trophy,
+  Zap,
 } from "lucide-react";
 
 interface MatchupSplashProps {
@@ -32,7 +33,7 @@ interface MatchupSplashProps {
 }
 
 const ALL_PROTOCOLS = [
-  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-cyan-400" },
+  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#ffb185]" },
   { id: "POKER", name: "Texas Hold'em", icon: Spade, color: "text-yellow-400" },
   { id: "BLACKJACK", name: "Blackjack", icon: Crown, color: "text-indigo-400" },
   { id: "HI_LO", name: "Hi-Lo Arcade", icon: ArrowUpRight, color: "text-pink-400" },
@@ -90,10 +91,12 @@ export default function MatchupSplash({
     startBotMatch(agentThumb, protocolId);
   };
 
+  const secondsLeft = Math.ceil(7 - loadProgress / 14.2);
+
   return (
-    <div className="fixed inset-0 z-[150] bg-[#030306] flex flex-col font-sans overflow-hidden select-none animate-in fade-in duration-400">
+    <div className="fixed inset-0 z-[150] bg-[#08060a] flex flex-col font-sans overflow-hidden select-none animate-in fade-in duration-400">
       {/* Split background */}
-      <div className="absolute inset-0 flex flex-col pointer-events-none opacity-[0.18]">
+      <div className="absolute inset-0 flex flex-col pointer-events-none opacity-[0.16]">
         <div className="flex-1 relative overflow-hidden">
           <img
             src={`/images/sectors/thumb (${sectorThumb}).jpg`}
@@ -110,10 +113,14 @@ export default function MatchupSplash({
         </div>
       </div>
 
+      {/* Overhead spotlight on the target, mirrored underlight on the player — same device as LiveArena */}
+      <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 w-[65%] h-[34%] z-0 bg-[radial-gradient(ellipse_at_top,rgba(239,68,68,0.10)_0%,transparent_70%)]" />
+      <div className="pointer-events-none absolute left-1/2 bottom-0 -translate-x-1/2 w-[65%] h-[34%] z-0 bg-[radial-gradient(ellipse_at_bottom,rgba(255,177,133,0.10)_0%,transparent_70%)]" />
+
       {/* TOP – Target Agent */}
-      <div className="relative flex-1 bg-red-950/25 flex flex-col items-center justify-end pb-7 border-b border-red-600/40">
+      <div className="relative flex-1 bg-gradient-to-b from-red-950/35 via-[#08060a]/60 to-[#08060a] flex flex-col items-center justify-end pb-9 border-b border-red-600/30">
         <div className="flex flex-col items-center gap-2 text-center z-10">
-          <div className="w-16 h-16 sm:w-[76px] sm:h-[76px] rounded-full overflow-hidden border-2 border-red-500 shadow-[0_0_28px_rgba(239,68,68,0.45)]">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-red-500 shadow-[0_0_28px_rgba(239,68,68,0.4)] ring-4 ring-red-950/40">
             <img
               src={`/agents/agent (${agentThumb}).jpg`}
               alt="Target Agent"
@@ -131,22 +138,44 @@ export default function MatchupSplash({
         </div>
       </div>
 
+      {/* VS divider badge, sits behind the center modal */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
+        <div className="relative w-16 h-16 rounded-full bg-[#08060a] flex items-center justify-center opacity-95">
+          <div
+            className="absolute inset-0 rounded-full"
+            style={{
+              background: "conic-gradient(from 0deg, rgba(239,68,68,0.55) 0deg 180deg, rgba(255,177,133,0.55) 180deg 360deg)",
+              padding: "1.5px",
+              WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+              WebkitMaskComposite: "xor",
+              maskComposite: "exclude",
+            }}
+          />
+          <div className="w-[calc(100%-6px)] h-[calc(100%-6px)] rounded-full bg-[#0a0709] shadow-[0_0_30px_rgba(255,177,133,0.2)] flex items-center justify-center">
+            <Zap size={20} className="text-[#ffb185]" />
+          </div>
+        </div>
+      </div>
+
       {/* CENTER modal */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-[92%] max-w-md bg-neutral-950/95 backdrop-blur-2xl border border-white/12 rounded-3xl p-5 sm:p-6 shadow-[0_0_60px_rgba(0,0,0,0.85)] flex flex-col gap-4">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-[92%] max-w-md bg-neutral-950/95 backdrop-blur-2xl border border-[#ffb185]/15 rounded-3xl p-5 sm:p-6 shadow-[0_0_60px_rgba(0,0,0,0.85)] flex flex-col gap-4">
+        {/* Brass-peach rail trim, same device as the LiveArena action console */}
+        <div className="absolute -top-px left-8 right-8 h-px bg-gradient-to-r from-transparent via-[#ffb185]/60 to-transparent" />
+
         <div className="flex items-center justify-between border-b border-white/8 pb-2.5">
-          <div className="text-[11px] font-black uppercase tracking-widest text-cyan-400 flex items-center gap-1.5">
+          <div className="text-[11px] font-black uppercase tracking-widest text-[#ffb185] flex items-center gap-1.5">
             <ShieldCheck size={14} /> Mission Briefing
           </div>
-          <span className="text-[10px] font-mono text-neutral-400">
-            LAUNCHING IN {Math.ceil(7 - loadProgress / 14.2)}S
+          <span className="text-[10px] font-mono text-neutral-400 tabular-nums">
+            LAUNCHING IN {Math.max(secondsLeft, 0)}S
           </span>
         </div>
 
-        <div className="bg-cyan-950/30 border border-cyan-500/25 rounded-xl p-3 text-xs text-neutral-300 flex items-start gap-2.5">
+        <div className="bg-[#ff7a59]/10 border border-[#ff7a59]/25 rounded-xl p-3 text-xs text-neutral-300 flex items-start gap-2.5">
           <Trophy size={17} className="text-yellow-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed text-[11px]">
             Defeat Agent #{agentThumb} in your chosen game below to win up to{" "}
-            <span className="text-cyan-400 font-bold">1,000 PopCoins</span>! Choose your
+            <span className="text-[#ffb185] font-bold">1,000 PopCoins</span>! Choose your
             protocol to begin.
           </p>
         </div>
@@ -166,8 +195,8 @@ export default function MatchupSplash({
                   className={cn(
                     "flex items-center gap-2 p-2 rounded-xl border text-left transition-all",
                     isSelected
-                      ? "bg-cyan-500/20 border-cyan-400 text-white shadow-[0_0_14px_rgba(6,182,212,0.25)]"
-                      : "bg-black/40 border-white/6 text-neutral-400 hover:bg-white/5"
+                      ? "bg-[#ff8c5a]/20 border-[#ffb185] text-white shadow-[0_0_14px_rgba(255,177,133,0.25)]"
+                      : "bg-black/40 border-white/6 text-neutral-400 hover:bg-white/5 hover:border-white/12"
                   )}
                 >
                   <Icon size={13} className={p.color} />
@@ -182,16 +211,16 @@ export default function MatchupSplash({
 
         <button
           onClick={onAnimationComplete}
-          className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-black uppercase tracking-widest py-3 rounded-xl shadow-[0_0_22px_rgba(6,182,212,0.35)] transition-all flex items-center justify-center gap-2 text-xs"
+          className="w-full bg-gradient-to-r from-[#ff8c5a] to-[#ff7a59] hover:from-[#ffb185] hover:to-[#ff8c5a] text-[#1a0d06] font-black uppercase tracking-widest py-3 rounded-xl shadow-[0_0_22px_rgba(255,140,90,0.4)] transition-all flex items-center justify-center gap-2 text-xs"
         >
           <Play size={14} /> Engage Arena Now
         </button>
       </div>
 
       {/* BOTTOM – User */}
-      <div className="relative flex-1 bg-cyan-950/25 flex flex-col items-center justify-start pt-7">
+      <div className="relative flex-1 bg-gradient-to-t from-[#2a1206]/50 via-[#08060a]/60 to-[#08060a] flex flex-col items-center justify-start pt-9">
         <div className="flex flex-col items-center gap-2 text-center z-10">
-          <div className="w-16 h-16 sm:w-[76px] sm:h-[76px] rounded-full overflow-hidden border-2 border-cyan-400 shadow-[0_0_28px_rgba(6,182,212,0.45)]">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[#ffb185] shadow-[0_0_28px_rgba(255,177,133,0.4)] ring-4 ring-[#ff8c5a]/15">
             <img
               src={userAvatar || "/avatars/cyber_1.jpg"}
               alt="User Avatar"
@@ -202,16 +231,29 @@ export default function MatchupSplash({
             <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter">
               @{userHandle}
             </h2>
-            <div className="text-cyan-400 font-mono text-[9px] font-black tracking-[0.3em] uppercase mt-0.5">
+            <div className="text-[#ffb185] font-mono text-[9px] font-black tracking-[0.3em] uppercase mt-0.5">
               Syndicate Operative
             </div>
           </div>
         </div>
       </div>
 
-      {/* Progress */}
-      <div className="absolute bottom-5 left-0 right-0 px-8 z-20 flex flex-col items-center w-full max-w-sm mx-auto pointer-events-none">
-        <Progress value={loadProgress} className="h-1 bg-neutral-900 w-full" />
+      {/* Progress — dressed as a loading chip rail with tick marks */}
+      <div className="absolute bottom-5 left-0 right-0 px-8 z-20 flex flex-col items-center gap-1.5 w-full max-w-sm mx-auto pointer-events-none">
+        <div className="w-full relative">
+          <Progress
+            value={loadProgress}
+            className="h-1.5 bg-neutral-900 w-full rounded-full [&>div]:bg-gradient-to-r [&>div]:from-[#ff8c5a] [&>div]:to-[#ffb185] [&>div]:rounded-full"
+          />
+          <div className="absolute inset-0 flex justify-between px-[2px]">
+            {Array.from({ length: 7 }).map((_, i) => (
+              <span key={i} className="w-px h-1.5 bg-black/40" />
+            ))}
+          </div>
+        </div>
+        <span className="text-[8px] font-mono text-neutral-600 uppercase tracking-[0.3em]">
+          Calibrating protocol
+        </span>
       </div>
     </div>
   );

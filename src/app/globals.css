@@ -28,7 +28,7 @@
   /* Clean, high-contrast selection */
   ::selection {
     background-color: var(--primary);
-    color: white;
+    color: #1a0f0a;
   }
 }
 
@@ -53,7 +53,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  
+
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -67,10 +67,16 @@
 
   /* --- Standard Animations --- */
   --animate-fade-in: fade-in 0.5s ease-out forwards;
-  
+  --animate-glow-pulse: glow-pulse 2.4s ease-in-out infinite;
+
   @keyframes fade-in {
     0% { opacity: 0; transform: translateY(10px); }
     100% { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
   }
 }
 
@@ -80,73 +86,74 @@
 :root {
   --radius: 0.5rem;
 
-  /* Light Foundation (kept for completeness) */
-  --background: #ffffff;
-  --foreground: #0f172a;
-  
+  /* Light Foundation — soft peach, warm paper tones */
+  --background: #fff8f2;
+  --foreground: #2a1a12;
+
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #2a1a12;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #2a1a12;
 
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
+  --primary: #ff8c5a;              /* Peach-500 */
+  --primary-foreground: #2a1206;
 
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
+  --secondary: #ffe8d9;            /* Pale peach panel */
+  --secondary-foreground: #3a241a;
 
-  --muted: #f8fafc;
-  --muted-foreground: #64748b;
-  --accent: #ea580c;
-  --accent-foreground: #ffffff;
+  --muted: #fff1e6;
+  --muted-foreground: #8a6a58;
 
-  --destructive: #ef4444;
+  --accent: #f4a261;               /* Warm apricot accent */
+  --accent-foreground: #2a1206;
+
+  --destructive: #e4572e;
   --destructive-foreground: #ffffff;
 
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #2563eb;
+  --border: #ffd9bf;
+  --input: #ffd9bf;
+  --ring: #ff8c5a;
 }
 
 .dark {
   --radius: 0.625rem; /* slightly softer for the new UI */
 
   /* ──────────────────────────────────────────────
-     DEEP NOIR SYNDICATE FOUNDATION
-     Near-black with cool cyan undertones
+     PEACH NOIR FOUNDATION
+     True black base with warm peach light & white type
   ────────────────────────────────────────────── */
-  --background: #030306;           /* True noir black */
-  --foreground: #f1f5f9;           /* Soft white */
+  --background: #08060a;            /* True noir black, faint warm tint */
+  --foreground: #ffffff;            /* Pure white text */
 
-  --card: #08080c;                 /* Slightly lifted surface */
-  --card-foreground: #f1f5f9;
-  --popover: #0a0a0f;
-  --popover-foreground: #f1f5f9;
+  --card: #0e0a0c;                  /* Slightly lifted surface */
+  --card-foreground: #ffffff;
+  --popover: #110c0e;
+  --popover-foreground: #ffffff;
 
-  /* Primary = Cyan (action, pot, secure) */
-  --primary: #22d3ee;              /* Cyan-400 – brighter & more electric */
-  --primary-foreground: #000000;
+  /* Primary = Peach (action, highlight, hero glow) */
+  --primary: #ffb185;               /* Peach-300 – luminous against black */
+  --primary-foreground: #1a0d06;
 
-  /* Secondary = Deep slate */
-  --secondary: #12121a;
-  --secondary-foreground: #e2e8f0;
+  /* Secondary = Deep charcoal-plum */
+  --secondary: #1a1216;
+  --secondary-foreground: #f5e9e2;
 
-  /* Muted = very dark panels */
-  --muted: #0c0c12;
-  --muted-foreground: #94a3b8;
+  /* Muted = very dark warm panels */
+  --muted: #120e10;
+  --muted-foreground: #b8a89e;
 
-  /* Accent = Electric purple (VIP / Syndicate) */
-  --accent: #c084fc;               /* Purple-400 – richer glow */
-  --accent-foreground: #ffffff;
+  /* Accent = Rich coral / burnt peach (VIP glow) */
+  --accent: #ff7a59;                /* Coral-500 – richer, deeper glow */
+  --accent-foreground: #1a0d06;
 
-  /* Destructive = Hot red (pack / lose / warrant) */
-  --destructive: #f43f5e;          /* Rose-500 – more cinematic */
+  /* Destructive = Ember red */
+  --destructive: #ff5c5c;
   --destructive-foreground: #ffffff;
 
   /* Borders & inputs – subtle, never pure black */
-  --border: #1c1c26;
-  --input: #1c1c26;
-  --ring: #22d3ee;
+  --border: #241a1c;
+  --input: #241a1c;
+  --ring: #ffb185;
 }
 
 /* ==========================================================================
@@ -194,14 +201,29 @@
   }
 
   /* Extra glow helpers used by the new components */
-  .glow-cyan {
-    box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+  .glow-peach {
+    box-shadow: 0 0 20px rgba(255, 177, 133, 0.3);
   }
-  .glow-purple {
-    box-shadow: 0 0 20px rgba(192, 132, 252, 0.3);
+  .glow-coral {
+    box-shadow: 0 0 20px rgba(255, 122, 89, 0.3);
   }
-  .glow-red {
-    box-shadow: 0 0 20px rgba(244, 63, 94, 0.3);
+  .glow-ember {
+    box-shadow: 0 0 20px rgba(255, 92, 92, 0.3);
+  }
+
+  /* Soft peach text glow for headings on black */
+  .text-glow-peach {
+    text-shadow: 0 0 12px rgba(255, 177, 133, 0.45);
+  }
+
+  /* Subtle gradient panel: black fading into peach light */
+  .bg-noir-peach-gradient {
+    background: linear-gradient(
+      160deg,
+      var(--background) 0%,
+      var(--background) 55%,
+      rgba(255, 140, 90, 0.08) 100%
+    );
   }
 }
 

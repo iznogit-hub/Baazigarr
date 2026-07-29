@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/context/auth-context";
 import { PlayingCard } from "@/components/ui/playing-card";
 import { Background } from "@/components/ui/background";
 import { HudHeader } from "@/components/ui/hud-header";
-import { Swords, Shield } from "lucide-react";
+import { Swords, Shield, Coins } from "lucide-react";
 
 import PlayerNode from "@/components/game/PlayerNode";
 import TablePot from "@/components/game/TablePot";
@@ -70,12 +70,14 @@ export function LiveArena() {
   const isVip = userData?.membership?.isVIP || Number(userData?.membership?.tier || 0) > 0;
   const playerSkinImage = isVip ? "/images/sectors/thumb (20).jpg" : undefined;
 
+  const isPlayerTurn = status === "ACTIVE" && !isAgentTurn;
+
   return (
-    <div className="relative w-full h-[100dvh] bg-[#050508] overflow-hidden flex flex-col overscroll-y-none touch-none selection:bg-cyan-500/20 animate-in fade-in duration-700">
-      
+    <div className="relative w-full h-[100dvh] bg-[#08060a] overflow-hidden flex flex-col overscroll-y-none touch-none selection:bg-[#ffb185]/20 animate-in fade-in duration-700">
+
       {/* Deep noir atmosphere */}
       <Background />
-      
+
       {/* Subtle scan-line + grain overlay */}
       <div className="pointer-events-none absolute inset-0 z-[1] opacity-[0.03] mix-blend-overlay"
         style={{
@@ -83,28 +85,64 @@ export function LiveArena() {
         }}
       />
 
+      {/* ─── TABLE FELT — the oval that makes this read as a card table ─── */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-[16%] -translate-x-1/2 w-[94%] max-w-2xl h-[68%] rounded-[50%] z-0 transition-all duration-700"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(26,14,10,0.92) 0%, rgba(12,8,10,0.96) 55%, rgba(8,6,10,0) 100%)",
+          boxShadow: `inset 0 0 140px rgba(0,0,0,0.65), 0 0 90px ${
+            isAgentTurn ? "rgba(239,68,68,0.10)" : "rgba(255,140,90,0.10)"
+          }`,
+          border: `1px solid ${isAgentTurn ? "rgba(239,68,68,0.14)" : "rgba(255,177,133,0.14)"}`,
+        }}
+      />
+      {/* Overhead spotlight, casino-style */}
+      <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 w-[70%] h-[38%] z-0 bg-[radial-gradient(ellipse_at_top,rgba(255,177,133,0.08)_0%,transparent_70%)]" />
+
       {/* Top HUD */}
       <HudHeader
         title={`${String(gameType).replace(/_/g, " ")} PROTOCOL`}
         icon={Swords}
         telemetry={
           <div className="flex items-center gap-2">
-            <Shield size={12} className="text-cyan-500/70" />
-            <span className="text-[10px] tracking-[0.25em] text-cyan-400/80">SECURE_NODE</span>
+            <Shield size={12} className="text-[#ffb185]/70" />
+            <span className="text-[10px] tracking-[0.25em] text-[#ffb185]/80">SECURE_NODE</span>
           </div>
         }
       />
 
+      {/* Turn banner */}
+      <div className="absolute top-[13%] left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <div
+          className={cn(
+            "px-3.5 py-1 rounded-full border text-[9px] font-mono font-black uppercase tracking-[0.25em] backdrop-blur-sm transition-colors duration-500",
+            isAgentTurn
+              ? "bg-red-950/50 border-red-500/40 text-red-300"
+              : "bg-[#ff8c5a]/15 border-[#ffb185]/40 text-[#ffb185]"
+          )}
+        >
+          {isAgentTurn ? "House is deciding…" : isPlayerTurn ? "Your move" : "Round resolving"}
+        </div>
+      </div>
+
       {/* ─── AGENT TERRITORY ─── */}
       <div className="w-full pt-20 sm:pt-24 px-4 flex flex-col items-center relative z-10">
-        <PlayerNode
-          name={currentMatch.opponentName || "The House"}
-          avatar={currentMatch.opponentAvatar || "/avatars/boss.jpg"}
-          tokens={agentState?.currentStake || currentMatch.opponentTokens || 50000}
-          isActive={isAgentTurn}
-          hasPacked={Boolean(agentState?.hasPacked)}
-          variant="boss"
-        />
+        <div
+          className={cn(
+            "rounded-full transition-all duration-500",
+            isAgentTurn && "ring-2 ring-red-500/70 ring-offset-4 ring-offset-[#08060a] shadow-[0_0_24px_rgba(239,68,68,0.35)] animate-pulse"
+          )}
+        >
+          <PlayerNode
+            name={currentMatch.opponentName || "The House"}
+            avatar={currentMatch.opponentAvatar || "/avatars/boss.jpg"}
+            tokens={agentState?.currentStake || currentMatch.opponentTokens || 50000}
+            isActive={isAgentTurn}
+            hasPacked={Boolean(agentState?.hasPacked)}
+            variant="boss"
+          />
+        </div>
 
         {isBotThinking && <AIEmoteEngine />}
         <BossVocalizer isActive={isAgentTurn} text={message} />
@@ -115,7 +153,7 @@ export function LiveArena() {
             <div
               key={`agent-card-${i}-${card?.suit}-${card?.value}`}
               className={cn(
-                "relative w-14 h-20 sm:w-16 sm:h-24 transition-all duration-500",
+                "relative w-14 h-20 sm:w-16 sm:h-24 transition-all duration-500 drop-shadow-[0_8px_16px_rgba(0,0,0,0.5)]",
                 i !== 0 && "-ml-5 sm:-ml-6"
               )}
               style={{
@@ -139,11 +177,23 @@ export function LiveArena() {
       </div>
 
       {/* ─── CENTER TABLE ─── */}
-      <div className="flex-1 flex flex-col items-center justify-center relative z-0 mt-1">
-        {/* Soft cyan table glow */}
-        <div className="absolute w-[130%] h-[55%] bg-cyan-900/8 blur-[120px] rounded-[100%] rotate-x-60 pointer-events-none" />
-        
-        <TablePot total={potTotal} />
+      <div className="flex-1 flex flex-col items-center justify-center relative z-10 mt-1">
+        {/* Soft peach table glow beneath the pot */}
+        <div className="absolute w-[130%] h-[55%] bg-[#ff8c5a]/8 blur-[120px] rounded-[100%] rotate-x-60 pointer-events-none" />
+
+        {/* Pot, dressed as a chip stack on the felt */}
+        <div className="relative flex flex-col items-center gap-1.5">
+          <div className="flex items-end gap-[3px] h-3 opacity-90">
+            {[0, 1, 2].map((n) => (
+              <span
+                key={n}
+                className="block w-2.5 h-2.5 rounded-full border border-[#ffb185]/50 bg-gradient-to-b from-[#ff8c5a] to-[#c8532f]"
+                style={{ transform: `translateY(-${n * 2}px)` }}
+              />
+            ))}
+          </div>
+          <TablePot total={potTotal} />
+        </div>
 
         <div className="mt-6 flex flex-col items-center justify-center gap-3 relative z-10">
           {/* Poker community */}
@@ -165,7 +215,7 @@ export function LiveArena() {
 
           {/* Hi-Lo */}
           {gameType === "HI_LO" && gameState.currentCard && (
-            <div className="w-24 h-36 drop-shadow-[0_0_30px_rgba(6,182,212,0.25)]">
+            <div className="w-24 h-36 drop-shadow-[0_0_30px_rgba(255,177,133,0.3)]">
               <PlayingCard
                 suit={gameState.currentCard.suit?.toLowerCase()}
                 value={gameState.currentCard.value}
@@ -179,7 +229,7 @@ export function LiveArena() {
           {/* Andar Bahar */}
           {gameType === "ANDAR_BAHAR" && gameState.jokerCard && (
             <div className="flex flex-col items-center gap-2">
-              <span className="text-[9px] text-cyan-400/90 font-mono tracking-[0.35em] uppercase bg-black/70 px-3.5 py-1 rounded-full border border-cyan-500/25">
+              <span className="text-[9px] text-[#ffb185]/90 font-mono tracking-[0.35em] uppercase bg-black/70 px-3.5 py-1 rounded-full border border-[#ffb185]/25">
                 Target Joker
               </span>
               <div className="w-16 h-24">
@@ -263,7 +313,7 @@ export function LiveArena() {
                   <div className="text-[8px] uppercase font-mono text-neutral-500 mb-1 tracking-wider">
                     {suit}
                   </div>
-                  <div className="text-[11px] font-mono font-bold text-cyan-400">
+                  <div className="text-[11px] font-mono font-bold text-[#ffb185]">
                     {values.length > 0 ? values.join(", ") : "—"}
                   </div>
                 </div>
@@ -292,7 +342,13 @@ export function LiveArena() {
 
       {/* ─── PLAYER HAND ─── */}
       <div className="w-full pb-safe flex flex-col items-center justify-end z-20">
-        <div className="flex justify-center mb-7 relative px-3 perspective-[1400px]">
+        {/* Turn ring wraps the hand when it's the player's move */}
+        <div
+          className={cn(
+            "flex justify-center mb-7 relative px-3 perspective-[1400px] rounded-[2.5rem] transition-all duration-500",
+            isPlayerTurn && "shadow-[0_0_0_1px_rgba(255,177,133,0.18),0_-8px_40px_rgba(255,140,90,0.12)]"
+          )}
+        >
           {(playerState?.cards || gameState.playerHand || []).map((card: any, index: number) => {
             const total = (playerState?.cards || gameState.playerHand || []).length;
             const angle = (index - (total - 1) / 2) * 9;
@@ -329,14 +385,17 @@ export function LiveArena() {
           })}
         </div>
 
-        {/* Action Console – elevated glass bar */}
-        <div className="w-full max-w-md mx-auto mb-5 bg-black/55 backdrop-blur-xl border-t border-white/10 pt-4 rounded-t-[1.75rem] shadow-[0_-12px_40px_rgba(0,0,0,0.65)]">
-          <ActionConsole
-            gameType={gameType}
-            gameState={gameState}
-            onAction={handleAction}
-            disabled={isAgentTurn || status !== "ACTIVE"}
-          />
+        {/* Action Console – casino rail with a brass-peach top edge */}
+        <div className="w-full max-w-md mx-auto mb-5 relative">
+          <div className="absolute -top-px left-6 right-6 h-px bg-gradient-to-r from-transparent via-[#ffb185]/50 to-transparent" />
+          <div className="bg-black/55 backdrop-blur-xl border-t border-white/10 pt-4 rounded-t-[1.75rem] shadow-[0_-12px_40px_rgba(0,0,0,0.65)]">
+            <ActionConsole
+              gameType={gameType}
+              gameState={gameState}
+              onAction={handleAction}
+              disabled={isAgentTurn || status !== "ACTIVE"}
+            />
+          </div>
         </div>
       </div>
     </div>
