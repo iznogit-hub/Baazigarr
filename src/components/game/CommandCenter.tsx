@@ -332,20 +332,26 @@ export default function CommandCenter() {
       <Background />
 
       {/* TOP CALLOUT TICKER & SMART MATCHMAKING BUTTON */}
-      <div className="w-full max-w-6xl mx-auto mb-4 shrink-0 backdrop-blur-xl border-2 p-2.5 flex flex-col sm:flex-row items-center justify-between gap-3 [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]" style={{ background: "rgba(88,28,135,0.25)", borderColor: "rgba(168,85,247,0.40)", boxShadow: "0 0 25px rgba(168,85,247,0.12)" }}>
-        <div className="flex items-center gap-3 overflow-hidden w-full sm:w-auto">
-          <div className="text-black font-black text-[10px] uppercase tracking-widest px-3 py-1 flex items-center gap-2 shrink-0 [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]" style={{ background: "linear-gradient(to right, #a855f7, #ec4899)" }}>
-            <Ping /> SYNDICATE NETWORK
+      <div className="w-full max-w-6xl mx-auto mb-4 shrink-0 backdrop-blur-xl border-2 p-2.5 flex flex-col sm:flex-row items-center justify-between gap-3 relative overflow-hidden [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]" style={{ background: "rgba(88,28,135,0.25)", borderColor: "rgba(168,85,247,0.40)", boxShadow: "0 0 25px rgba(168,85,247,0.12)" }}>
+        
+        {/* Left Side: Solid Badge + Isolated Scrolling Marquee */}
+        <div className="flex items-center gap-3 overflow-hidden w-full sm:flex-1 min-w-0 relative">
+          <div className="text-black font-black text-[10px] uppercase tracking-widest px-3 py-1 flex items-center gap-2 shrink-0 z-20 shadow-md [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]" style={{ background: "linear-gradient(to right, #a855f7, #ec4899)" }}>
+            <Ping />
+            <span className="font-extrabold tracking-wider ml-1">SYNDICATE NETWORK</span>
           </div>
-          <div className="text-[10px] font-mono uppercase tracking-widest whitespace-nowrap animate-[marquee_20s_linear_infinite]" style={{ color: "#d8b4fe" }}>
-            <HackerText text="50 NAMED AGENTS // INDIA UNDERWORLD TAKEOVER // REAL-TIME HUMAN PVP ONLINE..." />
+          
+          <div className="flex-1 min-w-0 overflow-hidden relative z-10 pl-2">
+            <div className="text-[10px] font-mono uppercase tracking-widest whitespace-nowrap animate-[marquee_22s_linear_infinite]" style={{ color: "#d8b4fe" }}>
+              <span>50 NAMED AGENTS // INDIA UNDERWORLD TAKEOVER // REAL-TIME HUMAN PVP ONLINE...</span>
+            </div>
           </div>
         </div>
 
         <Button
           onClick={() => handleSmartMatchmaking("TEEN_PATTI")}
           variant="carnival"
-          className="w-full sm:w-auto shrink-0 h-10 px-5 text-xs [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]"
+          className="w-full sm:w-auto shrink-0 h-10 px-5 text-xs z-20 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]"
         >
           <Swords size={16} className="mr-2 animate-pulse text-yellow-300" /> FIND MATCH (HUMAN / AI)
         </Button>
@@ -447,8 +453,8 @@ export default function CommandCenter() {
               </div>
             </div>
 
-            {/* SCROLLABLE LADDER GRID */}
-            <ScrollArea className="flex-1 min-h-0 pr-2 pb-24">
+            {/* CAMPAIGN LADDER GRID */}
+            <div className="w-full pb-24">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {STORY_AGENTS.map((agent) => {
                   const isUnlocked = agent.id <= currentUnlockedLevel;
@@ -575,7 +581,7 @@ export default function CommandCenter() {
                   );
                 })}
               </div>
-            </ScrollArea>
+            </div>
           </div>
         </TabsContent>
 

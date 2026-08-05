@@ -18,5 +18,5 @@ export function HackerText({ text, speed = 40, className }: { text: string | num
     return () => clearInterval(interval);
   }, [text, speed]);
 
-  return <span className={cn("font-mono tracking-tighter mix-blend-screen", className)}>{displayText}</span>;
+  return <span className={cn("font-mono tracking-tighter", className)}>{displayText}</span>;
 }

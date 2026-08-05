@@ -72,7 +72,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const visibleNavItems = NAV_ITEMS.filter(item => !item.vip || isVIP || isAdmin);
 
   return (
-    <div className="min-h-[100dvh] bg-[#0a091a] text-white font-sans flex selection:bg-purple-600/40 relative overflow-hidden">
+    <div className="min-h-[100dvh] bg-[#0a091a] text-white font-sans flex selection:bg-purple-600/40 relative overflow-x-hidden">
       
       <SystemContextMenu />
 
@@ -197,7 +197,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       )}
 
       {/* ================= 2. MAIN CONTAINER ================= */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen z-10 relative">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto z-10 relative">
         
         {/* TOP HEADER BAR */}
         {userData && (

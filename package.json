@@ -97,6 +97,8 @@
     "vitest": "^3.0.5"
   },
   "overrides": {
+    "react": "$react",
+    "react-dom": "$react-dom",
     "@react-three/postprocessing": {
       "@react-three/fiber": "$@react-three/fiber"
     },
