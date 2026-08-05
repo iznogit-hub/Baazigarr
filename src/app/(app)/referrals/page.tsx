@@ -16,6 +16,7 @@ import {
   GitBranch, Activity, MessageSquare, Zap, Terminal
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ParallaxHero } from "@/components/ui/parallax-hero";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -109,20 +110,24 @@ export default function AffiliateNetworkPage() {
         <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-6">
           
           {/* HERO GRAPHIC */}
-          <motion.div variants={itemVariants} className="text-center flex flex-col items-center pt-4 pb-4">
-            <div className="w-24 h-24 mb-4 relative group">
-              <div className="relative w-full h-full bg-[#0d0b0e] border-2 border-[#FFB6CC]/50 flex items-center justify-center shadow-[0_0_40px_rgba(255,182,204,0.15)] [clip-path:polygon(20%_0%,80%_0%,100%_20%,100%_80%,80%_100%,20%_100%,0%_80%,0%_20%)]">
-                <GitBranch size={40} className="text-[#FFB6CC]" />
-              </div>
-            </div>
+          <motion.div variants={itemVariants} className="w-full">
+            <ParallaxHero imageSrc="/images/casino (35).jpg" height="h-auto" className="p-6 text-center">
+              <div className="flex flex-col items-center relative z-20">
+                <div className="w-20 h-20 mb-4 relative group">
+                  <div className="relative w-full h-full bg-[#0d0b0e]/90 border-2 border-[#FFB6CC]/50 flex items-center justify-center shadow-[0_0_40px_rgba(255,182,204,0.2)] backdrop-blur-md [clip-path:polygon(20%_0%,80%_0%,100%_20%,100%_80%,80%_100%,20%_100%,0%_80%,0%_20%)]">
+                    <GitBranch size={36} className="text-[#FFB6CC]" />
+                  </div>
+                </div>
 
-            <div className="text-[10px] font-black uppercase tracking-[0.4em] text-[#FFB6CC] mb-2">Build Your Empire</div>
-            <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tighter text-white mb-2 leading-none">
-              <HackerText text="EXPAND THE SYNDICATE" />
-            </h1>
-            <p className="text-[#8a7076] font-mono text-xs uppercase tracking-widest max-w-sm mx-auto mt-2 leading-relaxed">
-              WhatsApp & Instagram par dosto ko recruit karo aur unki winnings se percentage kamao.
-            </p>
+                <div className="text-[10px] font-black uppercase tracking-[0.4em] text-[#FFB6CC] mb-2 drop-shadow-sm">Build Your Empire</div>
+                <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tighter text-white mb-2 leading-none font-orbitron drop-shadow-md">
+                  <HackerText text="EXPAND THE SYNDICATE" />
+                </h1>
+                <p className="text-[#8a7076] font-mono text-xs uppercase tracking-widest max-w-sm mx-auto mt-2 leading-relaxed drop-shadow-sm">
+                  WhatsApp & Instagram par dosto ko recruit karo aur unki winnings se percentage kamao.
+                </p>
+              </div>
+            </ParallaxHero>
           </motion.div>
 
           {/* THE THREE STEPS (HINGLISH) */}

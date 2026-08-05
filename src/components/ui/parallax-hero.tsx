@@ -11,6 +11,7 @@ interface ParallaxHeroProps {
   height?: string;
   children?: React.ReactNode;
   className?: string;
+  lightning?: boolean;
 }
 
 export function ParallaxHero({
@@ -20,6 +21,7 @@ export function ParallaxHero({
   height = "min-h-[200px]",
   children,
   className,
+  lightning = true,
 }: ParallaxHeroProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -50,6 +52,14 @@ export function ParallaxHero({
           className="w-full h-full object-cover contrast-110 saturate-125"
         />
       </motion.div>
+
+      {/* ⚡ Electric Lightning Flash Overlay */}
+      {lightning && (
+        <>
+          <div className="absolute inset-0 z-[5] pointer-events-none bg-white/20 mix-blend-overlay animate-lightning" />
+          <div className="absolute inset-0 z-[5] pointer-events-none bg-[#FFB6CC]/20 mix-blend-color-dodge animate-lightning" style={{ animationDelay: '2.1s' }} />
+        </>
+      )}
 
       {/* Dark / Pink Vignette Overlay */}
       <div

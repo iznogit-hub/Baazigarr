@@ -205,100 +205,122 @@ export const TeenPattiEngine = {
         break;
 
       case "AGENT_AUTO_RESOLVE":
-        // === SMART TEEN PATTI AGENT DECISION ENGINE ===
-        
-        // 1. Agent decision to see cards if currently blind
+        // === SMART TEEN PATTI AGENT DECISION ENGINE & NATURES ===
+        const agentId = currentState.agentId || nextState.agentId || 1;
+        const isBoss = agentId % 10 === 0;
+        const agentNature = isBoss
+          ? "BOSS"
+          : agentId % 3 === 1
+            ? "AGGRESSIVE"
+            : agentId % 3 === 2
+              ? "TACTICAL"
+              : "BLUFF_KING";
+
+        // Track agent turns to guarantee agent never stays blind forever
+        nextState.agentState.turnsPlayed = (nextState.agentState.turnsPlayed || 0) + 1;
+        const turns = nextState.agentState.turnsPlayed;
+
+        // 1. CARD INSPECTION GUARANTEE BASED ON AGENT NATURE
         if (nextState.agentState.isBlind) {
-          // If pot > 800 or 50% random chance, Agent sees cards!
-          if (nextState.potTotal >= 800 || Math.random() < 0.5) {
+          // Boss & Aggressive agents see cards immediately on turn 1!
+          // Tactical & Bluff Kings see cards after max 1 blind turn or if pot >= 600
+          if (agentNature === "BOSS" || agentNature === "AGGRESSIVE" || turns >= 2 || nextState.potTotal >= 600) {
             nextState.agentState.isBlind = false;
             if (nextState.opponentState) nextState.opponentState.isBlind = false;
           }
         }
 
-        // 2. If agent is STILL blind (early game blind bet)
+        // 2. If agent is STILL blind (only for Tactical/Bluff King on turn 1)
         if (nextState.agentState.isBlind) {
           const blindCost = getBetAmount(true);
           nextState.agentState.currentStake += blindCost;
           nextState.potTotal += blindCost;
           nextState.currentTurn = "PLAYER";
-          nextState.message = "Agent played Blind.";
+          nextState.message = `Agent #${agentId} played Blind (Turn ${turns}).`;
           break;
         }
 
-        // 3. Agent has SEEN cards -> Evaluate hand rank!
+        // 3. Agent has SEEN cards -> Evaluate hand rank & execute Nature behavior!
         const evaluated = evaluateHand(nextState.agentState.cards);
         const rank = evaluated.rank;
+        const agentName = nextState.opponentName || `Agent ${agentId}`;
 
         if (rank === "TRAIL" || rank === "PURE_SEQUENCE" || rank === "SEQUENCE") {
-          // Monster hand: Chaal or Showdown
-          if (nextState.potTotal > 1500 && Math.random() < 0.3) {
+          // MONSTER HAND: Bosses & Aggressive agents demand SHOWDOWN when pot is high, otherwise raise Chaal!
+          if (nextState.potTotal >= 1200 && (isBoss || Math.random() < 0.45)) {
             const pHand = evaluateHand(nextState.playerState.cards);
             const aHand = evaluated;
             nextState.status = "SHOWDOWN";
             if (aHand.score > pHand.score) {
               nextState.status = "AGENT_WIN";
-              nextState.message = `Agent called SHOWDOWN and won with ${aHand.name}!`;
+              nextState.message = `🔥 SHOWDOWN! ${agentName} (${agentNature}) claimed pot with ${aHand.name}!`;
             } else {
               nextState.status = "PLAYER_WIN";
-              nextState.message = `Agent called SHOWDOWN but your ${pHand.name} defeated Agent's ${aHand.name}!`;
+              nextState.message = `⚔️ SHOWDOWN! Your ${pHand.name} defeated ${agentName}'s ${aHand.name}!`;
             }
           } else {
-            const chaalCost = getBetAmount(false);
+            const chaalCost = getBetAmount(false) * (isBoss ? 2 : 1);
             nextState.agentState.currentStake += chaalCost;
             nextState.potTotal += chaalCost;
             nextState.currentTurn = "PLAYER";
-            nextState.message = `Agent saw their cards and played Chaal (${evaluated.name})!`;
+            nextState.message = `⚡ ${agentName} (${agentNature}) saw cards and raised Chaal (+₹${chaalCost}) with ${evaluated.name}!`;
           }
         } else if (rank === "COLOR" || rank === "PAIR") {
-          // Good hand: Chaal or Showdown
-          if (nextState.potTotal > 2200 && Math.random() < 0.35) {
+          // STRONG HAND: Chaal or Showdown
+          if (nextState.potTotal >= 1600 && Math.random() < 0.4) {
             const pHand = evaluateHand(nextState.playerState.cards);
             const aHand = evaluated;
             nextState.status = "SHOWDOWN";
             if (aHand.score > pHand.score) {
               nextState.status = "AGENT_WIN";
-              nextState.message = `Agent called SHOWDOWN and won with ${aHand.name}!`;
+              nextState.message = `👑 SHOWDOWN! ${agentName} won with ${aHand.name}!`;
             } else {
               nextState.status = "PLAYER_WIN";
-              nextState.message = `Agent called SHOWDOWN but your ${pHand.name} beat Agent's ${aHand.name}!`;
+              nextState.message = `🎯 SHOWDOWN! Your ${pHand.name} beat ${agentName}'s ${aHand.name}!`;
             }
           } else {
             const chaalCost = getBetAmount(false);
             nextState.agentState.currentStake += chaalCost;
             nextState.potTotal += chaalCost;
             nextState.currentTurn = "PLAYER";
-            nextState.message = `Agent played Chaal (${evaluated.name}).`;
+            nextState.message = `⚔️ ${agentName} (${agentNature}) played Chaal with ${evaluated.name}.`;
           }
         } else {
-          // High Card: Weak hand
+          // HIGH CARD: Weak hand -> Behavior depends on Agent Nature!
           const highCardScore = evaluated.score % 1000000;
           const topCardWeight = Math.floor(highCardScore / 10000);
 
-          if (topCardWeight < 11 && nextState.potTotal > 700 && Math.random() < 0.6) {
-            // Weak High Card: Agent packs!
+          if (agentNature === "BLUFF_KING" && Math.random() < 0.45) {
+            // Bluff King bluffs Chaal on high card!
+            const chaalCost = getBetAmount(false);
+            nextState.agentState.currentStake += chaalCost;
+            nextState.potTotal += chaalCost;
+            nextState.currentTurn = "PLAYER";
+            nextState.message = `🃏 ${agentName} (BLUFF KING) bluffed Chaal (+₹${chaalCost})!`;
+          } else if (topCardWeight < 10 && nextState.potTotal >= 500 && agentNature === "TACTICAL") {
+            // Tactical agent folds weak cards (< 10)
             nextState.agentState.hasPacked = true;
             if (nextState.opponentState) nextState.opponentState.hasPacked = true;
             nextState.status = "PLAYER_WIN";
-            nextState.message = "Agent saw their weak cards and packed. You win the pot!";
-          } else if (nextState.potTotal > 1800 && Math.random() < 0.35) {
-            // Force showdown if pot is growing
+            nextState.message = `🏳️ ${agentName} saw weak High Card and packed. You win the pot!`;
+          } else if (nextState.potTotal >= 1500 && Math.random() < 0.3) {
+            // Force showdown if pot is high
             const pHand = evaluateHand(nextState.playerState.cards);
             const aHand = evaluated;
             nextState.status = "SHOWDOWN";
             if (aHand.score > pHand.score) {
               nextState.status = "AGENT_WIN";
-              nextState.message = `Agent called SHOWDOWN and won with High Card!`;
+              nextState.message = `🏆 SHOWDOWN! ${agentName} called Showdown and won with High Card!`;
             } else {
               nextState.status = "PLAYER_WIN";
-              nextState.message = `Agent called SHOWDOWN with High Card, but your ${pHand.name} won!`;
+              nextState.message = `🎯 SHOWDOWN! ${agentName} called Showdown, but your ${pHand.name} won!`;
             }
           } else {
             const chaalCost = getBetAmount(false);
             nextState.agentState.currentStake += chaalCost;
             nextState.potTotal += chaalCost;
             nextState.currentTurn = "PLAYER";
-            nextState.message = "Agent played Chaal.";
+            nextState.message = `⚔️ ${agentName} played Chaal.`;
           }
         }
         break;

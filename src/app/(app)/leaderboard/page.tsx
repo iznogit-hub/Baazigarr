@@ -8,6 +8,7 @@ import { HackerText } from "@/components/ui/hacker-text";
 import { useAuth } from "@/lib/context/auth-context";
 import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
+import { ParallaxHero } from "@/components/ui/parallax-hero";
 
 const DEFAULT_OPERATIVES = [
   { rank: 1, handle: "Viper_09", title: "Cartel Sovereign", bounty: 485000, streak: 14, avatar: "/avatars/1.jpg", tier: "SOVEREIGN" },
@@ -83,40 +84,42 @@ export default function LeaderboardPage() {
   return (
     <div className="w-full flex-1 flex flex-col px-4 md:px-6 max-w-5xl mx-auto min-h-0 text-white select-none py-6">
       
-      {/* HEADER (HINGLISH) */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-[#FFB6CC]/15">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC] shadow-[0_0_25px_rgba(255,182,204,0.15)] [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
-            <Trophy size={24} />
-          </div>
-          <div>
-            <div className="text-[10px] font-mono text-[#FFB6CC] tracking-[0.3em] uppercase flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#FFB6CC] animate-pulse" /> LIVE FIRESTORE LEDGER
+      {/* HEADER */}
+      <ParallaxHero imageSrc="/images/casino (28).jpg" height="h-auto" className="mb-8 p-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-20 w-full">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-[#1a1214]/90 border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC] shadow-[0_0_25px_rgba(255,182,204,0.15)] backdrop-blur-md [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
+              <Trophy size={24} />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-widest text-white font-orbitron">
-              <HackerText text="SYNDICATE_LEADERBOARD" />
-            </h1>
+            <div>
+              <div className="text-[10px] font-mono text-[#FFB6CC] tracking-[0.3em] uppercase flex items-center gap-2 drop-shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-[#FFB6CC] animate-pulse" /> LIVE FIRESTORE LEDGER
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-widest text-white font-orbitron drop-shadow-md">
+                <HackerText text="SYNDICATE_LEADERBOARD" />
+              </h1>
+            </div>
+          </div>
+
+          {/* TAB FILTER */}
+          <div className="flex bg-[#0d0b0e]/90 border border-[#FFB6CC]/30 p-1 backdrop-blur-md [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
+            {(["global", "weekly", "grudge"] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => handleTabChange(tab)}
+                className={cn(
+                  "px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all font-orbitron cursor-pointer",
+                  activeTab === tab
+                    ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]"
+                    : "text-[#8a7076] hover:text-white"
+                )}
+              >
+                {tab === "global" ? "Sabhi-Time Rank" : tab === "weekly" ? "Hafte Ka Bounty" : "Grudge Arena"}
+              </button>
+            ))}
           </div>
         </div>
-
-        {/* TAB FILTER */}
-        <div className="flex bg-[#0d0b0e] border border-[#FFB6CC]/15 p-1 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
-          {(["global", "weekly", "grudge"] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => handleTabChange(tab)}
-              className={cn(
-                "px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all font-orbitron cursor-pointer",
-                activeTab === tab
-                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]"
-                  : "text-[#8a7076] hover:text-white"
-              )}
-            >
-              {tab === "global" ? "Sabhi-Time Rank" : tab === "weekly" ? "Hafte Ka Bounty" : "Grudge Arena"}
-            </button>
-          ))}
-        </div>
-      </div>
+      </ParallaxHero>
 
       {/* TOP 3 PODIUM */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">

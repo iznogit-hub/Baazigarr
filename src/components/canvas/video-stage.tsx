@@ -20,7 +20,7 @@ export default function VideoStage({
   className,
   overlayOpacity = 0.35 
 }: VideoStageProps) {
-  const [activeSrc, setActiveSrc] = useState(src || "/images/herobg.jpg");
+  const [activeSrc, setActiveSrc] = useState(src || "/images/casino (1).jpg");
 
   useEffect(() => {
     if (src) {
@@ -31,9 +31,9 @@ export default function VideoStage({
   return (
     <div className={cn("fixed inset-0 z-0 overflow-hidden bg-[#080508] flex items-center justify-center pointer-events-none select-none", className)}>
       
-      {/* 🖼️ BACKGROUND IMAGE BACKDROP: herobg.jpg */}
+      {/* 🖼️ BACKGROUND IMAGE BACKDROP: casino (1).jpg */}
       <img
-        src="/images/herobg.jpg"
+        src="/images/casino (1).jpg"
         alt="Hero Background Stage"
         className="absolute inset-0 h-full w-full object-cover contrast-110 saturate-125 brightness-105 opacity-40 scale-105"
       />

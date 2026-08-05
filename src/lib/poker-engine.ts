@@ -103,14 +103,27 @@ export const PokerEngine = {
     }
 
     if (action === "AGENT_AUTO_RESOLVE") {
-      if (Math.random() < 0.1) {
+      const agentId = (state as any).agentId || 1;
+      const isBoss = agentId % 10 === 0;
+      const agentNature = isBoss ? "BOSS" : agentId % 3 === 1 ? "AGGRESSIVE" : agentId % 3 === 2 ? "TACTICAL" : "BLUFF_KING";
+
+      const agentHand = [...newState.agentState.cards, ...newState.communityCards];
+      const handScore = agentHand.length >= 3 ? evaluate7CardHand(agentHand) : 10;
+      
+      if (handScore < 15 && newState.potTotal > 1500 && (agentNature === "TACTICAL" || Math.random() < 0.25)) {
         newState.agentState.hasFolded = true;
         newState.status = "PLAYER_WIN";
-        newState.message = "Agent folded. You win the pot!";
+        newState.message = `🏳️ Agent #${agentId} (${agentNature}) folded under high stakes. You win the pot!`;
+        return newState;
+      } else if (handScore > 40 || isBoss) {
+        const betRaise = 200 * (isBoss ? 2 : 1);
+        newState.potTotal += betRaise;
+        newState.currentTurn = "PLAYER";
+        newState.message = `⚡ Agent #${agentId} (${agentNature}) raised bet (+₹${betRaise})!`;
         return newState;
       } else {
         newState.currentTurn = "PLAYER";
-        newState.message = "Agent matched your bet. Your turn.";
+        newState.message = `⚔️ Agent #${agentId} (${agentNature}) matched your wager. Your turn.`;
         return newState;
       }
     }

@@ -70,19 +70,21 @@ export default function TournamentForge() {
       <div className="relative z-10 w-full max-w-2xl bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-6 md:p-8 shadow-[0_0_60px_rgba(255,182,204,0.1)] [clip-path:polygon(0_0,calc(100%-24px)_0,100%_24px,100%_100%,24px_100%,0_calc(100%-24px))] flex flex-col">
         
         {/* HEADER */}
-        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#FFB6CC]/15">
-          <div className="w-12 h-12 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center shrink-0 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
-            <Trophy size={24} className="text-[#FFB6CC]" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-black uppercase text-white tracking-widest leading-none">
-              <HackerText text="TOURNAMENT FORGE" />
-            </h2>
-            <div className="text-[10px] text-[#FFB6CC] font-mono tracking-[0.2em] uppercase mt-1">
-              CONFIGURE CUSTOM BRACKET & BOT ENGINE
+        <ParallaxHero imageSrc="/images/casino (18).jpg" height="h-auto" className="mb-6 p-4">
+          <div className="flex items-center gap-3 relative z-20">
+            <div className="w-12 h-12 bg-[#1a1214]/90 border border-[#FFB6CC]/40 flex items-center justify-center shrink-0 backdrop-blur-md [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+              <Trophy size={24} className="text-[#FFB6CC]" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-black uppercase text-white tracking-widest leading-none font-orbitron drop-shadow-md">
+                <HackerText text="TOURNAMENT FORGE" />
+              </h2>
+              <div className="text-[10px] text-[#FFB6CC] font-mono tracking-[0.2em] uppercase mt-1 drop-shadow-sm">
+                CONFIGURE CUSTOM BRACKET & BOT ENGINE
+              </div>
             </div>
           </div>
-        </div>
+        </ParallaxHero>
 
         {/* 1. PROTOCOL SELECTION */}
         <div className="mb-6">

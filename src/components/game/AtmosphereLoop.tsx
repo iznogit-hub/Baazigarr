@@ -6,16 +6,16 @@ import { cn } from "@/lib/utils";
 
 const TIER_ASSETS = {
   beach: {
-    image: "/images/herobg.jpg",
-    poster: "/images/sectors/thumb (1).jpg",
+    image: "/images/casino (1).jpg",
+    poster: "/images/casino (1).jpg",
   },
   cabana: {
-    image: "/images/herobg.jpg",
-    poster: "/images/sectors/thumb (2).jpg",
+    image: "/images/casino (10).jpg",
+    poster: "/images/casino (10).jpg",
   },
   yacht: {
-    image: "/images/herobg.jpg",
-    poster: "/images/sectors/thumb (3).jpg",
+    image: "/images/casino (25).jpg",
+    poster: "/images/casino (25).jpg",
   },
 };
 

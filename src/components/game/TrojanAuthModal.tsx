@@ -63,14 +63,24 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
       )}
 
       <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center p-4 text-white">
-        {/* Immersive Background Image: herobg.jpg */}
+        {/* ⚡ CASINO (25).JPG BACKDROP WITH ELECTRIC LIGHTNING FLASH ANIMATION */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+          {/* Base Background Image: casino (25).jpg */}
           <img
-            src="/images/herobg.jpg"
-            alt="Hero Background"
-            className="w-full h-full object-cover contrast-110 saturate-125 opacity-45 scale-105"
+            src="/images/casino (25).jpg"
+            alt="Casino 25 Backdrop"
+            className="w-full h-full object-cover contrast-125 saturate-125 brightness-105 scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#080508]/85 via-[#080508]/95 to-[#080508]" />
+
+          {/* Dynamic Lightning Flash Overlay */}
+          <div className="absolute inset-0 bg-white/30 mix-blend-overlay animate-lightning pointer-events-none" />
+          
+          {/* Electric Pink Lightning Glow Effect */}
+          <div className="absolute inset-0 bg-[#FFB6CC]/25 mix-blend-color-dodge animate-lightning pointer-events-none" />
+
+          {/* Ambient Lighting Gradients */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#080508]/85 via-[#080508]/70 to-[#080508]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,#080508_90%)]" />
           <div className="absolute inset-0 bg-[linear-gradient(rgba(255,182,204,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,182,204,0.03)_1px,transparent_1px)] bg-[size:30px_30px]" />
         </div>
 
@@ -86,7 +96,7 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
           </div>
 
           <h2 className="text-xl sm:text-2xl font-black text-white text-center tracking-widest uppercase mb-2 font-orbitron">
-            <HackerText text="UPLINK_REQUIRED" />
+            <HackerText text="ARE YOU INVITED?" />
           </h2>
 
           <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/20 px-4 py-2 mb-5 flex items-center justify-between [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">

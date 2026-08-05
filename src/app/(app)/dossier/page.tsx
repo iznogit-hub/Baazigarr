@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ParallaxHero } from "@/components/ui/parallax-hero";
 
 export default function ProfilePage() {
   const { play } = useSfx();
@@ -126,8 +127,8 @@ export default function ProfilePage() {
       )}
 
       {/* 👤 OPERATIVE PROFILE HERO CARD (MONO-PINK & DARK GREY) */}
-      <div className="bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-6 md:p-8 shadow-2xl space-y-6 [clip-path:polygon(0_0,calc(100%-24px)_0,100%_24px,100%_100%,0_100%)] relative">
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+      <ParallaxHero imageSrc="/images/casino (40).jpg" height="h-auto" className="p-6 md:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-20 w-full">
           
           {/* Avatar Display */}
           <div className="relative shrink-0">
@@ -135,9 +136,9 @@ export default function ProfilePage() {
               "w-28 h-28 sm:w-32 sm:h-32 border-2 bg-black overflow-hidden relative shadow-2xl [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]",
               isVIP ? "border-[#FFB6CC]" : "border-[#FFB6CC]/50"
             )}>
-              <img src={currentAvatar} alt="Operative Avatar" className="w-full h-full object-cover contrast-125 grayscale" />
+              <img src={currentAvatar} alt="Operative Avatar" className="w-full h-full object-cover contrast-125" />
             </div>
-            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-[#080508]/90 border border-[#FFB6CC]/30 text-[8px] font-mono text-[#FFB6CC] px-2 py-0.5 whitespace-nowrap">
+            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-[#080508]/90 border border-[#FFB6CC]/30 text-[8px] font-mono text-[#FFB6CC] px-2 py-0.5 whitespace-nowrap backdrop-blur-md">
               UID: {userData?.uid?.slice(0, 8) || "GHOST"}
             </div>
           </div>
@@ -145,18 +146,18 @@ export default function ProfilePage() {
           {/* Operative Specs */}
           <div className="flex-1 text-center sm:text-left space-y-3 w-full">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <Badge variant="default" className="bg-[#1a1214] border border-[#FFB6CC]/35 text-[#FFB6CC] text-[9px] font-orbitron">
+              <Badge variant="default" className="bg-[#1a1214]/90 border border-[#FFB6CC]/35 text-[#FFB6CC] text-[9px] font-orbitron backdrop-blur-md">
                 {isVIP ? <Crown size={12} className="text-[#FFB6CC] mr-1" /> : <ShieldCheck size={12} className="mr-1" />}
                 {tierLabel}
               </Badge>
-              <Badge variant="outline" className="border-[#FFB6CC]/20 text-[#8a7076] text-[9px]">
+              <Badge variant="outline" className="border-[#FFB6CC]/30 bg-[#080508]/80 text-[#8a7076] text-[9px] backdrop-blur-md">
                 <MapPin size={10} className="mr-1 text-[#FFB6CC]" /> {locationSector}
               </Badge>
             </div>
 
             <div>
-              <div className="text-[9px] font-mono text-[#8a7076] uppercase tracking-widest mb-1">Codename</div>
-              <h2 className="text-3xl sm:text-4xl font-black text-white font-orbitron tracking-tight">
+              <div className="text-[9px] font-mono text-[#FFB6CC] uppercase tracking-widest mb-1 drop-shadow-sm">Codename</div>
+              <h2 className="text-3xl sm:text-4xl font-black text-white font-orbitron tracking-tight drop-shadow-md">
                 <HackerText text={`@${username}`} speed={20} />
               </h2>
             </div>
@@ -173,7 +174,7 @@ export default function ProfilePage() {
                     placeholder="@yourhandle"
                     className="bg-[#080508] border border-[#FFB6CC]/40 px-2 py-1 text-xs text-white"
                   />
-                  <button onClick={handleSaveIG} disabled={isSavingIG} className="bg-[#FFB6CC] text-[#080508] px-2 py-1 text-[10px] font-black uppercase cursor-pointer">
+                  <button onClick={handleSaveIG} disabled={isSavingIG} className="bg-[#FFB6CC] text-[#080508] px-2 py-1 text-[10px] font-black uppercase cursor-pointer font-orbitron">
                     Save
                   </button>
                   <button onClick={() => setIsEditingIG(false)} className="text-[#8a7076] text-[10px] cursor-pointer">Cancel</button>
@@ -182,8 +183,8 @@ export default function ProfilePage() {
                 <div className="flex items-center gap-2">
                   <span className="text-[#8a7076]">{igHandle ? `@${igHandle}` : "No Instagram Bound"}</span>
                   {user && (
-                    <button onClick={() => setIsEditingIG(true)} className="text-[#FFB6CC] hover:underline text-[10px] uppercase flex items-center gap-1 cursor-pointer">
-                      <Edit3 size={10} /> Bind IG
+                    <button onClick={() => setIsEditingIG(true)} className="text-[#FFB6CC] hover:underline text-[10px] uppercase flex items-center gap-1 cursor-pointer font-orbitron">
+                      <Edit3 size={12} /> Edit
                     </button>
                   )}
                 </div>
@@ -191,6 +192,7 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
+      </ParallaxHero>
 
         {/* COMBAT TELEMETRY STATS GRID */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[#FFB6CC]/15">
@@ -230,7 +232,6 @@ export default function ProfilePage() {
           </div>
         </div>
 
-      </div>
     </div>
   );
 }

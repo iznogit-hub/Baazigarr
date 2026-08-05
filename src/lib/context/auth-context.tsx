@@ -102,6 +102,7 @@ interface AuthContextType {
   isVIP: boolean;
   commitFeedback: (message: string) => Promise<void>;
   addPoints: (points: number) => Promise<void>;
+  purchaseItem: (itemId: string, itemName: string, price: number, equipKey?: string) => Promise<boolean>;
   recordDeploymentWin: (potAmount: number, agentId?: number) => Promise<void>;
   joinGuild: (guildId: string, guildName: string) => Promise<void>;
   contributeToGuild: (amount: number) => Promise<void>;
@@ -120,6 +121,7 @@ const AuthContext = createContext<AuthContextType>({
   isVIP: false,
   commitFeedback: async () => {},
   addPoints: async () => {},
+  purchaseItem: async () => false,
   recordDeploymentWin: async () => {},
   joinGuild: async () => {},
   contributeToGuild: async () => {},
@@ -250,6 +252,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return updatedState;
       });
     }
+  };
+
+  const purchaseItem = async (itemId: string, itemName: string, price: number, equipKey?: string): Promise<boolean> => {
+    const currentCoins = userData?.wallet?.popCoins ?? 0;
+    if (currentCoins < price) return false;
+    if (user) {
+      const userDocRef = doc(db, "users", user.uid);
+      const updates: Record<string, any> = {
+        "wallet.popCoins": increment(-price),
+        "wallet.credits": increment(-price),
+        inventory: arrayUnion(itemId),
+      };
+      if (equipKey) updates[equipKey] = itemId;
+      try { await updateDoc(userDocRef, updates); } catch(e) { console.error(e); return false; }
+    } else {
+      setUserData(prev => {
+        const updated = {
+          ...prev,
+          wallet: { ...prev.wallet, popCoins: (prev.wallet.popCoins||0) - price, credits: (prev.wallet.credits||0) - price },
+          inventory: [...(prev.inventory||[]), itemId],
+          ...(equipKey ? { [equipKey]: itemId } : {}),
+        };
+        localStorage.setItem("famous_society_ghost", JSON.stringify(updated));
+        return updated;
+      });
+    }
+    return true;
   };
 
   const recordDeploymentWin = async (potAmount: number, agentId?: number) => {
@@ -400,6 +429,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isVIP, 
       commitFeedback,
       addPoints,
+      purchaseItem,
       recordDeploymentWin,
       joinGuild,
       contributeToGuild,

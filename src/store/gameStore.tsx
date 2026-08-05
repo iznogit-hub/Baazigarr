@@ -162,6 +162,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       gameState: {
         ...initialGameState, 
         gameType: protocolId, 
+        agentId,
+        opponentName: `Agent ${agentId}`,
         status: initialGameState.status || "ACTIVE",
         playerState: initialGameState.playerState || initialGameState.player1State || initialGameState.player || { cards: initialGameState.playerCards || [] },
         agentState: initialGameState.agentState || initialGameState.opponentState || initialGameState.player2State || initialGameState.agent || { cards: initialGameState.opponentCards || [] },
@@ -188,9 +190,11 @@ export const useGameStore = create<GameState>((set, get) => ({
     let nextState = currentMatch.gameState;
 
     if (typeof GameEngine.processAction === 'function') {
-      const rawState = GameEngine.processAction(currentMatch.gameState, action, payload);
+      const rawState = GameEngine.processAction({ ...currentMatch.gameState, agentId: currentMatch.agentId, opponentName: currentMatch.opponentName }, action, payload);
       nextState = {
         ...rawState,
+        agentId: currentMatch.agentId,
+        opponentName: currentMatch.opponentName,
         playerState: rawState.playerState || rawState.player1State || rawState.player || { cards: rawState.playerCards || [] },
         agentState: rawState.agentState || rawState.opponentState || rawState.player2State || rawState.agent || { cards: rawState.opponentCards || [] },
         communityCards: rawState.communityCards || (rawState.currentCard ? [rawState.currentCard] : rawState.jokerCard ? [rawState.jokerCard, ...rawState.andarCards, ...rawState.baharCards] : []),

@@ -84,7 +84,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <body
         className={`${josefin.variable} ${josefinDisplay.variable} ${mono.variable} font-sans bg-[#080508] text-[#faf0f4] antialiased selection:bg-[#FFB6CC]/20 selection:text-white overflow-hidden touch-none min-h-[100dvh] w-full`}
       >
