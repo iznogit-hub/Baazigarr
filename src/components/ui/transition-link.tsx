@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { animatePageOut } from "@/utils/transition";
 import { Slot } from "@radix-ui/react-slot";
+import { useSfx } from "@/hooks/use-sfx";
 import React from "react";
 
 interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -17,23 +18,31 @@ export function TransitionLink({
   children,
   className,
   onClick,
+  onMouseEnter,
   asChild = false,
   ...props 
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+  const { play } = useSfx();
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    play("click");
 
     if (onClick) {
       onClick(e);
     }
 
     if (pathname !== href) {
-      // 🛡️ The animation utility MUST handle the routing.
-      // Make sure animatePageOut calls router.push(href) internally ONLY AFTER the exit animation completes.
       animatePageOut(href, router);
+    }
+  };
+
+  const handleHover = (e: React.MouseEvent<HTMLButtonElement>) => {
+    play("hover");
+    if (onMouseEnter) {
+      onMouseEnter(e);
     }
   };
 
@@ -43,6 +52,7 @@ export function TransitionLink({
     <Comp
       className={className}
       onClick={handleClick}
+      onMouseEnter={handleHover}
       role="link"
       {...props}
     >

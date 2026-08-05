@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { registerServiceWorker } from "@/lib/notifications";
 // @ts-ignore
 import useSoundHook from "use-sound";
 
@@ -15,12 +16,13 @@ const SoundContext = createContext<SoundContextType | null>(null);
 export function SoundProvider({ children }: { children: React.ReactNode }) {
   const [isMuted, setIsMuted] = useState(false);
 
-  // Fix: Hydrate state safely to avoid sync-state-update warning
+  // Hydrate sound preference & Register PWA Service Worker
   useEffect(() => {
+    registerServiceWorker();
+
     const stored = localStorage.getItem("sound-muted");
     if (stored) {
       const parsed = JSON.parse(stored);
-      // Only update if different to avoid redundant renders
       setIsMuted((prev) => (prev !== parsed ? parsed : prev));
     }
   }, []);

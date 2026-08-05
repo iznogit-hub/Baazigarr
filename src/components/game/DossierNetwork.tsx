@@ -2,22 +2,38 @@
 
 import React, { useState } from "react";
 import { useAuth } from "@/lib/context/auth-context";
+import { doc, updateDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { toast } from "sonner";
+import { triggerHaptic } from "@/lib/haptics";
 import { Instagram } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export default function DossierNetwork() {
-  const { userData } = useAuth();
+  const { userData } = useAuth() as any;
   const [handle, setHandle] = useState(userData?.instagramHandle || "");
   const [isLinking, setIsLinking] = useState(false);
 
-  const saveHandle = () => {
-    if (!handle.trim()) return;
+  const saveHandle = async () => {
+    if (!handle.trim() || !userData?.uid) return;
     setIsLinking(true);
-    setTimeout(() => {
-      console.log("Handle saved:", handle);
+    triggerHaptic("tap");
+    try {
+      const cleanHandle = handle.replace("@", "").trim();
+      await updateDoc(doc(db, "users", userData.uid), {
+        instagramHandle: cleanHandle,
+      });
+      toast.success("HANDLE BOUND", {
+        description: `@${cleanHandle} linked to your Syndicate operative profile.`,
+      });
+    } catch {
+      toast.error("LINK FAILED", {
+        description: "Could not persist handle to ledger. Please try again.",
+      });
+    } finally {
       setIsLinking(false);
-    }, 800);
+    }
   };
 
   return (
@@ -59,7 +75,7 @@ export default function DossierNetwork() {
             />
           </div>
           <Button
-            variant="pink"
+            variant="syndicate"
             size="lg"
             onClick={saveHandle}
             disabled={isLinking || !handle}

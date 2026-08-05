@@ -1,239 +1,799 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/context/auth-context";
 import { useGameStore } from "@/store/gameStore";
+import { IGRouter } from "@/lib/ig-router";
+import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { PlayerDeckShowcase } from "@/components/game/player-deck";
-import {
-  Crosshair,
-  ShoppingCart,
-  Crown,
-  Swords,
-  Coins,
-  ArrowUpRight,
-  SplitSquareHorizontal,
-  Spade,
-  Layers,
-  ShieldAlert,
-  Shuffle,
-  EyeOff,
-  ListOrdered,
-  Grid,
-  Users,
+
+// --- CUSTOM UI COMPONENTS ---
+import { Background } from "@/components/ui/background";
+import { HackerText } from "@/components/ui/hacker-text";
+import { MagneticWrapper } from "@/components/ui/magnetic-wrapper";
+import { Ping } from "@/components/ui/ping";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+
+// --- ICONS ---
+import { collection, query, limit, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { 
+  Swords, Map, Instagram, Lock, Crown, ShieldAlert, X, 
+  Gamepad2, Spade, Flame, Crosshair, Terminal, Target, 
+  Zap, Skull, Fingerprint, Sparkles, UserPlus, ExternalLink,
+  CheckCircle2, ArrowRight, Trophy, Play, MessageSquare, Send, Eye
 } from "lucide-react";
 
-const ALL_PROTOCOLS = [
-  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, desc: "Classic 3-Card PvP.", color: "text-cyan-400" },
-  { id: "POKER", name: "Texas Hold'em", icon: Spade, desc: "5-Card Community Pot.", color: "text-yellow-400" },
-  { id: "BLACKJACK", name: "Blackjack", icon: Crown, desc: "Beat the house 21.", color: "text-indigo-400" },
-  { id: "HI_LO", name: "Hi-Lo Arcade", icon: ArrowUpRight, desc: "Predict multiplier.", color: "text-pink-400" },
-  { id: "ANDAR_BAHAR", name: "Andar Bahar", icon: SplitSquareHorizontal, desc: "Joker prediction.", color: "text-emerald-400" },
-  { id: "RUMMY", name: "Rummy", icon: Layers, desc: "Sequence & sets.", color: "text-purple-400" },
-  { id: "BACCARAT", name: "Baccarat", icon: Coins, desc: "Player/Banker bet.", color: "text-amber-400" },
-  { id: "WAR", name: "Casino War", icon: ShieldAlert, desc: "High card battle.", color: "text-red-400" },
-  { id: "CALL_BREAK", name: "Call Break", icon: Shuffle, desc: "Trick-taking match.", color: "text-blue-400" },
-  { id: "BLUFF", name: "Bluff", icon: EyeOff, desc: "Deception challenge.", color: "text-orange-400" },
-  { id: "SATTE_PE_SATTA", name: "Satte Pe Satta", icon: ListOrdered, desc: "Sequence ladder.", color: "text-teal-400" },
-  { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch", icon: Grid, desc: "3-2-5 strategic trick.", color: "text-violet-400" },
-  { id: "BRIDGE", name: "Bridge", icon: Users, desc: "Tactical partnership.", color: "text-sky-400" },
+// --- 1. NAMED INDIAN UNDERWORLD AGENTS (50 bosses across 5 city sectors) ---
+const SECTOR_META = [
+  { name: "Mumbai Marine Drive", color: "text-cyan-400", border: "border-cyan-500/50", bg: "bg-cyan-950/20", img: "/images/sectors/thumb (1).jpg", story: "Sea-front loan sharks control the high-tide tables of Marine Drive." },
+  { name: "Delhi Cannaught Hub", color: "text-indigo-400", border: "border-indigo-500/50", bg: "bg-indigo-950/20", img: "/images/sectors/thumb (5).jpg", story: "Political fixers and cybercrime syndicates run the capital's underground." },
+  { name: "Goa Mandovi Casino Turf", color: "text-emerald-400", border: "border-emerald-500/50", bg: "bg-emerald-950/20", img: "/images/sectors/thumb (9).jpg", story: "Floating casino whales throw fortunes overboard every monsoon season." },
+  { name: "Bangalore Electronic City", color: "text-purple-400", border: "border-purple-500/50", bg: "bg-purple-950/20", img: "/images/sectors/thumb (13).jpg", story: "Algorithm cartels run rigged bots disguised as human operatives." },
+  { name: "Kolkata Park Street Hub", color: "text-amber-400", border: "border-amber-500/50", bg: "bg-amber-950/20", img: "/images/sectors/thumb (17).jpg", story: "Heritage mobsters and underground chess kings run midnight street parlors." },
+];
+
+// 50 named agents — 10 per sector
+const AGENT_NAMES = [
+  // Sector 0: Mumbai (1-10)
+  { name: "Chikna Mahesh", title: "LOAN SHARK", bountyMult: 1 },
+  { name: "Bhai Dawood", title: "WATERFRONT DON", bountyMult: 1.2 },
+  { name: "Pinky Shetty", title: "CASINO HANDLER", bountyMult: 1.4 },
+  { name: "Rocky Fernandes", title: "ROAD ENFORCER", bountyMult: 1.6 },
+  { name: "Sundar Kaka", title: "DOCKYARD BOSS", bountyMult: 1.8 },
+  { name: "Lala Bhinde", title: "MONEY LAUNDERER", bountyMult: 2 },
+  { name: "Kiran Tiger", title: "STREET CAPTAIN", bountyMult: 2.4 },
+  { name: "Heera Moti", title: "GOLD SMUGGLER", bountyMult: 2.8 },
+  { name: "Musa Bhai", title: "SECTOR ENFORCER", bountyMult: 3.2 },
+  { name: "Don Vikrant", title: "MARINE DON [BOSS]", bountyMult: 4, isBoss: true },
+  // Sector 1: Delhi (11-20)
+  { name: "Guddu Pappu", title: "STREET FIXER", bountyMult: 1 },
+  { name: "Rawat Sahab", title: "CIVIL ENFORCER", bountyMult: 1.2 },
+  { name: "Chotu Chauhan", title: "CYBER INFORMER", bountyMult: 1.4 },
+  { name: "Gudiya Malhotra", title: "PARLIAMENT PLANT", bountyMult: 1.6 },
+  { name: "Inspector Virk", title: "CORRUPT OFFICER", bountyMult: 1.8 },
+  { name: "Rakshak Pandey", title: "POLITICAL FIXER", bountyMult: 2 },
+  { name: "Siya Kapoor", title: "INTEL BROKER", bountyMult: 2.4 },
+  { name: "Vicky Tyagi", title: "GANG LIEUTENANT", bountyMult: 2.8 },
+  { name: "Mr. Mehta", title: "CARTEL TREASURER", bountyMult: 3.2 },
+  { name: "Enforcer Rawat", title: "CAPITAL KINGPIN [BOSS]", bountyMult: 4, isBoss: true },
+  // Sector 2: Goa (21-30)
+  { name: "Savio Lobo", title: "BEACH HUSTLER", bountyMult: 1 },
+  { name: "Anabella Cruz", title: "POKER HOSTESS", bountyMult: 1.2 },
+  { name: "DJ Norteiro", title: "RAVE LAUNDERER", bountyMult: 1.4 },
+  { name: "Fisherman Tony", title: "CONTRABAND MULE", bountyMult: 1.6 },
+  { name: "Shack King Paulo", title: "TIDE CONTROLLER", bountyMult: 1.8 },
+  { name: "Lucky Cabral", title: "CASINO CROUPIER", bountyMult: 2 },
+  { name: "High Tide Maria", title: "OFFSHORE BROKER", bountyMult: 2.4 },
+  { name: "Black Pearl Drake", title: "MANDOVI WHALE", bountyMult: 2.8 },
+  { name: "Govin Bhatkar", title: "FLOATING BOSS", bountyMult: 3.2 },
+  { name: "Casino King D'Souza", title: "GOA SOVEREIGN [BOSS]", bountyMult: 4, isBoss: true },
+  // Sector 3: Bangalore (31-40)
+  { name: "Coder Kiran", title: "BOT ARCHITECT", bountyMult: 1 },
+  { name: "Startup Suresh", title: "ALGO TRADER", bountyMult: 1.2 },
+  { name: "Nisha DevOps", title: "ZERO-DAY BROKER", bountyMult: 1.4 },
+  { name: "Rahul Exploit", title: "CARD COUNTER AI", bountyMult: 1.6 },
+  { name: "VC Vikram", title: "CARTEL FINANCER", bountyMult: 1.8 },
+  { name: "Darknet Deva", title: "NETWORK GHOST", bountyMult: 2 },
+  { name: "ML Queen Priya", title: "PREDICTION ENGINE", bountyMult: 2.4 },
+  { name: "Root Access Rex", title: "SYSTEM OVERLORD", bountyMult: 2.8 },
+  { name: "Sigma Sundar", title: "CYBER GENERAL", bountyMult: 3.2 },
+  { name: "Tech Lord Srinivas", title: "ELECTRONIC CITY KING [BOSS]", bountyMult: 4, isBoss: true },
+  // Sector 4: Kolkata (41-50)
+  { name: "Babu Moshai", title: "HERITAGE GAMBLER", bountyMult: 1 },
+  { name: "Pishi Ma", title: "UNDERGROUND HOST", bountyMult: 1.2 },
+  { name: "Thakur Bangla", title: "DISTRICT BOSS", bountyMult: 1.4 },
+  { name: "Bidhan Das", title: "STREET COMPTROLLER", bountyMult: 1.6 },
+  { name: "Chess Master Bose", title: "STRATEGIC MIND", bountyMult: 1.8 },
+  { name: "Night Rider Roy", title: "PARK STREET KING", bountyMult: 2 },
+  { name: "Puchka Don", title: "STREETFOOD BOSS", bountyMult: 2.4 },
+  { name: "Howrah Ghost", title: "BRIDGE SMUGGLER", bountyMult: 2.8 },
+  { name: "Madam Lipstick", title: "NIGHT PARLOR QUEEN", bountyMult: 3.2 },
+  { name: "Queen Supriya", title: "KOLKATA SOVEREIGN [BOSS]", bountyMult: 5, isBoss: true },
+];
+
+const STORY_AGENTS = AGENT_NAMES.map((agent, i) => {
+  const sectorIndex = Math.floor(i / 10);
+  const sector = SECTOR_META[sectorIndex];
+  const positionInSector = (i % 10) + 1;
+  return {
+    id: i + 1,
+    name: agent.name,
+    rankTitle: agent.title,
+    bounty: Math.round(positionInSector * 2500 * agent.bountyMult),
+    threat: agent.isBoss ? "SECTOR BOSS" : positionInSector >= 7 ? "ENFORCER" : "OPERATIVE",
+    isHot: positionInSector === 7 || positionInSector === 9,
+    isBoss: !!agent.isBoss,
+    avatar: `/agents/agent (${(i % 58) + 1}).jpg`,
+    sector: sector.img,
+    sectorName: sector.name,
+    sectorColor: sector.color,
+    sectorBorder: sector.border,
+    sectorBg: sector.bg,
+    sectorStory: sector.story,
+  };
+});
+
+// --- 2. THE 13 GAME PROTOCOLS WITH SECTOR THUMBNAILS ---
+const PROTOCOLS = [
+  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#ffb185]", glow: "shadow-[0_0_15px_rgba(255,177,133,0.3)] border-[#ffb185]/50", description: "3-Card High Stakes Blind Bets", tags: ["POPULAR", "BLIND BETS"], sectorImage: "/images/sectors/thumb (1).jpg" },
+  { id: "BLACKJACK", name: "Blackjack", icon: Spade, color: "text-indigo-400", glow: "shadow-[0_0_15px_rgba(129,140,248,0.3)] border-indigo-500/50", description: "Race to 21 vs The Dealer", tags: ["ALGORITHMIC", "STRATEGY"], sectorImage: "/images/sectors/thumb (2).jpg" },
+  { id: "POKER", name: "Texas Hold'em", icon: Crown, color: "text-yellow-400", glow: "shadow-[0_0_15px_rgba(250,204,21,0.3)] border-yellow-500/50", description: "High Stakes Community Cards", tags: ["HIGH STAKES", "BLUFF"], sectorImage: "/images/sectors/thumb (3).jpg" },
+  { id: "HI_LO", name: "Hi-Lo Arcade", icon: Flame, color: "text-pink-400", glow: "shadow-[0_0_15px_rgba(244,114,182,0.3)] border-pink-500/50", description: "Predict Higher or Lower", tags: ["RAPID FIRE", "VOLATILE"], sectorImage: "/images/sectors/thumb (4).jpg" },
+  { id: "ANDAR_BAHAR", name: "Andar Bahar", icon: Gamepad2, color: "text-emerald-400", glow: "shadow-[0_0_15px_rgba(52,211,153,0.3)] border-emerald-500/50", description: "Classic 50/50 Side Bet", tags: ["50/50 ODDS", "FAST"], sectorImage: "/images/sectors/thumb (5).jpg" },
+  { id: "RUMMY", name: "Indian Rummy", icon: Sparkles, color: "text-purple-400", glow: "shadow-[0_0_15px_rgba(192,132,252,0.3)] border-purple-500/50", description: "Sequence & Set Melds", tags: ["MELDS", "SKILL"], sectorImage: "/images/sectors/thumb (6).jpg" },
+  { id: "CALL_BREAK", name: "Call Break", icon: Crosshair, color: "text-red-400", glow: "shadow-[0_0_15px_rgba(248,113,113,0.3)] border-red-500/50", description: "Spades Trump Trick Bidding", tags: ["BIDDING", "TRICKS"], sectorImage: "/images/sectors/thumb (7).jpg" },
+  { id: "BLUFF", name: "Bluff (I Doubt It)", icon: Eye, color: "text-[#ff8c5a]", glow: "shadow-[0_0_15px_rgba(255,140,90,0.3)] border-[#ff8c5a]/50", description: "Deception & Counter-Claims", tags: ["DECEPTION", "BLUFF"], sectorImage: "/images/sectors/thumb (8).jpg" },
+  { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch", icon: Swords, color: "text-violet-400", glow: "shadow-[0_0_15px_rgba(167,139,250,0.3)] border-violet-500/50", description: "3-2-5 Trick Quota Battle", tags: ["QUOTAS", "TRICKS"], sectorImage: "/images/sectors/thumb (9).jpg" },
+  { id: "BRIDGE", name: "Duplicate Bridge", icon: Crown, color: "text-sky-400", glow: "shadow-[0_0_15px_rgba(56,189,248,0.3)] border-sky-500/50", description: "Contract Bidding Arena", tags: ["CONTRACTS", "ELITE"], sectorImage: "/images/sectors/thumb (10).jpg" },
+  { id: "WAR", name: "Casino War", icon: ShieldAlert, color: "text-red-400", glow: "shadow-[0_0_15px_rgba(248,113,113,0.3)] border-red-400/50", description: "Instant Card Showdown", tags: ["HIGH RNG", "BRUTAL"], sectorImage: "/images/sectors/thumb (11).jpg" },
+  { id: "BACCARAT", name: "Baccarat", icon: Sparkles, color: "text-amber-400", glow: "shadow-[0_0_15px_rgba(251,191,36,0.3)] border-amber-500/50", description: "Punto Banco 9-Point Race", tags: ["WHALE TIER", "FAST"], sectorImage: "/images/sectors/thumb (12).jpg" },
+  { id: "SATTE_PE_SATTA", name: "Satte Pe Satta", icon: Trophy, color: "text-teal-400", glow: "shadow-[0_0_15px_rgba(45,212,191,0.3)] border-teal-500/50", description: "7-Card Chain Expansion", tags: ["CHAIN", "7 OF HEARTS"], sectorImage: "/images/sectors/thumb (13).jpg" },
 ];
 
 export default function CommandCenter() {
-  const { userData } = useAuth() as any;
-  const startBotMatch = useGameStore((state) => state.startBotMatch);
+  const router = useRouter();
+  const pathname = usePathname();
   const { play } = useSfx();
+  const { user, userData, sendNetworkMessage } = useAuth() as any;
+  const store = useGameStore((state: any) => state) as any;
+  const { setMatchup, setViewState, startBotMatch } = store;
+  
+  const [targetIG, setTargetIG] = useState("");
+  const [selectedBoss, setSelectedBoss] = useState<number | null>(null);
+  const [glitch, setGlitch] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<"PROTOCOLS" | "ARMORY" | "HIT_LIST">("PROTOCOLS");
+  // Real-time Firestore Network Messages
+  const [networkMessages, setNetworkMessages] = useState<any[]>([]);
+  const [chatInput, setChatInput] = useState("");
 
-  const popCoins = userData?.wallet?.popCoins ?? userData?.wallet?.credits ?? 500;
-  const isVip = userData?.membership?.isVIP ?? false;
+  useEffect(() => {
+    const q = query(collection(db, "network_messages"), limit(25));
+    const unsubscribe = onSnapshot(q, (snap) => {
+      const msgs: any[] = [];
+      snap.forEach((d) => msgs.push({ id: d.id, ...d.data() }));
+      setNetworkMessages(msgs);
+    }, () => null);
+
+    return () => unsubscribe();
+  }, []);
+
+  const handleSendNetworkMessage = async () => {
+    if (!chatInput.trim()) return;
+    triggerHaptic("tap");
+    play("click");
+    await sendNetworkMessage(chatInput.trim());
+    setChatInput("");
+  };
+
+  // Campaign Progress (User unlocked level)
+  const defeatedBosses = userData?.reputation?.successfulDeployments || 0;
+  const currentUnlockedLevel = Math.max(1, Math.min(50, defeatedBosses + 1));
+  const campaignProgress = Math.min(100, Math.floor((defeatedBosses / 50) * 100));
+
+  // Glitch effect
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setGlitch(true);
+      setTimeout(() => setGlitch(false), 200);
+    }, 12000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Direct game launch from Game Icon grid
+  const handleDirectGameLaunch = (protocolId: string) => {
+    play("click");
+    triggerHaptic("heavy");
+    if (startBotMatch) {
+      startBotMatch(currentUnlockedLevel, protocolId);
+    }
+    if (pathname !== "/") {
+      router.push("/");
+    }
+  };
+
+  // Engage specific agent from ladder
+  const handleEngageAgent = (protocolId: string) => {
+    if (!selectedBoss) return;
+    play("click");
+    triggerHaptic("heavy");
+
+    if (startBotMatch) {
+      startBotMatch(selectedBoss, protocolId);
+    } else if (setMatchup) {
+      const bossData = STORY_AGENTS.find(b => b.id === selectedBoss);
+      if (bossData) {
+        setMatchup({
+          opponentId: `agent_${bossData.id}`,
+          opponentName: bossData.name,
+          opponentAvatar: bossData.avatar,
+          protocol: protocolId,
+        });
+        setViewState("MATCHMAKING");
+      }
+    }
+    
+    setSelectedBoss(null);
+
+    if (pathname !== "/") {
+      router.push("/");
+    }
+  };
+
+  // Zero-API direct Instagram intent profile opener
+  const handleConnectIGFriend = () => {
+    if (!targetIG.trim()) return;
+    play("click");
+    triggerHaptic("tap");
+    IGRouter.openProfile(targetIG);
+  };
+
+  // Dispatch direct IG DM wager challenge sheet
+  const handleDispatchIGWarrant = () => {
+    if (!targetIG.trim()) return;
+    play("click");
+    triggerHaptic("win");
+    const inviteLink = IGRouter.generateInviteLink(userData?.uid || "guest");
+    IGRouter.triggerNativeDMSheet(targetIG, inviteLink);
+  };
+
+  // Smart Matchmaking: Searches real human operatives in Firestore first, falls back to AI Agent
+  const handleSmartMatchmaking = async (protocolId: string = "TEEN_PATTI") => {
+    play("click");
+    triggerHaptic("heavy");
+    toast.loading("SCANNING SYNDICATE NETWORK...", { id: "smart-match" });
+
+    try {
+      // Query top 10 recent users from Firestore
+      const usersQuery = query(collection(db, "users"), limit(10));
+      const snap = await new Promise<any>((resolve) => {
+        const unsub = onSnapshot(usersQuery, (s) => {
+          unsub();
+          resolve(s);
+        });
+      });
+
+      const humanUsers: any[] = [];
+      snap.forEach((docSnap: any) => {
+        const data = docSnap.data();
+        if (data.uid && data.uid !== user?.uid) {
+          humanUsers.push(data);
+        }
+      });
+
+      if (humanUsers.length > 0) {
+        // Matched against real human operative in the network!
+        const matchedHuman = humanUsers[Math.floor(Math.random() * humanUsers.length)];
+        const humanName = matchedHuman.username || matchedHuman.handle || "Operative";
+        const humanAvatar = matchedHuman.avatar || `/avatars/tourist.jpg`;
+
+        useGameStore.setState({
+          currentMatch: {
+            id: `pvp_match_${Date.now()}`,
+            agentId: 1,
+            opponentName: `@${humanName}`,
+            opponentAvatar: humanAvatar,
+            opponentTokens: matchedHuman.wallet?.popCoins || 50000,
+            potTotal: 10000,
+            gameState: {
+              gameType: protocolId,
+              status: "ACTIVE",
+              playerState: { cards: [], currentStake: 5000 },
+              agentState: { cards: [], currentStake: 5000 },
+              potTotal: 10000,
+              message: `MATCHED WITH HUMAN OPERATIVE @${humanName.toUpperCase()}!`,
+            },
+          },
+          viewState: "MATCHMAKING",
+        });
+
+        toast.success("HUMAN OPERATIVE MATCHED!", {
+          id: "smart-match",
+          description: `Paired with @${humanName} in the live Syndicate arena.`,
+        });
+      } else {
+        // Fallback to AI Agent
+        const randomAgent = Math.floor(Math.random() * 50) + 1;
+        startBotMatch(randomAgent, protocolId);
+        toast.success("AI AGENT ENGAGED", {
+          id: "smart-match",
+          description: `No human operative idle. Paired with Agent ${randomAgent}.`,
+        });
+      }
+    } catch {
+      // Fallback on error
+      const randomAgent = Math.floor(Math.random() * 50) + 1;
+      startBotMatch(randomAgent, protocolId);
+      toast.success("AI AGENT ENGAGED", {
+        id: "smart-match",
+        description: `Paired with Agent ${randomAgent}.`,
+      });
+    }
+
+    if (pathname !== "/") {
+      router.push("/");
+    }
+  };
 
   return (
-    <div className="absolute inset-0 z-20 flex flex-col pt-20 pb-6 px-4 sm:px-6 max-w-6xl mx-auto w-full animate-in fade-in duration-500 overflow-hidden">
+    <div className="w-full flex-1 flex flex-col items-center select-none font-sans relative py-4 px-2 sm:px-4">
       
-      {/* Soft noir texture */}
-      <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden opacity-[0.12]">
-        <img
-          src="/images/dashboard-bg.jpg"
-          alt=""
-          className="w-full h-full object-cover filter contrast-125 saturate-50"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#050508]/80 via-transparent to-[#050508]" />
-      </div>
+      {/* BACKGROUND */}
+      <Background />
 
-      {/* Ledger header */}
-      <div className="flex items-center justify-between bg-neutral-950/90 backdrop-blur-2xl border border-white/8 p-4 sm:p-5 rounded-2xl mb-5 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl overflow-hidden border-2 border-cyan-500/60 shadow-[0_0_15px_rgba(6,182,212,0.25)]">
-            <img
-              src="/avatars/cyber_1.jpg"
-              alt="Profile"
-              className="w-full h-full object-cover"
-            />
+      {/* TOP CALLOUT TICKER & SMART MATCHMAKING BUTTON */}
+      <div className="w-full max-w-6xl mx-auto mb-4 shrink-0 backdrop-blur-xl border-2 p-2.5 flex flex-col sm:flex-row items-center justify-between gap-3 [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]" style={{ background: "rgba(88,28,135,0.25)", borderColor: "rgba(168,85,247,0.40)", boxShadow: "0 0 25px rgba(168,85,247,0.12)" }}>
+        <div className="flex items-center gap-3 overflow-hidden w-full sm:w-auto">
+          <div className="text-black font-black text-[10px] uppercase tracking-widest px-3 py-1 flex items-center gap-2 shrink-0 [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]" style={{ background: "linear-gradient(to right, #a855f7, #ec4899)" }}>
+            <Ping /> SYNDICATE NETWORK
           </div>
-          <div>
-            <div className="text-[9px] text-neutral-500 font-black uppercase tracking-[0.25em] mb-0.5">
-              Active Ledger
-            </div>
-            <div className="flex items-center gap-2 text-xl sm:text-2xl font-black text-white">
-              <Coins className="text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]" size={20} />
-              {popCoins.toLocaleString()}
-            </div>
+          <div className="text-[10px] font-mono uppercase tracking-widest whitespace-nowrap animate-[marquee_20s_linear_infinite]" style={{ color: "#d8b4fe" }}>
+            <HackerText text="50 NAMED AGENTS // INDIA UNDERWORLD TAKEOVER // REAL-TIME HUMAN PVP ONLINE..." />
           </div>
         </div>
 
-        <div className="text-right">
-          <div className="text-[9px] text-neutral-500 font-black uppercase tracking-[0.25em] mb-0.5">
-            Rank Status
+        <Button
+          onClick={() => handleSmartMatchmaking("TEEN_PATTI")}
+          variant="carnival"
+          className="w-full sm:w-auto shrink-0 h-10 px-5 text-xs [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]"
+        >
+          <Swords size={16} className="mr-2 animate-pulse text-yellow-300" /> FIND MATCH (HUMAN / AI)
+        </Button>
+      </div>
+
+      {/* QUICK GAME LAUNCHER GRID (13 GAME ICONS) */}
+      <div className="w-full max-w-6xl mx-auto mb-6 relative z-10">
+        <div className="flex items-center justify-between mb-3 px-1">
+          <div className="flex items-center gap-2">
+            <Gamepad2 size={16} className="text-purple-400" />
+            <h2 className="text-xs font-black uppercase tracking-[0.2em] font-orbitron text-white">
+              SELECT GAME <span className="text-purple-400">(13 PROTOCOLS)</span>
+            </h2>
           </div>
-          <div
-            className={cn(
-              "text-[11px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-lg border",
-              isVip
-                ? "bg-purple-500/15 text-purple-300 border-purple-500/40 shadow-[0_0_18px_rgba(168,85,247,0.2)]"
-                : "bg-cyan-500/10 text-cyan-400 border-cyan-500/25"
-            )}
-          >
-            {isVip ? "VIP Syndicate" : "Tourist Operative"}
-          </div>
+          <span className="text-[10px] font-mono text-neutral-500">ONE-TAP INSTANT PLAY</span>
         </div>
-      </div>
 
-      {/* Tabs */}
-      <div className="flex gap-1.5 mb-5 bg-black/70 p-1.5 rounded-xl border border-white/6 backdrop-blur-md">
-        {[
-          { id: "PROTOCOLS", label: "Protocols", icon: Swords, count: ALL_PROTOCOLS.length },
-          { id: "ARMORY", label: "Armory", icon: ShoppingCart },
-          { id: "HIT_LIST", label: "Hit List", icon: Crosshair },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => {
-              play("click");
-              setActiveTab(tab.id as any);
-            }}
-            className={cn(
-              "flex-1 py-3 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2",
-              activeTab === tab.id
-                ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-[inset_0_0_18px_rgba(6,182,212,0.15)]"
-                : "text-neutral-500 hover:text-white hover:bg-white/5"
-            )}
-          >
-            <tab.icon size={14} className="opacity-80" />
-            {tab.label}
-            {tab.count && (
-              <span className="text-[9px] opacity-60">({tab.count})</span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto hide-scrollbar rounded-2xl pb-10">
-        <AnimatePresence mode="wait">
-          {activeTab === "PROTOCOLS" && (
-            <motion.div
-              key="protocols"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25 }}
-              className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
-            >
-              {ALL_PROTOCOLS.map((protocol, index) => {
-                const Icon = protocol.icon;
-                const sectorThumbId = (index % 23) + 1;
-                return (
-                  <div
-                    key={protocol.id}
-                    onClick={() => {
-                      play("click");
-                      startBotMatch(index + 1, protocol.id);
-                    }}
-                    className="relative bg-neutral-950/85 hover:bg-neutral-900/90 border border-white/8 hover:border-cyan-500/45 p-4.5 rounded-2xl cursor-pointer transition-all duration-300 flex flex-col justify-between group overflow-hidden shadow-lg"
-                  >
-                    <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-15 group-hover:opacity-25 transition-opacity">
-                      <img
-                        src={`/images/sectors/thumb (${sectorThumbId}).jpg`}
-                        alt=""
-                        className="w-full h-full object-cover filter contrast-125"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/60 to-transparent" />
-                    </div>
-
-                    <div className="relative z-10 flex items-center justify-between mb-3.5">
-                      <Icon
-                        className={cn(
-                          "group-hover:scale-110 transition-transform drop-shadow-[0_0_12px_rgba(255,255,255,0.15)]",
-                          protocol.color
-                        )}
-                        size={28}
-                      />
-                      <span className="text-[8px] font-mono bg-black/70 px-2 py-0.5 rounded text-neutral-400 border border-white/8 tracking-wider">
-                        SECURE
-                      </span>
-                    </div>
-
-                    <div className="relative z-10">
-                      <h3 className="text-[13px] font-black uppercase text-white tracking-widest mb-0.5">
-                        {protocol.name}
-                      </h3>
-                      <p className="text-[10px] font-mono text-neutral-400/90 leading-tight">
-                        {protocol.desc}
-                      </p>
+        <ScrollArea className="w-full pb-2">
+          <div className="flex gap-3 pb-2 min-w-max">
+            {PROTOCOLS.map((p) => {
+              const Icon = p.icon;
+              return (
+                <button
+                  key={`quick-${p.id}`}
+                  onClick={() => handleDirectGameLaunch(p.id)}
+                  className="flex items-center gap-3 px-4 py-2.5 border transition-all duration-300 group select-none overflow-hidden shrink-0 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]"
+                  style={{ background: "rgba(10,7,24,0.95)", borderColor: "rgba(168,85,247,0.2)" }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(168,85,247,0.7)"; (e.currentTarget as HTMLButtonElement).style.background = "rgba(88,28,135,0.25)"; }}
+                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(168,85,247,0.2)"; (e.currentTarget as HTMLButtonElement).style.background = "rgba(10,7,24,0.95)"; }}
+                >
+                  <div className="w-12 h-12 border border-white/20 bg-black shrink-0 overflow-hidden relative group-hover:scale-105 transition-transform [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]">
+                    <img src={p.sectorImage} alt={p.name} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" />
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                      <Icon size={18} className={p.color} />
                     </div>
                   </div>
-                );
-              })}
-            </motion.div>
-          )}
 
-          {activeTab === "ARMORY" && (
-            <motion.div
-              key="armory"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-            >
-              <div className="flex flex-col items-center justify-center p-7 bg-purple-950/25 border border-purple-500/30 rounded-2xl text-center relative overflow-hidden mb-7">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-purple-600/10 blur-[90px] pointer-events-none" />
-                <Crown
-                  className="text-purple-400 mb-3.5 drop-shadow-[0_0_18px_rgba(168,85,247,0.5)]"
-                  size={42}
-                />
-                <h2 className="text-xl font-black uppercase text-white mb-1.5 tracking-widest z-10">
-                  Syndicate Pass
-                </h2>
-                <p className="text-purple-200/70 text-sm mb-5 max-w-sm leading-relaxed z-10">
-                  Unlock permanent VIP status. Glowing 3D decks, custom avatars, and direct IG warrants.
-                </p>
-                <button className="bg-purple-600 hover:bg-purple-500 text-white font-black uppercase tracking-widest px-7 py-3.5 rounded-xl shadow-[0_0_25px_rgba(168,85,247,0.35)] z-10 transition-all">
-                  Acquire for ₹49
+                  <div className="text-left">
+                    <div className={cn("text-xs font-black uppercase tracking-wider font-orbitron", p.color)}>
+                      {p.name}
+                    </div>
+                    <div className="text-[9px] font-mono text-neutral-500">
+                      {p.tags[0]}
+                    </div>
+                  </div>
                 </button>
-              </div>
-              <PlayerDeckShowcase onEquip={() => play("click")} />
-            </motion.div>
-          )}
-
-          {activeTab === "HIT_LIST" && (
-            <motion.div
-              key="hit_list"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              className="h-full min-h-[380px] flex flex-col items-center justify-center border border-dashed border-neutral-800/80 rounded-2xl p-8 bg-neutral-950/40"
-            >
-              <Crosshair className="text-neutral-700 mb-4 animate-pulse" size={36} />
-              <p className="text-neutral-600 font-mono text-xs uppercase tracking-[0.25em]">
-                Network calibrating hit list...
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              );
+            })}
+          </div>
+        </ScrollArea>
       </div>
+
+      {/* MAIN NAVIGATION TABS */}
+      <Tabs defaultValue="ladder" className="flex-1 flex flex-col w-full max-w-6xl mx-auto relative z-10 min-h-[480px]">
+        
+        <TabsList className="w-full max-w-lg mx-auto shrink-0 flex gap-2 mb-6 bg-transparent">
+          <TabsTrigger value="ladder" className="w-full">
+            <Trophy size={14} className="mr-2" /> Campaign Ladder
+          </TabsTrigger>
+          <TabsTrigger value="ig_connect" className="w-full">
+            <Instagram size={14} className="mr-2" /> IG Connect
+          </TabsTrigger>
+          <TabsTrigger value="network_comms" className="w-full">
+            <MessageSquare size={14} className="mr-2" /> Network Comms
+          </TabsTrigger>
+        </TabsList>
+
+        {/* ================= 1. CAMPAIGN AGENT LADDER ================= */}
+        <TabsContent value="ladder" className="flex-1 relative outline-none mt-0 min-h-[420px]">
+          <div className="relative flex flex-col h-full min-h-[420px]">
+            
+            {/* Campaign Ladder Progress */}
+            <div className="mb-6 shrink-0 backdrop-blur-md border p-4 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]" style={{ background: "rgba(10,7,24,0.90)", borderColor: "rgba(168,85,247,0.35)" }}>
+              <div className="flex items-center gap-4 w-full md:w-auto">
+                <div className="w-14 h-14 flex items-center justify-center shrink-0 [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]" style={{ background: "rgba(168,85,247,0.15)", border: "1px solid rgba(168,85,247,0.6)", boxShadow: "0 0 20px rgba(168,85,247,0.3)" }}>
+                  <Skull size={22} className="text-purple-400" />
+                </div>
+                <div>
+                  <div className="text-[9px] font-mono uppercase tracking-widest" style={{ color: "rgba(168,85,247,0.6)" }}>
+                    INDIA UNDERWORLD TAKEOVER
+                  </div>
+                  <div className="text-sm font-black font-orbitron text-white">
+                    LADDER: <span className="text-yellow-400">LEVEL {currentUnlockedLevel} / 50</span>
+                  </div>
+                  <div className="text-[10px] font-mono" style={{ color: "rgba(168,85,247,0.7)" }}>
+                    {currentUnlockedLevel <= 10 ? "⚔ Mumbai Marine Drive Sector" : currentUnlockedLevel <= 20 ? "⚔ Delhi Cannaught Hub Sector" : currentUnlockedLevel <= 30 ? "⚔ Goa Mandovi Casino Turf" : currentUnlockedLevel <= 40 ? "⚔ Bangalore Electronic City" : "⚔ Kolkata Park Street Hub"}
+                  </div>
+                </div>
+              </div>
+
+              <div className="w-full md:w-72">
+                <div className="flex justify-between items-end mb-1.5">
+                  <span className="text-[9px] font-mono uppercase" style={{ color: "rgba(168,85,247,0.5)" }}>INDIA TAKEOVER</span>
+                  <span className="text-xs font-black text-yellow-400">{campaignProgress}%</span>
+                </div>
+                <div className="h-2 overflow-hidden" style={{ background: "rgba(88,28,135,0.3)", border: "1px solid rgba(168,85,247,0.2)" }}>
+                  <div className="h-full transition-all" style={{ width: `${campaignProgress}%`, background: "linear-gradient(to right, #a855f7, #ec4899, #f59e0b)", boxShadow: "0 0 8px rgba(168,85,247,0.8)" }} />
+                </div>
+              </div>
+            </div>
+
+            {/* SCROLLABLE LADDER GRID */}
+            <ScrollArea className="flex-1 min-h-0 pr-2 pb-24">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {STORY_AGENTS.map((agent) => {
+                  const isUnlocked = agent.id <= currentUnlockedLevel;
+                  const isDefeated = agent.id < currentUnlockedLevel;
+                  const isCurrentTarget = agent.id === currentUnlockedLevel;
+
+                  return (
+                    <div 
+                      key={agent.id}
+                      onClick={() => isUnlocked && setSelectedBoss(agent.id)}
+                      className={cn(
+                        "group relative p-5 border transition-all duration-300 select-none overflow-hidden",
+                        "[clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,16px_100%,0_calc(100%-16px))]",
+                        isCurrentTarget ? "cursor-pointer" : isDefeated ? "cursor-pointer opacity-85" : "opacity-40 cursor-not-allowed"
+                      )}
+                      style={{
+                        background: isCurrentTarget
+                          ? "rgba(88,28,135,0.25)"
+                          : isDefeated
+                          ? "rgba(10,7,24,0.80)"
+                          : "rgba(10,7,24,0.50)",
+                        borderColor: isCurrentTarget
+                          ? agent.isBoss ? "rgba(245,158,11,0.8)" : "rgba(168,85,247,0.7)"
+                          : isDefeated
+                          ? "rgba(34,197,94,0.3)"
+                          : "rgba(255,255,255,0.06)",
+                        boxShadow: isCurrentTarget
+                          ? agent.isBoss
+                            ? "0 0 30px rgba(245,158,11,0.25)"
+                            : "0 0 25px rgba(168,85,247,0.2)"
+                          : "none"
+                      }}
+                    >
+                      {/* SECTOR NAME STRIP */}
+                      {isCurrentTarget && (
+                        <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: `linear-gradient(to right, transparent, ${agent.isBoss ? "#f59e0b" : "#a855f7"}, transparent)` }} />
+                      )}
+
+                      {/* BOSS GLOW BADGE */}
+                      {agent.isBoss && (
+                        <div className="absolute top-2 right-2 text-[8px] font-black px-2 py-0.5 font-mono animate-pulse" style={{ background: "rgba(245,158,11,0.2)", border: "1px solid rgba(245,158,11,0.5)", color: "#fbbf24" }}>
+                          SECTOR BOSS
+                        </div>
+                      )}
+
+                      {/* LADDER STEP & STATUS */}
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border font-mono"
+                          style={{
+                            background: isCurrentTarget ? "rgba(168,85,247,0.3)" : isDefeated ? "rgba(34,197,94,0.1)" : "rgba(30,30,30,0.8)",
+                            borderColor: isCurrentTarget ? "rgba(168,85,247,0.5)" : isDefeated ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.1)",
+                            color: isCurrentTarget ? "#d8b4fe" : isDefeated ? "#4ade80" : "#6b7280"
+                          }}
+                        >
+                          #{agent.id} {agent.sectorName.split(" ")[0].toUpperCase()}
+                        </span>
+
+                        {isDefeated ? (
+                          <Badge variant="outline" className="border-emerald-500/50 text-emerald-400 text-[9px] font-mono">
+                            <CheckCircle2 size={10} className="mr-1" /> DEFEATED
+                          </Badge>
+                        ) : isCurrentTarget ? (
+                          <Badge variant="outline" className="text-[9px] font-mono animate-pulse" style={{ borderColor: agent.isBoss ? "rgba(245,158,11,0.6)" : "rgba(168,85,247,0.6)", color: agent.isBoss ? "#fbbf24" : "#d8b4fe" }}>
+                            <Target size={10} className="mr-1" /> TARGET
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="border-neutral-700/50 text-neutral-600 text-[9px] font-mono">
+                            <Lock size={10} className="mr-1" /> LOCKED
+                          </Badge>
+                        )}
+                      </div>
+
+                      {/* SECTOR IMAGE + AGENT INFO */}
+                      <div className="flex items-center gap-4 mb-3">
+                        <div className="relative shrink-0">
+                          <div className="w-14 h-14 border-2 overflow-hidden [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]"
+                            style={{ borderColor: isCurrentTarget ? (agent.isBoss ? "#f59e0b" : "#a855f7") : isDefeated ? "rgba(34,197,94,0.5)" : "rgba(60,60,60,0.8)" }}>
+                            <img src={agent.avatar} alt={agent.name} className={cn("w-full h-full object-cover", !isUnlocked && "grayscale opacity-30")} />
+                          </div>
+                          {/* Sector image mini badge */}
+                          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full overflow-hidden border border-white/20">
+                            <img src={agent.sector} alt={agent.sectorName} className="w-full h-full object-cover" />
+                          </div>
+                        </div>
+
+                        <div className="overflow-hidden flex-1">
+                          <div className="text-[8px] font-mono uppercase tracking-widest mb-0.5" style={{ color: isUnlocked ? (agent.isBoss ? "#fbbf24" : "rgba(168,85,247,0.7)") : "rgba(100,100,100,0.8)" }}>
+                            {agent.rankTitle}
+                          </div>
+                          <h3 className="text-sm font-black uppercase tracking-wide font-orbitron text-white truncate">
+                            {agent.name}
+                          </h3>
+                          <div className="text-[9px] font-mono text-neutral-500 truncate">
+                            {agent.sectorName}
+                          </div>
+                          <div className="text-xs font-mono font-bold mt-0.5" style={{ color: isCurrentTarget ? "#fbbf24" : "rgba(100,100,100,0.8)" }}>
+                            {agent.bounty.toLocaleString()} POPS
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* STORY BLURB (only on current target) */}
+                      {isCurrentTarget && (
+                        <p className="text-[9px] font-mono mb-3 leading-relaxed" style={{ color: "rgba(168,85,247,0.6)" }}>
+                          {agent.sectorStory}
+                        </p>
+                      )}
+
+                      {/* ACTION BUTTON */}
+                      {isUnlocked ? (
+                        <Button
+                          variant={isCurrentTarget ? (agent.isBoss ? "gold" : "default") : "outline"}
+                          className="w-full h-9 text-xs"
+                        >
+                          <Play size={12} className="mr-1.5" />
+                          {agent.isBoss && isCurrentTarget ? "⚠ BOSS FIGHT" : "ENGAGE"}
+                        </Button>
+                      ) : (
+                        <div className="w-full h-9 border text-[10px] font-mono uppercase tracking-widest flex items-center justify-center gap-2" style={{ background: "rgba(20,20,20,0.8)", borderColor: "rgba(255,255,255,0.05)", color: "rgba(100,100,100,0.8)" }}>
+                          <Lock size={11} /> CLEAR #{agent.id - 1} TO UNLOCK
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </ScrollArea>
+          </div>
+        </TabsContent>
+
+        {/* ================= 2. INSTAGRAM DIRECT INTENT CONNECT ================= */}
+        <TabsContent value="ig_connect" className="flex-1 relative outline-none mt-0 min-h-[420px]">
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full max-w-xl mx-auto bg-black/80 backdrop-blur-xl border-2 border-pink-500/40 p-6 md:p-8 relative shadow-[0_0_30px_rgba(219,39,119,0.15)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 bg-pink-950 border border-pink-500 flex items-center justify-center shrink-0 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+                <Instagram size={24} className="text-pink-400" />
+              </div>
+              <div>
+                <h2 className="text-lg font-black uppercase tracking-wider text-white font-orbitron">
+                  INSTAGRAM DIRECT INTENT <span className="text-pink-400">(ZERO-API)</span>
+                </h2>
+                <p className="text-xs text-neutral-400 font-mono">
+                  Connect friends or challenge rivals directly in Instagram using OS-level app intent deep-links.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div>
+                <label className="block text-[10px] font-black uppercase tracking-widest text-pink-400 mb-2 font-mono">
+                  ENTER INSTAGRAM HANDLE (@USERNAME)
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-500 font-mono font-bold text-base">@</span>
+                  <Input
+                    type="text"
+                    placeholder="friend_username"
+                    value={targetIG}
+                    onChange={(e) => setTargetIG(e.target.value.replace('@', ''))}
+                    className="pl-9 bg-black/90 border-pink-500/40 text-white font-mono text-sm focus:border-pink-500 rounded-none h-12"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Button
+                  onClick={handleConnectIGFriend}
+                  disabled={!targetIG.trim()}
+                  variant="outline"
+                  className="h-12 border-pink-500/40 text-pink-300 hover:bg-pink-950/40 hover:text-white font-black text-xs uppercase tracking-widest rounded-none"
+                >
+                  <UserPlus size={16} className="mr-2" /> CONNECT PROFILE
+                </Button>
+
+                <Button
+                  onClick={handleDispatchIGWarrant}
+                  disabled={!targetIG.trim()}
+                  className="h-12 bg-pink-600 hover:bg-pink-500 text-white font-black text-xs uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(219,39,119,0.4)]"
+                >
+                  <Zap size={16} className="mr-2" /> SEND WAGER DM
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        </TabsContent>
+
+        {/* ================= 3. FIREBASE NETWORK COMMS CHAT ================= */}
+        <TabsContent value="network_comms" className="flex-1 relative outline-none mt-0 min-h-[420px]">
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full max-w-2xl mx-auto bg-black/80 backdrop-blur-xl border-2 border-cyan-500/40 p-6 relative shadow-[0_0_30px_rgba(6,182,212,0.15)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)] flex flex-col h-[480px]"
+          >
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10 shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-cyan-950 border border-cyan-500 flex items-center justify-center shrink-0 [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]">
+                  <MessageSquare size={20} className="text-cyan-400" />
+                </div>
+                <div>
+                  <h2 className="text-base font-black uppercase tracking-wider text-white font-orbitron">
+                    SYNDICATE NETWORK COMMS
+                  </h2>
+                  <p className="text-[10px] text-cyan-400 font-mono">
+                    Real-time Firestore Uplink (`network_messages`)
+                  </p>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950 border border-emerald-500/40 px-2 py-1 uppercase font-bold">
+                ● LIVE
+              </span>
+            </div>
+
+            {/* LIVE MESSAGES STREAM */}
+            <ScrollArea className="flex-1 pr-2 mb-4">
+              <div className="space-y-3">
+                {networkMessages.length === 0 ? (
+                  <div className="text-center py-12 text-neutral-500 font-mono text-xs uppercase tracking-widest">
+                    NO NETWORK TRANSMISSIONS LOGGED
+                  </div>
+                ) : (
+                  networkMessages.map((msg) => (
+                    <div key={msg.id} className="p-3 bg-black/60 border border-white/10 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+                      <div className="flex justify-between items-center mb-1">
+                        <span className="text-xs font-black text-cyan-400 font-orbitron uppercase">
+                          @{msg.senderName || msg.senderId || "OPERATIVE"}
+                        </span>
+                        <span className="text-[9px] font-mono text-neutral-500">
+                          {msg.timestamp ? new Date(msg.timestamp?.seconds ? msg.timestamp.seconds * 1000 : msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "JUST NOW"}
+                        </span>
+                      </div>
+                      <p className="text-xs font-mono text-neutral-300 leading-relaxed">
+                        {msg.text}
+                      </p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </ScrollArea>
+
+            {/* MESSAGE TRANSMISSION BAR */}
+            <div className="flex gap-2 shrink-0 pt-3 border-t border-white/10">
+              <Input
+                type="text"
+                placeholder="Type network transmission..."
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSendNetworkMessage()}
+                className="bg-black border-cyan-500/40 text-white font-mono text-xs focus:border-cyan-400 rounded-none h-11"
+              />
+              <Button
+                onClick={handleSendNetworkMessage}
+                disabled={!chatInput.trim()}
+                className="h-11 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-widest rounded-none px-5 shadow-[0_0_15px_rgba(6,182,212,0.4)] shrink-0"
+              >
+                <Send size={16} className="mr-1.5" /> TRANSMIT
+              </Button>
+            </div>
+          </motion.div>
+        </TabsContent>
+
+      </Tabs>
+
+      {/* ================= THE ARMORY (PROTOCOL SELECTOR FOR LADDER) ================= */}
+      <AnimatePresence>
+        {selectedBoss !== null && (
+          <motion.div 
+            initial={{ opacity: 0, backdropFilter: "blur(0px)" }} 
+            animate={{ opacity: 1, backdropFilter: "blur(12px)" }} 
+            exit={{ opacity: 0, backdropFilter: "blur(0px)" }} 
+            className="fixed inset-0 z-[100] bg-[#030306]/90 flex flex-col items-center justify-center p-4 sm:p-6"
+          >
+            <motion.div 
+              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="w-full max-w-4xl bg-black border border-cyan-500/40 shadow-[0_0_60px_rgba(6,182,212,0.2)] flex flex-col overflow-hidden max-h-[90vh] relative [clip-path:polygon(0_0,calc(100%-30px)_0,100%_30px,100%_100%,30px_100%,0_calc(100%-30px))]"
+            >
+              {/* Armory Header */}
+              <div className="bg-cyan-950/20 border-b border-cyan-500/30 p-6 sm:p-8 flex justify-between items-start relative overflow-hidden shrink-0">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 blur-[80px] pointer-events-none" />
+                <div className="relative z-10">
+                  <div className="text-[10px] font-mono text-cyan-500 uppercase tracking-[0.4em] mb-2 flex items-center gap-2">
+                    <Gamepad2 size={12} /> Weapon Selection
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-black uppercase text-white tracking-widest leading-none font-orbitron">
+                    <HackerText text="EQUIP GAME PROTOCOL" />
+                  </h3>
+                </div>
+                <Button 
+                  variant="outline" size="icon"
+                  onClick={() => setSelectedBoss(null)}
+                  className="relative z-10 border-white/10 hover:border-white/30 text-neutral-400 hover:text-white"
+                >
+                  <X size={20} />
+                </Button>
+              </div>
+
+              {/* Protocol Grid */}
+              <ScrollArea className="flex-1 p-6 sm:p-8 bg-[#030306]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-12">
+                  {PROTOCOLS.map((p) => {
+                    const Icon = p.icon;
+                    return (
+                      <MagneticWrapper key={p.id}>
+                        <button
+                          onClick={() => handleEngageAgent(p.id)}
+                          className={cn(
+                            "w-full flex flex-col items-start text-left p-5 bg-black border border-white/10 hover:bg-cyan-950/10 transition-all duration-300 relative overflow-hidden group [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
+                            p.glow
+                          )}
+                        >
+                          <div className={cn("w-12 h-12 border border-white/10 flex items-center justify-center mb-4 transition-all group-hover:scale-110 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,8px_100%,0_calc(100%-8px))]", p.color, "bg-white/5 group-hover:bg-current/10")}>
+                            <Icon size={20} className={p.color} />
+                          </div>
+                          
+                          <span className={cn("text-base font-black uppercase tracking-widest mb-1 leading-none font-orbitron", p.color)}>
+                            {p.name}
+                          </span>
+
+                          <span className="text-[10px] font-mono text-neutral-400 mb-3">
+                            {p.description}
+                          </span>
+                          
+                          <div className="flex flex-wrap gap-1.5 mt-auto">
+                            {p.tags.map(tag => (
+                              <div key={tag} className="text-[8px] font-mono border border-white/10 py-1 px-2 uppercase tracking-widest text-neutral-400 bg-black group-hover:border-current/30 transition-colors">
+                                {tag}
+                              </div>
+                            ))}
+                          </div>
+                        </button>
+                      </MagneticWrapper>
+                    );
+                  })}
+                </div>
+              </ScrollArea>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

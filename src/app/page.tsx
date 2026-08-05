@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGameStore } from "@/store/gameStore";
@@ -24,7 +25,10 @@ const RadarSweep = dynamic<any>(() => import("@/components/game/RadarSweep").the
 const MatchupSplash = dynamic<any>(() => import("@/components/game/MatchupSplash").then((mod: any) => mod.default || mod.MatchupSplash), { ssr: false });
 const LiveArena = dynamic<any>(() => import("@/components/game/LiveArena").then((mod: any) => mod.default || mod.LiveArena), { ssr: false });
 const PostMatchReport = dynamic<any>(() => import("@/components/game/PostMatchReport").then((mod: any) => mod.default || mod.PostMatchReport), { ssr: false });
-const CommandCenter = dynamic<any>(() => import("@/components/game/CommandCenter").then((mod: any) => mod.default || mod.CommandCenter), { ssr: false });
+const CommandCenter = dynamic<any>(() => import("@/components/game/CommandCenter").then((mod: any) => mod.default || mod.CommandCenter), { 
+  ssr: false,
+  loading: () => <div className="min-h-screen flex items-center justify-center font-mono text-cyan-400 text-xs tracking-widest animate-pulse">CONNECTING TO COMMAND CENTER...</div> 
+});
 const TournamentForge = dynamic<any>(() => import("@/components/game/TournamentForge").then((mod: any) => mod.default || mod.TournamentForge), { ssr: false });
 
 // Framer Motion transition preset for smooth crossfades between views
@@ -36,6 +40,7 @@ const pageTransition = {
 };
 
 export default function MasterLandingPage() {
+  const router = useRouter();
   // ==========================================
   // ATOMIC SELECTORS
   // ==========================================
@@ -44,15 +49,41 @@ export default function MasterLandingPage() {
   const currentMatch = useGameStore((state) => state.currentMatch);
   const startBotMatch = useGameStore((state) => state.startBotMatch);
   
-  const { isGuest, userData } = useAuth() as any; 
+  const { user, userData } = useAuth() as any; 
   
   const [hasPassedGate, setHasPassedGate] = useState(false);
 
-  // Triggers immediately after user clears the TrojanAuthModal
+  // ONLY Google-authenticated users (user !== null) landing on root automatically route to /dashboard
+  useEffect(() => {
+    if (user && (!currentMatch || viewState === "LOBBY" || viewState === "ENTRY" || viewState === "UNAUTHENTICATED")) {
+      router.replace("/dashboard");
+    }
+  }, [user, currentMatch, viewState, router]);
+
+  // Auto-pass gate ONLY IF an active match is in progress and viewState is MATCHMAKING/ARENA/SPLASH
+  useEffect(() => {
+    if (currentMatch && (viewState === "MATCHMAKING" || viewState === "ARENA" || viewState === "MATCH_SPLASH" || viewState === "POST_MATCH")) {
+      setHasPassedGate(true);
+    }
+  }, [currentMatch, viewState]);
+
+  // Auto-detect Instagram Grudge Match challenge link on load
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const inviteCode = urlParams.get("inviteCode") || urlParams.get("warrant");
+      if (inviteCode) {
+        setHasPassedGate(true);
+        startBotMatch(1, "TEEN_PATTI");
+      }
+    }
+  }, [startBotMatch]);
+
+  // Triggers immediately after unauthenticated user clicks Ghost Entry
   const handleBypassComplete = useCallback(() => {
     setHasPassedGate(true);
-    startBotMatch(1); // Instantly boots the match against Agent 1
-  }, [startBotMatch]);
+    setViewState("MATCHMAKING");
+  }, [setViewState]);
 
   const handleRadarComplete = useCallback(() => {
     setViewState("MATCH_SPLASH");
@@ -64,7 +95,8 @@ export default function MasterLandingPage() {
 
   const handlePostMatchExit = useCallback(() => {
     setViewState("LOBBY");
-  }, [setViewState]);
+    router.push("/dashboard");
+  }, [router, setViewState]);
 
   const handleRematch = useCallback(() => {
     startBotMatch(1);
@@ -83,7 +115,6 @@ export default function MasterLandingPage() {
       <div className="fixed inset-0 z-40 pointer-events-none">
         <Killfeed />
         <GrudgeMatchPing />
-        <BankruptModal />
       </div>
 
       {/* ==========================================
@@ -135,7 +166,7 @@ export default function MasterLandingPage() {
             </motion.div>
           )}
 
-          {hasPassedGate && viewState === "LOBBY" && (
+          {hasPassedGate && (viewState === "LOBBY" || viewState === "ENTRY" || viewState === "UNAUTHENTICATED" || !viewState) && (
             <motion.div key="lobby" {...pageTransition} className="absolute inset-0">
               <CommandCenter />
             </motion.div>

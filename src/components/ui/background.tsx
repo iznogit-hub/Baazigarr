@@ -1,176 +1,83 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
-import { gsap } from "gsap";
-import { useGSAP } from "@gsap/react";
+import React, { useRef, useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { 
-  Volume2, VolumeX, Maximize2, Minimize2 
-} from "lucide-react";
-import { useSfx } from "@/hooks/use-sfx";
 
-export function Background() {
+export function Background({ variant = "carnival" }: { variant?: "carnival" | "arena" | "minimal" }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const { play } = useSfx();
+  const [mousePos, setMousePos] = useState({ x: 0.5, y: 0.5 });
 
-  // 🎛️ MEDIA STATE
-  const [isMuted, setIsMuted] = useState(true);
-  const [isFocusMode, setIsFocusMode] = useState(false);
-  const [progress, setProgress] = useState(0);
-  
-  // ⚡ FIX: Store bar heights in state to prevent Hydration Mismatch
-  const [barHeights, setBarHeights] = useState<number[]>([20, 40, 60, 40, 20]); // Default static values
-
-  // 1. VIDEO SYNC ENGINE
   useEffect(() => {
-    // Generate random heights ONLY on client-side mount
-    setBarHeights(Array.from({ length: 5 }, () => Math.random() * 100));
-
-    const video = document.querySelector('video');
-    if (!video) return;
-
-    const updateProgress = () => {
-       const percent = (video.currentTime / video.duration) * 100;
-       setProgress(percent || 0);
+    const handleMove = (e: MouseEvent) => {
+      setMousePos({ x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight });
     };
-
-    video.addEventListener('timeupdate', updateProgress);
-    return () => video.removeEventListener('timeupdate', updateProgress);
+    window.addEventListener("mousemove", handleMove, { passive: true });
+    return () => window.removeEventListener("mousemove", handleMove);
   }, []);
 
-  // 2. TOGGLE AUDIO
-  const toggleAudio = () => {
-    const video = document.querySelector('video');
-    if (!video) return;
-
-    play("click");
-    video.muted = !video.muted;
-    setIsMuted(video.muted);
-    
-    if (!video.muted) {
-        setIsFocusMode(true);
-    }
-  };
-
-  // 3. TOGGLE FOCUS
-  const toggleFocus = () => {
-      play("hover");
-      setIsFocusMode(!isFocusMode);
-  };
-
-  // 4. PARALLAX GRID ANIMATION
-  useGSAP(() => {
-      const grid = gridRef.current;
-      if (!grid) return;
-
-      const xToGrid = gsap.quickTo(grid, "x", { duration: 0.8, ease: "power3.out" });
-      const yToGrid = gsap.quickTo(grid, "y", { duration: 0.8, ease: "power3.out" });
-
-      const handleMouseMove = (e: MouseEvent) => {
-        const xOffset = (e.clientX - window.innerWidth / 2) / -40;
-        const yOffset = (e.clientY - window.innerHeight / 2) / -40;
-        xToGrid(xOffset);
-        yToGrid(yOffset);
-      };
-
-      window.addEventListener("mousemove", handleMouseMove);
-      return () => window.removeEventListener("mousemove", handleMouseMove);
-    },
-    { scope: containerRef }
-  );
+  const gradX = mousePos.x * 100;
+  const gradY = mousePos.y * 100;
 
   return (
-    <div 
-      ref={containerRef} 
-      className="fixed inset-0 z-10 h-full w-full overflow-hidden pointer-events-none"
-    >
-      {/* 🧪 DYNAMIC NEURAL GRID */}
+    <div ref={containerRef} className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+
+      {/* === BASE LAYER: Abyss Black === */}
+      <div className="absolute inset-0 bg-[#02010a]" />
+
+      {/* === AMBIENT GRADIENT ORBS (mouse-tracked) === */}
       <div
-        ref={gridRef}
-        className={cn(
-          "absolute inset-[-20%] h-[140%] w-[140%] transition-opacity duration-1000",
-          "bg-[linear-gradient(to_right,rgba(6,182,212,0.12)_1px,transparent:1px),linear-gradient(to_bottom,rgba(6,182,212,0.12)_1px,transparent_1px)]",
-          "bg-[size:60px_60px]",
-          "mask-[radial-gradient(ellipse_80%_80%_at_50%_50%,#000_20%,transparent_100%)]",
-          isFocusMode ? "opacity-10" : "opacity-100"
-        )}
+        className="absolute inset-0 transition-all duration-700 ease-out"
+        style={{
+          background: `
+            radial-gradient(ellipse 70% 50% at ${gradX}% ${gradY}%, rgba(168,85,247,0.10) 0%, transparent 70%),
+            radial-gradient(ellipse 80% 60% at 20% 80%, rgba(6,182,212,0.07) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 80% 10%, rgba(236,72,153,0.06) 0%, transparent 60%),
+            radial-gradient(ellipse 90% 70% at 50% 100%, rgba(245,158,11,0.04) 0%, transparent 70%)
+          `
+        }}
       />
 
-      {/* 🧪 AMBIENT GLOWS */}
-      <div className={cn("absolute top-[-5%] left-[-5%] w-[40%] h-[40%] bg-cyan-500/5 blur-[120px] rounded-full mix-blend-hard-light animate-pulse transition-opacity duration-700", isFocusMode && "opacity-20")} />
-      <div className={cn("absolute bottom-[-5%] right-[-5%] w-[40%] h-[40%] bg-pink-500/5 blur-[120px] rounded-full mix-blend-hard-light animate-pulse [animation-delay:1.5s] transition-opacity duration-700", isFocusMode && "opacity-20")} />
+      {/* === CARNIVAL GRID === */}
+      <div
+        className="absolute inset-0 opacity-30"
+        style={{
+          backgroundImage: `
+            linear-gradient(rgba(168,85,247,0.06) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(6,182,212,0.04) 1px, transparent 1px)
+          `,
+          backgroundSize: "48px 48px",
+        }}
+      />
 
-      {/* 🧪 DIGITAL GRAIN */}
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay brightness-125">
-        <svg className="h-full w-full">
-          <filter id="hudNoise"><feTurbulence type="fractalNoise" baseFrequency="0.80" numOctaves="4" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter>
-          <rect width="100%" height="100%" filter="url(#hudNoise)" />
-        </svg>
-      </div>
+      {/* === ANIMATED GLOW ORBS === */}
+      <motion.div
+        animate={{ scale: [1, 1.15, 1], opacity: [0.15, 0.25, 0.15] }}
+        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute -top-32 -left-32 w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-[120px]"
+      />
+      <motion.div
+        animate={{ scale: [1, 1.2, 1], opacity: [0.12, 0.2, 0.12] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 3 }}
+        className="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-cyan-500/15 rounded-full blur-[140px]"
+      />
+      <motion.div
+        animate={{ scale: [1, 1.1, 1], opacity: [0.08, 0.15, 0.08] }}
+        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 6 }}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-pink-500/08 rounded-full blur-[160px]"
+      />
 
-      {/* 🎛️ TRANSMISSION CONTROL PANEL (Bottom Right HUD) */}
-      <div className="absolute bottom-24 right-6 md:bottom-8 md:right-8 z-50 pointer-events-auto flex flex-col items-end gap-3">
-          
-          {/* 1. AUDIO VISUALIZER */}
-          <div className={cn(
-              "flex items-center gap-1 h-8 px-3 bg-black/60 backdrop-blur-md border border-cyan-500/30 rounded-sm transition-all duration-500",
-              isMuted ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"
-          )}>
-              <span className="text-[9px] font-mono text-cyan-500 animate-pulse">LIVE_FEED</span>
-              <div className="flex items-end gap-0.5 h-3 ml-2">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                      <div 
-                        key={i} 
-                        className="w-0.5 bg-cyan-500 animate-[bounce_1s_infinite]" 
-                        style={{ 
-                          height: `${barHeights[i]}%`, // ⚡ FIX: Uses state instead of Math.random() directly
-                          animationDelay: `${i * 0.1}s` 
-                        }} 
-                      />
-                  ))}
-              </div>
-          </div>
+      {/* === CRT SCANLINES === */}
+      <div
+        className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay"
+        style={{
+          backgroundImage: "linear-gradient(transparent 50%, rgba(0,0,0,0.8) 50%)",
+          backgroundSize: "100% 4px",
+        }}
+      />
 
-          {/* 2. MAIN CONTROLLER */}
-          <div className="flex items-center gap-2 p-1.5 bg-black/80 backdrop-blur-xl border border-white/10 rounded-full shadow-[0_0_30px_rgba(0,0,0,0.5)] transition-all hover:border-cyan-500/50">
-              
-              {/* UNMUTE BUTTON */}
-              <button 
-                  onClick={toggleAudio}
-                  className={cn(
-                      "w-10 h-10 rounded-full flex items-center justify-center transition-all border",
-                      isMuted 
-                        ? "bg-white/5 border-white/10 text-gray-400 hover:bg-white/10 hover:text-white" 
-                        : "bg-cyan-500/10 border-cyan-500/50 text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.3)]"
-                  )}
-              >
-                  {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-              </button>
-
-              {/* PROGRESS BAR */}
-              <div className="w-16 h-1 bg-white/10 rounded-full overflow-hidden mx-1">
-                  <div 
-                    className="h-full bg-cyan-500 transition-all duration-300 ease-linear" 
-                    style={{ width: `${progress}%` }} 
-                  />
-              </div>
-
-              {/* FOCUS MODE TOGGLE */}
-              <button 
-                  onClick={toggleFocus}
-                  className={cn(
-                      "w-8 h-8 rounded-full flex items-center justify-center transition-all hover:bg-white/10",
-                      isFocusMode ? "text-yellow-400" : "text-gray-500"
-                  )}
-                  title={isFocusMode ? "Exit Focus" : "Enter Focus"}
-              >
-                  {isFocusMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-              </button>
-
-          </div>
-      </div>
-      
+      {/* === VIGNETTE === */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(2,1,10,0.6)_100%)]" />
     </div>
   );
 }

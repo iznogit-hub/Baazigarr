@@ -21,17 +21,22 @@ export function Logo({ className, outline = false, ...props }: LogoProps) {
       className={cn("w-10 h-10", className)}
       {...props}
     >
-      {/* The Zaibatsu Core (Hexagon) */}
-      <path 
-        d="M12 2L2 7L12 12L22 7L12 2Z" 
-        className={outline ? "" : "fill-cyan-500"} 
-        fillOpacity={outline ? 0 : 0.2}
+      {/* Outer Radar Ring */}
+      <circle 
+        cx="12" 
+        cy="12" 
+        r="10" 
+        className={outline ? "" : "fill-primary"} 
+        fillOpacity={outline ? 0 : 0.15}
         stroke="currentColor" 
+        strokeDasharray="4 2"
       />
-      <path d="M2 17L12 22L22 17" stroke="currentColor" />
-      <path d="M2 7V17" stroke="currentColor" />
-      <path d="M22 7V17" stroke="currentColor" />
-      <path d="M12 12V22" stroke="currentColor" />
+      {/* Inner Target Cross */}
+      <path d="M12 2V6" stroke="currentColor" />
+      <path d="M12 18V22" stroke="currentColor" />
+      <path d="M2 12H6" stroke="currentColor" />
+      <path d="M18 12H22" stroke="currentColor" />
+      <circle cx="12" cy="12" r="3" fill="currentColor" />
     </svg>
   );
 }

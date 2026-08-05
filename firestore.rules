@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // 0. CORE DIRECTIVES (SECURITY & HELPER FUNCTIONS)
+    // ==========================================
+
+    function isAdmin() {
+      return request.auth != null && 
+             request.auth.token.email == "iznoatwork@gmail.com" && 
+             request.auth.token.email_verified == true;
+    }
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuth() && request.auth.uid == userId;
+    }
+
+    // 🟢 SMART WALLET CHECK
+    // Allows spending/deducting coins or adding up to 2,000 PopCoins per transaction (winnings/streaks).
+    function isSafeWalletUpdate() {
+      let hasWallet = request.resource.data.diff(resource.data).affectedKeys().hasAny(['wallet']);
+      let oldWallet = resource.data.get('wallet', {});
+      let newWallet = request.resource.data.get('wallet', {});
+      
+      let oldCoins = oldWallet.get('popCoins', oldWallet.get('credits', 0));
+      let newCoins = newWallet.get('popCoins', newWallet.get('credits', 0));
+      let delta = newCoins - oldCoins;
+
+      return !hasWallet || delta <= 2000;
+    }
+
+    function notModifyingProtectedFields() {
+      let protectedKeys = ['membership', 'reputation', 'status', 'createdAt'];
+      let safeCoreKeys = !request.resource.data.diff(resource.data).affectedKeys().hasAny(protectedKeys);
+      
+      return safeCoreKeys && isSafeWalletUpdate();
+    }
+
+    // ==========================================
+    // 1. SYNDICATE OPERATIVES (USERS)
+    // ==========================================
+    
+    match /users/{userId} {
+      allow read: if isAuth(); 
+      
+      // ✅ ZERO-FRICTION DROP FIX: Allows initial 500 PopCoin/credit signups
+      allow create: if isOwner(userId) && (
+        request.resource.data.get('wallet', {}).get('popCoins', 0) == 500 ||
+        request.resource.data.get('wallet', {}).get('credits', 0) == 500 ||
+        request.resource.data.get('wallet', {}).get('popCoins', 0) == 0
+      );
+      
+      allow update: if isAdmin() || (isOwner(userId) && notModifyingProtectedFields());
+      allow delete: if isAdmin();
+    }
+
+    // ==========================================
+    // 2. REVENUE LEDGER (PAYMENTS)
+    // ==========================================
+    
+    match /payment_attempts/{paymentId} {
+      allow create: if isAuth() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAuth() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin(); 
+    }
+
+    // ==========================================
+    // 3. TRANSFER CLEARING HOUSE (P2P WIRE)
+    // ==========================================
+    
+    match /transfer_requests/{requestId} {
+      allow create: if isAuth() && request.resource.data.senderId == request.auth.uid;
+      allow read: if isAuth() && (
+        request.auth.uid == resource.data.senderId || 
+        request.auth.uid == resource.data.receiverId || 
+        isAdmin()
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // ==========================================
+    // 4. NETWORK MESSAGES (ENCRYPTED CHAT)
+    // ==========================================
+    
+    match /network_messages/{messageId} {
+      allow read: if isAuth();
+      allow create: if isAuth() && request.resource.data.senderId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // ==========================================
+    // 5. INTEL CHANNELS (FEEDBACK & CONTRACTS)
+    // ==========================================
+    
+    match /feedback/{feedbackId} {
+      allow create: if isAuth() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAuth() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    match /contracts/{userId} {
+      allow read, write: if isAuth() && isOwner(userId);
+    }
+
+    // ==========================================
+    // 6. DEFAULT DENY (ZERO TRUST)
+    // ==========================================
+    
+    match /{document=**} {
+      allow read, write: if false; 
+    }
+  }
+}

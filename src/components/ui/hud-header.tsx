@@ -23,50 +23,45 @@ export function HudHeader({
   telemetry,
   dotColor = "bg-primary",
   textColor = "text-primary",
-  borderColor = "border-primary/20",
-  backgroundColor = "bg-primary/5",
+  borderColor = "border-primary/50",
+  backgroundColor = "bg-primary/10",
 }: HudHeaderProps) {
   const { play } = useSfx();
 
   return (
     <div className="absolute top-0 left-0 right-0 pt-24 md:pt-32 px-6 md:px-12 flex justify-between items-start pointer-events-none z-30">
       
-      {/* Back Navigation - Corrected to avoid nested buttons */}
       <div className="pointer-events-auto">
         <TransitionLink 
           href="/dashboard"
           onMouseEnter={() => play("hover")}
           className={cn(
             buttonVariants({ variant: "ghost", size: "sm" }),
-            "group flex items-center gap-2 text-muted-foreground hover:text-foreground pl-0 hover:bg-transparent"
+            "group flex items-center gap-3 text-muted-foreground hover:text-primary pl-0 hover:bg-transparent transition-colors"
           )}
         >
-          <div className="flex items-center justify-center w-8 h-8 rounded-full border border-border/50 bg-background/50 backdrop-blur-sm group-hover:border-primary/50 group-hover:text-primary transition-all">
-            <ArrowLeft className="w-4 h-4" />
+          <div className="flex items-center justify-center w-10 h-10 rounded-full border-2 border-border bg-background/80 backdrop-blur-md group-hover:border-primary group-hover:glow-pink transition-all">
+            <ArrowLeft className="w-5 h-5 text-foreground group-hover:text-primary" />
           </div>
           <span className="flex flex-col items-start text-xs font-mono">
-            <span className="uppercase tracking-widest font-bold">Back</span>
-            <div className="h-[1px] w-0 bg-primary group-hover:w-full transition-all duration-300">
-              <span className="text-[10px] text-muted-foreground/50 hidden sm:block">
-                RETURN_TO_BASE
-              </span>
-            </div>
+            <span className="uppercase tracking-[0.2em] font-black text-foreground group-hover:text-primary text-glow-pink transition-colors">Abort</span>
+            <div className="h-[2px] w-0 bg-primary group-hover:w-full transition-all duration-300 shadow-[0_0_10px_rgba(255,0,127,0.8)]" />
           </span>
         </TransitionLink>
       </div>
 
       <div className="floating-header flex flex-col items-end gap-2">
-        <div className={cn("flex items-center gap-2 rounded-full border px-4 py-1.5 backdrop-blur-sm", borderColor, backgroundColor)}>
-          <span className="relative flex h-2 w-2">
-            <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", dotColor)}></span>
-            <span className={cn("relative inline-flex rounded-full h-2 w-2", dotColor)}></span>
+        <div className={cn("flex items-center gap-3 border-2 px-5 py-2 backdrop-blur-md shadow-lg", borderColor, backgroundColor, title === "WASTED" ? "border-destructive glow-red" : "glow-pink")}>
+          <span className="relative flex h-3 w-3">
+            <span className={cn("animate-ping absolute inline-flex h-full w-full opacity-75", dotColor)}></span>
+            <span className={cn("relative inline-flex h-3 w-3 shadow-[0_0_10px_currentColor]", dotColor)}></span>
           </span>
-          <span className={cn("text-xs font-mono font-bold tracking-wider", textColor)}>
+          <span className={cn("text-sm font-black uppercase tracking-widest", textColor, title === "WASTED" && "text-gta-wasted")}>
             {title}
           </span>
-          <Icon className={cn("h-3 w-3", textColor)} />
+          <Icon className={cn("h-4 w-4", textColor)} />
         </div>
-        <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground/70 bg-black/40 px-3 py-1 rounded-md border border-white/5 backdrop-blur-md">
+        <div className="flex items-center gap-2 text-[10px] font-mono font-bold text-secondary bg-background/80 px-4 py-1.5 border border-secondary/30 backdrop-blur-xl shadow-inner uppercase tracking-widest">
           {telemetry}
         </div>
       </div>

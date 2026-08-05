@@ -2,57 +2,28 @@
 
 import * as React from "react";
 import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
-
 import { cn } from "@/lib/utils";
 
-type ScrollAreaProps = React.ComponentPropsWithoutRef<
-  typeof ScrollAreaPrimitive.Root
-> & {
-  orientation?: "vertical" | "horizontal" | "both";
-};
-
 const ScrollArea = React.forwardRef<
-  React.ComponentRef<typeof ScrollAreaPrimitive.Root>,
-  ScrollAreaProps
->(({ className, children, orientation = "vertical", ...props }, ref) => (
+  React.ElementRef<typeof ScrollAreaPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root>
+>(({ className, children, ...props }, ref) => (
   <ScrollAreaPrimitive.Root
     ref={ref}
     className={cn("relative overflow-hidden", className)}
     {...props}
   >
-    <ScrollAreaPrimitive.Viewport
-      className="h-full w-full rounded-[inherit] scroll-smooth"
-      tabIndex={0}
-      onWheel={(e) => {
-        if (orientation === "horizontal") {
-          if (e.deltaY !== 0 && e.deltaX === 0) {
-            e.preventDefault();
-            // Use scrollBy with smooth behavior for a less jerky feel
-            e.currentTarget.scrollBy({
-              left: e.deltaY,
-              behavior: "smooth",
-            });
-          }
-        }
-      }}
-    >
+    <ScrollAreaPrimitive.Viewport className="h-full w-full scroll-smooth [&>div]:!block">
       {children}
     </ScrollAreaPrimitive.Viewport>
-
-    {(orientation === "vertical" || orientation === "both") && (
-      <ScrollBar orientation="vertical" />
-    )}
-    {(orientation === "horizontal" || orientation === "both") && (
-      <ScrollBar orientation="horizontal" />
-    )}
-
+    <ScrollBar />
     <ScrollAreaPrimitive.Corner />
   </ScrollAreaPrimitive.Root>
 ));
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
 
 const ScrollBar = React.forwardRef<
-  React.ComponentRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
+  React.ElementRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
   React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>
 >(({ className, orientation = "vertical", ...props }, ref) => (
   <ScrollAreaPrimitive.ScrollAreaScrollbar
@@ -60,15 +31,13 @@ const ScrollBar = React.forwardRef<
     orientation={orientation}
     className={cn(
       "flex touch-none select-none transition-colors z-50",
-      orientation === "vertical" &&
-        "h-full w-2.5 border-l border-l-transparent p-px",
-      orientation === "horizontal" &&
-        "h-2.5 flex-col border-t border-t-transparent p-px",
-      className,
+      orientation === "vertical" && "h-full w-2.5 border-l border-l-transparent p-[2px]",
+      orientation === "horizontal" && "h-2.5 flex-col border-t border-t-transparent p-[2px]",
+      className
     )}
     {...props}
   >
-    <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-border hover:bg-muted-foreground/50 transition-colors" />
+    <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 bg-neutral-600 hover:bg-cyan-500 hover:shadow-[0_0_12px_rgba(6,182,212,0.6)] transition-all duration-300" />
   </ScrollAreaPrimitive.ScrollAreaScrollbar>
 ));
 ScrollBar.displayName = ScrollAreaPrimitive.ScrollAreaScrollbar.displayName;

@@ -1,168 +1,132 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "@/lib/context/auth-context";
-import { signInWithPopup } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
-import { audioDirector } from "@/lib/audio-director";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { HackerText } from "@/components/ui/hacker-text";
-import { Loader2, Coins, Swords } from "lucide-react";
-import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { Loader2, Coins, Swords, ShieldAlert, HelpCircle, LogIn } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { triggerHaptic } from "@/lib/haptics";
+import { useSfx } from "@/hooks/use-sfx";
+import SyndicateOnboardingModal from "@/components/game/SyndicateOnboardingModal";
 
 interface TrojanAuthModalProps {
   onBypassComplete: () => void;
 }
 
 export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
-  const { userData, isGuest } = useAuth() as any;
+  const { play } = useSfx();
+  const { upgradeToSyndicate } = useAuth() as any;
   const [isDecrypting, setIsDecrypting] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [showBriefing, setShowBriefing] = useState(false);
 
-  const handleInfiltration = async () => {
-    setIsDecrypting(true);
-
-    try {
-      if (audioDirector && typeof audioDirector.unlockAudioContext === "function") {
-        await audioDirector.unlockAudioContext();
-        audioDirector.playAmbient("lobby_theme");
+  // Auto-check if first-time user
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const isOnboarded = localStorage.getItem("syndicate_onboarded");
+      if (!isOnboarded) {
+        setShowBriefing(true);
       }
-
-      setTimeout(() => {
-        onBypassComplete();
-      }, 800);
-    } catch (error) {
-      console.error("Transmission Intercepted - Audio Context Failed:", error);
-      setIsDecrypting(false);
-      onBypassComplete();
     }
+  }, []);
+
+  const handleGhostEntry = () => {
+    play("click");
+    triggerHaptic("heavy");
+    setIsDecrypting(true);
+    setTimeout(() => {
+      onBypassComplete();
+    }, 400);
   };
 
-  const handleGoogleLogin = async () => {
-    setGoogleLoading(true);
-    toast.loading("Establishing secure connection...", { id: "google-auth" });
-
+  const handleGoogleAuth = async () => {
+    play("click");
+    triggerHaptic("win");
+    setIsAuthenticating(true);
     try {
-      if (audioDirector && typeof audioDirector.unlockAudioContext === "function") {
-        await audioDirector.unlockAudioContext();
-        audioDirector.playAmbient("lobby_theme");
+      if (upgradeToSyndicate) {
+        await upgradeToSyndicate();
       }
-      await signInWithPopup(auth, googleProvider);
-      toast.success("Access Granted!", {
-        id: "google-auth",
-        description: "Identity secured in the Syndicate.",
-      });
-      setGoogleLoading(false);
       onBypassComplete();
-    } catch (error: any) {
-      console.error("GOOGLE_AUTH_ERROR:", error.code, error.message);
-      toast.error("Access Denied", {
-        id: "google-auth",
-        description: "Authentication failed. Please try again.",
-      });
-      setGoogleLoading(false);
+    } catch {
+      setIsAuthenticating(false);
+    } finally {
+      setIsAuthenticating(false);
     }
   };
 
   return (
-    <Dialog open={true} onOpenChange={() => {}}>
-      <DialogContent
-        showCloseButton={false}
-        className="sm:max-w-md bg-neutral-950 border-[#ffb185]/40 shadow-[0_0_50px_rgba(255,177,133,0.18)]"
-      >
-        <DialogHeader className="flex flex-col items-center text-center space-y-3 pt-6">
-          <div className="flex flex-col items-center space-y-1 mb-2">
-            <span className="text-[10px] text-neutral-500 font-mono uppercase tracking-[0.3em]">
-              Identity Status
-            </span>
-            <span className="text-xl text-[#ffb185] font-mono font-black tracking-widest uppercase">
-              <HackerText text={userData?.username || "GHOST_OPERATIVE"} />
-            </span>
-            <span className="text-xs text-[#ff7a59] font-mono font-bold flex items-center gap-1 mt-1">
-              <Coins size={14} /> + {userData?.wallet?.popCoins || 500} Free Tokens
-              Secured
-            </span>
+    <>
+      {showBriefing && (
+        <SyndicateOnboardingModal onComplete={() => setShowBriefing(false)} />
+      )}
+
+      <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center p-4">
+        {/* Immersive Background */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute inset-0 bg-gradient-to-b from-[#030306]/90 via-[#030306]/95 to-[#030306]" />
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.03)_1px,transparent_1px)] bg-[size:30px_30px]" />
+        </div>
+
+        <div className="relative z-10 w-full max-w-sm bg-[#030306]/95 border border-white/10 p-6 sm:p-8 shadow-[0_0_50px_rgba(0,0,0,0.8)] backdrop-blur-xl [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))] overflow-hidden group">
+
+          {/* Terminal Scanline */}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-cyan-500/10 to-transparent h-[200%] -translate-y-full group-hover:animate-[scan_2.5s_linear_infinite] pointer-events-none" />
+
+          <div className="flex justify-center mb-5">
+            <div className="w-14 h-14 bg-cyan-950/30 border-2 border-cyan-500/50 flex items-center justify-center text-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.3)] [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]">
+              <ShieldAlert size={28} />
+            </div>
           </div>
 
-          <DialogTitle className="text-white text-lg font-black uppercase tracking-wider">
-            Welcome to the Arena
-          </DialogTitle>
-          <DialogDescription className="text-neutral-400 text-xs leading-relaxed px-4">
-            Sign up free for <span className="text-white font-bold">100+ tokens</span> to
-            get started. Defeat your AI agent opponent in any game protocol to secure up
-            to <span className="text-[#ffb185] font-bold">1,000 tokens</span>!
-          </DialogDescription>
-        </DialogHeader>
+          <h2 className="text-xl sm:text-2xl font-black text-white text-center tracking-widest uppercase mb-2 font-orbitron">
+            <HackerText text="UPLINK_REQUIRED" />
+          </h2>
 
-        <div className="mt-4 mb-4 px-6 flex flex-col gap-3">
-          {isGuest && (
-            <button
-              onClick={handleGoogleLogin}
-              disabled={googleLoading || isDecrypting}
-              className={cn(
-                "w-full h-12 font-black uppercase tracking-widest rounded-xl flex items-center justify-center gap-3 transition-all duration-300 shadow-lg border text-xs",
-                googleLoading
-                  ? "bg-neutral-800 border-neutral-700 text-neutral-500 cursor-not-allowed"
-                  : "bg-white/5 hover:bg-white/10 border-white/10 text-white hover:shadow-[0_0_20px_rgba(255,177,133,0.15)]"
-              )}
+          <div className="bg-cyan-950/20 border border-cyan-500/30 px-4 py-2 mb-5 flex items-center justify-between [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+            <div className="flex items-center gap-2">
+              <Coins size={14} className="text-cyan-400" />
+              <span className="text-xs font-mono font-bold text-cyan-300">
+                CLAIM <HackerText text="+50,000 POPCOINS" />
+              </span>
+            </div>
+          </div>
+
+          <p className="text-neutral-400 text-[11px] font-mono leading-relaxed mb-6 text-center uppercase tracking-wider">
+            Underground arena active. Enter as Ghost to play immediately or sign in with Google to save progress.
+          </p>
+
+          <div className="w-full space-y-3">
+            {/* Primary Google Auth Button */}
+            <Button
+              onClick={handleGoogleAuth}
+              disabled={isAuthenticating || isDecrypting}
+              className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-widest h-12 rounded-none shadow-[0_0_20px_rgba(6,182,212,0.4)] flex items-center justify-center gap-2"
             >
-              {googleLoading ? (
-                <Loader2 className="animate-spin w-4 h-4 text-neutral-500" />
-              ) : (
-                <>
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="16"
-                    height="16"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                      fill="#4285F4"
-                    />
-                    <path
-                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                      fill="#34A853"
-                    />
-                    <path
-                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                      fill="#FBBC05"
-                    />
-                    <path
-                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                      fill="#EA4335"
-                    />
-                  </svg>
-                  Sign in with Google
-                </>
-              )}
-            </button>
-          )}
+              {isAuthenticating ? <Loader2 className="animate-spin" size={18} /> : <><LogIn size={18} /> SIGN IN WITH GOOGLE (+50K POPS)</>}
+            </Button>
 
-          <Button
-            size="lg"
-            onClick={handleInfiltration}
-            disabled={isDecrypting || googleLoading}
-            className="w-full bg-gradient-to-r from-[#ff8c5a] to-[#ff7a59] hover:from-[#ffb185] hover:to-[#ff8c5a] text-[#1a0d06] font-black uppercase tracking-widest h-12 text-xs flex items-center justify-center gap-2 shadow-[0_0_18px_rgba(255,140,90,0.4)] rounded-xl transition-all duration-300"
-          >
-            {isDecrypting ? (
-              "DECRYPTING..."
-            ) : (
-              <>
-                <Swords size={16} /> TAP TO ENTER ARENA
-              </>
-            )}
-          </Button>
+            {/* Free Ghost Entry Button */}
+            <Button
+              variant="outline"
+              onClick={handleGhostEntry}
+              disabled={isAuthenticating || isDecrypting}
+              className="w-full border-cyan-500/40 text-cyan-300 hover:bg-cyan-950/40 font-mono text-xs uppercase tracking-widest h-11 rounded-none flex items-center justify-center gap-2"
+            >
+              {isDecrypting ? <Loader2 className="animate-spin" size={16} /> : <><Swords size={16} /> ENTER ARENA (FREE GHOST)</>}
+            </Button>
+
+            {/* Briefing Button */}
+            <Button
+              variant="ghost"
+              onClick={() => setShowBriefing(true)}
+              className="w-full text-neutral-400 hover:text-white font-mono text-[10px] uppercase tracking-widest h-8"
+            >
+              <HelpCircle size={12} className="mr-1.5" /> HOW TO PLAY (INTEL BRIEFING)
+            </Button>
+          </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </>
   );
 };

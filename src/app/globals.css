@@ -6,7 +6,7 @@
    ========================================================================== */
 @layer base {
   :root {
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   .dark {
@@ -23,12 +23,14 @@
     @apply bg-background text-foreground overflow-x-hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background-image:
+      radial-gradient(ellipse 80% 40% at 50% -10%, rgba(168,85,247,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 30% at 80% 100%, rgba(6,182,212,0.08) 0%, transparent 60%);
   }
 
-  /* Clean, high-contrast selection */
   ::selection {
-    background-color: var(--primary);
-    color: #1a0f0a;
+    background-color: #a855f7;
+    color: #ffffff;
   }
 }
 
@@ -36,13 +38,11 @@
    2. TAILWIND V4 THEME ENGINE
    ========================================================================== */
 @theme inline {
-  /* --- Colors --- */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -53,181 +53,257 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
 
-  /* --- Radii --- */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* --- Standard Animations --- */
-  --animate-fade-in: fade-in 0.5s ease-out forwards;
+  /* === ANIMATION SYSTEM === */
+  --animate-fade-in: fade-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   --animate-glow-pulse: glow-pulse 2.4s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-scan: scan-line 3s linear infinite;
+  --animate-shimmer: shimmer 2s linear infinite;
+  --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 
   @keyframes fade-in {
-    0% { opacity: 0; transform: translateY(10px); }
-    100% { opacity: 1; transform: translateY(0); }
+    0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   @keyframes glow-pulse {
-    0%, 100% { opacity: 0.55; }
-    50% { opacity: 1; }
+    0%, 100% { opacity: 0.6; filter: brightness(0.9); }
+    50% { opacity: 1; filter: brightness(1.2); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes scan-line {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100vh); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  @keyframes pulse-ring {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(168,85,247,0.6); }
+    70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(168,85,247,0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(168,85,247,0); }
+  }
+
+  @keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
   }
 }
 
 /* ==========================================================================
-   3. CSS VARIABLES (LIGHT & DARK THEMES)
+   3. UNIFIED COLOR PALETTE — FAMOUS SOCIETY CARNIVAL DARK THEME
    ========================================================================== */
 :root {
-  --radius: 0.5rem;
+  --radius: 0.25rem;
 
-  /* Light Foundation — soft peach, warm paper tones */
-  --background: #fff8f2;
-  --foreground: #2a1a12;
+  /* ──────────────────────────────────────────────
+     FAMOUS SOCIETY CARNIVAL THEME v2
+     Primary:    Royal Purple  (#a855f7)
+     Secondary:  Electric Cyan (#06b6d4)
+     Accent:     PopCoin Gold  (#f59e0b)
+     Hot:        Neon Pink     (#ec4899)
+     Background: Abyss Black  (#02010a)
+  ────────────────────────────────────────────── */
+  --background: #02010a;
+  --foreground: #f8fafc;
 
-  --card: #ffffff;
-  --card-foreground: #2a1a12;
-  --popover: #ffffff;
-  --popover-foreground: #2a1a12;
+  --card: #0a0718;
+  --card-foreground: #ffffff;
+  --popover: #0a0718;
+  --popover-foreground: #ffffff;
 
-  --primary: #ff8c5a;              /* Peach-500 */
-  --primary-foreground: #2a1206;
+  /* Primary = Royal Purple */
+  --primary: #a855f7;
+  --primary-foreground: #ffffff;
 
-  --secondary: #ffe8d9;            /* Pale peach panel */
-  --secondary-foreground: #3a241a;
+  /* Secondary = Electric Cyan */
+  --secondary: #06b6d4;
+  --secondary-foreground: #000000;
 
-  --muted: #fff1e6;
-  --muted-foreground: #8a6a58;
+  /* Muted */
+  --muted: #12102a;
+  --muted-foreground: #94a3b8;
 
-  --accent: #f4a261;               /* Warm apricot accent */
-  --accent-foreground: #2a1206;
+  /* Accent = PopCoin Gold */
+  --accent: #f59e0b;
+  --accent-foreground: #000000;
 
-  --destructive: #e4572e;
+  /* Destructive */
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
 
-  --border: #ffd9bf;
-  --input: #ffd9bf;
-  --ring: #ff8c5a;
+  --border: rgba(168, 85, 247, 0.25);
+  --input: rgba(168, 85, 247, 0.15);
+  --ring: #a855f7;
 }
 
 .dark {
-  --radius: 0.625rem; /* slightly softer for the new UI */
-
-  /* ──────────────────────────────────────────────
-     PEACH NOIR FOUNDATION
-     True black base with warm peach light & white type
-  ────────────────────────────────────────────── */
-  --background: #08060a;            /* True noir black, faint warm tint */
-  --foreground: #ffffff;            /* Pure white text */
-
-  --card: #0e0a0c;                  /* Slightly lifted surface */
+  --radius: 0.25rem;
+  --background: #02010a;
+  --foreground: #f8fafc;
+  --card: #0a0718;
   --card-foreground: #ffffff;
-  --popover: #110c0e;
+  --popover: #0a0718;
   --popover-foreground: #ffffff;
-
-  /* Primary = Peach (action, highlight, hero glow) */
-  --primary: #ffb185;               /* Peach-300 – luminous against black */
-  --primary-foreground: #1a0d06;
-
-  /* Secondary = Deep charcoal-plum */
-  --secondary: #1a1216;
-  --secondary-foreground: #f5e9e2;
-
-  /* Muted = very dark warm panels */
-  --muted: #120e10;
-  --muted-foreground: #b8a89e;
-
-  /* Accent = Rich coral / burnt peach (VIP glow) */
-  --accent: #ff7a59;                /* Coral-500 – richer, deeper glow */
-  --accent-foreground: #1a0d06;
-
-  /* Destructive = Ember red */
-  --destructive: #ff5c5c;
+  --primary: #a855f7;
+  --primary-foreground: #ffffff;
+  --secondary: #06b6d4;
+  --secondary-foreground: #000000;
+  --muted: #12102a;
+  --muted-foreground: #94a3b8;
+  --accent: #f59e0b;
+  --accent-foreground: #000000;
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-
-  /* Borders & inputs – subtle, never pure black */
-  --border: #241a1c;
-  --input: #241a1c;
-  --ring: #ffb185;
+  --border: rgba(168, 85, 247, 0.25);
+  --input: rgba(168, 85, 247, 0.15);
+  --ring: #a855f7;
 }
 
 /* ==========================================================================
-   4. SYSTEM UTILITIES & OVERRIDES (3D CARDS & SCROLLBARS)
+   4. PREMIUM CARD & PANEL SYSTEM
    ========================================================================== */
 @layer utilities {
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
+  /* Scrollbar */
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Glow utilities */
+  .glow-purple { box-shadow: 0 0 25px rgba(168, 85, 247, 0.5), 0 0 50px rgba(168,85,247,0.2); }
+  .glow-cyan   { box-shadow: 0 0 25px rgba(6, 182, 212, 0.5), 0 0 50px rgba(6,182,212,0.2); }
+  .glow-gold   { box-shadow: 0 0 25px rgba(245, 158, 11, 0.5), 0 0 50px rgba(245,158,11,0.2); }
+  .glow-pink   { box-shadow: 0 0 25px rgba(236, 72, 153, 0.5), 0 0 50px rgba(236,72,153,0.2); }
+  .glow-red    { box-shadow: 0 0 25px rgba(239, 68, 68, 0.5), 0 0 50px rgba(239,68,68,0.2); }
+  .glow-green  { box-shadow: 0 0 25px rgba(34, 197, 94, 0.5), 0 0 50px rgba(34,197,94,0.2); }
+
+  /* Text glow */
+  .text-glow-purple { text-shadow: 0 0 20px rgba(168, 85, 247, 0.9), 0 0 40px rgba(168,85,247,0.4); }
+  .text-glow-cyan   { text-shadow: 0 0 20px rgba(6, 182, 212, 0.9), 0 0 40px rgba(6,182,212,0.4); }
+  .text-glow-gold   { text-shadow: 0 0 20px rgba(245, 158, 11, 0.9), 0 0 40px rgba(245,158,11,0.4); }
+  .text-glow-pink   { text-shadow: 0 0 20px rgba(236, 72, 153, 0.9); }
+  .text-glow-red    { text-shadow: 0 0 20px rgba(239, 68, 68, 0.9); }
+  .text-glow-white  { text-shadow: 0 0 15px rgba(255,255,255,0.7); }
+
+  /* Gradient text utility */
+  .text-gradient-carnival {
+    background: linear-gradient(135deg, #a855f7 0%, #06b6d4 50%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  .text-gradient-purple-pink {
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .text-gradient-cyan-purple {
+    background: linear-gradient(135deg, #06b6d4, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .hide-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .invisible-hold {
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
+  /* Premium glassmorphism panel */
+  .glass-panel {
+    background: rgba(10, 7, 24, 0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
   }
 
-  /* --- 3D Card Physics Utilities --- */
-  .card-perspective {
-    perspective: 1200px;
+  /* Cyber grid patterns */
+  .bg-syndicate-grid {
+    background-image:
+      linear-gradient(rgba(168,85,247,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168,85,247,0.04) 1px, transparent 1px);
+    background-size: 36px 36px;
   }
-  .transform-style-3d {
-    transform-style: preserve-3d;
-  }
-  .backface-hidden {
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-  .rotate-y-180 {
-    transform: rotateY(180deg);
-  }
-  .rotate-y-0 {
-    transform: rotateY(0deg);
+  .bg-carnival-grid {
+    background-image:
+      linear-gradient(rgba(168,85,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(6,182,212,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
   }
 
-  /* Extra glow helpers used by the new components */
-  .glow-peach {
-    box-shadow: 0 0 20px rgba(255, 177, 133, 0.3);
+  /* Animate utilities */
+  .animate-float { animation: float 6s ease-in-out infinite; }
+  .animate-shimmer {
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
   }
-  .glow-coral {
-    box-shadow: 0 0 20px rgba(255, 122, 89, 0.3);
+  .animate-pulse-ring { animation: pulse-ring 2s cubic-bezier(0.4,0,0.6,1) infinite; }
+  .animate-marquee { animation: marquee 20s linear infinite; }
+
+  /* Clip polygons */
+  .clip-hex { clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
+  .clip-bevel { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+  .clip-bevel-sm { clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+  .clip-corner-tr { clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%); }
+  .clip-corner-tr-sm { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+
+  /* VIP shimmer border */
+  .vip-border {
+    position: relative;
   }
-  .glow-ember {
-    box-shadow: 0 0 20px rgba(255, 92, 92, 0.3);
+  .vip-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(135deg, #a855f7, #06b6d4, #f59e0b, #ec4899, #a855f7);
+    background-size: 300% 300%;
+    animation: shimmer 3s linear infinite;
+    border-radius: inherit;
+    z-index: -1;
   }
 
-  /* Soft peach text glow for headings on black */
-  .text-glow-peach {
-    text-shadow: 0 0 12px rgba(255, 177, 133, 0.45);
-  }
+  /* Win/Loss glow pulses */
+  .win-aura  { animation: win-aura 1.5s ease-in-out infinite; }
+  .loss-aura { animation: loss-aura 1.5s ease-in-out infinite; }
 
-  /* Subtle gradient panel: black fading into peach light */
-  .bg-noir-peach-gradient {
-    background: linear-gradient(
-      160deg,
-      var(--background) 0%,
-      var(--background) 55%,
-      rgba(255, 140, 90, 0.08) 100%
-    );
+  @keyframes win-aura {
+    0%, 100% { box-shadow: 0 0 30px rgba(34,197,94,0.3), 0 0 60px rgba(34,197,94,0.1); }
+    50%       { box-shadow: 0 0 60px rgba(34,197,94,0.6), 0 0 120px rgba(34,197,94,0.2); }
+  }
+  @keyframes loss-aura {
+    0%, 100% { box-shadow: 0 0 30px rgba(239,68,68,0.3), 0 0 60px rgba(239,68,68,0.1); }
+    50%       { box-shadow: 0 0 60px rgba(239,68,68,0.6), 0 0 120px rgba(239,68,68,0.2); }
   }
 }
 
-/* --- Third-Party Cleanup --- */
+/* ==========================================================================
+   5. SCROLLBAR THEMING
+   ========================================================================== */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #02010a; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a855f7, #06b6d4);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover { background: #a855f7; }
+
+/* ==========================================================================
+   6. THIRD-PARTY CLEANUP
+   ========================================================================== */
 a[href*="liveblocks.io"],
 #liveblocks-badge {
   display: none !important;
@@ -237,12 +313,15 @@ a[href*="liveblocks.io"],
   height: 0 !important;
 }
 
-/* --- Accessibility: Respect user motion preferences --- */
+/* ==========================================================================
+   7. ACCESSIBILITY: RESPECT USER MOTION PREFERENCES
+   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+    filter: none !important;
   }
 }

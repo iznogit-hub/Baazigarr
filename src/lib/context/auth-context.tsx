@@ -1,26 +1,47 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { onAuthStateChanged, User, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
-import { doc, onSnapshot, updateDoc, serverTimestamp, Timestamp, setDoc, getDoc } from "firebase/firestore";
+import { onAuthStateChanged, User, signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
+import { 
+  doc, onSnapshot, updateDoc, serverTimestamp, Timestamp, setDoc, getDoc, 
+  increment, collection, addDoc 
+} from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { toast } from "sonner";
 
 export interface UserWallet {
   credits: number;
-  popCoins?: number;
+  popCoins: number;
+  bubblePoints: number;
 }
 
 export interface UserMembership {
-  tier: "member" | "verified" | "partner" | "sovereign";
+  tier: "recruit" | "hustler" | "boss" | "kingpin" | "sovereign" | "partner";
   joinedAt?: string;
   paymentId?: string;
-  isVIP?: boolean; // False = Tourist, True = Syndicate
+  isVIP?: boolean;
 }
 
 export interface UserReputation {
   trustScore: number;
-  successfulDeployments?: number;
+  intelSubmitted: number;
+  successfulDeployments: number;
+  status: "active" | "banned" | "review";
+}
+
+export interface UserDailyTracker {
+  date: string;
+  bountiesClaimed: number;
+  audiosViewed: number;
+  imagesGenerated: number;
+}
+
+export interface UserBrandData {
+  name: string;
+  mission: string;
+  colors: string;
+  email: string;
+  paymentStatus: string;
 }
 
 export interface UserData {
@@ -29,10 +50,20 @@ export interface UserData {
   username: string; 
   avatar?: string;
   instagramHandle?: string; 
+  linkedinHandle?: string;
+  youtubeHandle?: string;
   wallet: UserWallet;
   membership: UserMembership;
   reputation: UserReputation;
-  status: "active" | "banned" | "review";
+  dailyTracker?: UserDailyTracker;
+  brandData?: UserBrandData;
+  guildId?: string;
+  guildName?: string;
+  guildBankContribution?: number;
+  unlockedNiches?: string[];
+  completedTasks?: string[];
+  followedCreators?: string[];
+  inventory?: string[];
   createdAt: string;
   lastActive?: Timestamp;
 }
@@ -41,10 +72,22 @@ const DEFAULT_USER_DATA: UserData = {
   uid: "guest_local",
   email: null,
   username: "Operative_Guest",
-  wallet: { credits: 500, popCoins: 500 }, // The Zero-Friction Drop starting bankroll
-  membership: { tier: "member", isVIP: false },
-  reputation: { trustScore: 100, successfulDeployments: 0 },
-  status: "active",
+  avatar: "/avatars/2.jpg",
+  instagramHandle: "",
+  linkedinHandle: "",
+  youtubeHandle: "",
+  wallet: { credits: 50000, popCoins: 50000, bubblePoints: 0 },
+  membership: { tier: "recruit", isVIP: false },
+  reputation: { trustScore: 100, intelSubmitted: 0, successfulDeployments: 0, status: "active" },
+  dailyTracker: { date: new Date().toISOString().split("T")[0], bountiesClaimed: 0, audiosViewed: 0, imagesGenerated: 0 },
+  brandData: { name: "Famous Society", mission: "Decentralised Card Syndicate", colors: "#06b6d4", email: "", paymentStatus: "idle" },
+  guildId: "6pYrtwsKhWdGZleEHzEY8DS6lPV2",
+  guildName: "SHADOW_SYNDICATE",
+  guildBankContribution: 0,
+  unlockedNiches: ["general"],
+  completedTasks: [],
+  followedCreators: [],
+  inventory: [],
   createdAt: new Date().toISOString(),
 };
 
@@ -57,7 +100,13 @@ interface AuthContextType {
   isVIP: boolean;
   commitFeedback: (message: string) => Promise<void>;
   addPoints: (points: number) => Promise<void>;
-  upgradeToSyndicate: () => Promise<void>; // The Google Auth Gateway
+  recordDeploymentWin: (potAmount: number) => Promise<void>;
+  joinGuild: (guildId: string, guildName: string) => Promise<void>;
+  contributeToGuild: (amount: number) => Promise<void>;
+  createPaymentAttempt: (item: string, amount: number, type: string) => Promise<void>;
+  sendNetworkMessage: (text: string) => Promise<void>;
+  upgradeToSyndicate: () => Promise<void>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -69,7 +118,13 @@ const AuthContext = createContext<AuthContextType>({
   isVIP: false,
   commitFeedback: async () => {},
   addPoints: async () => {},
+  recordDeploymentWin: async () => {},
+  joinGuild: async () => {},
+  contributeToGuild: async () => {},
+  createPaymentAttempt: async () => {},
+  sendNetworkMessage: async () => {},
   upgradeToSyndicate: async () => {},
+  logout: async () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -84,23 +139,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(currentUser);
 
       if (currentUser) {
-        // SYNDICATE MEMBER: Cloud Sync & Real-Time Monitoring
         const userDocRef = doc(db, "users", currentUser.uid);
         const docSnap = await getDoc(userDocRef);
         
         if (!docSnap.exists()) {
-          // If upgrading from Ghost, we could inject local storage balance here, 
-          // but for security against client-side manipulation, we initialize fresh.
-          await setDoc(userDocRef, {
+          // Detect Indian Location Sector based on user timezone / region
+          const sectors = [
+            "Mumbai Marine Drive Underworld",
+            "Delhi Cannaught Cyber Hub",
+            "Goa Mandovi Casino Turf",
+            "Bangalore Electronic City Cartel",
+            "Kolkata Park Street Night Hub"
+          ];
+          const assignedSector = sectors[Math.floor(Math.random() * sectors.length)];
+
+          const freshData: UserData = {
+            ...DEFAULT_USER_DATA,
             uid: currentUser.uid,
             email: currentUser.email,
             username: currentUser.displayName || "Operative_" + Math.floor(Math.random() * 9000 + 1000),
+            avatar: currentUser.photoURL || "/avatars/2.jpg",
+            brandData: {
+              ...DEFAULT_USER_DATA.brandData!,
+              email: currentUser.email || "",
+              name: `Sector: ${assignedSector}`
+            },
             createdAt: new Date().toISOString(),
-            wallet: { credits: 500, popCoins: 500 },
-            membership: { tier: "member", isVIP: false },
-            reputation: { trustScore: 100, successfulDeployments: 0 },
-            status: "active",
-          });
+          };
+          await setDoc(userDocRef, freshData);
         } else {
           updateDoc(userDocRef, { lastActive: serverTimestamp() }).catch(() => null);
         }
@@ -121,15 +187,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         return () => unsubscribeSnapshot();
       } else {
-        // GHOST PROTOCOL: Zero-Friction Local Storage Drop
         setUser(null);
         const storedGhost = localStorage.getItem("famous_society_ghost");
         
         if (storedGhost) {
-          // Resurrect existing guest session
           setUserData(JSON.parse(storedGhost));
         } else {
-          // Initialize fresh recruit
           const newGhost: UserData = {
             ...DEFAULT_USER_DATA,
             username: "Operative_" + Math.floor(Math.random() * 9000 + 1000),
@@ -153,6 +216,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await setDoc(feedbackRef, {
       uid: user.uid,
       username: userData.username,
+      brandName: userData.brandData?.name || "Baazi Syndicate",
       message,
       timestamp: serverTimestamp(),
       status: "unread"
@@ -160,49 +224,159 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const addPoints = async (pointsToAdd: number) => {
-     if (user) {
-       // Cloud Write for Authenticated Users
-       const userDocRef = doc(db, "users", user.uid);
-       try {
-          const currentCredits = userData.wallet?.credits || 0;
-          const currentCoins = userData.wallet?.popCoins || 0;
-          await updateDoc(userDocRef, {
-              "wallet.credits": currentCredits + pointsToAdd,
-              "wallet.popCoins": currentCoins + pointsToAdd
-          });
-       } catch (e) {
-          console.error("Cloud Transaction Failed:", e);
-       }
-     } else {
-       // Ghost Mutation: Update React State AND Local Storage instantly
-       setUserData(prev => {
-         const updatedState = {
-           ...prev,
-           wallet: {
-             ...prev.wallet,
-             credits: (prev.wallet.credits || 0) + pointsToAdd,
-             popCoins: (prev.wallet.popCoins || 0) + pointsToAdd,
-           }
-         };
-         localStorage.setItem("famous_society_ghost", JSON.stringify(updatedState));
-         return updatedState;
-       });
-     }
+    if (user) {
+      const userDocRef = doc(db, "users", user.uid);
+      try {
+        await updateDoc(userDocRef, {
+          "wallet.credits": increment(pointsToAdd),
+          "wallet.popCoins": increment(pointsToAdd)
+        });
+      } catch (e) {
+        console.error("Cloud Transaction Failed:", e);
+      }
+    } else {
+      setUserData(prev => {
+        const updatedState = {
+          ...prev,
+          wallet: {
+            ...prev.wallet,
+            credits: (prev.wallet.credits || 0) + pointsToAdd,
+            popCoins: (prev.wallet.popCoins || 0) + pointsToAdd,
+          }
+        };
+        localStorage.setItem("famous_society_ghost", JSON.stringify(updatedState));
+        return updatedState;
+      });
+    }
+  };
+
+  const recordDeploymentWin = async (potAmount: number) => {
+    const currentDeployments = (userData.reputation?.successfulDeployments || 0) + 1;
+    let newTier: UserMembership["tier"] = "recruit";
+    if (currentDeployments >= 46) newTier = "sovereign";
+    else if (currentDeployments >= 31) newTier = "kingpin";
+    else if (currentDeployments >= 16) newTier = "boss";
+    else if (currentDeployments >= 6) newTier = "hustler";
+
+    if (user) {
+      const userDocRef = doc(db, "users", user.uid);
+      await updateDoc(userDocRef, {
+        "reputation.successfulDeployments": increment(1),
+        "wallet.popCoins": increment(potAmount),
+        "reputation.trustScore": increment(2),
+        "membership.tier": newTier
+      });
+    } else {
+      setUserData(prev => {
+        const updated = {
+          ...prev,
+          membership: { ...prev.membership, tier: newTier },
+          wallet: { ...prev.wallet, popCoins: (prev.wallet.popCoins || 0) + potAmount },
+          reputation: { 
+            ...prev.reputation, 
+            successfulDeployments: currentDeployments,
+            trustScore: (prev.reputation?.trustScore || 100) + 2
+          }
+        };
+        localStorage.setItem("famous_society_ghost", JSON.stringify(updated));
+        return updated;
+      });
+    }
+  };
+
+  const joinGuild = async (guildId: string, guildName: string) => {
+    if (user) {
+      const userDocRef = doc(db, "users", user.uid);
+      await updateDoc(userDocRef, { guildId, guildName });
+    } else {
+      setUserData(prev => {
+        const updated = { ...prev, guildId, guildName };
+        localStorage.setItem("famous_society_ghost", JSON.stringify(updated));
+        return updated;
+      });
+    }
+  };
+
+  const contributeToGuild = async (amount: number) => {
+    if (user) {
+      const userDocRef = doc(db, "users", user.uid);
+      await updateDoc(userDocRef, {
+        "wallet.popCoins": increment(-amount),
+        "guildBankContribution": increment(amount)
+      });
+      if (userData.guildId) {
+        const guildRef = doc(db, "guilds", userData.guildId);
+        await updateDoc(guildRef, { totalBankroll: increment(amount) }).catch(() => null);
+      }
+    } else {
+      setUserData(prev => {
+        const updated = {
+          ...prev,
+          wallet: { ...prev.wallet, popCoins: Math.max(0, (prev.wallet.popCoins || 0) - amount) },
+          guildBankContribution: (prev.guildBankContribution || 0) + amount
+        };
+        localStorage.setItem("famous_society_ghost", JSON.stringify(updated));
+        return updated;
+      });
+    }
+  };
+
+  const createPaymentAttempt = async (item: string, amount: number, type: string) => {
+    const attemptId = `${userData.uid}_${Date.now()}`;
+    const txnRef = `txn_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    const paymentRef = doc(db, "payment_attempts", attemptId);
+    
+    await setDoc(paymentRef, {
+      uid: user?.uid || userData.uid,
+      username: userData.username,
+      amount,
+      item,
+      status: "pending",
+      timestamp: new Date().toISOString(),
+      txnRef,
+      type
+    });
+  };
+
+  const sendNetworkMessage = async (text: string) => {
+    const messagesColl = collection(db, "network_messages");
+    await addDoc(messagesColl, {
+      senderId: user?.uid || userData.uid,
+      senderName: userData.username,
+      text,
+      timestamp: serverTimestamp()
+    });
   };
 
   const upgradeToSyndicate = async () => {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      toast.success("Identity Verified", { description: "Welcome to the Famous Society." });
+      toast.success("Identity Verified", { description: "Welcome to Famous Society." });
     } catch (error) {
       console.error("Authentication Failed", error);
       toast.error("Authentication Failed", { description: "The grid rejected your signature." });
     }
   };
 
+  const logout = async () => {
+    try {
+      await signOut(auth);
+      setUser(null);
+      setUserData(DEFAULT_USER_DATA);
+      localStorage.removeItem("famous_society_ghost");
+      toast.success("CONNECTION SEVERED", { description: "Logged out of Syndicate Network." });
+      if (typeof window !== "undefined") {
+        window.location.href = "/";
+      }
+    } catch (error) {
+      console.error("Sign Out Error:", error);
+      toast.error("Logout Failed", { description: "Handshake refused." });
+    }
+  };
+
   const isGuest = !user;
-  const isAdmin = userData?.email === "iznoatwork@gmail.com"; // Maintain your admin override
+  const isAdmin = userData?.email === "iznoatwork@gmail.com"; 
   const isVIP = userData?.membership?.tier === "partner" || userData?.membership?.tier === "sovereign" || userData?.membership?.isVIP === true;
 
   return (
@@ -215,7 +389,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isVIP, 
       commitFeedback,
       addPoints,
-      upgradeToSyndicate
+      recordDeploymentWin,
+      joinGuild,
+      contributeToGuild,
+      createPaymentAttempt,
+      sendNetworkMessage,
+      upgradeToSyndicate,
+      logout
     }}>
       {children}
     </AuthContext.Provider>

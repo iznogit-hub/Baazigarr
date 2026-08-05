@@ -12,6 +12,7 @@ import { RealtimeProvider } from "@/providers/realtime-provider";
 
 // --- GLOBAL UI ---
 import { Cursor } from "@/components/ui/cursor"; 
+import { CyberContextMenu } from "@/components/ui/cyber-context-menu";
 
 // --- FONTS ---
 const inter = Inter({ 
@@ -79,7 +80,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${orbitron.variable} ${mono.variable} font-sans bg-slate-950 text-slate-50 antialiased selection:bg-purple-500/30 selection:text-white overflow-hidden touch-none min-h-[100dvh] w-full`}
+        className={`${inter.variable} ${orbitron.variable} ${mono.variable} font-sans bg-[#030306] text-slate-50 antialiased selection:bg-purple-500/30 selection:text-white overflow-hidden touch-none min-h-[100dvh] w-full`}
       >
         <ThemeProvider
           attribute="class"
@@ -95,25 +96,27 @@ export default function RootLayout({
                   <Cursor />
                 </div>
 
+                <CyberContextMenu />
+
                 {children}
 
                 <Toaster 
                   position="bottom-right" 
                   toastOptions={{
                     style: {
-                      background: 'rgba(2, 6, 23, 0.95)',
-                      border: '1px solid rgba(168, 85, 247, 0.4)',
-                      boxShadow: '0 0 20px rgba(168, 85, 247, 0.2)',
+                      background: 'rgba(3, 3, 6, 0.95)',
+                      border: '1px solid rgba(6, 182, 212, 0.4)',
+                      boxShadow: '0 0 20px rgba(6, 182, 212, 0.2)',
                       color: 'white',
-                      fontFamily: 'var(--font-sans)',
+                      fontFamily: 'var(--font-mono)',
                       fontWeight: '800',
                       fontSize: '12px',
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       backdropFilter: 'blur(12px)',
-                      borderRadius: '12px', 
+                      borderRadius: '0px', 
                     },
-                    className: "font-sans tracking-widest"
+                    className: "font-mono tracking-widest"
                   }} 
                 />
 

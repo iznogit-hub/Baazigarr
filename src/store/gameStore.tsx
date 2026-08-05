@@ -78,6 +78,53 @@ export const useGameStore = create<GameState>((set, get) => ({
   setCurrentMatch: (match) => set({ currentMatch: match }),
   setIncomingWarrant: (warrant) => set({ incomingWarrant: warrant }),
 
+  createTournament: (
+    tier: string = "beach", 
+    winCondition: string = "LAST_MAN_STANDING", 
+    entryFee: number = 5000, 
+    protocolId: string = "TEEN_PATTI", 
+    includeBots: boolean = true, 
+    maxPlayers: number = 4
+  ) => {
+    const state = get();
+    const issuerId = state.user?.uid || "GHOST_OPERATIVE";
+
+    const tournamentId = `tourney_${Date.now()}`;
+    const botOpponents = includeBots ? Array.from({ length: maxPlayers - 1 }).map((_, i) => ({
+      id: i + 1,
+      name: `Agent ${String(i + 1).padStart(2, '0')}`,
+      avatar: `/agents/agent (${(i % 10) + 1}).jpg`
+    })) : [];
+
+    const newTournamentMatch = {
+      id: tournamentId,
+      isTournament: true,
+      winCondition,
+      entryFee,
+      includeBots,
+      maxPlayers,
+      botOpponents,
+      opponentName: includeBots ? `Agent 01 (AI Bot)` : "Awaiting PvP Rivals...",
+      opponentAvatar: includeBots ? `/agents/agent (1).jpg` : "/avatars/tourist.jpg",
+      potTotal: entryFee * maxPlayers,
+      gameState: {
+        gameType: protocolId,
+        status: "ACTIVE",
+        potTotal: entryFee * maxPlayers,
+        playerState: { cards: [], currentStake: entryFee },
+        agentState: { cards: [], currentStake: entryFee },
+        message: includeBots 
+          ? `Tournament ${tournamentId.slice(-6)} initiated with Bots!` 
+          : `PvP Lobby ${tournamentId.slice(-6)} created. Awaiting human rivals...`
+      }
+    };
+
+    set({
+      currentMatch: newTournamentMatch,
+      viewState: "MATCHMAKING"
+    });
+  },
+
   startBotMatch: (agentId = 1, protocolId = "TEEN_PATTI") => {
     const state = get();
     const issuerId = state.user?.uid || "GHOST_OPERATIVE";
@@ -104,13 +151,13 @@ export const useGameStore = create<GameState>((set, get) => ({
       opponentTokens: 50000,
       potTotal: initialGameState.potTotal || 0,
       
-      // The gameState object parsed by LiveArena.tsx
+      // Normalized gameState object parsed by LiveArena.tsx across all 13 game engines
       gameState: {
         ...initialGameState, 
         gameType: protocolId, 
         status: initialGameState.status || "ACTIVE",
-        playerState: initialGameState.player1State || initialGameState.playerState || { cards: [] },
-        agentState: initialGameState.opponentState || initialGameState.agentState || { cards: [] },
+        playerState: initialGameState.playerState || initialGameState.player1State || initialGameState.player || { cards: initialGameState.playerCards || [] },
+        agentState: initialGameState.agentState || initialGameState.opponentState || initialGameState.player2State || initialGameState.agent || { cards: initialGameState.opponentCards || [] },
         potTotal: initialGameState.potTotal || 0,
         message: initialGameState.message || initialGameState.log || "Let's see what you've got." 
       }
@@ -133,17 +180,79 @@ export const useGameStore = create<GameState>((set, get) => ({
     let nextState = currentMatch.gameState;
 
     if (typeof GameEngine.processAction === 'function') {
-      nextState = GameEngine.processAction(currentMatch.gameState, action, payload);
+      const rawState = GameEngine.processAction(currentMatch.gameState, action, payload);
+      nextState = {
+        ...rawState,
+        playerState: rawState.playerState || rawState.player1State || rawState.player || { cards: rawState.playerCards || [] },
+        agentState: rawState.agentState || rawState.opponentState || rawState.player2State || rawState.agent || { cards: rawState.opponentCards || [] },
+      };
     }
 
-    set({
-      currentMatch: {
-        ...currentMatch,
-        potTotal: nextState.potTotal,
-        isBotTurn: nextState.currentTurn === "AGENT",
-        gameState: nextState
+    const prevStatus = currentMatch.gameState?.status;
+    const newStatus = nextState.status;
+
+    // Check if match just completed
+    if (prevStatus === "ACTIVE" && newStatus && newStatus !== "ACTIVE") {
+      const isPlayerWin = newStatus === "PLAYER_WIN" || newStatus === "AGENT_BUST";
+      const isPlayerLoss = newStatus === "AGENT_WIN" || newStatus === "PLAYER_BUST";
+
+      const currentUser: any = state.user || {
+        uid: "guest",
+        username: "GHOST_OPERATIVE",
+        handle: "ghost",
+        avatar: "/avatars/tourist.jpg",
+        instagramHandle: "",
+        membership: { tier: "beach", isVIP: false },
+        wallet: { popCoins: 50000 },
+        stats: { wins: 0, losses: 0, reputation: 0 },
+        reputation: { successfulDeployments: 0 }
+      };
+
+      const currentPopCoins = currentUser.wallet?.popCoins ?? 50000;
+      const currentDeployments = currentUser.reputation?.successfulDeployments ?? 0;
+      const potAmount = nextState.potTotal || currentMatch.potTotal || 5000;
+
+      let updatedPopCoins = currentPopCoins;
+      let updatedDeployments = currentDeployments;
+
+      if (isPlayerWin) {
+        updatedPopCoins = currentPopCoins + Math.max(1000, potAmount);
+        updatedDeployments = currentDeployments + 1;
+      } else if (isPlayerLoss) {
+        updatedPopCoins = Math.max(0, currentPopCoins - Math.max(500, Math.floor(potAmount / 2)));
       }
-    });
+
+      const updatedUser: UserData = {
+        ...currentUser,
+        wallet: {
+          ...currentUser.wallet,
+          popCoins: updatedPopCoins
+        },
+        reputation: {
+          ...currentUser.reputation,
+          successfulDeployments: updatedDeployments
+        }
+      };
+
+      set({
+        user: updatedUser,
+        currentMatch: {
+          ...currentMatch,
+          potTotal: nextState.potTotal,
+          isBotTurn: nextState.currentTurn === "AGENT",
+          gameState: nextState
+        }
+      });
+    } else {
+      set({
+        currentMatch: {
+          ...currentMatch,
+          potTotal: nextState.potTotal,
+          isBotTurn: nextState.currentTurn === "AGENT",
+          gameState: nextState
+        }
+      });
+    }
   }
 }));
 

@@ -10,20 +10,19 @@ export function ThemeToggle() {
   const { setTheme, theme } = useTheme();
   const { play } = useSfx();
 
-  const toggleTheme = () => {
-    play("click");
-    setTheme(theme === "light" ? "dark" : "light");
-  };
-
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       size="icon"
-      onClick={toggleTheme}
-      className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white border border-white/5"
+      onClick={() => {
+        play("click");
+        setTheme(theme === "dark" ? "light" : "dark");
+      }}
+      className="relative rounded-full border-2 border-secondary/50 hover:border-secondary glow-cyan"
+      title="Toggle Theme Mode"
     >
-      <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-      <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+      <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-accent" />
+      <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-secondary" />
       <span className="sr-only">Toggle theme</span>
     </Button>
   );

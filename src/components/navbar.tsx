@@ -86,13 +86,10 @@ export function Navbar() {
                 </div>
              ) : (
                 <div className="flex items-center gap-4">
-                   <Link href="/auth/login" className="hidden sm:block text-xs font-bold text-slate-400 hover:text-white uppercase tracking-widest transition-colors">
-                      Login
-                   </Link>
-                   <Link href="/auth/signup">
-                      <Button className="h-10 px-6 bg-white hover:bg-slate-200 text-slate-950 font-black text-xs uppercase tracking-widest rounded-full transition-all flex items-center gap-2 group shadow-[0_0_20px_rgba(255,255,255,0.15)] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)]">
-                         <Gamepad2 size={16} className="group-hover:animate-pulse text-purple-600" />
-                         PLAY FOR FREE
+                   <Link href="/">
+                      <Button className="h-10 px-6 bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs uppercase tracking-widest transition-all flex items-center gap-2 group shadow-[0_0_20px_rgba(6,182,212,0.4)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+                         <Gamepad2 size={16} className="group-hover:animate-pulse text-black" />
+                         ENTER ARENA
                       </Button>
                    </Link>
                 </div>

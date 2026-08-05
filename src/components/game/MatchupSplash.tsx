@@ -1,28 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { HackerText } from "@/components/ui/hacker-text";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import { useGameStore } from "@/store/gameStore";
+import { triggerHaptic } from "@/lib/haptics";
+import { useSfx } from "@/hooks/use-sfx";
 import { cn } from "@/lib/utils";
-import {
-  Swords,
-  ArrowUpRight,
-  Spade,
-  SplitSquareHorizontal,
-  Crown,
-  Layers,
-  Coins,
-  ShieldAlert,
-  Shuffle,
-  EyeOff,
-  ListOrdered,
-  Grid,
-  ShieldCheck,
-  Play,
-  Trophy,
-  Zap,
-} from "lucide-react";
+import { Swords, Crown, Zap, FastForward, ShieldAlert, Coins } from "lucide-react";
 
 interface MatchupSplashProps {
   userHandle: string;
@@ -32,228 +19,131 @@ interface MatchupSplashProps {
   onAnimationComplete: () => void;
 }
 
-const ALL_PROTOCOLS = [
-  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#ffb185]" },
-  { id: "POKER", name: "Texas Hold'em", icon: Spade, color: "text-yellow-400" },
-  { id: "BLACKJACK", name: "Blackjack", icon: Crown, color: "text-indigo-400" },
-  { id: "HI_LO", name: "Hi-Lo Arcade", icon: ArrowUpRight, color: "text-pink-400" },
-  { id: "ANDAR_BAHAR", name: "Andar Bahar", icon: SplitSquareHorizontal, color: "text-emerald-400" },
-  { id: "RUMMY", name: "Rummy", icon: Layers, color: "text-purple-400" },
-  { id: "BACCARAT", name: "Baccarat", icon: Coins, color: "text-amber-400" },
-  { id: "WAR", name: "Casino War", icon: ShieldAlert, color: "text-red-400" },
-  { id: "CALL_BREAK", name: "Call Break", icon: Shuffle, color: "text-blue-400" },
-  { id: "BLUFF", name: "Bluff", icon: EyeOff, color: "text-orange-400" },
-  { id: "SATTE_PE_SATTA", name: "Satte Pe Satta", icon: ListOrdered, color: "text-teal-400" },
-  { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch", icon: Grid, color: "text-violet-400" },
-];
-
 export default function MatchupSplash({
-  userHandle,
-  userAvatar,
-  opponentHandle,
-  opponentAvatar,
-  onAnimationComplete,
+  userHandle, userAvatar, opponentHandle, opponentAvatar, onAnimationComplete
 }: MatchupSplashProps) {
-  const [loadProgress, setLoadProgress] = useState(0);
+  const { play } = useSfx();
   const currentMatch = useGameStore((state) => state.currentMatch);
-  const startBotMatch = useGameStore((state) => state.startBotMatch);
+  const [loadProgress, setLoadProgress] = useState(0);
 
-  const [selectedProtocol, setSelectedProtocol] = useState(
-    currentMatch?.gameState?.gameType || "TEEN_PATTI"
-  );
-
-  const [agentThumb] = useState(() => Math.floor(Math.random() * 58) + 1);
-  const [sectorThumb] = useState(() => Math.floor(Math.random() * 23) + 1);
+  const protocol = currentMatch?.gameState?.gameType || "TEEN_PATTI";
+  const potTotal = currentMatch?.potTotal || 10000;
 
   useEffect(() => {
-    const duration = 7000;
-    const interval = 50;
-    let current = 0;
+    play("hover");
+    triggerHaptic("heavy");
+
+    const duration = 2200; 
+    const interval = 40; 
+    const steps = duration / interval;
+    let currentStep = 0;
 
     const timer = setInterval(() => {
-      current += (interval / duration) * 100;
-      setLoadProgress(Math.min(current, 100));
+      currentStep++;
+      setLoadProgress((currentStep / steps) * 100);
+      if (currentStep >= steps) {
+        clearInterval(timer);
+        play("win");
+        triggerHaptic("win");
+        onAnimationComplete();
+      }
     }, interval);
 
-    const completeTimer = setTimeout(() => {
-      clearInterval(timer);
-      onAnimationComplete();
-    }, duration);
+    return () => clearInterval(timer);
+  }, [onAnimationComplete, play]);
 
-    return () => {
-      clearInterval(timer);
-      clearTimeout(completeTimer);
-    };
-  }, [onAnimationComplete]);
-
-  const handleProtocolChange = (protocolId: string) => {
-    setSelectedProtocol(protocolId);
-    startBotMatch(agentThumb, protocolId);
+  const handleSkip = () => {
+    play("click");
+    triggerHaptic("tap");
+    onAnimationComplete();
   };
 
-  const secondsLeft = Math.ceil(7 - loadProgress / 14.2);
-
   return (
-    <div className="fixed inset-0 z-[150] bg-[#08060a] flex flex-col font-sans overflow-hidden select-none animate-in fade-in duration-400">
-      {/* Split background */}
-      <div className="absolute inset-0 flex flex-col pointer-events-none opacity-[0.16]">
-        <div className="flex-1 relative overflow-hidden">
-          <img
-            src={`/images/sectors/thumb (${sectorThumb}).jpg`}
-            alt=""
-            className="w-full h-full object-cover filter contrast-125"
-          />
-        </div>
-        <div className="flex-1 relative overflow-hidden">
-          <img
-            src="/images/dashboard-bg.jpg"
-            alt=""
-            className="w-full h-full object-cover filter contrast-125"
-          />
-        </div>
-      </div>
+    <div className="fixed inset-0 z-[200] bg-[#030306] flex flex-col items-center justify-between p-6 select-none text-white font-sans overflow-hidden">
+      
+      {/* Background Cybernetic Grid & Neon Spotlight */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.04)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] h-[90vw] max-w-[700px] max-h-[700px] bg-cyan-900/15 rounded-full blur-[140px] pointer-events-none" />
 
-      {/* Overhead spotlight on the target, mirrored underlight on the player — same device as LiveArena */}
-      <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 w-[65%] h-[34%] z-0 bg-[radial-gradient(ellipse_at_top,rgba(239,68,68,0.10)_0%,transparent_70%)]" />
-      <div className="pointer-events-none absolute left-1/2 bottom-0 -translate-x-1/2 w-[65%] h-[34%] z-0 bg-[radial-gradient(ellipse_at_bottom,rgba(255,177,133,0.10)_0%,transparent_70%)]" />
-
-      {/* TOP – Target Agent */}
-      <div className="relative flex-1 bg-gradient-to-b from-red-950/35 via-[#08060a]/60 to-[#08060a] flex flex-col items-center justify-end pb-9 border-b border-red-600/30">
-        <div className="flex flex-col items-center gap-2 text-center z-10">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-red-500 shadow-[0_0_28px_rgba(239,68,68,0.4)] ring-4 ring-red-950/40">
-            <img
-              src={`/agents/agent (${agentThumb}).jpg`}
-              alt="Target Agent"
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div>
-            <div className="text-red-400 font-mono text-[9px] font-black tracking-[0.3em] uppercase mb-0.5">
-              Target Operative
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter">
-              Agent #{agentThumb}
-            </h2>
-          </div>
-        </div>
-      </div>
-
-      {/* VS divider badge, sits behind the center modal */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
-        <div className="relative w-16 h-16 rounded-full bg-[#08060a] flex items-center justify-center opacity-95">
-          <div
-            className="absolute inset-0 rounded-full"
-            style={{
-              background: "conic-gradient(from 0deg, rgba(239,68,68,0.55) 0deg 180deg, rgba(255,177,133,0.55) 180deg 360deg)",
-              padding: "1.5px",
-              WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-              WebkitMaskComposite: "xor",
-              maskComposite: "exclude",
-            }}
-          />
-          <div className="w-[calc(100%-6px)] h-[calc(100%-6px)] rounded-full bg-[#0a0709] shadow-[0_0_30px_rgba(255,177,133,0.2)] flex items-center justify-center">
-            <Zap size={20} className="text-[#ffb185]" />
-          </div>
-        </div>
-      </div>
-
-      {/* CENTER modal */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-[92%] max-w-md bg-neutral-950/95 backdrop-blur-2xl border border-[#ffb185]/15 rounded-3xl p-5 sm:p-6 shadow-[0_0_60px_rgba(0,0,0,0.85)] flex flex-col gap-4">
-        {/* Brass-peach rail trim, same device as the LiveArena action console */}
-        <div className="absolute -top-px left-8 right-8 h-px bg-gradient-to-r from-transparent via-[#ffb185]/60 to-transparent" />
-
-        <div className="flex items-center justify-between border-b border-white/8 pb-2.5">
-          <div className="text-[11px] font-black uppercase tracking-widest text-[#ffb185] flex items-center gap-1.5">
-            <ShieldCheck size={14} /> Mission Briefing
-          </div>
-          <span className="text-[10px] font-mono text-neutral-400 tabular-nums">
-            LAUNCHING IN {Math.max(secondsLeft, 0)}S
+      {/* HEADER PROTOCOL BADGE */}
+      <div className="text-center pt-8 z-10">
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <Zap size={14} className="text-cyan-400 animate-pulse" />
+          <span className="text-cyan-400 font-mono text-[10px] tracking-[0.4em] uppercase">
+            PROTOCOL INITIALIZED // {protocol}
           </span>
         </div>
 
-        <div className="bg-[#ff7a59]/10 border border-[#ff7a59]/25 rounded-xl p-3 text-xs text-neutral-300 flex items-start gap-2.5">
-          <Trophy size={17} className="text-yellow-400 shrink-0 mt-0.5" />
-          <p className="leading-relaxed text-[11px]">
-            Defeat Agent #{agentThumb} in your chosen game below to win up to{" "}
-            <span className="text-[#ffb185] font-bold">1,000 PopCoins</span>! Choose your
-            protocol to begin.
-          </p>
-        </div>
+        <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-widest font-orbitron text-white">
+          <HackerText text="ARENA_SHOWDOWN" />
+        </h1>
+      </div>
 
-        <div>
-          <div className="text-[9px] font-mono text-neutral-500 uppercase tracking-[0.25em] mb-1.5">
-            Select Game Protocol
-          </div>
-          <div className="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto pr-1 hide-scrollbar">
-            {ALL_PROTOCOLS.map((p) => {
-              const Icon = p.icon;
-              const isSelected = selectedProtocol === p.id;
-              return (
-                <button
-                  key={p.id}
-                  onClick={() => handleProtocolChange(p.id)}
-                  className={cn(
-                    "flex items-center gap-2 p-2 rounded-xl border text-left transition-all",
-                    isSelected
-                      ? "bg-[#ff8c5a]/20 border-[#ffb185] text-white shadow-[0_0_14px_rgba(255,177,133,0.25)]"
-                      : "bg-black/40 border-white/6 text-neutral-400 hover:bg-white/5 hover:border-white/12"
-                  )}
-                >
-                  <Icon size={13} className={p.color} />
-                  <span className="text-[10px] font-black uppercase tracking-wider">
-                    {p.name}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <button
-          onClick={onAnimationComplete}
-          className="w-full bg-gradient-to-r from-[#ff8c5a] to-[#ff7a59] hover:from-[#ffb185] hover:to-[#ff8c5a] text-[#1a0d06] font-black uppercase tracking-widest py-3 rounded-xl shadow-[0_0_22px_rgba(255,140,90,0.4)] transition-all flex items-center justify-center gap-2 text-xs"
+      {/* TALE OF THE TAPE VERSUS CARDS */}
+      <div className="relative z-10 w-full max-w-3xl my-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+        
+        {/* PLAYER 1 (USER) */}
+        <motion.div 
+          initial={{ x: -100, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ type: "spring", damping: 20 }}
+          className="flex flex-col items-center sm:items-start text-center sm:text-left bg-black/80 border-2 border-cyan-500/50 p-6 shadow-[0_0_35px_rgba(6,182,212,0.2)] w-full sm:w-64 [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]"
         >
-          <Play size={14} /> Engage Arena Now
-        </button>
+          <div className="w-24 h-24 sm:w-28 sm:h-28 border-2 border-cyan-400 bg-black mb-4 overflow-hidden [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)] shadow-lg">
+            <img src={userAvatar} alt="You" className="w-full h-full object-cover grayscale contrast-125" />
+          </div>
+          <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest font-bold">OPERATIVE (YOU)</span>
+          <h3 className="text-xl font-black uppercase tracking-wider text-white font-orbitron truncate w-full">
+            {userHandle}
+          </h3>
+        </motion.div>
+
+        {/* VS SHIELD BADGE */}
+        <div className="flex flex-col items-center justify-center shrink-0 my-2 sm:my-0">
+          <div className="w-14 h-14 bg-red-950 border-2 border-red-500 flex items-center justify-center text-white shadow-[0_0_25px_rgba(239,68,68,0.5)] animate-pulse [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
+            <Swords size={24} className="text-red-500" />
+          </div>
+          <span className="text-[10px] font-mono text-red-500 uppercase font-black tracking-widest mt-2">VERSUS</span>
+        </div>
+
+        {/* PLAYER 2 (OPPONENT AGENT) */}
+        <motion.div 
+          initial={{ x: 100, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ type: "spring", damping: 20 }}
+          className="flex flex-col items-center sm:items-end text-center sm:text-right bg-black/80 border-2 border-purple-500/50 p-6 shadow-[0_0_35px_rgba(168,85,247,0.2)] w-full sm:w-64 [clip-path:polygon(0_0,100%_0,100%_100%,16px_100%,0_calc(100%-16px))]"
+        >
+          <div className="w-24 h-24 sm:w-28 sm:h-28 border-2 border-purple-400 bg-black mb-4 overflow-hidden [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)] shadow-lg">
+            <img src={opponentAvatar} alt="Opponent" className="w-full h-full object-cover grayscale contrast-125" />
+          </div>
+          <span className="text-[10px] font-mono text-purple-400 uppercase tracking-widest font-bold">TARGET AGENT</span>
+          <h3 className="text-xl font-black uppercase tracking-wider text-white font-orbitron truncate w-full">
+            {opponentHandle}
+          </h3>
+        </motion.div>
+
       </div>
 
-      {/* BOTTOM – User */}
-      <div className="relative flex-1 bg-gradient-to-t from-[#2a1206]/50 via-[#08060a]/60 to-[#08060a] flex flex-col items-center justify-start pt-9">
-        <div className="flex flex-col items-center gap-2 text-center z-10">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-[#ffb185] shadow-[0_0_28px_rgba(255,177,133,0.4)] ring-4 ring-[#ff8c5a]/15">
-            <img
-              src={userAvatar || "/avatars/cyber_1.jpg"}
-              alt="User Avatar"
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter">
-              @{userHandle}
-            </h2>
-            <div className="text-[#ffb185] font-mono text-[9px] font-black tracking-[0.3em] uppercase mt-0.5">
-              Syndicate Operative
-            </div>
-          </div>
-        </div>
+      {/* POT STAKE BANNER */}
+      <div className="relative z-10 bg-yellow-500/10 border border-yellow-500/40 px-6 py-2 flex items-center gap-2 text-yellow-400 font-mono text-xs font-bold uppercase tracking-widest [clip-path:polygon(10px_0,100%_0,calc(100%-10px)_100%,0_100%)]">
+        <Coins size={16} /> POT STAKE: {potTotal.toLocaleString()} POPCOINS
       </div>
 
-      {/* Progress — dressed as a loading chip rail with tick marks */}
-      <div className="absolute bottom-5 left-0 right-0 px-8 z-20 flex flex-col items-center gap-1.5 w-full max-w-sm mx-auto pointer-events-none">
-        <div className="w-full relative">
-          <Progress
-            value={loadProgress}
-            className="h-1.5 bg-neutral-900 w-full rounded-full [&>div]:bg-gradient-to-r [&>div]:from-[#ff8c5a] [&>div]:to-[#ffb185] [&>div]:rounded-full"
-          />
-          <div className="absolute inset-0 flex justify-between px-[2px]">
-            {Array.from({ length: 7 }).map((_, i) => (
-              <span key={i} className="w-px h-1.5 bg-black/40" />
-            ))}
-          </div>
+      {/* HARDWARE LOADING BAR & FAST FORWARD */}
+      <div className="relative z-10 w-full max-w-md pb-6 flex flex-col gap-3">
+        <div className="flex justify-between text-neutral-500 font-mono text-[9px] uppercase tracking-widest">
+          <span>ALLOCATING ARENA MEMORY</span>
+          <span className="text-cyan-400 font-bold">{Math.floor(loadProgress)}%</span>
         </div>
-        <span className="text-[8px] font-mono text-neutral-600 uppercase tracking-[0.3em]">
-          Calibrating protocol
-        </span>
+        <Progress value={loadProgress} className="h-2 [&>div]:bg-cyan-400" />
+
+        <Button
+          onClick={handleSkip}
+          variant="outline"
+          className="w-full border-cyan-500/40 text-cyan-400 hover:bg-cyan-950/40 hover:text-white font-black text-xs uppercase tracking-widest rounded-none h-11 mt-1"
+        >
+          <FastForward size={14} className="mr-2" /> ENTER ARENA NOW
+        </Button>
       </div>
     </div>
   );

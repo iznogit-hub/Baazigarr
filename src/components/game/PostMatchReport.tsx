@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/context/auth-context";
 import { useGameStore } from "@/store/gameStore";
 import { cn } from "@/lib/utils";
+import { IGRouter } from "@/lib/ig-router";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
 import { toast } from "sonner";
@@ -25,9 +26,13 @@ import {
   EyeOff,
   ListOrdered,
   Grid,
+  Flame
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
+
+import { triggerHaptic } from "@/lib/haptics";
+import { useSfx } from "@/hooks/use-sfx";
 
 interface PostMatchProps {
   status: "WIN" | "LOSS" | "DRAW";
@@ -50,6 +55,7 @@ const ALL_PROTOCOLS = [
   { id: "BLUFF", name: "Bluff", icon: EyeOff, color: "text-orange-400" },
   { id: "SATTE_PE_SATTA", name: "Satte Pe Satta", icon: ListOrdered, color: "text-teal-400" },
   { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch", icon: Grid, color: "text-violet-400" },
+  { id: "BRIDGE", name: "Duplicate Bridge", icon: Crown, color: "text-sky-400" },
 ];
 
 export default function PostMatchReport({
@@ -60,7 +66,7 @@ export default function PostMatchReport({
   onExit,
 }: PostMatchProps) {
   const router = useRouter();
-  const { isGuest } = useAuth() as any;
+  const { isGuest, userData } = useAuth() as any;
   const startBotMatch = useGameStore((state) => state.startBotMatch);
   const setViewState = useGameStore((state) => state.setViewState);
 
@@ -69,9 +75,19 @@ export default function PostMatchReport({
 
   const isWin = status === "WIN";
 
+  const { play } = useSfx();
+
   // Display-only count-up so the token number lands with a bit of weight
   const [displayTokens, setDisplayTokens] = useState(0);
   useEffect(() => {
+    if (isWin) {
+      play("win");
+      triggerHaptic("win");
+    } else {
+      play("loss");
+      triggerHaptic("heavy");
+    }
+
     let raf: number;
     const duration = 700;
     const start = performance.now();
@@ -83,32 +99,22 @@ export default function PostMatchReport({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [tokensExchanged]);
+  }, [tokensExchanged, isWin, play]);
 
   const shareToInstagram = async () => {
     const message = isWin
-      ? `Just bankrupted @${opponentHandle} for ${tokensExchanged.toLocaleString()} PopCoins on the Syndicate. Who's next?`
-      : `@${opponentHandle} outsmarted me in the arena. Preparing my revenge now!`;
+      ? `🔥 Just bankrupted @${opponentHandle} for ${tokensExchanged.toLocaleString()} PopCoins on Famous Society Syndicate! Who wants to challenge me next?`
+      : `⚔️ Had a brutal high-stakes showdown against @${opponentHandle} in the Syndicate. Preparing my revenge!`;
 
-    // IG's in-app browser frequently no-ops or throws on navigator.share —
-    // fall back to clipboard so the action always does *something* visible.
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "Famous Society", text: message, url: window.location.href });
-        return;
-      }
-      throw new Error("share unsupported");
-    } catch {
-      try {
-        await navigator.clipboard.writeText(`${message} ${window.location.href}`);
-        toast.success("Copied to clipboard", {
-          description: "Paste it into your Instagram Story.",
-        });
-      } catch {
-        toast.error("Couldn't share", {
-          description: "Try again from your device's share menu.",
-        });
-      }
+    const result = await IGRouter.triggerFlexShare("Famous Society Flex", message, window.location.href);
+    if (result === "copied") {
+      toast.success("FLEX COPIED TO CLIPBOARD", {
+        description: "Open Instagram and paste into Story or Direct Message!",
+      });
+    } else {
+      toast.success("FLEX SHARED", {
+        description: "Post shared to your Instagram network.",
+      });
     }
   };
 
@@ -134,38 +140,47 @@ export default function PostMatchReport({
     }
   };
 
+  const handleNextLevel = () => {
+    const currentMatch = useGameStore.getState().currentMatch;
+    const currentAgentId = currentMatch?.agentId || 1;
+    const protocolId = currentMatch?.gameState?.gameType || "TEEN_PATTI";
+    startBotMatch(Math.min(50, currentAgentId + 1), protocolId);
+  };
+
   const handleProtocolRematch = (protocolId: string) => {
-    startBotMatch(1, protocolId);
+    const currentMatch = useGameStore.getState().currentMatch;
+    const agentId = currentMatch?.agentId || 1;
+    startBotMatch(agentId, protocolId);
   };
 
   return (
-    <div className="fixed inset-0 z-[150] bg-[#08060a]/95 backdrop-blur-2xl flex flex-col items-center justify-center p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none overflow-y-auto">
-      {/* Ambient glow */}
-      <div
-        className={cn(
-          "absolute inset-0 opacity-25 blur-[140px] pointer-events-none transition-colors duration-1000",
-          isWin ? "bg-[#ff8c5a]" : "bg-red-700"
-        )}
-      />
-      {/* Overhead spotlight, same device as the arena/splash screens */}
-      <div
-        className={cn(
-          "pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 w-[70%] h-[30%] z-0",
-          isWin
-            ? "bg-[radial-gradient(ellipse_at_top,rgba(255,177,133,0.12)_0%,transparent_70%)]"
-            : "bg-[radial-gradient(ellipse_at_top,rgba(239,68,68,0.12)_0%,transparent_70%)]"
-        )}
-      />
+    <div className="fixed inset-0 z-[150] bg-[#02010a]/96 backdrop-blur-2xl flex flex-col items-center justify-center p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none overflow-y-auto">
+      {/* Carnival ambient glow */}
+      <div className={cn(
+        "absolute inset-0 opacity-30 blur-[120px] pointer-events-none transition-colors duration-1000",
+        isWin ? "bg-purple-600" : "bg-red-700"
+      )} />
+      <div className={cn(
+        "absolute inset-0 opacity-20 blur-[200px] pointer-events-none",
+        isWin ? "bg-cyan-500" : "bg-orange-700"
+      )} />
+      {/* Top spotlight */}
+      <div className={cn(
+        "pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 w-[80%] h-[40%] z-0",
+        isWin
+          ? "bg-[radial-gradient(ellipse_at_top,rgba(168,85,247,0.18)_0%,transparent_70%)]"
+          : "bg-[radial-gradient(ellipse_at_top,rgba(239,68,68,0.15)_0%,transparent_70%)]"
+      )} />
 
       <motion.div
-        initial={{ opacity: 0, scale: 0.92, y: 24 }}
+        initial={{ opacity: 0, scale: 0.9, y: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ type: "spring", damping: 26, stiffness: 320 }}
+        transition={{ type: "spring", damping: 22, stiffness: 280 }}
         className={cn(
-          "relative w-full max-w-sm rounded-[1.75rem] p-7 flex flex-col items-center text-center shadow-2xl border-2 z-10",
+          "relative w-full max-w-sm p-7 flex flex-col items-center text-center shadow-2xl border-2 z-10 [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))]",
           isWin
-            ? "bg-[#1a0f0a]/60 border-[#ffb185]/40 shadow-[0_0_60px_rgba(255,177,133,0.16)]"
-            : "bg-neutral-950/90 border-red-500/55 shadow-[0_0_60px_rgba(239,68,68,0.22)]"
+            ? "bg-[#0d0a1a]/95 border-purple-500/60 shadow-[0_0_80px_rgba(168,85,247,0.25)]"
+            : "bg-[#02010a]/97 border-red-500/60 shadow-[0_0_80px_rgba(239,68,68,0.25)]"
         )}
       >
         {/* Rail trim */}
@@ -178,115 +193,138 @@ export default function PostMatchReport({
 
         {/* Status icon */}
         <motion.div
-          initial={{ scale: 0.4, rotate: -8 }}
+          initial={{ scale: 0.3, rotate: -15 }}
           animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: "spring", damping: 14, stiffness: 260, delay: 0.1 }}
+          transition={{ type: "spring", damping: 12, stiffness: 240, delay: 0.1 }}
           className={cn(
-            "w-16 h-16 rounded-full mb-4 flex items-center justify-center border-2",
+            "w-20 h-20 mb-5 flex items-center justify-center border-2 [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]",
             isWin
-              ? "bg-[#ff8c5a]/15 border-[#ffb185] text-[#ffb185] shadow-[0_0_24px_rgba(255,177,133,0.3)]"
-              : "bg-red-950 border-red-500 text-red-400 animate-pulse"
+              ? "bg-purple-900/40 border-purple-400 text-purple-300 shadow-[0_0_40px_rgba(168,85,247,0.6)]"
+              : "bg-red-950 border-red-500 text-red-400 shadow-[0_0_30px_rgba(239,68,68,0.5)] animate-pulse"
           )}
         >
-          {isWin ? <Swords size={30} /> : <Skull size={30} />}
+          {isWin ? <Crown size={34} className="text-yellow-300 drop-shadow-[0_0_12px_rgba(253,224,71,0.8)]" /> : <Skull size={34} />}
         </motion.div>
 
-        <div
-          className={cn(
-            "text-[10px] font-black tracking-[0.3em] uppercase mb-1",
-            isWin ? "text-[#ffb185]" : "text-red-400"
-          )}
-        >
-          {isWin ? "MISSION SUCCESSFUL" : "MISSION FAILED"}
+        <div className={cn(
+          "text-[9px] font-black tracking-[0.35em] uppercase mb-1.5 font-mono",
+          isWin ? "text-purple-400" : "text-red-400"
+        )}>
+          {isWin ? "✦ SYNDICATE VICTORY ✦" : "✦ MISSION FAILED ✦"}
         </div>
 
-        <h2 className="text-3xl font-black text-white uppercase tracking-tighter mb-2 leading-none">
-          {isWin ? "Victory" : "Defeat"}
+        <h2 className={cn(
+          "text-4xl font-black uppercase tracking-tighter mb-1 leading-none font-orbitron",
+          isWin ? "text-gradient-carnival" : "text-red-400"
+        )}>
+          {isWin ? "VICTORY" : "DEFEAT"}
         </h2>
 
-        {!isWin && (
-          <p className="text-neutral-400 text-[11px] font-mono mb-5 leading-relaxed max-w-[260px]">
-            You lost this round. No tokens gained. Try again to outsmart the agent and win up to 1,000 tokens!
-          </p>
-        )}
+        <p className="text-neutral-500 text-[10px] font-mono mb-5 tracking-wider">
+          {isWin ? `${opponentHandle} has been eliminated from the board.` : `${opponentHandle} outplayed you this round.`}
+        </p>
 
         {/* Token shift */}
-        <div className="bg-black/65 backdrop-blur-md p-4 rounded-2xl w-full border border-white/10 mb-5 shadow-inner">
-          <div
-            className={cn(
-              "text-[10px] font-bold tracking-[0.25em] uppercase mb-1",
-              isWin ? "text-[#ff8c5a]" : "text-neutral-500"
-            )}
-          >
-            Token Shift
+        <div className={cn(
+          "relative p-5 w-full border mb-5 overflow-hidden [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]",
+          isWin
+            ? "bg-purple-950/40 border-purple-500/50 shadow-[0_0_30px_rgba(168,85,247,0.2)]"
+            : "bg-red-950/30 border-red-500/40"
+        )}>
+          <div className={cn(
+            "text-[9px] font-black tracking-[0.3em] uppercase mb-2 font-mono",
+            isWin ? "text-purple-400" : "text-red-400"
+          )}>
+            PopCoin Shift
           </div>
-          <div
-            className={cn(
-              "text-3xl font-mono font-black tracking-tighter tabular-nums",
-              isWin ? "text-[#ffb185]" : "text-red-400"
-            )}
-          >
-            {isWin ? "+" : "-"}
-            {displayTokens.toLocaleString()}
-            <span className="text-[11px] ml-2 text-white/40 tracking-widest">TKN</span>
+          <div className={cn(
+            "text-4xl font-mono font-black tracking-tighter tabular-nums",
+            isWin ? "text-yellow-300 drop-shadow-[0_0_15px_rgba(253,224,71,0.6)]" : "text-red-400"
+          )}>
+            {isWin ? "+" : "-"}{displayTokens.toLocaleString()}
+            <span className="text-xs ml-2 text-white/30 tracking-widest font-sans">POPS</span>
           </div>
         </div>
 
-        {/* Actions */}
+        {/* Action Buttons */}
         <div className="w-full flex flex-col gap-2.5">
+          {isWin && (
+            <Button
+              variant="carnival"
+              size="lg"
+              className="w-full h-12 text-xs"
+              onClick={handleNextLevel}
+            >
+              <ArrowUpRight className="mr-2" size={16} /> ADVANCE TO NEXT TARGET
+            </Button>
+          )}
+
           <Button
-            variant="default"
+            variant="gold"
             size="lg"
-            className={cn(
-              "w-full font-black uppercase tracking-widest h-13 text-xs shadow-lg transition-all rounded-xl",
-              isWin
-                ? "bg-gradient-to-r from-[#ff8c5a] to-[#ff7a59] hover:from-[#ffb185] hover:to-[#ff8c5a] text-[#1a0d06] shadow-[0_0_20px_rgba(255,140,90,0.4)]"
-                : "bg-red-600 hover:bg-red-500 text-white shadow-[0_0_22px_rgba(239,68,68,0.35)]"
-            )}
+            className="w-full h-12 text-xs"
+            onClick={() => {
+              const currentMatch = useGameStore.getState().currentMatch;
+              const agentId = currentMatch?.agentId || 1;
+              const protocolId = currentMatch?.gameState?.gameType || "TEEN_PATTI";
+              const currentPot = currentMatch?.potTotal || 10000;
+              startBotMatch(agentId, protocolId);
+              useGameStore.setState((prev: any) => ({
+                currentMatch: prev.currentMatch ? { ...prev.currentMatch, potTotal: currentPot * 2 } : prev.currentMatch
+              }));
+              toast.success("DOUBLE OR NOTHING!", { description: `Pot doubled to ${(currentPot * 2).toLocaleString()} PopCoins!` });
+            }}
+          >
+            <Flame className="mr-2 animate-bounce" size={16} /> DOUBLE OR NOTHING (2× POT)
+          </Button>
+
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full h-12 text-xs"
             onClick={onRematch}
           >
             <RotateCcw className="mr-2" size={15} />
             {isWin ? "Play Rematch" : "Try Again"}
           </Button>
 
-          {isGuest && (
+          {(!userData || isGuest) && (
             <Button
-              variant="outline"
+              variant="gold"
               size="lg"
               onClick={handleGoogleLogin}
               disabled={isAuthenticating}
-              className="w-full bg-[#ff8c5a]/10 border-[#ffb185]/35 text-[#ffd9bf] hover:bg-[#ff8c5a]/20 font-black uppercase tracking-widest h-12 text-xs rounded-xl"
+              className="w-full h-12 text-xs"
             >
-              <LogIn className="mr-2" size={15} />
-              {isAuthenticating ? "Securing..." : "Sign Up Free for 100+ Tokens"}
+              <LogIn className="mr-2" size={16} />
+              {isAuthenticating ? "SIGNING IN..." : "CLAIM 50,000 POPS — SIGN IN"}
             </Button>
           )}
 
-          <div className="flex gap-2 mt-0.5">
+          <div className="flex gap-2">
             <Button
-              variant="outline"
-              className="flex-1 h-11 uppercase font-black tracking-widest text-[11px] border-[#ffb185]/30 text-[#ffb185] hover:bg-[#ff8c5a]/10 rounded-xl"
+              variant="outline-cyan"
+              className="flex-1 h-10 text-[11px]"
               onClick={() => setShowGameSelector(!showGameSelector)}
             >
               Switch Game
             </Button>
             <Button
               variant="ghost"
-              className="flex-1 h-11 uppercase font-black tracking-widest text-[11px] text-neutral-400 hover:text-white hover:bg-white/5 rounded-xl"
+              className="flex-1 h-10 text-[11px] text-neutral-400 hover:text-white"
               onClick={onExit}
             >
-              Lobby
+              Exit
             </Button>
           </div>
 
           {isWin && (
-            <Button
-              variant="ghost"
+            <button
               onClick={shareToInstagram}
-              className="w-full h-10 text-[10px] uppercase font-mono text-neutral-400 hover:text-white mt-1"
+              className="w-full h-9 text-[10px] uppercase font-mono text-pink-400 hover:text-pink-300 flex items-center justify-center gap-1.5 transition-colors border border-pink-500/20 hover:border-pink-500/40"
             >
-              <Share className="mr-1.5" size={13} /> Flex on Instagram Story
-            </Button>
+              <Share size={12} /> Flex on Instagram Story
+            </button>
           )}
         </div>
       </motion.div>

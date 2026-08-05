@@ -2,34 +2,31 @@
 
 import * as React from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { useSound } from "@/components/sound-provider";
 import { Button } from "@/components/ui/button";
+import { useSfx } from "@/hooks/use-sfx";
+import { cn } from "@/lib/utils";
 
 export function SoundToggle() {
-  const { isMuted, toggleMute, play } = useSound();
+  const [isMuted, setIsMuted] = React.useState(false);
+  const { play } = useSfx();
 
-  const handleClick = () => {
-    if (isMuted) {
-      toggleMute();
-      setTimeout(() => play("click"), 50);
-    } else {
-      toggleMute();
-    }
+  const toggleMute = () => {
+    setIsMuted(!isMuted);
   };
 
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       size="icon"
-      onClick={handleClick}
-      className="relative overflow-hidden w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/5 text-gray-400 hover:text-white transition-colors"
-      aria-label={isMuted ? "Unmute sounds" : "Mute sounds"}
-    >
-      {isMuted ? (
-        <VolumeX className="h-4 w-4" />
-      ) : (
-        <Volume2 className="h-4 w-4" />
+      onClick={toggleMute}
+      className={cn(
+        "relative rounded-full border-2 transition-all",
+        isMuted ? "border-muted-foreground text-muted-foreground" : "border-primary glow-pink text-primary"
       )}
+      title={isMuted ? "Unmute Audio" : "Mute Audio"}
+    >
+      {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5 animate-pulse" />}
+      <span className="sr-only">Toggle sound</span>
     </Button>
   );
 }

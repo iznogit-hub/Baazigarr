@@ -1,169 +1,241 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import { useAuth } from "@/lib/context/auth-context";
+import { triggerHaptic } from "@/lib/haptics";
+import { useSfx } from "@/hooks/use-sfx";
+import { motion, AnimatePresence } from "framer-motion";
+import { HackerText } from "@/components/ui/hacker-text";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { doc, updateDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import {
-  ArrowLeft, LogOut, User, ShieldCheck,
-  Instagram, CheckCircle2, AlertCircle, Info,
-  Crown, Coins
+  ArrowLeft, LogOut, ShieldCheck, Instagram, Crown, Coins,
+  Crosshair, Activity, Zap, Skull, Flame, Award, Terminal,
+  Sparkles, Edit3, Check, X, LogIn, MapPin, User, ShieldAlert
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TransitionLink } from "@/components/ui/transition-link";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
-export default function ProfileInformationPage() {
-  const { userData, loading } = useAuth();
+export default function ProfilePage() {
+  const { play } = useSfx();
+  const { userData, user, loading, logout, addPoints } = useAuth() as any;
   const router = useRouter();
 
-  const isVIP = userData?.membership?.isVIP === true;
-  const tierLabel = isVIP ? "VIP Syndicate" : "Public Hustler";
-  const tokens = userData?.wallet?.popCoins ?? userData?.wallet?.credits ?? 0;
-  const username = userData?.username || "Ghost Operative";
-  const currentAvatar = userData?.avatar || "/avatars/1.jpg";
-  const igHandle = (userData as any)?.instagramHandle;
-  const joinDate = (userData as any)?.createdAt ? new Date((userData as any).createdAt).toLocaleDateString('en-IN') : "Recently";
+  const [isEditingIG, setIsEditingIG] = useState(false);
+  const [igInput, setIgInput] = useState(userData?.instagramHandle || "");
+  const [isSavingIG, setIsSavingIG] = useState(false);
 
-  const handleLogout = async () => {
-    await signOut(auth);
-    router.push("/");
+  const isVIP = userData?.membership?.isVIP === true || userData?.membership?.tier === "partner" || userData?.membership?.tier === "sovereign";
+  const tierLabel = userData?.membership?.tier ? userData.membership.tier.toUpperCase() : "RECRUIT";
+  const tokens = userData?.wallet?.popCoins ?? 50000;
+  const username = userData?.username || "GHOST_OPERATIVE";
+  const currentAvatar = userData?.avatar || "/avatars/tourist.jpg";
+  const igHandle = userData?.instagramHandle;
+  const locationSector = userData?.brandData?.name || "Mumbai Marine Drive Underworld";
+  const deployments = userData?.reputation?.successfulDeployments || 0;
+  const winRate = deployments > 0 ? Math.min(92, 65 + (deployments % 20)) : 75;
+
+  const handleSaveIG = async () => {
+    triggerHaptic("tap");
+    if (!igInput.trim()) return;
+    setIsSavingIG(true);
+    const cleanHandle = igInput.replace("@", "").trim();
+
+    try {
+      if (user?.uid) {
+        const userRef = doc(db, "users", user.uid);
+        await updateDoc(userRef, { instagramHandle: cleanHandle });
+      }
+      toast.success("INSTAGRAM BOUND", { description: `@${cleanHandle} linked to your Syndicate dossier.` });
+      setIsEditingIG(false);
+    } catch {
+      toast.error("BINDING ERROR", { description: "Failed to update Instagram handle." });
+    } finally {
+      setIsSavingIG(false);
+    }
   };
 
-  if (loading || !userData) {
+  if (loading) {
     return (
-      <div className="min-h-screen bg-neutral-950 flex flex-col items-center justify-center">
-        <div className="w-8 h-8 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4" />
-        <div className="text-neutral-400 font-bold tracking-widest uppercase text-sm">Decrypting Profile...</div>
+      <div className="h-[80dvh] flex flex-col items-center justify-center font-mono">
+        <div className="text-cyan-400 text-xs font-black tracking-[0.35em] uppercase animate-pulse">
+          Decrypting Operative Profile...
+        </div>
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-neutral-950 text-slate-50 font-sans pb-24 selection:bg-cyan-500/30 overflow-hidden relative">
+    <div className="w-full flex-1 flex flex-col px-4 md:px-6 max-w-4xl mx-auto min-h-0 text-white select-none py-6 space-y-6">
       
-      {/* Ambient Background Glows */}
-      <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-cyan-600/10 blur-[150px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-pink-600/10 blur-[120px] rounded-full pointer-events-none" />
-
-      {/* HEADER */}
-      <header className="bg-neutral-900/60 backdrop-blur-xl border-b border-neutral-800/50 sticky top-0 z-40 shadow-sm">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <TransitionLink 
-              href="/dashboard" 
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-neutral-800/50 hover:bg-neutral-700 text-neutral-300 transition-colors"
-            >
-              <ArrowLeft size={20} />
-            </TransitionLink>
-            <h1 className="text-xl font-black text-white tracking-tight uppercase">Dossier</h1>
-          </div>
-        </div>
-      </header>
-
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 space-y-6 relative z-10">
-        
-        {/* PROFILE SUMMARY CARD */}
-        <div className="bg-neutral-900/50 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border border-neutral-800 flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden">
-          {isVIP && <div className="absolute top-0 right-0 w-64 h-64 bg-yellow-500/10 blur-[80px] rounded-full pointer-events-none" />}
-          
-          <div className={cn(
-            "relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-[4px] shadow-xl shrink-0 flex items-center justify-center bg-neutral-950",
-            isVIP ? "border-yellow-500 shadow-[0_0_30px_rgba(234,179,8,0.3)]" : "border-neutral-700"
-          )}>
-            <Image 
-              src={currentAvatar} 
-              alt="Profile Picture" 
-              fill 
-              className="object-cover opacity-90" 
-            />
-          </div>
-          
-          <div className="flex-1 text-center sm:text-left space-y-2 relative z-10">
-            <div className={cn(
-              "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-1 border shadow-sm",
-              isVIP 
-                ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/30" 
-                : "bg-neutral-800 text-neutral-400 border-neutral-700"
-            )}>
-              {isVIP ? <Crown size={14} /> : <ShieldCheck size={14} />} 
-              {tierLabel}
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">@{username}</h2>
-            <p className="text-sm text-neutral-400 flex items-center justify-center sm:justify-start gap-1.5 font-medium">
-              <Info size={14} className="text-neutral-500" /> Joined the network on {joinDate}
-            </p>
+      {/* 📡 HEADER / PROFILE BAR */}
+      <div className="flex items-center justify-between pb-4 border-b border-white/10">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => router.back()}
+            className="w-10 h-10 flex items-center justify-center bg-black border border-white/10 hover:border-cyan-500 text-neutral-400 hover:text-white transition-all [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]"
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <div>
+            <div className="text-[9px] font-mono text-cyan-400 tracking-[0.3em] uppercase">OPERATIVE DOSSIER</div>
+            <h1 className="text-2xl font-black uppercase text-white tracking-widest font-orbitron">
+              PROFILE FILE
+            </h1>
           </div>
         </div>
 
-        {/* TOKEN VAULT CARD */}
-        <div className="bg-gradient-to-br from-cyan-950/80 to-neutral-900/60 backdrop-blur-md rounded-3xl p-6 shadow-2xl border border-cyan-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {user ? (
+          <Button
+            onClick={() => { triggerHaptic("heavy"); logout(); }}
+            variant="destructive"
+            className="h-10 text-xs font-black uppercase tracking-widest"
+          >
+            <LogOut size={14} className="mr-1.5" /> Sign Out
+          </Button>
+        ) : (
+          <Button
+            onClick={() => router.push("/")}
+            variant="default"
+            className="h-10 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-widest shadow-[0_0_15px_rgba(6,182,212,0.4)]"
+          >
+            <LogIn size={14} className="mr-1.5" /> Sign In
+          </Button>
+        )}
+      </div>
+
+      {/* 🔑 UNAUTHENTICATED GUEST ALERT BANNER */}
+      {!user && (
+        <div className="bg-gradient-to-r from-cyan-950/60 via-purple-950/40 to-black border-2 border-cyan-500/50 p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_0_30px_rgba(6,182,212,0.2)] [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-yellow-500/20 border border-yellow-500/30 text-yellow-400 rounded-2xl flex items-center justify-center shadow-[0_0_15px_rgba(234,179,8,0.2)]">
-              <Coins size={28} />
+            <div className="w-12 h-12 bg-cyan-500/20 border border-cyan-500 flex items-center justify-center text-cyan-400 shrink-0">
+              <ShieldAlert size={24} />
             </div>
             <div>
-              <h3 className="text-cyan-300/80 text-xs font-bold uppercase tracking-wider mb-1">PopCoin Balance</h3>
-              <p className="text-3xl font-black text-white">{tokens.toLocaleString()}</p>
+              <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest block">UNAUTHENTICATED GUEST SESSION</span>
+              <h3 className="text-base font-black text-white font-orbitron uppercase">SIGN IN TO CLAIM +50,000 POPS & SAVE PROGRESS</h3>
             </div>
           </div>
-          <Button className="bg-white/10 hover:bg-white/20 text-white border border-white/10 font-bold rounded-xl px-6 h-12 transition-colors">
-            Black Market
+          <Button
+            onClick={() => router.push("/")}
+            variant="default"
+            className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-black text-xs uppercase tracking-widest h-11 px-6 shadow-[0_0_20px_rgba(245,158,11,0.4)]"
+          >
+            <LogIn size={16} className="mr-2" /> SIGN IN WITH GOOGLE
           </Button>
         </div>
+      )}
 
-        {/* ACCOUNT DETAILS CARD */}
-        <div className="bg-neutral-900/50 backdrop-blur-md rounded-3xl shadow-2xl border border-neutral-800 overflow-hidden">
-          <div className="px-6 py-5 border-b border-neutral-800/50 bg-neutral-950/50">
-            <h3 className="font-black text-white flex items-center gap-2 uppercase tracking-wide">
-              <User size={18} className="text-cyan-500" /> Player Intel
-            </h3>
-          </div>
+      {/* 👤 OPERATIVE PROFILE HERO CARD */}
+      <div className="bg-[#030306]/95 border-2 border-cyan-500/30 p-6 md:p-8 shadow-2xl space-y-6 [clip-path:polygon(0_0,calc(100%-24px)_0,100%_24px,100%_100%,0_100%)] relative">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
           
-          <div className="divide-y divide-neutral-800/50">
-            <div className="px-6 py-5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 hover:bg-neutral-800/30 transition-colors">
-              <span className="text-sm font-bold text-neutral-500 uppercase tracking-wider">Display Name</span>
-              <span className="font-black text-white">@{username}</span>
+          {/* Avatar Display */}
+          <div className="relative shrink-0">
+            <div className={cn(
+              "w-28 h-28 sm:w-32 sm:h-32 border-2 bg-black overflow-hidden relative shadow-2xl [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]",
+              isVIP ? "border-purple-500" : "border-cyan-500"
+            )}>
+              <img src={currentAvatar} alt="Operative Avatar" className="w-full h-full object-cover contrast-125" />
             </div>
-            
-            <div className="px-6 py-5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 hover:bg-neutral-800/30 transition-colors">
-              <span className="text-sm font-bold text-neutral-500 uppercase tracking-wider flex items-center gap-2">
-                <Instagram size={16} /> Instagram Flex Link
-              </span>
-              {igHandle ? (
-                <span className="font-bold text-white flex items-center gap-2 bg-pink-500/10 border border-pink-500/20 px-3 py-1.5 rounded-lg">
-                  @{igHandle}
-                  <CheckCircle2 size={16} className="text-pink-500" />
-                </span>
+            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-black/90 border border-cyan-500/40 text-[8px] font-mono text-cyan-400 px-2 py-0.5 whitespace-nowrap">
+              UID: {userData?.uid?.slice(0, 8) || "GHOST"}
+            </div>
+          </div>
+
+          {/* Operative Specs */}
+          <div className="flex-1 text-center sm:text-left space-y-3 w-full">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <Badge variant="default" className="bg-cyan-950 border-cyan-500 text-cyan-300 text-[9px] font-orbitron">
+                {isVIP ? <Crown size={12} className="text-yellow-400 mr-1" /> : <ShieldCheck size={12} className="mr-1" />}
+                {tierLabel}
+              </Badge>
+              <Badge variant="outline" className="border-white/20 text-neutral-400 text-[9px]">
+                <MapPin size={10} className="mr-1 text-cyan-400" /> {locationSector}
+              </Badge>
+            </div>
+
+            <div>
+              <div className="text-[9px] font-mono text-neutral-500 uppercase tracking-widest mb-1">Codename</div>
+              <h2 className="text-3xl sm:text-4xl font-black text-white font-orbitron tracking-tight">
+                <HackerText text={`@${username}`} speed={20} />
+              </h2>
+            </div>
+
+            {/* INSTAGRAM BINDING */}
+            <div className="pt-2 flex items-center justify-center sm:justify-start gap-2 text-xs font-mono">
+              <Instagram size={16} className="text-pink-400" />
+              {isEditingIG ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={igInput}
+                    onChange={(e) => setIgInput(e.target.value)}
+                    placeholder="@yourhandle"
+                    className="bg-black border border-cyan-500 px-2 py-1 text-xs text-white"
+                  />
+                  <button onClick={handleSaveIG} disabled={isSavingIG} className="bg-cyan-600 text-black px-2 py-1 text-[10px] font-black uppercase">
+                    Save
+                  </button>
+                  <button onClick={() => setIsEditingIG(false)} className="text-neutral-400 text-[10px]">Cancel</button>
+                </div>
               ) : (
-                <span className="text-sm font-bold text-amber-500 flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-lg cursor-pointer hover:bg-amber-500/20 transition-colors">
-                  <AlertCircle size={14} /> Link Account to Flex
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-neutral-300">{igHandle ? `@${igHandle}` : "No Instagram Bound"}</span>
+                  {user && (
+                    <button onClick={() => setIsEditingIG(true)} className="text-cyan-400 hover:text-cyan-300 text-[10px] uppercase underline flex items-center gap-1">
+                      <Edit3 size={10} /> Bind
+                    </button>
+                  )}
+                </div>
               )}
             </div>
-
-            <div className="px-6 py-5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 hover:bg-neutral-800/30 transition-colors">
-              <span className="text-sm font-bold text-neutral-500 uppercase tracking-wider">Account Status</span>
-              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg shadow-[0_0_10px_rgba(16,185,129,0.1)]">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Active
-              </span>
-            </div>
           </div>
         </div>
 
-        {/* SYSTEM ACTIONS */}
-        <div className="pt-6">
-          <Button 
-            onClick={handleLogout} 
-            className="w-full h-14 bg-neutral-900/50 border border-red-500/30 hover:bg-red-500/10 hover:border-red-500 text-red-400 hover:text-red-300 font-black rounded-xl transition-all duration-300 flex items-center justify-center gap-2 text-base shadow-lg hover:shadow-[0_0_20px_rgba(239,68,68,0.2)] uppercase tracking-wide"
-          >
-            <LogOut size={20} /> Disconnect
-          </Button>
+        {/* COMBAT TELEMETRY STATS GRID */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/10">
+          <div className="bg-black/60 border border-white/10 p-3 text-center [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+            <span className="text-[8px] font-mono text-neutral-500 uppercase tracking-widest block mb-1">PopCoins</span>
+            <span className="text-xl font-black text-yellow-400 font-mono">{tokens.toLocaleString()}</span>
+          </div>
+
+          <div className="bg-black/60 border border-white/10 p-3 text-center [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+            <span className="text-[8px] font-mono text-neutral-500 uppercase tracking-widest block mb-1">Win Rate</span>
+            <span className="text-xl font-black text-emerald-400 font-mono">{winRate}%</span>
+          </div>
+
+          <div className="bg-black/60 border border-white/10 p-3 text-center [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+            <span className="text-[8px] font-mono text-neutral-500 uppercase tracking-widest block mb-1">Deployments</span>
+            <span className="text-xl font-black text-cyan-400 font-mono">{deployments}</span>
+          </div>
+
+          <div className="bg-black/60 border border-white/10 p-3 text-center [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+            <span className="text-[8px] font-mono text-neutral-500 uppercase tracking-widest block mb-1">Guild Bank</span>
+            <span className="text-xl font-black text-purple-400 font-mono">{(userData?.guildBankContribution || 0).toLocaleString()}</span>
+          </div>
+        </div>
+
+        {/* GUILD & MISSION INFORMATION */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div className="bg-purple-950/20 border border-purple-500/40 p-4 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
+            <span className="text-[9px] font-mono text-purple-400 uppercase tracking-widest block mb-1">GUILD AFFILIATION</span>
+            <h4 className="text-sm font-black text-white uppercase font-orbitron">{userData?.guildName || "SHADOW_SYNDICATE"}</h4>
+            <p className="text-[10px] font-mono text-neutral-400 mt-1">Status: Active Operative</p>
+          </div>
+
+          <div className="bg-cyan-950/20 border border-cyan-500/40 p-4 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
+            <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest block mb-1">LOCATION SECTOR</span>
+            <h4 className="text-sm font-black text-white uppercase font-orbitron">{locationSector}</h4>
+            <p className="text-[10px] font-mono text-neutral-400 mt-1">Assigned via Google Auth Region</p>
+          </div>
         </div>
 
       </div>
-    </main>
+    </div>
   );
 }

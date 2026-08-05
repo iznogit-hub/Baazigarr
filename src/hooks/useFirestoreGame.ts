@@ -1,181 +1,131 @@
-import { useState, useEffect } from 'react';
-import { doc, onSnapshot, runTransaction, updateDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase'; // Adjust to your Firebase config path
-import { CardData, generateDeck } from "@/components/ui/playing-card";
-import { evaluateHand, EvaluatedHand } from "@/lib/teen-patti-engine";
+"use client";
 
-export type GamePhase = "IDLE" | "DEALING" | "PLAYER_TURN" | "BOSS_TURN" | "SHOWDOWN" | "GAME_OVER";
+import { useState, useEffect } from "react";
+import { doc, onSnapshot, setDoc, updateDoc, runTransaction } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useGameStore } from "@/store/gameStore";
+import { toast } from "sonner";
 
-interface PlayerState {
+export interface PvPTableState {
   id: string;
-  name: string;
-  hand: CardData[];
-  chips: number;
-  hasPacked: boolean;
-  isBlind: boolean;
-  handEvaluation?: EvaluatedHand | null;
+  gameType: string;
+  status: "WAITING" | "ACTIVE" | "SHOWDOWN" | "GAME_OVER";
+  potTotal: number;
+  currentTurn: string; // Uid of player whose turn it is
+  host: { uid: string; username: string; cards: any[]; stake: number; isBlind?: boolean; hasPacked?: boolean };
+  guest: { uid: string; username: string; cards: any[]; stake: number; isBlind?: boolean; hasPacked?: boolean } | null;
+  message: string;
+  updatedAt: string;
 }
 
-export interface GameState {
-  phase: GamePhase;
-  deck: CardData[];
-  pot: number;
-  currentStake: number;
-  player: PlayerState;
-  boss: PlayerState;
-  winnerInfo: string | null;
-}
+export const useFirestoreGame = (tableId?: string) => {
+  const [tableState, setTableState] = useState<PvPTableState | null>(null);
+  const [loading, setLoading] = useState(false);
 
-export const useFirestoreGame = (tableId: string) => {
-  const [gameState, setGameState] = useState<GameState | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const tableRef = doc(db, "tables", tableId);
-
-  // === 1. REAL-TIME LISTENER ===
+  // === 1. REAL-TIME MULTIPLAYER SNAPSHOT LISTENER ===
   useEffect(() => {
-    const unsubscribe = onSnapshot(tableRef, (docSnap) => {
-      if (docSnap.exists()) {
-        setGameState(docSnap.data() as GameState);
+    if (!tableId) return;
+
+    setLoading(true);
+    const tableRef = doc(db, "tables", tableId);
+
+    const unsubscribe = onSnapshot(
+      tableRef,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as PvPTableState;
+          setTableState(data);
+
+          // Update Zustand Store if current match is this PvP table
+          const currentMatch = useGameStore.getState().currentMatch;
+          if (currentMatch && currentMatch.id === tableId) {
+            useGameStore.setState({
+              currentMatch: {
+                ...currentMatch,
+                potTotal: data.potTotal,
+                opponentName: data.guest?.username || "Awaiting Rival...",
+                gameState: {
+                  ...currentMatch.gameState,
+                  gameType: data.gameType,
+                  status: data.status,
+                  potTotal: data.potTotal,
+                  message: data.message,
+                  playerState: data.host,
+                  agentState: data.guest || { cards: [], stake: 0 },
+                },
+              },
+            });
+          }
+        }
+        setLoading(false);
+      },
+      (err) => {
+        console.log("PvP Table sync notice:", err);
+        setLoading(false);
       }
-      setLoading(false);
-    });
+    );
 
     return () => unsubscribe();
   }, [tableId]);
 
-  // === 2. TRANSACTIONS (State Updates) ===
-  
-  const startGame = async () => {
-    // Shuffle and deal (In production, a Cloud Function should do this to prevent cheating)
-    const newDeck = generateDeck().sort(() => Math.random() - 0.5);
-    const playerHand = [newDeck.pop()!, newDeck.pop()!, newDeck.pop()!];
-    const bossHand = [newDeck.pop()!, newDeck.pop()!, newDeck.pop()!];
-    const boot = 100;
+  // === 2. CREATE REAL-TIME PVP TABLE ===
+  const createPvPTable = async (
+    id: string,
+    gameType: string,
+    potTotal: number,
+    hostUid: string,
+    hostName: string
+  ) => {
+    setLoading(true);
+    const tableRef = doc(db, "tables", id);
+    const newTable: PvPTableState = {
+      id,
+      gameType,
+      status: "WAITING",
+      potTotal,
+      currentTurn: hostUid,
+      host: { uid: hostUid, username: hostName, cards: [], stake: potTotal / 2 },
+      guest: null,
+      message: `PvP Table ${id.slice(-6)} created. Waiting for rival to join...`,
+      updatedAt: new Date().toISOString(),
+    };
 
+    await setDoc(tableRef, newTable);
+    setLoading(false);
+    toast.success("REAL-TIME PVP TABLE CREATED", {
+      description: "Room ready for live multi-device play.",
+    });
+    return newTable;
+  };
+
+  // === 3. JOIN REAL-TIME PVP TABLE ===
+  const joinPvPTable = async (id: string, guestUid: string, guestName: string) => {
+    const tableRef = doc(db, "tables", id);
     await updateDoc(tableRef, {
-      phase: "DEALING",
-      deck: newDeck,
-      pot: boot * 2,
-      currentStake: boot,
-      winnerInfo: null,
-      "player.hand": playerHand,
-      "player.hasPacked": false,
-      "player.isBlind": true,
-      "boss.hand": bossHand,
-      "boss.hasPacked": false,
-      "boss.isBlind": true,
+      status: "ACTIVE",
+      guest: { uid: guestUid, username: guestName, cards: [], stake: 5000 },
+      message: `Operative @${guestName} joined the table! Game is live.`,
+      updatedAt: new Date().toISOString(),
     });
-
-    // Auto-advance to player turn
-    setTimeout(() => {
-      updateDoc(tableRef, { phase: "PLAYER_TURN" });
-    }, 1500);
-  };
-
-  const playChaal = async () => {
-    if (!gameState || gameState.phase !== "PLAYER_TURN") return;
-
-    // Use a transaction to ensure chips and pot are mathematically accurate even with lag
-    await runTransaction(db, async (transaction) => {
-      const docSnap = await transaction.get(tableRef);
-      if (!docSnap.exists()) return;
-
-      const data = docSnap.data() as GameState;
-      const betAmount = data.player.isBlind ? data.currentStake : data.currentStake * 2;
-
-      transaction.update(tableRef, {
-        phase: "BOSS_TURN",
-        pot: data.pot + betAmount,
-        "player.chips": data.player.chips - betAmount
-      });
-    });
-
-    // Trigger Boss AI
-    setTimeout(() => executeBossTurn(), 1500);
-  };
-
-  const playPack = async () => {
-    if (!gameState || gameState.phase !== "PLAYER_TURN") return;
-    
-    await runTransaction(db, async (transaction) => {
-      const docSnap = await transaction.get(tableRef);
-      if (!docSnap.exists()) return;
-      const data = docSnap.data() as GameState;
-
-      transaction.update(tableRef, {
-        phase: "GAME_OVER",
-        winnerInfo: "You Packed. Boss wins the pot.",
-        "player.hasPacked": true,
-        "boss.chips": data.boss.chips + data.pot
-      });
+    toast.success("JOINED PVP TABLE", {
+      description: `Synchronized with room ${id.slice(-6)}.`,
     });
   };
 
-  const executeBossTurn = async () => {
-    await runTransaction(db, async (transaction) => {
-      const docSnap = await transaction.get(tableRef);
-      if (!docSnap.exists()) return;
-      
-      const data = docSnap.data() as GameState;
-      if (data.phase !== "BOSS_TURN") return;
-
-      const betAmount = data.boss.isBlind ? data.currentStake : data.currentStake * 2;
-
-      if (data.pot > 1000 || Math.random() > 0.8) {
-        // Boss calls for a show
-        transaction.update(tableRef, {
-          pot: data.pot + betAmount,
-          "boss.chips": data.boss.chips - betAmount
-        });
-        // We handle showdown after transaction to keep it clean
-        setTimeout(() => triggerShowdown(), 500);
-      } else {
-        // Boss continues playing
-        transaction.update(tableRef, {
-          phase: "PLAYER_TURN",
-          pot: data.pot + betAmount,
-          "boss.chips": data.boss.chips - betAmount
-        });
-      }
-    });
-  };
-
-  const triggerShowdown = async () => {
-    const docSnap = await runTransaction(db, async (transaction) => {
-      const snap = await transaction.get(tableRef);
-      return snap;
-    });
-    
-    if (!docSnap.exists()) return;
-    const data = docSnap.data() as GameState;
-
-    const pEval = evaluateHand(data.player.hand);
-    const bEval = evaluateHand(data.boss.hand);
-    const playerWins = pEval.score > bEval.score;
-    const tie = pEval.score === bEval.score;
-
-    let resultMsg = tie ? `Tie! Both have ${pEval.name}` : 
-                    playerWins ? `You win with ${pEval.name}! Boss had ${bEval.name}.` : 
-                    `Boss wins with ${bEval.name}. You had ${pEval.name}.`;
-
+  // === 4. TRANSMIT REAL-TIME PVP ACTION ===
+  const sendPvPAction = async (id: string, action: string, payload?: any) => {
+    const tableRef = doc(db, "tables", id);
     await updateDoc(tableRef, {
-      phase: "SHOWDOWN",
-      winnerInfo: resultMsg,
-      "player.handEvaluation": pEval,
-      "player.chips": playerWins ? data.player.chips + data.pot : data.player.chips,
-      "player.isBlind": false,
-      "boss.handEvaluation": bEval,
-      "boss.chips": !playerWins && !tie ? data.boss.chips + data.pot : data.boss.chips,
-      "boss.isBlind": false
+      message: `Action executed: ${action}`,
+      updatedAt: new Date().toISOString(),
     });
   };
 
   return {
-    gameState,
+    tableState,
     loading,
-    startGame,
-    playChaal,
-    playPack
+    createPvPTable,
+    joinPvPTable,
+    sendPvPAction,
   };
 };

@@ -1,59 +1,79 @@
-'use client';
+"use client";
 
-import { cn } from '@/lib/utils';
-import { Heart, Diamond, Spade, Club } from 'lucide-react';
+import React from "react";
+import { cn } from "@/lib/utils";
+import { Heart, Diamond, Spade, Club } from "lucide-react";
 
 interface PhysicsCardProps {
-  suit: '♠' | '♥' | '♦' | '♣';
+  suit: '♠' | '♥' | '♦' | '♣' | 'spades' | 'hearts' | 'diamonds' | 'clubs';
   value: string;
   isRevealed: boolean;
   isFolded?: boolean;
-  position: 'player' | 'opponent' | 'center';
+  position?: 'player' | 'opponent' | 'center';
+  isNeon?: boolean;
   onReveal?: () => void;
 }
 
-export default function PhysicsCard({ suit, value, isRevealed, isFolded, position, onReveal }: PhysicsCardProps) {
-  const isRed = suit === '♥' || suit === '♦';
-  const SuitIcon = suit === '♥' ? Heart : suit === '♦' ? Diamond : suit === '♠' ? Spade : Club;
+export default function PhysicsCard({ suit, value, isRevealed, isFolded, position = 'center', isNeon = false, onReveal }: PhysicsCardProps) {
+  const normalizedSuit = suit === '♥' || suit === 'hearts' ? 'hearts' : 
+                         suit === '♦' || suit === 'diamonds' ? 'diamonds' : 
+                         suit === '♠' || suit === 'spades' ? 'spades' : 'clubs';
+                         
+  const isRed = normalizedSuit === 'hearts' || normalizedSuit === 'diamonds';
+  const SuitIcon = normalizedSuit === 'hearts' ? Heart : normalizedSuit === 'diamonds' ? Diamond : normalizedSuit === 'spades' ? Spade : Club;
+
+  // Tactical Cyber Neon Glows
+  const glowClass = isNeon 
+    ? (isRed ? 'shadow-[0_0_25px_rgba(239,68,68,0.6)] border-red-500' : 'shadow-[0_0_25px_rgba(6,182,212,0.6)] border-cyan-400') 
+    : 'shadow-2xl border-white/20';
 
   return (
     <div 
       className={cn(
-        "relative w-[72px] h-[104px] sm:w-[84px] sm:h-[120px] transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] perspective-[1000px]",
-        position === 'opponent' ? 'scale-90 opacity-90' : 'cursor-pointer hover:-translate-y-2',
-        isFolded ? 'translate-y-20 opacity-0 pointer-events-none' : 'opacity-100'
+        "relative w-[58px] h-[86px] sm:w-[74px] sm:h-[108px] md:w-[86px] md:h-[124px] shrink-0 transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] perspective-[1200px] select-none touch-manipulation",
+        position === 'opponent' ? 'scale-90 opacity-90' : 'cursor-pointer hover:-translate-y-3',
+        isFolded ? 'translate-y-20 opacity-0 pointer-events-none rotate-12' : 'opacity-100'
       )}
       onClick={onReveal}
-      style={{
-        transformStyle: 'preserve-3d',
-        transform: isRevealed ? 'rotateY(180deg)' : 'rotateY(0deg)',
-      }}
+      style={{ transformStyle: 'preserve-3d', transform: isRevealed ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
     >
-      {/* Card Back */}
+      {/* CARD BACK: Syndicate Holographic Deck Layer */}
       <div 
-        className="absolute inset-0 rounded-xl border border-white/20 bg-neutral-900 shadow-[0_10px_20px_rgba(0,0,0,0.5)] flex items-center justify-center overflow-hidden"
+        className="absolute inset-0 bg-[#030306] border-2 border-cyan-500/40 flex items-center justify-center overflow-hidden [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,8px_100%,0_calc(100%-8px))]"
         style={{ backfaceVisibility: 'hidden' }}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-purple-500/10 mix-blend-overlay" />
-        <div className="text-neutral-500 text-[8px] font-black tracking-[0.4em] transform -rotate-90">SYNDICATE</div>
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.08)_1px,transparent_1px)] bg-[size:8px_8px]" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-cyan-900/30 via-transparent to-purple-900/30" />
+        <div className="text-cyan-400 text-[9px] sm:text-[11px] font-black tracking-[0.35em] transform -rotate-90 origin-center drop-shadow-[0_0_8px_rgba(6,182,212,0.9)] font-orbitron">
+          SYNDICATE
+        </div>
       </div>
 
-      {/* Card Front */}
+      {/* CARD FRONT: Tactical Neon Card Face */}
       <div 
-        className="absolute inset-0 rounded-xl bg-white border border-neutral-300 flex flex-col items-center justify-between py-2 px-1 shadow-[0_10px_25px_rgba(0,0,0,0.3)] text-black"
-        style={{ 
-          backfaceVisibility: 'hidden',
-          transform: 'rotateY(180deg)'
-        }}
+        className={cn(
+          "absolute inset-0 flex flex-col items-center justify-between py-1.5 sm:py-2.5 px-1.5",
+          "[clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,8px_100%,0_calc(100%-8px))]",
+          isNeon ? "bg-[#050914] text-white border-2" : "bg-white text-black border-2",
+          glowClass
+        )}
+        style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
       >
-        <div className={cn("text-lg font-black leading-none self-start ml-1", isRed ? 'text-red-600' : 'text-neutral-900')}>
-          {value}
+        {/* Top Left Index */}
+        <div className={cn("text-xs sm:text-base md:text-lg font-black font-orbitron leading-none self-start ml-0.5 sm:ml-1.5 flex flex-col items-center", isRed ? 'text-red-500' : (isNeon ? 'text-cyan-400' : 'text-black'))}>
+          <span>{value}</span>
+          <SuitIcon className={cn("w-2.5 h-2.5 sm:w-3 sm:h-3 mt-0.5", isRed ? "fill-red-500 text-red-500" : isNeon ? "fill-cyan-400 text-cyan-400" : "fill-black text-black")} />
         </div>
-        <div className="my-auto">
-          <SuitIcon className={cn("w-6 h-6", isRed ? 'text-red-600 fill-red-600' : 'text-neutral-900 fill-neutral-900')} />
+        
+        {/* Center Suit Watermark */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-15 pointer-events-none">
+          <SuitIcon className={cn("w-8 h-8 sm:w-12 sm:h-12 md:w-14 md:h-14", isRed ? "text-red-500" : isNeon ? "text-cyan-400" : "text-black")} />
         </div>
-        <div className={cn("text-lg font-black leading-none self-end mr-1 rotate-180", isRed ? 'text-red-600' : 'text-neutral-900')}>
-          {value}
+
+        {/* Bottom Right Index */}
+        <div className={cn("text-xs sm:text-base md:text-lg font-black font-orbitron leading-none self-end mr-0.5 sm:mr-1.5 flex flex-col items-center rotate-180", isRed ? 'text-red-500' : (isNeon ? 'text-cyan-400' : 'text-black'))}>
+          <span>{value}</span>
+          <SuitIcon className={cn("w-2.5 h-2.5 sm:w-3 sm:h-3 mt-0.5", isRed ? "fill-red-500 text-red-500" : isNeon ? "fill-cyan-400 text-cyan-400" : "fill-black text-black")} />
         </div>
       </div>
     </div>
