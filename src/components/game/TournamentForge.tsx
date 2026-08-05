@@ -14,6 +14,7 @@ import { HackerText } from "@/components/ui/hacker-text";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { ParallaxHero } from "@/components/ui/parallax-hero";
 
 const PROTOCOLS = [
   { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#FFB6CC]" },

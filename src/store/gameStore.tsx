@@ -216,7 +216,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       const seriesOver = newPlayerWins >= currentSeries.maxWins || newAgentWins >= currentSeries.maxWins;
 
       if (!seriesOver) {
-        // Round Over, Series Continues -> Intermission and deal next round
+        // Round Over, Series Continues -> 1. Show revealed cards first, 2. Intermission modal after delay
         const updatedSeries = {
           ...currentSeries,
           playerWins: newPlayerWins,
@@ -225,47 +225,62 @@ export const useGameStore = create<GameState>((set, get) => ({
         };
 
         const winnerMsg = isPlayerRoundWin ? "ROUND WON!" : isPlayerRoundLoss ? "ROUND LOST!" : "ROUND DRAW!";
-        nextState = {
-          ...nextState,
-          status: "ROUND_INTERMISSION",
-          message: `${winnerMsg} SERIES SCORE: ${newPlayerWins} - ${newAgentWins}. PREPARING ROUND ${updatedSeries.currentRound}...`
-        };
 
+        // 1. Show revealed outcome on table first (cards stay visible and clear)
         set({
           currentMatch: {
             ...currentMatch,
-            seriesScore: updatedSeries,
+            seriesScore: currentSeries,
             gameState: nextState
           }
         });
 
-        // 🕒 Auto-start next round after 2 seconds
+        // 2. Pop up ROUND_INTERMISSION modal after 2.5s card inspection delay
         setTimeout(() => {
-          const m = get().currentMatch;
-          if (!m) return;
-          const Engine = getEngine(m.gameState.gameType);
-          const issuerId = state.user?.uid || "GHOST_OPERATIVE";
-          const freshInit: any = Engine ? Engine.generateInitialState(issuerId, state.currentTier) : {};
-          
-          const freshState = {
-            ...freshInit,
-            gameType: m.gameState.gameType,
-            status: "ACTIVE",
-            playerState: freshInit.playerState || freshInit.player1State || freshInit.player || { cards: freshInit.playerCards || [] },
-            agentState: freshInit.agentState || freshInit.opponentState || freshInit.player2State || freshInit.agent || { cards: freshInit.opponentCards || [] },
-            communityCards: freshInit.communityCards || (freshInit.currentCard ? [freshInit.currentCard] : freshInit.jokerCard ? [freshInit.jokerCard, ...freshInit.andarCards, ...freshInit.baharCards] : []),
-            potTotal: m.potTotal,
-            message: `Round ${m.seriesScore?.currentRound || 2} Active. Series Score: ${m.seriesScore?.playerWins || 0} - ${m.seriesScore?.agentWins || 0}.`
-          };
+          const m1 = get().currentMatch;
+          if (!m1) return;
 
           set({
             currentMatch: {
-              ...m,
-              isBotTurn: false,
-              gameState: freshState
+              ...m1,
+              seriesScore: updatedSeries,
+              gameState: {
+                ...m1.gameState,
+                status: "ROUND_INTERMISSION",
+                message: `${winnerMsg} SERIES SCORE: ${newPlayerWins} - ${newAgentWins}. PREPARING ROUND ${updatedSeries.currentRound}...`
+              }
             }
           });
-        }, 2200);
+
+          // 3. Auto-start next round after 2s intermission display
+          setTimeout(() => {
+            const m2 = get().currentMatch;
+            if (!m2) return;
+            const Engine = getEngine(m2.gameState.gameType);
+            const issuerId = state.user?.uid || "GHOST_OPERATIVE";
+            const freshInit: any = Engine ? Engine.generateInitialState(issuerId, state.currentTier) : {};
+            
+            const freshState = {
+              ...freshInit,
+              gameType: m2.gameState.gameType,
+              status: "ACTIVE",
+              playerState: freshInit.playerState || freshInit.player1State || freshInit.player || { cards: freshInit.playerCards || [] },
+              agentState: freshInit.agentState || freshInit.opponentState || freshInit.player2State || freshInit.agent || { cards: freshInit.opponentCards || [] },
+              communityCards: freshInit.communityCards || (freshInit.currentCard ? [freshInit.currentCard] : freshInit.jokerCard ? [freshInit.jokerCard, ...freshInit.andarCards, ...freshInit.baharCards] : []),
+              potTotal: m2.potTotal,
+              message: `Round ${m2.seriesScore?.currentRound || 2} Active. Series Score: ${m2.seriesScore?.playerWins || 0} - ${m2.seriesScore?.agentWins || 0}.`
+            };
+
+            set({
+              currentMatch: {
+                ...m2,
+                isBotTurn: false,
+                gameState: freshState
+              }
+            });
+          }, 2000);
+
+        }, 2500);
 
         return;
       }

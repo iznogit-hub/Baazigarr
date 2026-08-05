@@ -12,7 +12,6 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 // --- CUSTOM UI COMPONENTS ---
-import { Background } from "@/components/ui/background";
 import { HackerText } from "@/components/ui/hacker-text";
 import { MagneticWrapper } from "@/components/ui/magnetic-wrapper";
 import { Ping } from "@/components/ui/ping";
@@ -23,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { ParallaxHero } from "@/components/ui/parallax-hero";
 
 // --- ICONS ---
 import { collection, query, limit, onSnapshot } from "firebase/firestore";
@@ -36,11 +36,11 @@ import {
 
 // --- 1. NAMED INDIAN UNDERWORLD AGENTS (50 bosses across 5 city sectors) ---
 const SECTOR_META = [
-  { name: "Mumbai Marine Drive", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/sectors/thumb (1).jpg", story: "Sea-front loan sharks control the high-tide tables of Marine Drive." },
-  { name: "Delhi Cannaught Hub", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/sectors/thumb (5).jpg", story: "Political fixers and cybercrime syndicates run the capital's underground." },
-  { name: "Goa Mandovi Casino Turf", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/sectors/thumb (9).jpg", story: "Floating casino whales throw fortunes overboard every monsoon season." },
-  { name: "Bangalore Electronic City", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/sectors/thumb (13).jpg", story: "Algorithm cartels run rigged bots disguised as human operatives." },
-  { name: "Kolkata Park Street Hub", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/sectors/thumb (17).jpg", story: "Heritage mobsters and underground chess kings run midnight street parlors." },
+  { name: "Mumbai Marine Drive", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/casino (1).jpg", story: "Sea-front loan sharks control the high-tide tables of Marine Drive." },
+  { name: "Delhi Cannaught Hub", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/casino (5).jpg", story: "Political fixers and cybercrime syndicates run the capital's underground." },
+  { name: "Goa Mandovi Casino Turf", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/casino (10).jpg", story: "Floating casino whales throw fortunes overboard every monsoon season." },
+  { name: "Bangalore Electronic City", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/casino (15).jpg", story: "Algorithm cartels run rigged bots disguised as human operatives." },
+  { name: "Kolkata Park Street Hub", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/casino (20).jpg", story: "Heritage mobsters and underground chess kings run midnight street parlors." },
 ];
 
 // 50 named agents — 10 per sector
@@ -77,7 +77,7 @@ const AGENT_NAMES = [
   { name: "High Tide Maria", title: "OFFSHORE BROKER", bountyMult: 2.4 },
   { name: "Black Pearl Drake", title: "MANDOVI WHALE", bountyMult: 2.8 },
   { name: "Govin Bhatkar", title: "FLOATING BOSS", bountyMult: 3.2 },
-  { name: "Naina Singh (@nonaberry)", title: "BRAND AMBASSADOR & CASINO QUEEN [BOSS]", bountyMult: 5, isBoss: true },
+  { name: "Naina Singh (@nonaberrry)", title: "BRAND AMBASSADOR & CASINO QUEEN [BOSS]", bountyMult: 5, isBoss: true },
   // Sector 3: Bangalore (31-40)
   { name: "Coder Kiran", title: "BOT ARCHITECT", bountyMult: 1 },
   { name: "Startup Suresh", title: "ALGO TRADER", bountyMult: 1.2 },
@@ -102,7 +102,7 @@ const AGENT_NAMES = [
   { name: "Queen Supriya", title: "KOLKATA SOVEREIGN [BOSS]", bountyMult: 5, isBoss: true },
 ];
 
-const STORY_AGENTS = AGENT_NAMES.map((agent, i) => {
+export const STORY_AGENTS = AGENT_NAMES.map((agent, i) => {
   const sectorIndex = Math.floor(i / 10);
   const sector = SECTOR_META[sectorIndex];
   const positionInSector = (i % 10) + 1;
@@ -126,19 +126,19 @@ const STORY_AGENTS = AGENT_NAMES.map((agent, i) => {
 
 // --- 2. THE 13 GAME PROTOCOLS WITH SECTOR THUMBNAILS ---
 const PROTOCOLS = [
-  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#ffb185]", glow: "shadow-[0_0_15px_rgba(255,177,133,0.3)] border-[#ffb185]/50", description: "3-Card High Stakes Blind Bets", tags: ["POPULAR", "BLIND BETS"], sectorImage: "/images/sectors/thumb (1).jpg" },
-  { id: "BLACKJACK", name: "Blackjack", icon: Spade, color: "text-indigo-400", glow: "shadow-[0_0_15px_rgba(129,140,248,0.3)] border-indigo-500/50", description: "Race to 21 vs The Dealer", tags: ["ALGORITHMIC", "STRATEGY"], sectorImage: "/images/sectors/thumb (2).jpg" },
-  { id: "POKER", name: "Texas Hold'em", icon: Crown, color: "text-yellow-400", glow: "shadow-[0_0_15px_rgba(250,204,21,0.3)] border-yellow-500/50", description: "High Stakes Community Cards", tags: ["HIGH STAKES", "BLUFF"], sectorImage: "/images/sectors/thumb (3).jpg" },
-  { id: "HI_LO", name: "Hi-Lo Arcade", icon: Flame, color: "text-pink-400", glow: "shadow-[0_0_15px_rgba(244,114,182,0.3)] border-pink-500/50", description: "Predict Higher or Lower", tags: ["RAPID FIRE", "VOLATILE"], sectorImage: "/images/sectors/thumb (4).jpg" },
-  { id: "ANDAR_BAHAR", name: "Andar Bahar", icon: Gamepad2, color: "text-emerald-400", glow: "shadow-[0_0_15px_rgba(52,211,153,0.3)] border-emerald-500/50", description: "Classic 50/50 Side Bet", tags: ["50/50 ODDS", "FAST"], sectorImage: "/images/sectors/thumb (5).jpg" },
-  { id: "RUMMY", name: "Indian Rummy", icon: Sparkles, color: "text-purple-400", glow: "shadow-[0_0_15px_rgba(192,132,252,0.3)] border-purple-500/50", description: "Sequence & Set Melds", tags: ["MELDS", "SKILL"], sectorImage: "/images/sectors/thumb (6).jpg" },
-  { id: "CALL_BREAK", name: "Call Break", icon: Crosshair, color: "text-red-400", glow: "shadow-[0_0_15px_rgba(248,113,113,0.3)] border-red-500/50", description: "Spades Trump Trick Bidding", tags: ["BIDDING", "TRICKS"], sectorImage: "/images/sectors/thumb (7).jpg" },
-  { id: "BLUFF", name: "Bluff (I Doubt It)", icon: Eye, color: "text-[#ff8c5a]", glow: "shadow-[0_0_15px_rgba(255,140,90,0.3)] border-[#ff8c5a]/50", description: "Deception & Counter-Claims", tags: ["DECEPTION", "BLUFF"], sectorImage: "/images/sectors/thumb (8).jpg" },
-  { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch", icon: Swords, color: "text-violet-400", glow: "shadow-[0_0_15px_rgba(167,139,250,0.3)] border-violet-500/50", description: "3-2-5 Trick Quota Battle", tags: ["QUOTAS", "TRICKS"], sectorImage: "/images/sectors/thumb (9).jpg" },
-  { id: "BRIDGE", name: "Duplicate Bridge", icon: Crown, color: "text-sky-400", glow: "shadow-[0_0_15px_rgba(56,189,248,0.3)] border-sky-500/50", description: "Contract Bidding Arena", tags: ["CONTRACTS", "ELITE"], sectorImage: "/images/sectors/thumb (10).jpg" },
-  { id: "WAR", name: "Casino War", icon: ShieldAlert, color: "text-red-400", glow: "shadow-[0_0_15px_rgba(248,113,113,0.3)] border-red-400/50", description: "Instant Card Showdown", tags: ["HIGH RNG", "BRUTAL"], sectorImage: "/images/sectors/thumb (11).jpg" },
-  { id: "BACCARAT", name: "Baccarat", icon: Sparkles, color: "text-amber-400", glow: "shadow-[0_0_15px_rgba(251,191,36,0.3)] border-amber-500/50", description: "Punto Banco 9-Point Race", tags: ["WHALE TIER", "FAST"], sectorImage: "/images/sectors/thumb (12).jpg" },
-  { id: "SATTE_PE_SATTA", name: "Satte Pe Satta", icon: Trophy, color: "text-teal-400", glow: "shadow-[0_0_15px_rgba(45,212,191,0.3)] border-teal-500/50", description: "7-Card Chain Expansion", tags: ["CHAIN", "7 OF HEARTS"], sectorImage: "/images/sectors/thumb (13).jpg" },
+  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#ffb185]", glow: "shadow-[0_0_15px_rgba(255,177,133,0.3)] border-[#ffb185]/50", description: "3-Card High Stakes Blind Bets", tags: ["POPULAR", "BLIND BETS"], sectorImage: "/images/casino (1).jpg" },
+  { id: "BLACKJACK", name: "Blackjack", icon: Spade, color: "text-indigo-400", glow: "shadow-[0_0_15px_rgba(129,140,248,0.3)] border-indigo-500/50", description: "Race to 21 vs The Dealer", tags: ["ALGORITHMIC", "STRATEGY"], sectorImage: "/images/casino (2).jpg" },
+  { id: "POKER", name: "Texas Hold'em", icon: Crown, color: "text-yellow-400", glow: "shadow-[0_0_15px_rgba(250,204,21,0.3)] border-yellow-500/50", description: "High Stakes Community Cards", tags: ["HIGH STAKES", "BLUFF"], sectorImage: "/images/casino (3).jpg" },
+  { id: "HI_LO", name: "Hi-Lo Arcade", icon: Flame, color: "text-pink-400", glow: "shadow-[0_0_15px_rgba(244,114,182,0.3)] border-pink-500/50", description: "Predict Higher or Lower", tags: ["RAPID FIRE", "VOLATILE"], sectorImage: "/images/casino (4).jpg" },
+  { id: "ANDAR_BAHAR", name: "Andar Bahar", icon: Gamepad2, color: "text-emerald-400", glow: "shadow-[0_0_15px_rgba(52,211,153,0.3)] border-emerald-500/50", description: "Classic 50/50 Side Bet", tags: ["50/50 ODDS", "FAST"], sectorImage: "/images/casino (5).jpg" },
+  { id: "RUMMY", name: "Indian Rummy", icon: Sparkles, color: "text-purple-400", glow: "shadow-[0_0_15px_rgba(192,132,252,0.3)] border-purple-500/50", description: "Sequence & Set Melds", tags: ["MELDS", "SKILL"], sectorImage: "/images/casino (6).jpg" },
+  { id: "CALL_BREAK", name: "Call Break", icon: Crosshair, color: "text-red-400", glow: "shadow-[0_0_15px_rgba(248,113,113,0.3)] border-red-500/50", description: "Spades Trump Trick Bidding", tags: ["BIDDING", "TRICKS"], sectorImage: "/images/casino (7).jpg" },
+  { id: "BLUFF", name: "Bluff (I Doubt It)", icon: Eye, color: "text-[#ff8c5a]", glow: "shadow-[0_0_15px_rgba(255,140,90,0.3)] border-[#ff8c5a]/50", description: "Deception & Counter-Claims", tags: ["DECEPTION", "BLUFF"], sectorImage: "/images/casino (8).jpg" },
+  { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch", icon: Swords, color: "text-violet-400", glow: "shadow-[0_0_15px_rgba(167,139,250,0.3)] border-violet-500/50", description: "3-2-5 Trick Quota Battle", tags: ["QUOTAS", "TRICKS"], sectorImage: "/images/casino (9).jpg" },
+  { id: "BRIDGE", name: "Duplicate Bridge", icon: Crown, color: "text-sky-400", glow: "shadow-[0_0_15px_rgba(56,189,248,0.3)] border-sky-500/50", description: "Contract Bidding Arena", tags: ["CONTRACTS", "ELITE"], sectorImage: "/images/casino (10).jpg" },
+  { id: "WAR", name: "Casino War", icon: ShieldAlert, color: "text-red-400", glow: "shadow-[0_0_15px_rgba(248,113,113,0.3)] border-red-400/50", description: "Instant Card Showdown", tags: ["HIGH RNG", "BRUTAL"], sectorImage: "/images/casino (11).jpg" },
+  { id: "BACCARAT", name: "Baccarat", icon: Sparkles, color: "text-amber-400", glow: "shadow-[0_0_15px_rgba(251,191,36,0.3)] border-amber-500/50", description: "Punto Banco 9-Point Race", tags: ["WHALE TIER", "FAST"], sectorImage: "/images/casino (12).jpg" },
+  { id: "SATTE_PE_SATTA", name: "Satte Pe Satta", icon: Trophy, color: "text-teal-400", glow: "shadow-[0_0_15px_rgba(45,212,191,0.3)] border-teal-500/50", description: "7-Card Chain Expansion", tags: ["CHAIN", "7 OF HEARTS"], sectorImage: "/images/casino (13).jpg" },
 ];
 
 export default function CommandCenter() {
@@ -329,80 +329,32 @@ export default function CommandCenter() {
   return (
     <div className="w-full flex-1 flex flex-col items-center select-none font-sans relative py-4 px-2 sm:px-4">
       
-      {/* BACKGROUND */}
-      <Background />
-
       {/* TOP CALLOUT TICKER & SMART MATCHMAKING BUTTON */}
-      <div className="w-full max-w-6xl mx-auto mb-4 shrink-0 backdrop-blur-xl border p-2.5 flex flex-col sm:flex-row items-center justify-between gap-3 relative overflow-hidden [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]" style={{ background: "rgba(13,11,14,0.92)", borderColor: "rgba(255,182,204,0.20)", boxShadow: "0 0 25px rgba(255,182,204,0.06)" }}>
-        
-        {/* Left Side: Solid Badge + Isolated Scrolling Marquee */}
-        <div className="flex items-center gap-3 overflow-hidden w-full sm:flex-1 min-w-0 relative">
-          <div className="text-[#080508] font-black text-[10px] uppercase tracking-widest px-3 py-1 flex items-center gap-2 shrink-0 z-20 shadow-md [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)] bg-[#FFB6CC]">
-            <Ping color="pink" />
-            <span className="font-extrabold tracking-wider ml-1">SYNDICATE NETWORK</span>
-          </div>
+      <ParallaxHero imageSrc="/images/casino (5).jpg" height="h-auto" className="w-full max-w-6xl mx-auto mb-4 p-2.5">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 relative z-20 w-full">
           
-          <div className="flex-1 min-w-0 overflow-hidden relative z-10 pl-2">
-            <div className="text-[10px] font-mono uppercase tracking-widest whitespace-nowrap animate-[marquee_22s_linear_infinite]" style={{ color: "#FFB6CC" }}>
-              <span>50 NAMED AGENTS // INDIA UNDERWORLD TAKEOVER // REAL-TIME HUMAN PVP LOBBY ON...</span>
+          {/* Left Side: Solid Badge + Isolated Scrolling Marquee */}
+          <div className="flex items-center gap-3 overflow-hidden w-full sm:flex-1 min-w-0 relative">
+            <div className="text-[#080508] font-black text-[10px] uppercase tracking-widest px-3 py-1 flex items-center gap-2 shrink-0 z-20 shadow-md [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)] bg-[#FFB6CC]">
+              <Ping color="pink" />
+              <span className="font-extrabold tracking-wider ml-1">SYNDICATE NETWORK</span>
+            </div>
+            
+            <div className="flex-1 min-w-0 overflow-hidden relative z-10 pl-2">
+              <div className="text-[10px] font-mono uppercase tracking-widest whitespace-nowrap animate-[marquee_22s_linear_infinite]" style={{ color: "#FFB6CC" }}>
+                <span>50 NAMED AGENTS // INDIA UNDERWORLD TAKEOVER // REAL-TIME HUMAN PVP LOBBY ON...</span>
+              </div>
             </div>
           </div>
+
+          <Button
+            onClick={() => handleSmartMatchmaking("TEEN_PATTI")}
+            className="w-full sm:w-auto shrink-0 h-10 px-5 text-xs z-20 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] cursor-pointer"
+          >
+            <Swords size={16} className="mr-2 animate-pulse text-[#080508]" /> MATCH DHOONDO (HUMAN / AI)
+          </Button>
         </div>
-
-        <Button
-          onClick={() => handleSmartMatchmaking("TEEN_PATTI")}
-          className="w-full sm:w-auto shrink-0 h-10 px-5 text-xs z-20 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] cursor-pointer"
-        >
-          <Swords size={16} className="mr-2 animate-pulse text-[#080508]" /> MATCH DHOONDO (HUMAN / AI)
-        </Button>
-      </div>
-
-      {/* QUICK GAME LAUNCHER GRID (13 GAME ICONS) */}
-      <div className="w-full max-w-6xl mx-auto mb-6 relative z-10">
-        <div className="flex items-center justify-between mb-3 px-1">
-          <div className="flex items-center gap-2">
-            <Gamepad2 size={16} className="text-[#FFB6CC]" />
-            <h2 className="text-xs font-black uppercase tracking-[0.2em] font-orbitron text-white">
-              GAME SELECT KARO <span className="text-[#FFB6CC]">(13 PROTOCOLS)</span>
-            </h2>
-          </div>
-          <span className="text-[10px] font-mono text-[#8a7076]">ONE-TAP INSTANT PLAY</span>
-        </div>
-
-        <ScrollArea className="w-full pb-2">
-          <div className="flex gap-3 pb-2 min-w-max">
-            {PROTOCOLS.map((p) => {
-              const Icon = p.icon;
-              return (
-                <button
-                  key={`quick-${p.id}`}
-                  onClick={() => handleDirectGameLaunch(p.id)}
-                  className="flex items-center gap-3 px-4 py-2.5 border transition-all duration-300 group select-none overflow-hidden shrink-0 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]"
-                  style={{ background: "rgba(10,7,24,0.95)", borderColor: "rgba(168,85,247,0.2)" }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(168,85,247,0.7)"; (e.currentTarget as HTMLButtonElement).style.background = "rgba(88,28,135,0.25)"; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(168,85,247,0.2)"; (e.currentTarget as HTMLButtonElement).style.background = "rgba(10,7,24,0.95)"; }}
-                >
-                  <div className="w-12 h-12 border border-white/20 bg-black shrink-0 overflow-hidden relative group-hover:scale-105 transition-transform [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]">
-                    <img src={p.sectorImage} alt={p.name} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" />
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                      <Icon size={18} className={p.color} />
-                    </div>
-                  </div>
-
-                  <div className="text-left">
-                    <div className={cn("text-xs font-black uppercase tracking-wider font-orbitron", p.color)}>
-                      {p.name}
-                    </div>
-                    <div className="text-[9px] font-mono text-neutral-500">
-                      {p.tags[0]}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </ScrollArea>
-      </div>
+      </ParallaxHero>
 
       {/* MAIN NAVIGATION TABS */}
       <Tabs defaultValue="ladder" className="flex-1 flex flex-col w-full max-w-6xl mx-auto relative z-10 min-h-[480px]">
@@ -424,19 +376,19 @@ export default function CommandCenter() {
           <div className="relative flex flex-col h-full min-h-[420px]">
             
             {/* Campaign Ladder Progress */}
-            <div className="mb-6 shrink-0 backdrop-blur-md border p-4 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]" style={{ background: "rgba(10,7,24,0.90)", borderColor: "rgba(168,85,247,0.35)" }}>
+            <div className="mb-6 shrink-0 backdrop-blur-md border p-4 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]" style={{ background: "rgba(13,11,14,0.92)", borderColor: "rgba(255,182,204,0.25)" }}>
               <div className="flex items-center gap-4 w-full md:w-auto">
-                <div className="w-14 h-14 flex items-center justify-center shrink-0 [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]" style={{ background: "rgba(168,85,247,0.15)", border: "1px solid rgba(168,85,247,0.6)", boxShadow: "0 0 20px rgba(168,85,247,0.3)" }}>
-                  <Skull size={22} className="text-purple-400" />
+                <div className="w-14 h-14 flex items-center justify-center shrink-0 [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]" style={{ background: "rgba(255,182,204,0.12)", border: "1px solid rgba(255,182,204,0.4)", boxShadow: "0 0 20px rgba(255,182,204,0.2)" }}>
+                  <Skull size={22} className="text-[#FFB6CC]" />
                 </div>
                 <div>
-                  <div className="text-[9px] font-mono uppercase tracking-widest" style={{ color: "rgba(168,85,247,0.6)" }}>
+                  <div className="text-[9px] font-mono uppercase tracking-widest text-[#FFB6CC]/70">
                     INDIA UNDERWORLD TAKEOVER
                   </div>
                   <div className="text-sm font-black font-orbitron text-white">
-                    LADDER: <span className="text-yellow-400">LEVEL {currentUnlockedLevel} / 50</span>
+                    LADDER: <span className="text-[#FFB6CC]">LEVEL {currentUnlockedLevel} / 50</span>
                   </div>
-                  <div className="text-[10px] font-mono" style={{ color: "rgba(168,85,247,0.7)" }}>
+                  <div className="text-[10px] font-mono text-[#8a7076]">
                     {currentUnlockedLevel <= 10 ? "⚔ Mumbai Marine Drive Sector" : currentUnlockedLevel <= 20 ? "⚔ Delhi Cannaught Hub Sector" : currentUnlockedLevel <= 30 ? "⚔ Goa Mandovi Casino Turf" : currentUnlockedLevel <= 40 ? "⚔ Bangalore Electronic City" : "⚔ Kolkata Park Street Hub"}
                   </div>
                 </div>
@@ -444,11 +396,11 @@ export default function CommandCenter() {
 
               <div className="w-full md:w-72">
                 <div className="flex justify-between items-end mb-1.5">
-                  <span className="text-[9px] font-mono uppercase" style={{ color: "rgba(168,85,247,0.5)" }}>INDIA TAKEOVER</span>
-                  <span className="text-xs font-black text-yellow-400">{campaignProgress}%</span>
+                  <span className="text-[9px] font-mono uppercase text-[#8a7076]">INDIA TAKEOVER</span>
+                  <span className="text-xs font-black text-[#FFB6CC]">{campaignProgress}%</span>
                 </div>
-                <div className="h-2 overflow-hidden" style={{ background: "rgba(88,28,135,0.3)", border: "1px solid rgba(168,85,247,0.2)" }}>
-                  <div className="h-full transition-all" style={{ width: `${campaignProgress}%`, background: "linear-gradient(to right, #a855f7, #ec4899, #f59e0b)", boxShadow: "0 0 8px rgba(168,85,247,0.8)" }} />
+                <div className="h-2 overflow-hidden" style={{ background: "rgba(26,18,20,0.6)", border: "1px solid rgba(255,182,204,0.2)" }}>
+                  <div className="h-full transition-all" style={{ width: `${campaignProgress}%`, background: "linear-gradient(to right, #c9839a, #FFB6CC)", boxShadow: "0 0 8px rgba(255,182,204,0.8)" }} />
                 </div>
               </div>
             </div>
@@ -457,7 +409,7 @@ export default function CommandCenter() {
             <div className="w-full pb-24">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {STORY_AGENTS.map((agent) => {
-                  const isDefeated = defeatedAgents.includes(agent.id) || agent.id < currentUnlockedLevel; // fallback for backwards compat
+                  const isDefeated = defeatedAgents.includes(agent.id) || agent.id < currentUnlockedLevel;
                   const isUnlocked = agent.id <= currentUnlockedLevel;
                   const isCurrentTarget = agent.id === currentUnlockedLevel;
 
@@ -468,29 +420,29 @@ export default function CommandCenter() {
                       className={cn(
                         "group relative p-5 border transition-all duration-300 select-none overflow-hidden",
                         "[clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,16px_100%,0_calc(100%-16px))]",
-                        isCurrentTarget ? "cursor-pointer" : isDefeated ? "cursor-pointer opacity-85" : "opacity-40 cursor-not-allowed"
+                        isCurrentTarget ? "cursor-pointer hover:scale-[1.02]" : isDefeated ? "cursor-pointer opacity-85" : "opacity-40 cursor-not-allowed"
                       )}
                       style={{
                         background: isCurrentTarget
-                          ? "rgba(88,28,135,0.25)"
+                          ? "rgba(26,18,20,0.85)"
                           : isDefeated
-                          ? "rgba(10,7,24,0.80)"
-                          : "rgba(10,7,24,0.50)",
+                          ? "rgba(13,11,14,0.80)"
+                          : "rgba(13,11,14,0.50)",
                         borderColor: isCurrentTarget
-                          ? agent.isBoss ? "rgba(245,158,11,0.8)" : "rgba(168,85,247,0.7)"
+                          ? agent.isBoss ? "rgba(245,158,11,0.8)" : "rgba(255,182,204,0.6)"
                           : isDefeated
-                          ? "rgba(34,197,94,0.3)"
+                          ? "rgba(34,197,94,0.35)"
                           : "rgba(255,255,255,0.06)",
                         boxShadow: isCurrentTarget
                           ? agent.isBoss
-                            ? "0 0 30px rgba(245,158,11,0.25)"
-                            : "0 0 25px rgba(168,85,247,0.2)"
+                            ? "0 0 25px rgba(245,158,11,0.25)"
+                            : "0 0 20px rgba(255,182,204,0.15)"
                           : "none"
                       }}
                     >
                       {/* SECTOR NAME STRIP */}
                       {isCurrentTarget && (
-                        <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: `linear-gradient(to right, transparent, ${agent.isBoss ? "#f59e0b" : "#a855f7"}, transparent)` }} />
+                        <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: `linear-gradient(to right, transparent, ${agent.isBoss ? "#f59e0b" : "#FFB6CC"}, transparent)` }} />
                       )}
 
                       {/* BOSS GLOW BADGE */}
@@ -504,9 +456,9 @@ export default function CommandCenter() {
                       <div className="flex items-center justify-between mb-3">
                         <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border font-mono"
                           style={{
-                            background: isCurrentTarget ? "rgba(168,85,247,0.3)" : isDefeated ? "rgba(34,197,94,0.1)" : "rgba(30,30,30,0.8)",
-                            borderColor: isCurrentTarget ? "rgba(168,85,247,0.5)" : isDefeated ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.1)",
-                            color: isCurrentTarget ? "#d8b4fe" : isDefeated ? "#4ade80" : "#6b7280"
+                            background: isCurrentTarget ? "rgba(255,182,204,0.15)" : isDefeated ? "rgba(34,197,94,0.1)" : "rgba(30,30,30,0.8)",
+                            borderColor: isCurrentTarget ? "rgba(255,182,204,0.35)" : isDefeated ? "rgba(34,197,94,0.3)" : "rgba(255,255,255,0.1)",
+                            color: isCurrentTarget ? "#FFB6CC" : isDefeated ? "#4ade80" : "#6b7280"
                           }}
                         >
                           #{agent.id} {agent.sectorName.split(" ")[0].toUpperCase()}
@@ -517,7 +469,7 @@ export default function CommandCenter() {
                             <CheckCircle2 size={10} className="mr-1" /> DEFEATED
                           </Badge>
                         ) : isCurrentTarget ? (
-                          <Badge variant="outline" className="text-[9px] font-mono animate-pulse" style={{ borderColor: agent.isBoss ? "rgba(245,158,11,0.6)" : "rgba(168,85,247,0.6)", color: agent.isBoss ? "#fbbf24" : "#d8b4fe" }}>
+                          <Badge variant="outline" className="text-[9px] font-mono animate-pulse" style={{ borderColor: agent.isBoss ? "rgba(245,158,11,0.6)" : "rgba(255,182,204,0.6)", color: agent.isBoss ? "#fbbf24" : "#FFB6CC" }}>
                             <Target size={10} className="mr-1" /> TARGET
                           </Badge>
                         ) : (
@@ -531,7 +483,7 @@ export default function CommandCenter() {
                       <div className="flex items-center gap-4 mb-3">
                         <div className="relative shrink-0">
                           <div className="w-14 h-14 border-2 overflow-hidden [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]"
-                            style={{ borderColor: isCurrentTarget ? (agent.isBoss ? "#f59e0b" : "#a855f7") : isDefeated ? "rgba(34,197,94,0.5)" : "rgba(60,60,60,0.8)" }}>
+                            style={{ borderColor: isCurrentTarget ? (agent.isBoss ? "#f59e0b" : "#FFB6CC") : isDefeated ? "rgba(34,197,94,0.5)" : "rgba(60,60,60,0.8)" }}>
                             <img src={agent.avatar} alt={agent.name} className={cn("w-full h-full object-cover", !isUnlocked && "grayscale opacity-30")} />
                           </div>
                           {/* Sector image mini badge */}
@@ -541,7 +493,7 @@ export default function CommandCenter() {
                         </div>
 
                         <div className="overflow-hidden flex-1">
-                          <div className="text-[8px] font-mono uppercase tracking-widest mb-0.5" style={{ color: isUnlocked ? (agent.isBoss ? "#fbbf24" : "rgba(168,85,247,0.7)") : "rgba(100,100,100,0.8)" }}>
+                          <div className="text-[8px] font-mono uppercase tracking-widest mb-0.5" style={{ color: isUnlocked ? (agent.isBoss ? "#fbbf24" : "#FFB6CC") : "rgba(100,100,100,0.8)" }}>
                             {agent.rankTitle}
                           </div>
                           <h3 className="text-sm font-black uppercase tracking-wide font-orbitron text-white truncate">
@@ -558,7 +510,7 @@ export default function CommandCenter() {
 
                       {/* STORY BLURB (only on current target) */}
                       {isCurrentTarget && (
-                        <p className="text-[9px] font-mono mb-3 leading-relaxed" style={{ color: "rgba(168,85,247,0.6)" }}>
+                        <p className="text-[9px] font-mono mb-3 leading-relaxed text-[#FFB6CC]/70">
                           {agent.sectorStory}
                         </p>
                       )}
@@ -567,7 +519,7 @@ export default function CommandCenter() {
                       {isUnlocked ? (
                         <Button
                           variant={isCurrentTarget ? (agent.isBoss ? "gold" : "default") : "outline"}
-                          className="w-full h-9 text-xs"
+                          className="w-full h-9 text-xs font-bold"
                         >
                           <Play size={12} className="mr-1.5" />
                           {agent.isBoss && isCurrentTarget ? "⚠ BOSS FIGHT" : "ENGAGE"}
@@ -590,17 +542,17 @@ export default function CommandCenter() {
           <motion.div 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="w-full max-w-xl mx-auto bg-black/80 backdrop-blur-xl border-2 border-pink-500/40 p-6 md:p-8 relative shadow-[0_0_30px_rgba(219,39,119,0.15)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]"
+            className="w-full max-w-xl mx-auto bg-[#0d0b0e]/95 backdrop-blur-xl border border-[#FFB6CC]/30 p-6 md:p-8 relative shadow-[0_0_30px_rgba(255,182,204,0.1)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]"
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-pink-950 border border-pink-500 flex items-center justify-center shrink-0 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
-                <Instagram size={24} className="text-pink-400" />
+              <div className="w-12 h-12 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center shrink-0 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+                <Instagram size={24} className="text-[#FFB6CC]" />
               </div>
               <div>
                 <h2 className="text-lg font-black uppercase tracking-wider text-white font-orbitron">
-                  INSTAGRAM DIRECT INTENT <span className="text-pink-400">(ZERO-API)</span>
+                  INSTAGRAM DIRECT INTENT <span className="text-[#FFB6CC]">(ZERO-API)</span>
                 </h2>
-                <p className="text-xs text-neutral-400 font-mono">
+                <p className="text-xs text-[#8a7076] font-mono">
                   Connect friends or challenge rivals directly in Instagram using OS-level app intent deep-links.
                 </p>
               </div>
@@ -608,17 +560,17 @@ export default function CommandCenter() {
 
             <div className="space-y-6">
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-pink-400 mb-2 font-mono">
+                <label className="block text-[10px] font-black uppercase tracking-widest text-[#FFB6CC] mb-2 font-mono">
                   ENTER INSTAGRAM HANDLE (@USERNAME)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-500 font-mono font-bold text-base">@</span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#FFB6CC] font-mono font-bold text-base">@</span>
                   <Input
                     type="text"
                     placeholder="friend_username"
                     value={targetIG}
                     onChange={(e) => setTargetIG(e.target.value.replace('@', ''))}
-                    className="pl-9 bg-black/90 border-pink-500/40 text-white font-mono text-sm focus:border-pink-500 rounded-none h-12"
+                    className="pl-9 bg-[#080508] border-[#FFB6CC]/30 text-white font-mono text-sm focus:border-[#FFB6CC] rounded-none h-12"
                   />
                 </div>
               </div>
@@ -628,7 +580,7 @@ export default function CommandCenter() {
                   onClick={handleConnectIGFriend}
                   disabled={!targetIG.trim()}
                   variant="outline"
-                  className="h-12 border-pink-500/40 text-pink-300 hover:bg-pink-950/40 hover:text-white font-black text-xs uppercase tracking-widest rounded-none"
+                  className="h-12 border-[#FFB6CC]/40 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 hover:text-white font-black text-xs uppercase tracking-widest rounded-none cursor-pointer"
                 >
                   <UserPlus size={16} className="mr-2" /> CONNECT PROFILE
                 </Button>
@@ -636,9 +588,9 @@ export default function CommandCenter() {
                 <Button
                   onClick={handleDispatchIGWarrant}
                   disabled={!targetIG.trim()}
-                  className="h-12 bg-pink-600 hover:bg-pink-500 text-white font-black text-xs uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(219,39,119,0.4)]"
+                  className="h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] cursor-pointer"
                 >
-                  <Zap size={16} className="mr-2" /> SEND WAGER DM
+                  <Zap size={16} className="mr-2 text-[#080508]" /> SEND WAGER DM
                 </Button>
               </div>
             </div>
@@ -650,23 +602,23 @@ export default function CommandCenter() {
           <motion.div 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="w-full max-w-2xl mx-auto bg-black/80 backdrop-blur-xl border-2 border-cyan-500/40 p-6 relative shadow-[0_0_30px_rgba(6,182,212,0.15)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)] flex flex-col h-[480px]"
+            className="w-full max-w-2xl mx-auto bg-[#0d0b0e]/95 backdrop-blur-xl border border-[#FFB6CC]/30 p-6 relative shadow-[0_0_30px_rgba(255,182,204,0.1)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)] flex flex-col h-[480px]"
           >
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10 shrink-0">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#FFB6CC]/15 shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-cyan-950 border border-cyan-500 flex items-center justify-center shrink-0 [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]">
-                  <MessageSquare size={20} className="text-cyan-400" />
+                <div className="w-10 h-10 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center shrink-0 [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]">
+                  <MessageSquare size={20} className="text-[#FFB6CC]" />
                 </div>
                 <div>
                   <h2 className="text-base font-black uppercase tracking-wider text-white font-orbitron">
                     SYNDICATE NETWORK COMMS
                   </h2>
-                  <p className="text-[10px] text-cyan-400 font-mono">
+                  <p className="text-[10px] text-[#FFB6CC]/70 font-mono">
                     Real-time Firestore Uplink (`network_messages`)
                   </p>
                 </div>
               </div>
-              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950 border border-emerald-500/40 px-2 py-1 uppercase font-bold">
+              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-500/40 px-2 py-1 uppercase font-bold">
                 ● LIVE
               </span>
             </div>
@@ -675,17 +627,17 @@ export default function CommandCenter() {
             <ScrollArea className="flex-1 pr-2 mb-4">
               <div className="space-y-3">
                 {networkMessages.length === 0 ? (
-                  <div className="text-center py-12 text-neutral-500 font-mono text-xs uppercase tracking-widest">
+                  <div className="text-center py-12 text-[#8a7076] font-mono text-xs uppercase tracking-widest">
                     NO NETWORK TRANSMISSIONS LOGGED
                   </div>
                 ) : (
                   networkMessages.map((msg) => (
-                    <div key={msg.id} className="p-3 bg-black/60 border border-white/10 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+                    <div key={msg.id} className="p-3 bg-[#080508]/80 border border-[#FFB6CC]/15 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
                       <div className="flex justify-between items-center mb-1">
-                        <span className="text-xs font-black text-cyan-400 font-orbitron uppercase">
+                        <span className="text-xs font-black text-[#FFB6CC] font-orbitron uppercase">
                           @{msg.senderName || msg.senderId || "OPERATIVE"}
                         </span>
-                        <span className="text-[9px] font-mono text-neutral-500">
+                        <span className="text-[9px] font-mono text-[#8a7076]">
                           {msg.timestamp ? new Date(msg.timestamp?.seconds ? msg.timestamp.seconds * 1000 : msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "JUST NOW"}
                         </span>
                       </div>
@@ -699,21 +651,21 @@ export default function CommandCenter() {
             </ScrollArea>
 
             {/* MESSAGE TRANSMISSION BAR */}
-            <div className="flex gap-2 shrink-0 pt-3 border-t border-white/10">
+            <div className="flex gap-2 shrink-0 pt-3 border-t border-[#FFB6CC]/15">
               <Input
                 type="text"
                 placeholder="Type network transmission..."
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSendNetworkMessage()}
-                className="bg-black border-cyan-500/40 text-white font-mono text-xs focus:border-cyan-400 rounded-none h-11"
+                className="bg-[#080508] border-[#FFB6CC]/30 text-white font-mono text-xs focus:border-[#FFB6CC] rounded-none h-11"
               />
               <Button
                 onClick={handleSendNetworkMessage}
                 disabled={!chatInput.trim()}
-                className="h-11 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-widest rounded-none px-5 shadow-[0_0_15px_rgba(6,182,212,0.4)] shrink-0"
+                className="h-11 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest rounded-none px-5 shadow-[0_0_15px_rgba(255,182,204,0.3)] shrink-0 cursor-pointer"
               >
-                <Send size={16} className="mr-1.5" /> TRANSMIT
+                <Send size={16} className="mr-1.5 text-[#080508]" /> TRANSMIT
               </Button>
             </div>
           </motion.div>
@@ -728,20 +680,20 @@ export default function CommandCenter() {
             initial={{ opacity: 0, backdropFilter: "blur(0px)" }} 
             animate={{ opacity: 1, backdropFilter: "blur(12px)" }} 
             exit={{ opacity: 0, backdropFilter: "blur(0px)" }} 
-            className="fixed inset-0 z-[100] bg-[#030306]/90 flex flex-col items-center justify-center p-4 sm:p-6"
+            className="fixed inset-0 z-[100] bg-[#080508]/90 flex flex-col items-center justify-center p-4 sm:p-6"
           >
             <motion.div 
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="w-full max-w-4xl bg-black border border-cyan-500/40 shadow-[0_0_60px_rgba(6,182,212,0.2)] flex flex-col overflow-hidden max-h-[90vh] relative [clip-path:polygon(0_0,calc(100%-30px)_0,100%_30px,100%_100%,30px_100%,0_calc(100%-30px))]"
+              className="w-full max-w-4xl bg-[#0d0b0e] border border-[#FFB6CC]/30 shadow-[0_0_60px_rgba(255,182,204,0.15)] flex flex-col overflow-hidden max-h-[90vh] relative [clip-path:polygon(0_0,calc(100%-30px)_0,100%_30px,100%_100%,30px_100%,0_calc(100%-30px))]"
             >
               {/* Armory Header */}
-              <div className="bg-cyan-950/20 border-b border-cyan-500/30 p-6 sm:p-8 flex justify-between items-start relative overflow-hidden shrink-0">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 blur-[80px] pointer-events-none" />
+              <div className="bg-[#1a1214]/60 border-b border-[#FFB6CC]/20 p-6 sm:p-8 flex justify-between items-start relative overflow-hidden shrink-0">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-[#FFB6CC]/10 blur-[80px] pointer-events-none" />
                 <div className="relative z-10">
-                  <div className="text-[10px] font-mono text-cyan-500 uppercase tracking-[0.4em] mb-2 flex items-center gap-2">
+                  <div className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-[0.4em] mb-2 flex items-center gap-2">
                     <Gamepad2 size={12} /> Weapon Selection
                   </div>
                   <h3 className="text-2xl sm:text-3xl font-black uppercase text-white tracking-widest leading-none font-orbitron">
@@ -751,14 +703,14 @@ export default function CommandCenter() {
                 <Button 
                   variant="outline" size="icon"
                   onClick={() => setSelectedBoss(null)}
-                  className="relative z-10 border-white/10 hover:border-white/30 text-neutral-400 hover:text-white"
+                  className="relative z-10 border-white/10 hover:border-white/30 text-neutral-400 hover:text-white cursor-pointer"
                 >
                   <X size={20} />
                 </Button>
               </div>
 
               {/* Protocol Grid */}
-              <ScrollArea className="flex-1 p-6 sm:p-8 bg-[#030306]">
+              <ScrollArea className="flex-1 p-6 sm:p-8 bg-[#0d0b0e]">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-12">
                   {PROTOCOLS.map((p) => {
                     const Icon = p.icon;
@@ -767,7 +719,7 @@ export default function CommandCenter() {
                         <button
                           onClick={() => handleEngageAgent(p.id)}
                           className={cn(
-                            "w-full flex flex-col items-start text-left p-5 bg-black border border-white/10 hover:bg-cyan-950/10 transition-all duration-300 relative overflow-hidden group [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
+                            "w-full flex flex-col items-start text-left p-5 bg-[#080508] border border-white/10 hover:bg-[#1a1214] hover:border-[#FFB6CC]/40 transition-all duration-300 relative overflow-hidden group cursor-pointer [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
                             p.glow
                           )}
                         >

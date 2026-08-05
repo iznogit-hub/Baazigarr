@@ -2,7 +2,7 @@ import { CardData } from "@/components/ui/playing-card";
 import { UniversalGameState } from "./engine-types";
 import { BlackjackEngine } from "./blackjack-engine";
 
-export type RummyAction = "DRAW_DECK" | "DRAW_DISCARD" | "DISCARD" | "DECLARE" | "SWAP_CARDS" | "SORT_HAND";
+export type RummyAction = "DRAW_DECK" | "DRAW_DISCARD" | "DISCARD" | "DECLARE" | "SWAP_CARDS" | "SORT_HAND" | "AGENT_AUTO_RESOLVE";
 
 export interface RummyState extends UniversalGameState {
   gameType: "RUMMY";
@@ -75,8 +75,11 @@ export const RummyEngine = {
         newState.discardPile.push(discardedCard);
       }
       newState.playerState.hasDrawnThisTurn = false;
-      
-      // Agent turn
+      newState.currentTurn = "AGENT";
+      newState.message = "Card discarded. Target taking turn...";
+    }
+
+    if (action === "AGENT_AUTO_RESOLVE") {
       checkRecycleDeck(newState);
       if (newState.remainingDeck.length > 0) {
         newState.agentState.cards.push(newState.remainingDeck.pop()!);
@@ -86,7 +89,7 @@ export const RummyEngine = {
           newState.discardPile.push(agentDiscarded);
         }
       }
-      
+      newState.currentTurn = "PLAYER";
       newState.message = "Target completed turn. Your move.";
     }
 

@@ -2,7 +2,7 @@ import { CardData, CardValue } from "@/components/ui/playing-card";
 import { UniversalGameState } from "./engine-types";
 import { BlackjackEngine } from "./blackjack-engine"; 
 
-export type HiLoAction = "GUESS_HIGHER" | "GUESS_LOWER" | "CASHOUT" | "RESOLVE_REVEAL";
+export type HiLoAction = "GUESS_HIGHER" | "GUESS_LOWER" | "CASHOUT" | "RESOLVE_REVEAL" | "AGENT_AUTO_RESOLVE";
 
 export interface HiLoState extends UniversalGameState {
   gameType: "HI_LO";
@@ -13,6 +13,8 @@ export interface HiLoState extends UniversalGameState {
   currentTurn: string;
   pendingCard?: CardData;
   isCorrect?: boolean;
+  playerState: { cards: CardData[] };
+  agentState: { cards: CardData[] };
 }
 
 export const HiLoEngine = {
@@ -21,7 +23,7 @@ export const HiLoEngine = {
     if (value === "K") return 13;
     if (value === "Q") return 12;
     if (value === "J") return 11;
-    return parseInt(value);
+    return parseInt(value, 10);
   },
 
   generateInitialState: (issuerId: string, tier: string): HiLoState => {
@@ -39,12 +41,18 @@ export const HiLoEngine = {
       streak: 0,
       multiplier: 1.0,
       currentTurn: "PLAYER",
-      player1: issuerId
+      player1: issuerId,
+      playerState: { cards: [startCard] },
+      agentState: { cards: [] }
     };
   },
 
   processAction: (state: HiLoState, action: HiLoAction): HiLoState => {
-    let newState = JSON.parse(JSON.stringify(state));
+    let newState: HiLoState = JSON.parse(JSON.stringify(state));
+
+    if (action === "AGENT_AUTO_RESOLVE") {
+      return newState;
+    }
 
     if (action === "CASHOUT") {
       newState.status = "PLAYER_WIN";
@@ -55,9 +63,11 @@ export const HiLoEngine = {
 
     if (action === "RESOLVE_REVEAL" && newState.pendingCard !== undefined) {
       newState.currentCard = newState.pendingCard;
+      newState.playerState = { cards: [newState.currentCard] };
+
       if (newState.isCorrect) {
         newState.streak += 1;
-        newState.multiplier += 0.5; // Aggressive scaling for the RPG feel
+        newState.multiplier += 0.5; 
         newState.message = `Correct! Next card is ${newState.currentCard.value}. Current Multiplier: ${newState.multiplier}x.`;
         newState.status = "ACTIVE";
       } else {

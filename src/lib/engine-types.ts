@@ -17,7 +17,7 @@ export type GameType =
 
 export interface UniversalGameState {
   gameType: GameType;
-  status: "ACTIVE" | "SHOWDOWN" | "PLAYER_WIN" | "AGENT_WIN" | "DRAW" | "PLAYER_BUST" | "AGENT_BUST";
+  status: "ACTIVE" | "SHOWDOWN" | "PLAYER_WIN" | "AGENT_WIN" | "DRAW" | "PLAYER_BUST" | "AGENT_BUST" | "REVEALING";
   potTotal: number;
   message: string;
   remainingDeck?: CardData[];

@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { UPIPaymentModal } from "@/components/game/UPIPaymentModal";
 
 const SECTOR_AVATARS = [
   { id: "sa1", name: "Don Vikrant", sector: "Mumbai Marine Drive", desc: "Marine Drive high-stakes tables ka underworld kingpin.", price: 25000, avatar: "/agents/agent (1).jpg" },
@@ -23,10 +24,10 @@ const SECTOR_AVATARS = [
 ];
 
 const CARD_DECKS = [
-  { id: "d1", name: "Holographic Baby Pink Deck", color: "Pink Neon", desc: "Electric baby pink glowing card backs.", price: 15000, tag: "POPULAR" },
-  { id: "d2", name: "24k Gold Dragon Deck", color: "Gold Foil", desc: "24k Gold foil dragon emblem backs.", price: 35000, tag: "HIGH ROLLER" },
-  { id: "d3", name: "Crimson Syndicate Deck", color: "Blood Red", desc: "Stealth blood-red syndicate backs.", price: 50000, tag: "STEALTH" },
-  { id: "d4", name: "Sovereign Mono Pink Deck", color: "Mono Pink", desc: "Exclusive boss-tier mono pink aura backs.", price: 75000, tag: "KINGPIN" },
+  { id: "d1", name: "Holographic Baby Pink Deck", color: "Pink Neon", desc: "Electric baby pink glowing card backs.", price: 15000, tag: "POPULAR", img: "/images/casino (14).jpg" },
+  { id: "d2", name: "24k Gold Dragon Deck", color: "Gold Foil", desc: "24k Gold foil dragon emblem backs.", price: 35000, tag: "HIGH ROLLER", img: "/images/casino (15).jpg" },
+  { id: "d3", name: "Crimson Syndicate Deck", color: "Blood Red", desc: "Stealth blood-red syndicate backs.", price: 50000, tag: "STEALTH", img: "/images/casino (16).jpg" },
+  { id: "d4", name: "Sovereign Mono Pink Deck", color: "Mono Pink", desc: "Exclusive boss-tier mono pink aura backs.", price: 75000, tag: "KINGPIN", img: "/images/casino (17).jpg" },
 ];
 
 const POPCOIN_PACKS = [
@@ -41,37 +42,16 @@ export default function BlackMarket() {
   const { play } = useSfx();
   const { userData, addPoints, createPaymentAttempt } = useAuth() as any;
   const [activeTab, setActiveTab] = useState<"pass" | "decks" | "avatars" | "vault">("pass");
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [selectedPack, setSelectedPack] = useState<any>(null);
+  const [showUPIModal, setShowUPIModal] = useState(false);
 
   const tokens = userData?.wallet?.popCoins ?? 50000;
 
-  const handleUPICheckout = async (amountInr: number, popCoinReward: number) => {
+  const handleUPICheckout = (pack: any) => {
     play("click");
     triggerHaptic("heavy");
-    setIsProcessing(true);
-    toast("CONNECTING_UPI_RELAY", { description: "Opening secure UPI payment gateway..." });
-
-    try {
-      const upiId = "famoussociety@upi";
-      const note = `Syndicate Store - UID: ${userData?.uid || "guest"}`;
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-
-      if (isMobile) {
-        window.location.href = `upi://pay?pa=${upiId}&pn=FamousSociety&am=${amountInr}&cu=INR&tn=${encodeURIComponent(note)}`;
-      } else {
-        await addPoints(popCoinReward);
-        if (createPaymentAttempt) {
-          await createPaymentAttempt("PopCoin Vault Bundle", amountInr, "UPI");
-        }
-        play("win");
-        triggerHaptic("win");
-        toast.success("PAYMENT VERIFIED", { description: `+${popCoinReward.toLocaleString()} PopCoins credited to your wallet!` });
-      }
-    } catch {
-      toast.error("GATEWAY_TIMEOUT", { description: "Payment handshake failed." });
-    } finally {
-      setIsProcessing(false);
-    }
+    setSelectedPack(pack);
+    setShowUPIModal(true);
   };
 
   const handleBuyItem = async (itemName: string, price: number) => {
@@ -147,7 +127,7 @@ export default function BlackMarket() {
                 <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> 2x Daily Bonus Drops</li>
               </ul>
             </div>
-            <Button onClick={() => handleUPICheckout(49, 50000)} className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer">
+            <Button onClick={() => handleUPICheckout({ coins: 50000, price: "₹49", amountInr: 49, tag: "HUSTLER PASS" })} className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer font-orbitron">
               HUSTLER PASS BUY KARO
             </Button>
           </div>
@@ -168,7 +148,7 @@ export default function BlackMarket() {
                 <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> VIP High Stakes Tables</li>
               </ul>
             </div>
-            <Button onClick={() => handleUPICheckout(199, 250000)} className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer">
+            <Button onClick={() => handleUPICheckout({ coins: 250000, price: "₹199", amountInr: 199, tag: "SYNDICATE BOSS PASS" })} className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer font-orbitron">
               BOSS PASS UNLOCK KARO
             </Button>
           </div>
@@ -189,7 +169,7 @@ export default function BlackMarket() {
                 <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> 5x Daily Bonus Drops</li>
               </ul>
             </div>
-            <Button onClick={() => handleUPICheckout(499, 1000000)} className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer">
+            <Button onClick={() => handleUPICheckout({ coins: 1000000, price: "₹499", amountInr: 499, tag: "SOVEREIGN KINGPIN PASS" })} className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer font-orbitron">
               KINGPIN PASS BUY KARO
             </Button>
           </div>
@@ -290,9 +270,8 @@ export default function BlackMarket() {
               </span>
 
               <Button
-                onClick={() => handleUPICheckout(parseInt(pack.price.replace("₹", "")), pack.coins)}
-                disabled={isProcessing}
-                className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-11 rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] cursor-pointer"
+                onClick={() => handleUPICheckout(pack)}
+                className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-11 rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] cursor-pointer font-orbitron"
               >
                 BUY KARO ({pack.price})
               </Button>
@@ -300,6 +279,12 @@ export default function BlackMarket() {
           ))}
         </motion.div>
       )}
+
+      <UPIPaymentModal
+        isOpen={showUPIModal}
+        onClose={() => setShowUPIModal(false)}
+        pack={selectedPack}
+      />
     </div>
   );
 }

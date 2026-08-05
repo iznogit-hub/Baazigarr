@@ -20,12 +20,12 @@ const STEPS = [
   {
     step: 1,
     title: "13 GAME PROTOCOLS",
-    tag: "ZERO-FRICTION BROWSER PLAY",
+    tag: "DIRECT BROWSER GAMEPLAY",
     icon: Gamepad2,
     color: "text-[#FFB6CC]",
     borderColor: "border-[#FFB6CC]/30",
     glowColor: "shadow-[0_0_40px_rgba(255,182,204,0.12)]",
-    description: "Experience 13 high-stakes card game math engines directly in your browser with instant zero-download gameplay.",
+    description: "13 High-stakes card games direct apne browser me bina kisi extra app download ke Instant play karo.",
     highlights: [
       "Teen Patti, Texas Hold'em, Blackjack & Hi-Lo Arcade",
       "Andar Bahar, Indian Rummy, Call Break & Satte Pe Satta",
@@ -34,32 +34,32 @@ const STEPS = [
   },
   {
     step: 2,
-    title: "50 AGENT PVE CAMPAIGN LADDER",
-    tag: "TAKEOVER THE 23 SECTORS",
+    title: "50 UNDERWORLD AGENT LADDER",
+    tag: "23 SECTORS TAKEOVER KARO",
     icon: Trophy,
     color: "text-[#FFB6CC]",
     borderColor: "border-[#FFB6CC]/30",
     glowColor: "shadow-[0_0_40px_rgba(255,182,204,0.12)]",
-    description: "Battle through 50 AI target agents across 23 city sectors. Claim PopCoin bounties and climb from Rookie Hustler to Sovereign Kingpin.",
+    description: "50 Underworld Bosses ke khilaaf 23 city sectors me compete karo. Bounties claim karke Rookie Hustler se Sovereign Kingpin bano.",
     highlights: [
-      "Level Progression: Defeat agents to unlock higher ladder tiers",
-      "Bounty Claims: Win matches to stack PopCoins in your wallet",
-      "AI Emote & Vocalizer Engine: Dynamic boss reactions in live play"
+      "Level Progression: Agents ko harakar higher ladder tiers unlock karo",
+      "Bounty Claims: Match jeeto aur wallet me PopCoins stack karo",
+      "AI Emotes & Voice Engine: Match play me bosses ki live reaction voices"
     ]
   },
   {
     step: 3,
     title: "INSTAGRAM DIRECT WARRANTS",
-    tag: "ZERO-API SOCIAL INTENT",
+    tag: "INSTAGRAM RIVALS KO CHALLENGE KARO",
     icon: Instagram,
     color: "text-[#FFB6CC]",
     borderColor: "border-[#FFB6CC]/30",
     glowColor: "shadow-[0_0_40px_rgba(255,182,204,0.12)]",
-    description: "Challenge any rival Instagram handle directly without login barriers using native OS deep-link app schemes.",
+    description: "Apne dushman ya dost ke Instagram handle par direct match warrant bhejo bina kisi login barrier ke.",
     highlights: [
-      "Type any @username to connect profile or dispatch wager DM",
-      "Native Instagram DM & share sheet fallback",
-      "Instant 50,000 PopCoin welcome bonus upon Google authentication"
+      "Kisi bhi @username par direct wager link bhejo",
+      "Native Instagram DM aur Share sheet support",
+      "Google login par 50,000 PopCoins instant welcome bonus"
     ]
   }
 ];
@@ -153,7 +153,7 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
                 <Badge variant="outline" className={cn("text-[9px] font-mono uppercase tracking-widest mb-1", activeStepData.borderColor, activeStepData.color)}>
                   {activeStepData.tag}
                 </Badge>
-                <h2 className="text-xl md:text-2xl font-black uppercase tracking-wide text-white">
+                <h2 className="text-xl md:text-2xl font-black uppercase tracking-wide text-white font-orbitron">
                   {activeStepData.title}
                 </h2>
               </div>
@@ -178,27 +178,27 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
         </AnimatePresence>
 
         {/* BOTTOM NAVIGATION BUTTONS */}
-        <div className="flex items-center justify-between gap-3 mt-8 pt-4 border-t border-white/10">
+        <div className="flex items-center justify-between gap-3 mt-8 pt-4 border-t border-white/10 font-orbitron">
           <Button
             onClick={handlePrev}
             disabled={currentStep === 0}
             variant="outline"
-            className="border-white/10 text-[#8a7076] hover:text-white font-mono text-xs uppercase tracking-widest h-11 px-4 rounded-none disabled:opacity-30"
+            className="border-white/10 text-[#8a7076] hover:text-white font-mono text-xs uppercase tracking-widest h-11 px-4 rounded-none disabled:opacity-30 cursor-pointer"
           >
             <ChevronLeft size={16} className="mr-1" /> PREV
           </Button>
 
           <Button
             onClick={handleNext}
-            className="flex-1 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-11 rounded-none shadow-[0_0_20px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2"
+            className="flex-1 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-11 rounded-none shadow-[0_0_20px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2 cursor-pointer"
           >
             {currentStep === STEPS.length - 1 ? (
               <>
-                <Swords size={16} /> ENTER ARENA // START RADAR SCAN
+                <Swords size={16} /> ARENA ENTER KARO // MATCH SHURU KARO
               </>
             ) : (
               <>
-                NEXT BRIEFING →
+                AAGE BADHO (NEXT BRIEFING) →
               </>
             )}
           </Button>

@@ -9,8 +9,9 @@ import { auth } from "@/lib/firebase";
 import { triggerHaptic } from "@/lib/haptics";
 import { 
   LogOut, User, ShieldAlert, Gamepad2, Crosshair, Sparkles, Network, Gift, ShoppingCart, Trophy, Zap, 
-  Dices, Layers, ChevronDown, Volume2, VolumeX, Ticket, Crown
+  Dices, Layers, ChevronDown, Volume2, VolumeX, Ticket, Crown, Sun, Moon
 } from "lucide-react";
+import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { SystemContextMenu } from "@/components/ui/system-context-menu";
 import { DailyBonusModal } from "@/components/game/DailyBonusModal";
@@ -18,18 +19,23 @@ import { DailyBonusModal } from "@/components/game/DailyBonusModal";
 const NAV_ITEMS = [
   { label: "All games", href: "/dashboard", icon: Gamepad2, badge: null },
   { label: "Hit List", href: "/hit-list", icon: Crosshair, badge: "NEW" }, 
+  { label: "Syndicate Pass", href: "/syndicate-pass", icon: Ticket, badge: "SEASON 1" },
+  { label: "VIP Club", href: "/vip-club", icon: Crown, badge: "VIP" },
   { label: "Store", href: "/store", icon: ShoppingCart, badge: null },
   { label: "Tournaments", href: "/tournaments", icon: Zap, badge: null },
   { label: "Leaderboard", href: "/leaderboard", icon: Trophy, badge: null },
   { label: "Cartel", href: "/referrals", icon: Network, badge: null },
   { label: "Dossier", href: "/dossier", icon: User, badge: null },
-  { label: "Overseer", href: "/overseer", icon: ShieldAlert, vip: true, badge: "VIP" },
+  { label: "Overseer", href: "/overseer", icon: ShieldAlert, vip: true, badge: "ADMIN" },
 ];
+
+import { PWAInstallPrompt } from "@/components/ui/pwa-install-prompt";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { userData, isVIP, isAdmin, loading, logout } = useAuth() as any;
+  const { theme, setTheme } = useTheme();
   const [showDailyBonus, setShowDailyBonus] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
 
@@ -100,32 +106,75 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </span>
           </div>
 
-          {/* MAIN CATEGORY PILL TABS */}
-          <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#080508] rounded-xl border border-[#FFB6CC]/15 mb-6">
-            <button className="flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold bg-[#FFB6CC] text-[#080508] shadow-md cursor-pointer">
-              <Gamepad2 size={15} />
-              Casino
-            </button>
-            <button className="flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold text-[#8a7076] hover:text-white transition-colors cursor-pointer">
-              <Sparkles size={15} />
-              Sports
-            </button>
+          {/* OPERATIVE MEMBER STATUS & LEVEL CARD */}
+          <div className="relative rounded-2xl bg-[#1a1214] p-3 mb-4 text-white overflow-hidden border border-[#FFB6CC]/25 shadow-[0_0_20px_rgba(255,182,204,0.08)]">
+            {/* Top Row: Membership Status Badge & Level Counter */}
+            <div className="flex items-center justify-between gap-1.5 mb-2 min-w-0">
+              {isVIP || isAdmin ? (
+                <span className="text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FFB6CC]/15 text-[#FFB6CC] border border-[#FFB6CC]/35 flex items-center gap-1 shadow-[0_0_10px_rgba(255,182,204,0.2)] font-mono shrink-0">
+                  <Crown size={10} className="text-[#FFB6CC]" /> VIP SOVEREIGN
+                </span>
+              ) : userData?.email ? (
+                <span className="text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-400 border border-emerald-500/40 flex items-center gap-1 font-mono shrink-0">
+                  <Sparkles size={10} className="text-emerald-400" /> VERIFIED MEMBER
+                </span>
+              ) : (
+                <span className="text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-950/90 text-amber-400 border border-amber-500/40 flex items-center gap-1 font-mono shrink-0">
+                  <Zap size={10} className="text-amber-400" /> GUEST OPERATIVE
+                </span>
+              )}
+
+              <span className="text-[9px] font-mono text-[#FFB6CC] uppercase font-bold shrink-0">
+                LVL {Math.max(1, Math.min(50, ((userData?.defeatedAgents?.length || 0) + 1)))}/50
+              </span>
+            </div>
+
+            {/* Level Title & Subtext */}
+            <div className="mb-2 min-w-0">
+              <div className="text-[11px] font-black uppercase tracking-wide text-white font-orbitron truncate">
+                {((userData?.defeatedAgents?.length || 0) + 1) <= 10 ? "Mumbai Marine Operative" :
+                 ((userData?.defeatedAgents?.length || 0) + 1) <= 20 ? "Delhi Cannaught Fixer" :
+                 ((userData?.defeatedAgents?.length || 0) + 1) <= 30 ? "Goa Mandovi High Roller" :
+                 ((userData?.defeatedAgents?.length || 0) + 1) <= 40 ? "Bangalore Tech Architect" :
+                 "Kolkata Park Street Sovereign"}
+              </div>
+              <div className="text-[9px] font-mono text-[#8a7076] truncate mt-0.5">
+                {userData?.email ? "Syndicate Account Active" : "Sign in to save progress"}
+              </div>
+            </div>
+
+            {/* Level XP Progress Bar */}
+            <div className="w-full">
+              <div className="flex justify-between items-center text-[8px] font-mono text-[#8a7076] mb-1">
+                <span>TAKEOVER PROGRESS</span>
+                <span className="text-[#FFB6CC] font-bold">{Math.min(100, Math.floor(((userData?.defeatedAgents?.length || 0) / 50) * 100))}%</span>
+              </div>
+              <div className="h-1.5 w-full bg-[#080508] rounded-full overflow-hidden border border-[#FFB6CC]/15">
+                <div 
+                  className="h-full rounded-full transition-all duration-500 shadow-[0_0_8px_rgba(255,182,204,0.8)]"
+                  style={{ 
+                    width: `${Math.max(5, Math.min(100, Math.floor(((userData?.defeatedAgents?.length || 0) / 50) * 100)))}%`, 
+                    background: "linear-gradient(to right, #c9839a, #FFB6CC)" 
+                  }} 
+                />
+              </div>
+            </div>
           </div>
 
           {/* SPIN A WHEEL SIDEBAR PROMO CARD */}
-          <div className="relative rounded-2xl bg-[#1a1214] p-4 mb-6 text-white overflow-hidden shadow-lg border border-[#FFB6CC]/25">
-            <div className="absolute right-[-10px] bottom-[-10px] w-24 h-24 opacity-20 pointer-events-none">
-              <Dices size={96} className="text-[#FFB6CC]" />
+          <div className="relative rounded-2xl bg-[#1a1214] p-3.5 mb-4 text-white overflow-hidden shadow-lg border border-[#FFB6CC]/25">
+            <div className="absolute right-[-10px] bottom-[-10px] w-20 h-20 opacity-20 pointer-events-none">
+              <Dices size={80} className="text-[#FFB6CC]" />
             </div>
-            <div className="text-[9px] font-extrabold uppercase tracking-widest text-[#FFB6CC] mb-1">
+            <div className="text-[9px] font-extrabold uppercase tracking-widest text-[#FFB6CC] mb-1 font-mono">
               LUCKY SPIN WHEEL
             </div>
-            <h4 className="text-sm font-black leading-snug mb-3 pr-4">
+            <h4 className="text-xs font-black leading-snug mb-2.5 pr-2 font-orbitron">
               Spin karke <span className="text-[#FFB6CC]">50,000 Pops</span> jeeto
             </h4>
             <button 
               onClick={() => setShowDailyBonus(true)}
-              className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-extrabold text-xs px-4 py-2 rounded-xl shadow-[0_0_15px_rgba(255,182,204,0.3)] transition-all hover:scale-105 cursor-pointer"
+              className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-extrabold text-[11px] px-3.5 py-1.5 rounded-xl shadow-[0_0_12px_rgba(255,182,204,0.3)] transition-all hover:scale-105 cursor-pointer font-sans"
             >
               Spin karo
             </button>
@@ -229,6 +278,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </span>
               </div>
 
+              {/* THEME TOGGLE (DARK / LIGHT MODE) */}
+              <button 
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                className="w-9 h-9 rounded-full bg-[#1a1214] border border-[#FFB6CC]/20 flex items-center justify-center text-[#8a7076] hover:text-[#FFB6CC] transition-colors cursor-pointer"
+                title="Toggle Light/Dark Theme"
+              >
+                {theme === "dark" ? <Sun size={15} className="text-yellow-400" /> : <Moon size={15} className="text-[#080508]" />}
+              </button>
+
               {/* MUTE TOGGLE */}
               <button 
                 onClick={() => setIsMuted(!isMuted)}
@@ -322,7 +380,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       <DailyBonusModal isOpen={showDailyBonus} onClose={() => setShowDailyBonus(false)} />
-
+      <PWAInstallPrompt />
     </div>
   );
 }

@@ -182,6 +182,38 @@
   --ring: #FFB6CC;
 }
 
+.light {
+  color-scheme: light;
+  --radius: 0.25rem;
+  --background: #ffffff;
+  --foreground: #080508;
+  --card: #fff0f5;
+  --card-foreground: #080508;
+  --popover: #ffffff;
+  --popover-foreground: #080508;
+  --primary: #FFB6CC;
+  --primary-foreground: #080508;
+  --secondary: #e69ab0;
+  --secondary-foreground: #080508;
+  --muted: #f7e6ec;
+  --muted-foreground: #664d55;
+  --accent: #FFB6CC;
+  --accent-foreground: #080508;
+  --destructive: #d1485a;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255,182,204,0.5);
+  --input: rgba(255,182,204,0.25);
+  --ring: #FFB6CC;
+}
+
+.light body {
+  background-color: #ffffff !important;
+  color: #080508 !important;
+  background-image:
+    radial-gradient(ellipse 70% 35% at 50% -5%, rgba(255,182,204,0.18) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 25% at 90% 100%, rgba(255,182,204,0.12) 0%, transparent 60%);
+}
+
 /* ==========================================================================
    4. UTILITY CLASSES — FAMOUS SOCIETY MONO PINK
    ========================================================================== */

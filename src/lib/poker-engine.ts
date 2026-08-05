@@ -2,7 +2,7 @@ import { CardData, Suit, CardValue } from "@/components/ui/playing-card";
 import { UniversalGameState } from "./engine-types";
 import { BlackjackEngine } from "./blackjack-engine";
 
-export type PokerAction = "CHECK" | "CALL" | "RAISE" | "FOLD";
+export type PokerAction = "CHECK" | "CALL" | "RAISE" | "FOLD" | "AGENT_AUTO_RESOLVE";
 
 export interface PokerState extends UniversalGameState {
   gameType: "POKER";
@@ -60,7 +60,6 @@ const evaluate7CardHand = (all7Cards: CardData[]): number => {
   if (all7Cards.length < 5) return 0;
   let bestScore = 0;
 
-  // Generate all 5-card combinations out of 7
   for (let i = 0; i < all7Cards.length; i++) {
     for (let j = i + 1; j < all7Cards.length; j++) {
       const hand5 = all7Cards.filter((_, idx) => idx !== i && idx !== j);
@@ -101,6 +100,19 @@ export const PokerEngine = {
       newState.status = "AGENT_WIN";
       newState.message = "You folded. Agent takes the pot.";
       return newState;
+    }
+
+    if (action === "AGENT_AUTO_RESOLVE") {
+      if (Math.random() < 0.1) {
+        newState.agentState.hasFolded = true;
+        newState.status = "PLAYER_WIN";
+        newState.message = "Agent folded. You win the pot!";
+        return newState;
+      } else {
+        newState.currentTurn = "PLAYER";
+        newState.message = "Agent matched your bet. Your turn.";
+        return newState;
+      }
     }
 
     // Advance Phase Loop

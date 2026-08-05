@@ -44,6 +44,13 @@ export function LiveArena() {
 
   const isAgentTurn = currentTurn === "AGENT";
 
+  // ⚡ RESET PROCESSED WIN REF ON ACTIVE GAME STATE
+  useEffect(() => {
+    if (status === "ACTIVE") {
+      processedWinRef.current = false;
+    }
+  }, [status]);
+
   // ⚡ WATCH FOR MATCH END AND TRIGGER WIN/LOSS FEEDBACK
   useEffect(() => {
     if (

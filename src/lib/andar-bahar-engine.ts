@@ -2,7 +2,7 @@ import { CardData } from "@/components/ui/playing-card";
 import { UniversalGameState } from "./engine-types";
 import { BlackjackEngine } from "./blackjack-engine";
 
-export type AndarBaharAction = "BET_ANDAR" | "BET_BAHAR";
+export type AndarBaharAction = "BET_ANDAR" | "BET_BAHAR" | "AGENT_AUTO_RESOLVE";
 
 export interface AndarBaharState extends UniversalGameState {
   gameType: "ANDAR_BAHAR";
@@ -13,6 +13,8 @@ export interface AndarBaharState extends UniversalGameState {
   playerBetSide: "ANDAR" | "BAHAR" | null;
   currentStake: number;
   currentTurn: string;
+  playerState: { cards: CardData[] };
+  agentState: { cards: CardData[] };
 }
 
 export const AndarBaharEngine = {
@@ -33,18 +35,25 @@ export const AndarBaharEngine = {
       playerBetSide: null,
       currentStake: baseStake,
       currentTurn: "PLAYER",
-      player1: issuerId
+      player1: issuerId,
+      playerState: { cards: [] },
+      agentState: { cards: [] }
     };
   },
 
   processAction: (state: AndarBaharState, action: AndarBaharAction): AndarBaharState => {
-    let newState = JSON.parse(JSON.stringify(state));
+    let newState: AndarBaharState = JSON.parse(JSON.stringify(state));
+    
+    if (action === "AGENT_AUTO_RESOLVE") {
+      return newState;
+    }
+
     newState.playerBetSide = action === "BET_ANDAR" ? "ANDAR" : "BAHAR";
     
     let matchFound = false;
     let turn: "ANDAR" | "BAHAR" = "ANDAR";
 
-    // Auto-resolve the game instantly by drawing cards until the Joker is matched
+    // Auto-resolve the game by drawing cards until the Joker is matched
     while (!matchFound && newState.remainingDeck.length > 0) {
       const drawnCard = newState.remainingDeck.pop()!;
       if (turn === "ANDAR") {
@@ -67,6 +76,9 @@ export const AndarBaharEngine = {
         }
       }
     }
+
+    if (!newState.playerState) newState.playerState = { cards: [] };
+    if (!newState.agentState) newState.agentState = { cards: [] };
 
     return newState;
   }

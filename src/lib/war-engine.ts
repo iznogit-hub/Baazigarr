@@ -3,7 +3,7 @@ import { UniversalGameState } from "./engine-types";
 import { BlackjackEngine } from "./blackjack-engine";
 import { HiLoEngine } from "./hilo-engine"; 
 
-export type WarAction = "PLAY_CARD" | "SURRENDER" | "GO_TO_WAR";
+export type WarAction = "PLAY_CARD" | "SURRENDER" | "GO_TO_WAR" | "AGENT_AUTO_RESOLVE";
 
 export interface WarState extends UniversalGameState {
   gameType: "WAR";
@@ -13,6 +13,8 @@ export interface WarState extends UniversalGameState {
   isInWar: boolean;
   baseStake: number;
   currentTurn: string;
+  playerState: { cards: CardData[] };
+  agentState: { cards: CardData[] };
 }
 
 export const WarEngine = {
@@ -30,12 +32,18 @@ export const WarEngine = {
       agentCard: null,
       isInWar: false,
       currentTurn: "PLAYER",
-      player1: issuerId
+      player1: issuerId,
+      playerState: { cards: [] },
+      agentState: { cards: [] }
     };
   },
 
   processAction: (state: WarState, action: WarAction): WarState => {
-    let newState = JSON.parse(JSON.stringify(state));
+    let newState: WarState = JSON.parse(JSON.stringify(state));
+
+    if (action === "AGENT_AUTO_RESOLVE") {
+      return newState;
+    }
 
     if (action === "SURRENDER" && newState.isInWar) {
       newState.status = "AGENT_WIN";
@@ -45,10 +53,8 @@ export const WarEngine = {
 
     if (action === "PLAY_CARD" || action === "GO_TO_WAR") {
       if (action === "GO_TO_WAR") {
-        // Double the stakes on war
         newState.potTotal += (newState.baseStake * 2);
         newState.isInWar = false;
-        // Burn cards for dramatic effect
         newState.remainingDeck.splice(-6); 
       }
 
@@ -58,6 +64,9 @@ export const WarEngine = {
 
       newState.playerCard = newState.remainingDeck.pop()!;
       newState.agentCard = newState.remainingDeck.pop()!;
+
+      newState.playerState = { cards: [newState.playerCard] };
+      newState.agentState = { cards: [newState.agentCard] };
 
       const playerRank = HiLoEngine.getRank(newState.playerCard.value);
       const agentRank = HiLoEngine.getRank(newState.agentCard.value);
@@ -69,7 +78,6 @@ export const WarEngine = {
         newState.status = "AGENT_WIN";
         newState.message = `Agent's ${newState.agentCard.value} beats your ${newState.playerCard.value}. You lose.`;
       } else {
-        // TIE -> Trigger War Protocol
         newState.isInWar = true;
         newState.message = `Tie! Both drew ${newState.playerCard.value}. Go to War or Surrender?`;
       }

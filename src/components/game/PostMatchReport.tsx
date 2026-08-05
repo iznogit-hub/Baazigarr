@@ -159,9 +159,9 @@ export default function PostMatchReport({
         {/* DRAMATIC VICTORY / DEFEAT ARTWORK FRAME */}
         <div className="relative w-full h-40 sm:h-48 mb-4 overflow-hidden border border-[#FFB6CC]/30 rounded-none [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] group">
           <img
-            src={isWin ? "/images/sectors/thumb (1).jpg" : "/images/sectors/thumb (7).jpg"}
+            src={isWin ? "/images/casino (1).jpg" : "/images/casino (7).jpg"}
             alt={isWin ? "Victory Artwork" : "Defeat Artwork"}
-            className="w-full h-full object-cover grayscale contrast-125 brightness-90 group-hover:scale-105 transition-all duration-700"
+            className="w-full h-full object-cover contrast-125 brightness-90 group-hover:scale-105 transition-all duration-700"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0d0b0e] via-[#0d0b0e]/40 to-transparent" />
 

@@ -35,7 +35,7 @@ export default function VideoStage({
       <img
         src="/images/herobg.jpg"
         alt="Hero Background Stage"
-        className="absolute inset-0 h-full w-full object-cover grayscale contrast-125 brightness-110 opacity-30 scale-105"
+        className="absolute inset-0 h-full w-full object-cover contrast-110 saturate-125 brightness-105 opacity-40 scale-105"
       />
 
       {/* 🧪 POST-PROCESSING LAYER 1: Mono-Pink Soft Glow Overlay */}

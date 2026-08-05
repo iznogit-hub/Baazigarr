@@ -1,8 +1,8 @@
-import { CardData } from "@/components/ui/playing-card";
+import { CardData, Suit } from "@/components/ui/playing-card";
 import { UniversalGameState } from "./engine-types";
 import { BlackjackEngine } from "./blackjack-engine";
 
-export type BridgeAction = "BID" | "PLAY_CARD";
+export type BridgeAction = "BID" | "PLAY_CARD" | "AGENT_AUTO_RESOLVE";
 
 export interface BridgeState extends UniversalGameState {
   gameType: "BRIDGE";
@@ -13,6 +13,14 @@ export interface BridgeState extends UniversalGameState {
   agentState: { cards: CardData[]; tricksWon: number; bid: number };
   currentTurn: string;
 }
+
+const getVal = (v: string): number => {
+  if (v === "A") return 14;
+  if (v === "K") return 13;
+  if (v === "Q") return 12;
+  if (v === "J") return 11;
+  return parseInt(v, 10);
+};
 
 export const BridgeEngine = {
   generateInitialState: (issuerId: string, tier: string): BridgeState => {
@@ -39,7 +47,7 @@ export const BridgeEngine = {
   },
 
   processAction: (state: BridgeState, action: BridgeAction, payload?: { level: number; suit: string; cardIndex?: number }): BridgeState => {
-    let newState = JSON.parse(JSON.stringify(state));
+    let newState: BridgeState = JSON.parse(JSON.stringify(state));
 
     if (action === "BID" && newState.phase === "BIDDING" && payload) {
       newState.contract = { level: payload.level, suit: payload.suit };
@@ -48,20 +56,60 @@ export const BridgeEngine = {
     }
 
     if (action === "PLAY_CARD" && newState.phase === "PLAYING" && payload?.cardIndex !== undefined) {
-      const playedCard = newState.playerState.cards.splice(payload.cardIndex, 1)[0];
-      newState.currentTrick.push(playedCard);
+      let idx = payload.cardIndex;
+      if (idx < 0 || idx >= newState.playerState.cards.length) idx = 0;
 
-      // Agent plays a card from its hand
-      const agentCard = newState.agentState.cards.splice(0, 1)[0];
+      const playedCard = newState.playerState.cards.splice(idx, 1)[0];
+      newState.currentTrick = [playedCard];
+
+      // Agent plays a card from its hand (prefer matching suit or trump)
+      let agentIdx = newState.agentState.cards.findIndex(c => c.suit === playedCard.suit);
+      if (agentIdx === -1 && newState.contract?.suit) {
+        agentIdx = newState.agentState.cards.findIndex(c => c.suit === newState.contract?.suit);
+      }
+      if (agentIdx === -1) agentIdx = 0;
+
+      const agentCard = newState.agentState.cards.splice(agentIdx, 1)[0];
       newState.currentTrick.push(agentCard);
 
-      newState.playerState.tricksWon += 1; 
+      // Evaluate trick winner based on card rank & trump suit
+      const pVal = getVal(playedCard.value);
+      const aVal = getVal(agentCard.value);
+      const trumpSuit = newState.contract?.suit;
+
+      let playerWins = false;
+      if (playedCard.suit === trumpSuit && agentCard.suit !== trumpSuit) {
+        playerWins = true;
+      } else if (agentCard.suit === trumpSuit && playedCard.suit !== trumpSuit) {
+        playerWins = false;
+      } else if (playedCard.suit === agentCard.suit) {
+        playerWins = pVal > aVal;
+      } else {
+        playerWins = true; // Agent failed to match led suit or trump
+      }
+
+      if (playerWins) {
+        newState.playerState.tricksWon += 1;
+        newState.message = `You won the trick! Your tricks: ${newState.playerState.tricksWon}`;
+      } else {
+        newState.agentState.tricksWon += 1;
+        newState.message = `Target won the trick. Agent tricks: ${newState.agentState.tricksWon}`;
+      }
+
       newState.currentTrick = [];
-      newState.message = `Trick resolved. Your tricks won: ${newState.playerState.tricksWon}`;
 
       if (newState.playerState.cards.length === 0) {
-        newState.status = newState.playerState.tricksWon >= (newState.contract?.level || 1) ? "PLAYER_WIN" : "AGENT_WIN";
-        newState.message = newState.status === "PLAYER_WIN" ? "Contract fulfilled! You win." : "Contract failed. House wins.";
+        const metContract = newState.playerState.tricksWon >= (newState.contract?.level || 1);
+        newState.status = metContract ? "PLAYER_WIN" : "AGENT_WIN";
+        newState.message = metContract ? "Contract fulfilled! You win the pot." : "Contract failed. House wins.";
+      }
+    }
+
+    if (action === "AGENT_AUTO_RESOLVE") {
+      if (newState.phase === "BIDDING") {
+        newState.contract = { level: 3, suit: "spades" };
+        newState.phase = "PLAYING";
+        newState.message = "Agent set Contract at 3 Spades. Play a card.";
       }
     }
 

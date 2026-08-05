@@ -65,7 +65,6 @@ export const evaluateHand = (hand: CardData[]): EvaluatedHand => {
 // 2. CORE GAME ENGINE (DEALER & STATE)
 // ==========================================
 
-// Helper to get a cryptographically secure random integer
 const getSecureRandomInt = (maxExclusive: number): number => {
   const cryptoObj = typeof window !== "undefined" ? window.crypto : (typeof globalThis !== "undefined" ? globalThis.crypto : null);
   
@@ -97,47 +96,66 @@ const generateShuffledDeck = (): CardData[] => {
 };
 
 // ==========================================
-// 3. STATE MACHINE
+// 3. TEEN PATTI STATE MACHINE
 // ==========================================
 export const TeenPattiEngine = {
   
   generateInitialState: (issuerId: string, tier: string) => {
     const deck = generateShuffledDeck();
+    const pCards = deck.slice(0, 3);
+    const aCards = deck.slice(3, 6);
+    const basePot = tier === 'yacht' ? 5000 : tier === 'cabana' ? 1000 : 500;
     
     return {
       tier,
       player1: issuerId,       
-      player2: null,           
+      player2: "AGENT",           
       status: 'ACTIVE', 
-      potTotal: tier === 'yacht' ? 5000 : tier === 'cabana' ? 1000 : 500, 
+      potTotal: basePot, 
       currentTurn: "PLAYER", 
       
-      player1State: {
-        cards: deck.slice(0, 3),
+      playerState: {
+        cards: pCards,
         hasPacked: false,
         isBlind: true,         
-        currentStake: 0
+        currentStake: basePot / 2
       },
-      opponentState: {
-        cards: deck.slice(3, 6),
+      agentState: {
+        cards: aCards,
         hasPacked: false,
         isBlind: true,
-        currentStake: 0
+        currentStake: basePot / 2
+      },
+      player1State: {
+        cards: pCards,
+        hasPacked: false,
+        isBlind: true,         
+        currentStake: basePot / 2
+      },
+      opponentState: {
+        cards: aCards,
+        hasPacked: false,
+        isBlind: true,
+        currentStake: basePot / 2
       },
       
       remainingDeck: deck.slice(6),
-      log: 'Match initialized. Awaiting operative.',
+      log: 'Teen Patti match initialized. Place your bets or see your cards.',
       createdAt: Date.now()
     };
   },
 
   processAction: (currentState: any, action: string, payload?: any) => {
-    // Clone state to avoid mutating the React store directly
     const nextState = JSON.parse(JSON.stringify(currentState)); 
     
+    if (!nextState.playerState) {
+      nextState.playerState = nextState.player1State || { cards: [], isBlind: true, hasPacked: false, currentStake: 0 };
+    }
+    if (!nextState.agentState) {
+      nextState.agentState = nextState.opponentState || { cards: [], isBlind: true, hasPacked: false, currentStake: 0 };
+    }
+
     const baseStake = 100; 
-    
-    // Helper to calculate cost based on blind status
     const getBetAmount = (isBlind: boolean) => isBlind ? baseStake : baseStake * 2;
 
     if (nextState.status !== "ACTIVE") return nextState;
@@ -145,11 +163,13 @@ export const TeenPattiEngine = {
     switch (action) {
       case "SEE_CARDS":
         nextState.playerState.isBlind = false;
-        nextState.message = "Cards revealed. Your stake required is now doubled.";
+        if (nextState.player1State) nextState.player1State.isBlind = false;
+        nextState.message = "Cards revealed. Your required stake is now 2x Chaal.";
         break;
 
       case "PACK":
         nextState.playerState.hasPacked = true;
+        if (nextState.player1State) nextState.player1State.hasPacked = true;
         nextState.status = "AGENT_WIN";
         nextState.message = "You packed. The House takes the pot.";
         break;
@@ -167,40 +187,125 @@ export const TeenPattiEngine = {
         const showCost = getBetAmount(nextState.playerState.isBlind);
         nextState.potTotal += showCost;
         
-        // Evaluate both hands
         const playerHand = evaluateHand(nextState.playerState.cards);
         const agentHand = evaluateHand(nextState.agentState.cards);
         
         nextState.status = "SHOWDOWN";
         
         if (playerHand.score > agentHand.score) {
-            nextState.status = "PLAYER_WIN";
-            nextState.message = `You win with ${playerHand.name}!`;
+          nextState.status = "PLAYER_WIN";
+          nextState.message = `SHOWDOWN VICTORY! Your ${playerHand.name} beats Agent's ${agentHand.name}.`;
         } else if (agentHand.score > playerHand.score) {
-            nextState.status = "AGENT_WIN";
-            nextState.message = `Agent wins with ${agentHand.name}.`;
+          nextState.status = "AGENT_WIN";
+          nextState.message = `SHOWDOWN DEFEAT! Agent's ${agentHand.name} beats your ${playerHand.name}.`;
         } else {
-            // In Teen Patti, exact ties go to the player who was asked to show
-            nextState.status = "AGENT_WIN";
-            nextState.message = "Exact tie! The initiator loses.";
+          nextState.status = "AGENT_WIN";
+          nextState.message = "Exact tie! Initiator loses.";
         }
         break;
 
       case "AGENT_AUTO_RESOLVE":
-        // Extremely basic Agent AI
-        if (nextState.potTotal > 2000 && Math.random() > 0.9) {
-            nextState.agentState.hasPacked = true;
-            nextState.status = "PLAYER_WIN";
-            nextState.message = "Agent got spooked and packed. You win the pot!";
-        } else {
-            const agentCost = getBetAmount(nextState.agentState.isBlind);
-            nextState.agentState.currentStake += agentCost;
-            nextState.potTotal += agentCost;
+        // === SMART TEEN PATTI AGENT DECISION ENGINE ===
+        
+        // 1. Agent decision to see cards if currently blind
+        if (nextState.agentState.isBlind) {
+          // If pot > 800 or 50% random chance, Agent sees cards!
+          if (nextState.potTotal >= 800 || Math.random() < 0.5) {
+            nextState.agentState.isBlind = false;
+            if (nextState.opponentState) nextState.opponentState.isBlind = false;
+          }
+        }
+
+        // 2. If agent is STILL blind (early game blind bet)
+        if (nextState.agentState.isBlind) {
+          const blindCost = getBetAmount(true);
+          nextState.agentState.currentStake += blindCost;
+          nextState.potTotal += blindCost;
+          nextState.currentTurn = "PLAYER";
+          nextState.message = "Agent played Blind.";
+          break;
+        }
+
+        // 3. Agent has SEEN cards -> Evaluate hand rank!
+        const evaluated = evaluateHand(nextState.agentState.cards);
+        const rank = evaluated.rank;
+
+        if (rank === "TRAIL" || rank === "PURE_SEQUENCE" || rank === "SEQUENCE") {
+          // Monster hand: Chaal or Showdown
+          if (nextState.potTotal > 1500 && Math.random() < 0.3) {
+            const pHand = evaluateHand(nextState.playerState.cards);
+            const aHand = evaluated;
+            nextState.status = "SHOWDOWN";
+            if (aHand.score > pHand.score) {
+              nextState.status = "AGENT_WIN";
+              nextState.message = `Agent called SHOWDOWN and won with ${aHand.name}!`;
+            } else {
+              nextState.status = "PLAYER_WIN";
+              nextState.message = `Agent called SHOWDOWN but your ${pHand.name} defeated Agent's ${aHand.name}!`;
+            }
+          } else {
+            const chaalCost = getBetAmount(false);
+            nextState.agentState.currentStake += chaalCost;
+            nextState.potTotal += chaalCost;
             nextState.currentTurn = "PLAYER";
-            nextState.message = "Agent matched the bet. Your move.";
+            nextState.message = `Agent saw their cards and played Chaal (${evaluated.name})!`;
+          }
+        } else if (rank === "COLOR" || rank === "PAIR") {
+          // Good hand: Chaal or Showdown
+          if (nextState.potTotal > 2200 && Math.random() < 0.35) {
+            const pHand = evaluateHand(nextState.playerState.cards);
+            const aHand = evaluated;
+            nextState.status = "SHOWDOWN";
+            if (aHand.score > pHand.score) {
+              nextState.status = "AGENT_WIN";
+              nextState.message = `Agent called SHOWDOWN and won with ${aHand.name}!`;
+            } else {
+              nextState.status = "PLAYER_WIN";
+              nextState.message = `Agent called SHOWDOWN but your ${pHand.name} beat Agent's ${aHand.name}!`;
+            }
+          } else {
+            const chaalCost = getBetAmount(false);
+            nextState.agentState.currentStake += chaalCost;
+            nextState.potTotal += chaalCost;
+            nextState.currentTurn = "PLAYER";
+            nextState.message = `Agent played Chaal (${evaluated.name}).`;
+          }
+        } else {
+          // High Card: Weak hand
+          const highCardScore = evaluated.score % 1000000;
+          const topCardWeight = Math.floor(highCardScore / 10000);
+
+          if (topCardWeight < 11 && nextState.potTotal > 700 && Math.random() < 0.6) {
+            // Weak High Card: Agent packs!
+            nextState.agentState.hasPacked = true;
+            if (nextState.opponentState) nextState.opponentState.hasPacked = true;
+            nextState.status = "PLAYER_WIN";
+            nextState.message = "Agent saw their weak cards and packed. You win the pot!";
+          } else if (nextState.potTotal > 1800 && Math.random() < 0.35) {
+            // Force showdown if pot is growing
+            const pHand = evaluateHand(nextState.playerState.cards);
+            const aHand = evaluated;
+            nextState.status = "SHOWDOWN";
+            if (aHand.score > pHand.score) {
+              nextState.status = "AGENT_WIN";
+              nextState.message = `Agent called SHOWDOWN and won with High Card!`;
+            } else {
+              nextState.status = "PLAYER_WIN";
+              nextState.message = `Agent called SHOWDOWN with High Card, but your ${pHand.name} won!`;
+            }
+          } else {
+            const chaalCost = getBetAmount(false);
+            nextState.agentState.currentStake += chaalCost;
+            nextState.potTotal += chaalCost;
+            nextState.currentTurn = "PLAYER";
+            nextState.message = "Agent played Chaal.";
+          }
         }
         break;
     }
+
+    if (nextState.playerState) nextState.player1State = nextState.playerState;
+    if (nextState.agentState) nextState.opponentState = nextState.agentState;
 
     return nextState;
   }

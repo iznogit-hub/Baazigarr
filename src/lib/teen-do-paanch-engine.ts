@@ -2,7 +2,7 @@ import { CardData, Suit } from "@/components/ui/playing-card";
 import { UniversalGameState } from "./engine-types";
 import { BlackjackEngine } from "./blackjack-engine";
 
-export type TDPAction = "PLAY_CARD" | "SET_TRUMP";
+export type TDPAction = "PLAY_CARD" | "SET_TRUMP" | "AGENT_AUTO_RESOLVE";
 
 export interface TDPState extends UniversalGameState {
   gameType: "TEEN_DO_PAANCH";
@@ -13,12 +13,20 @@ export interface TDPState extends UniversalGameState {
   currentTurn: string;
 }
 
+const getVal = (v: string): number => {
+  if (v === "A") return 14;
+  if (v === "K") return 13;
+  if (v === "Q") return 12;
+  if (v === "J") return 11;
+  return parseInt(v, 10);
+};
+
 export const TDPEngine = {
   generateInitialState: (issuerId: string, tier: string): TDPState => {
     const baseStake = tier === 'yacht' ? 5000 : tier === 'cabana' ? 1000 : 500;
     const deck = BlackjackEngine.generateDeck();
     
-    // Deal 10 cards each for 1v1 Teen Do Paanch simulation
+    // Deal 10 cards each for 1v1 Teen Do Paanch
     const playerCards = deck.splice(-10);
     const agentCards = deck.splice(-10);
 
@@ -37,7 +45,7 @@ export const TDPEngine = {
   },
 
   processAction: (state: TDPState, action: TDPAction, payload?: { suit?: Suit; cardIndex?: number }): TDPState => {
-    let newState = JSON.parse(JSON.stringify(state));
+    let newState: TDPState = JSON.parse(JSON.stringify(state));
 
     if (action === "SET_TRUMP" && payload?.suit) {
       newState.trumpSuit = payload.suit;
@@ -45,22 +53,59 @@ export const TDPEngine = {
     }
 
     if (action === "PLAY_CARD" && payload?.cardIndex !== undefined) {
-      const card = newState.playerState.cards.splice(payload.cardIndex, 1)[0];
-      newState.currentTrick.push(card);
+      let idx = payload.cardIndex;
+      if (idx < 0 || idx >= newState.playerState.cards.length) idx = 0;
+
+      const card = newState.playerState.cards.splice(idx, 1)[0];
+      newState.currentTrick = [card];
       
       // Agent plays a card automatically
-      if (newState.agentState.cards.length > 0) {
-        const agentCard = newState.agentState.cards.splice(0, 1)[0];
-        newState.currentTrick.push(agentCard);
+      let agentCardIdx = newState.agentState.cards.findIndex(c => c.suit === card.suit);
+      if (agentCardIdx === -1 && newState.trumpSuit) {
+        agentCardIdx = newState.agentState.cards.findIndex(c => c.suit === newState.trumpSuit);
+      }
+      if (agentCardIdx === -1) agentCardIdx = 0;
+
+      const agentCard = newState.agentState.cards.splice(agentCardIdx, 1)[0];
+      newState.currentTrick.push(agentCard);
+
+      // Evaluate trick winner based on card weight & trump suit
+      const pVal = getVal(card.value);
+      const aVal = getVal(agentCard.value);
+      const trump = newState.trumpSuit;
+
+      let playerWins = false;
+      if (card.suit === trump && agentCard.suit !== trump) {
+        playerWins = true;
+      } else if (agentCard.suit === trump && card.suit !== trump) {
+        playerWins = false;
+      } else if (card.suit === agentCard.suit) {
+        playerWins = pVal > aVal;
+      } else {
+        playerWins = true;
       }
 
-      newState.playerState.tricksWon += 1;
+      if (playerWins) {
+        newState.playerState.tricksWon += 1;
+        newState.message = `You won the trick! (${newState.playerState.tricksWon}/${newState.playerState.targetQuota})`;
+      } else {
+        newState.agentState.tricksWon += 1;
+        newState.message = `Target won the trick with ${agentCard.value} of ${agentCard.suit}.`;
+      }
+
       newState.currentTrick = [];
-      newState.message = `You played ${card.value} of ${card.suit}. Trick resolved.`;
 
       if (newState.playerState.cards.length === 0) {
-        newState.status = newState.playerState.tricksWon >= newState.playerState.targetQuota ? "PLAYER_WIN" : "AGENT_WIN";
-        newState.message = newState.status === "PLAYER_WIN" ? "Quota met! You win the match." : "Quota failed. House takes the pot.";
+        const metQuota = newState.playerState.tricksWon >= newState.playerState.targetQuota;
+        newState.status = metQuota ? "PLAYER_WIN" : "AGENT_WIN";
+        newState.message = metQuota ? "Quota met! You win the match." : "Quota failed. House takes the pot.";
+      }
+    }
+
+    if (action === "AGENT_AUTO_RESOLVE") {
+      if (!newState.trumpSuit) {
+        newState.trumpSuit = "hearts";
+        newState.message = "Agent set Trump to Hearts. Play your card.";
       }
     }
 

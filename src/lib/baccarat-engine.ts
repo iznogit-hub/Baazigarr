@@ -2,7 +2,7 @@ import { CardData } from "@/components/ui/playing-card";
 import { UniversalGameState } from "./engine-types";
 import { BlackjackEngine } from "./blackjack-engine";
 
-export type BaccaratAction = "BET_PLAYER" | "BET_BANKER" | "BET_TIE";
+export type BaccaratAction = "BET_PLAYER" | "BET_BANKER" | "BET_TIE" | "AGENT_AUTO_RESOLVE";
 
 export interface BaccaratState extends UniversalGameState {
   gameType: "BACCARAT";
@@ -11,6 +11,8 @@ export interface BaccaratState extends UniversalGameState {
   bankerHand: CardData[];
   playerBet: BaccaratAction | null;
   currentTurn: string;
+  playerState: { cards: CardData[] };
+  agentState: { cards: CardData[] };
 }
 
 export const BaccaratEngine = {
@@ -22,7 +24,7 @@ export const BaccaratEngine = {
       } else if (card.value === "A") {
         score += 1;
       } else {
-        score += parseInt(card.value);
+        score += parseInt(card.value, 10);
       }
     });
     return score % 10;
@@ -40,12 +42,19 @@ export const BaccaratEngine = {
       bankerHand: [],
       playerBet: null,
       currentTurn: "PLAYER",
-      player1: issuerId
+      player1: issuerId,
+      playerState: { cards: [] },
+      agentState: { cards: [] }
     };
   },
 
   processAction: (state: BaccaratState, action: BaccaratAction): BaccaratState => {
-    let newState = JSON.parse(JSON.stringify(state));
+    let newState: BaccaratState = JSON.parse(JSON.stringify(state));
+
+    if (action === "AGENT_AUTO_RESOLVE") {
+      return newState;
+    }
+
     newState.playerBet = action;
 
     newState.playerHand = [newState.remainingDeck.pop()!, newState.remainingDeck.pop()!];
@@ -54,7 +63,7 @@ export const BaccaratEngine = {
     let playerScore = BaccaratEngine.calculateScore(newState.playerHand);
     let bankerScore = BaccaratEngine.calculateScore(newState.bankerHand);
 
-    // Baccarat Third Card Rules (MVP version)
+    // Baccarat Third Card Rules
     if (playerScore <= 5) {
       newState.playerHand.push(newState.remainingDeck.pop()!);
       playerScore = BaccaratEngine.calculateScore(newState.playerHand);
@@ -67,6 +76,9 @@ export const BaccaratEngine = {
     let actualWinner: BaccaratAction = "BET_TIE";
     if (playerScore > bankerScore) actualWinner = "BET_PLAYER";
     if (bankerScore > playerScore) actualWinner = "BET_BANKER";
+
+    newState.playerState = { cards: newState.playerHand };
+    newState.agentState = { cards: newState.bankerHand };
 
     if (newState.playerBet === actualWinner) {
       newState.status = "PLAYER_WIN";

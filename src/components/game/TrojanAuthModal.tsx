@@ -46,7 +46,9 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
       if (upgradeToSyndicate) {
         await upgradeToSyndicate();
       }
-      onBypassComplete();
+      if (typeof window !== "undefined") {
+        window.location.href = "/dashboard";
+      }
     } catch {
       setIsAuthenticating(false);
     } finally {
@@ -66,7 +68,7 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
           <img
             src="/images/herobg.jpg"
             alt="Hero Background"
-            className="w-full h-full object-cover grayscale contrast-125 opacity-35 scale-105"
+            className="w-full h-full object-cover contrast-110 saturate-125 opacity-45 scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#080508]/85 via-[#080508]/95 to-[#080508]" />
           <div className="absolute inset-0 bg-[linear-gradient(rgba(255,182,204,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,182,204,0.03)_1px,transparent_1px)] bg-[size:30px_30px]" />
@@ -97,17 +99,17 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
           </div>
 
           <p className="text-[#8a7076] text-[11px] font-mono leading-relaxed mb-6 text-center uppercase tracking-wider">
-            Famous Society arena active. Enter as Ghost to play immediately or sign in with Google to save progress.
+            Famous Society arena active. Instant match khelne ke liye Free Ghost Entry chuney ya progress aur PopCoins save karne ke liye Google sign in karein.
           </p>
 
-          <div className="w-full space-y-3">
+          <div className="w-full space-y-3 font-orbitron">
             {/* Primary Google Auth Button */}
             <Button
               onClick={handleGoogleAuth}
               disabled={isAuthenticating || isDecrypting}
-              className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none shadow-[0_0_20px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2"
+              className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none shadow-[0_0_20px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2 cursor-pointer"
             >
-              {isAuthenticating ? <Loader2 className="animate-spin" size={18} /> : <><LogIn size={18} /> SIGN IN WITH GOOGLE (+50K POPS)</>}
+              {isAuthenticating ? <Loader2 className="animate-spin" size={18} /> : <><LogIn size={18} /> GOOGLE SE SIGN IN KARO (+50K POPS)</>}
             </Button>
 
             {/* Free Ghost Entry Button */}
@@ -115,18 +117,18 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
               variant="outline"
               onClick={handleGhostEntry}
               disabled={isAuthenticating || isDecrypting}
-              className="w-full border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 font-mono text-xs uppercase tracking-widest h-11 rounded-none flex items-center justify-center gap-2"
+              className="w-full border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 font-mono text-xs uppercase tracking-widest h-11 rounded-none flex items-center justify-center gap-2 cursor-pointer"
             >
-              {isDecrypting ? <Loader2 className="animate-spin" size={16} /> : <><Swords size={16} /> ENTER ARENA (FREE GHOST)</>}
+              {isDecrypting ? <Loader2 className="animate-spin" size={16} /> : <><Swords size={16} /> ARENA ME ENTER KARO (FREE GHOST)</>}
             </Button>
 
             {/* Briefing Button */}
             <Button
               variant="ghost"
               onClick={() => setShowBriefing(true)}
-              className="w-full text-[#8a7076] hover:text-white font-mono text-[10px] uppercase tracking-widest h-8"
+              className="w-full text-[#8a7076] hover:text-white font-mono text-[10px] uppercase tracking-widest h-8 cursor-pointer"
             >
-              <HelpCircle size={12} className="mr-1.5" /> HOW TO PLAY (INTEL BRIEFING)
+              <HelpCircle size={12} className="mr-1.5" /> KAISE KHELEIN? (INTEL BRIEFING)
             </Button>
           </div>
         </div>

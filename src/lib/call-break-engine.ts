@@ -2,14 +2,14 @@ import { CardData } from "@/components/ui/playing-card";
 import { UniversalGameState } from "./engine-types";
 import { BlackjackEngine } from "./blackjack-engine";
 
-export type CallBreakAction = "PLACE_BID" | "PLAY_CARD";
+export type CallBreakAction = "PLACE_BID" | "PLAY_CARD" | "AGENT_AUTO_RESOLVE";
 
 export interface CallBreakState extends UniversalGameState {
   gameType: "CALL_BREAK";
   phase: "BIDDING" | "PLAYING";
   playerState: { cards: CardData[]; bid: number; tricksWon: number };
   agentState: { cards: CardData[]; bid: number; tricksWon: number };
-  currentTrick: CardData[]; // Cards played in the center
+  currentTrick: CardData[];
   currentTurn: string;
 }
 
@@ -28,7 +28,7 @@ export const CallBreakEngine = {
     const baseStake = tier === 'yacht' ? 5000 : tier === 'cabana' ? 1000 : 500;
     const deck = BlackjackEngine.generateDeck();
     
-    // In a 1v1 scenario, deal 13 cards each. 
+    // Deal 13 cards each for 1v1 Call Break
     const playerCards = deck.splice(-13);
     const agentCards = deck.splice(-13);
 
@@ -39,7 +39,7 @@ export const CallBreakEngine = {
       potTotal: baseStake * 2,
       message: "Place your bid (1-13).",
       playerState: { cards: playerCards, bid: 0, tricksWon: 0 },
-      agentState: { cards: agentCards, bid: 3, tricksWon: 0 }, // Agent defaults to bidding 3
+      agentState: { cards: agentCards, bid: 3, tricksWon: 0 },
       currentTrick: [],
       currentTurn: "PLAYER",
       player1: issuerId
@@ -86,7 +86,6 @@ export const CallBreakEngine = {
       } else if (pIsSpade && aIsSpade) {
         playerWinsTrick = getVal(playedCard.value) > getVal(agentPlayedCard.value);
       } else {
-        // Neither is spade
         if (agentPlayedCard.suit === playedCard.suit) {
           playerWinsTrick = getVal(playedCard.value) > getVal(agentPlayedCard.value);
         } else {
@@ -113,6 +112,14 @@ export const CallBreakEngine = {
           newState.status = "AGENT_WIN";
           newState.message = `Call Break defeat! You won ${newState.playerState.tricksWon}/${newState.playerState.bid} tricks.`;
         }
+      }
+    }
+
+    if (action === "AGENT_AUTO_RESOLVE") {
+      if (newState.phase === "BIDDING") {
+        newState.agentState.bid = 3;
+        newState.phase = "PLAYING";
+        newState.message = "Agent bid 3 tricks. Play a card to start!";
       }
     }
 

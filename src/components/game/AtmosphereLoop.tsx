@@ -51,9 +51,9 @@ export default function AtmosphereLoop() {
         src={currentAsset.image}
         alt="Atmosphere Background"
         className={cn(
-          "absolute inset-0 w-full h-full object-cover scale-105 transform will-change-transform grayscale contrast-125",
+          "absolute inset-0 w-full h-full object-cover scale-105 transform will-change-transform contrast-110 saturate-125",
           "transition-opacity duration-500 ease-in-out",
-          isFading ? "opacity-0" : "opacity-30"
+          isFading ? "opacity-0" : "opacity-45"
         )}
       />
 

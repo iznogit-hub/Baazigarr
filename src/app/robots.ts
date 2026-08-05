@@ -1,13 +1,14 @@
 import { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/api/"], // Protect admin and API routes
+      disallow: ["/admin/", "/api/"],
     },
-    // TODO: Replace with your actual deployed domain
-    sitemap: "https://bee-popper.vercel.app/sitemap.xml", 
+    sitemap: "https://famoussociety.app/sitemap.xml", 
   };
 }

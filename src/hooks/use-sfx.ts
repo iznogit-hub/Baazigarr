@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useState, useEffect, useRef } from "react";
 
-// Web Audio API Synthwave Ambient Engine (Zero asset dependency)
+// Web Audio API Synthwave Ambient Fallback Engine
 class AmbientSynthEngine {
   private ctx: AudioContext | null = null;
   private osc1: OscillatorNode | null = null;
@@ -27,7 +27,7 @@ class AmbientSynthEngine {
       this.osc2.type = "triangle";
       this.osc2.frequency.setValueAtTime(164.81, this.ctx.currentTime); // E3 note
 
-      this.gain.gain.setValueAtTime(0.04, this.ctx.currentTime); // Low ambient background volume
+      this.gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
 
       this.osc1.connect(this.gain);
       this.osc2.connect(this.gain);
@@ -60,16 +60,59 @@ class AmbientSynthEngine {
 
 const synthInstance = new AmbientSynthEngine();
 
+// Sound Mapping for AAA Audio Engine
+const SOUND_MAPPING: Record<string, string> = {
+  click: "/sounds/click.mp3",
+  hover: "/sounds/hover.mp3",
+  win: "/sounds/success.mp3",
+  success: "/sounds/success.mp3",
+  loss: "/sounds/error.mp3",
+  error: "/sounds/error.mp3",
+  off: "/sounds/off.mp3",
+  bet: "/sounds/bet.mp3",
+  card_deal: "/sounds/card_deal.mp3",
+  spin: "/sounds/spin.mp3",
+  level_up: "/sounds/level_up.mp3",
+  boss_vocal: "/sounds/boss_vocal.mp3",
+  ambient_music: "/sounds/ambient_music.mp3",
+  bg_music: "/sounds/bg_music.mp3",
+};
+
 export function useSfx() {
   const [bgmActive, setBgmActive] = useState(false);
+  const audioCache = useRef<Map<string, HTMLAudioElement>>(new Map());
 
   useEffect(() => {
     setBgmActive(synthInstance.getIsPlaying());
   }, []);
 
   const play = useCallback((type: string) => {
-    // Web Audio SFX synth triggers for actions
     if (typeof window === "undefined") return;
+
+    const mp3Path = SOUND_MAPPING[type] || `/sounds/${type}.mp3`;
+
+    // 1. Primary: HTML5 Audio MP3 Playback
+    try {
+      let audio = audioCache.current.get(mp3Path);
+      if (!audio) {
+        audio = new Audio(mp3Path);
+        audio.volume = type === "hover" ? 0.2 : 0.6;
+        audioCache.current.set(mp3Path, audio);
+      }
+      
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // 2. Secondary Fallback: Web Audio API Synth
+          triggerSynthFallback(type);
+        });
+      }
+    } catch {
+      triggerSynthFallback(type);
+    }
+  }, []);
+
+  const triggerSynthFallback = (type: string) => {
     try {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       if (!AudioCtx) return;
@@ -80,22 +123,26 @@ export function useSfx() {
       osc.connect(gain);
       gain.connect(ctx.destination);
 
-      if (type === "bet" || type === "click") {
+      if (type === "bet" || type === "click" || type === "hover") {
         osc.frequency.setValueAtTime(440, ctx.currentTime);
-        gain.gain.setValueAtTime(0.05, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-      } else if (type === "win") {
+        gain.gain.setValueAtTime(0.04, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+      } else if (type === "win" || type === "success" || type === "level_up") {
         osc.frequency.setValueAtTime(880, ctx.currentTime);
         gain.gain.setValueAtTime(0.08, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      } else if (type === "loss" || type === "error") {
+        osc.frequency.setValueAtTime(180, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
       }
 
       osc.start();
-      osc.stop(ctx.currentTime + 0.35);
-    } catch (e) {
-      // Audio context policy fallback
+      osc.stop(ctx.currentTime + 0.4);
+    } catch {
+      // Audio context policy silent fallback
     }
-  }, []);
+  };
 
   const toggleBGM = useCallback(() => {
     if (synthInstance.getIsPlaying()) {

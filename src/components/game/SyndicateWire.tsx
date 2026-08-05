@@ -5,8 +5,8 @@ import { ShieldAlert, Activity, Crosshair } from "lucide-react";
 
 export function SyndicateWire() {
   const networkEvents = [
-    { type: 'alert', text: "👑 BRAND AMBASSADOR NAINA SINGH (@NONABERRY) DEPLOYED 1,000,000 POPCOIN BOUNTY." },
-    { type: 'activity', text: "🔥 FOLLOW NAINA SINGH (@NONABERRY) ON INSTAGRAM FOR EXCLUSIVE DAILY REWARDS." },
+    { type: 'alert', text: "👑 BRAND AMBASSADOR NAINA SINGH (@NONABERRRY) DEPLOYED 1,000,000 POPCOIN BOUNTY." },
+    { type: 'activity', text: "🔥 FOLLOW NAINA SINGH (@NONABERRRY) ON INSTAGRAM FOR EXCLUSIVE DAILY REWARDS." },
     { type: 'combat', text: "MASSIVE CHOPPED POT OF 85,000 POPCOINS SECURED." },
     { type: 'alert', text: "NAINA SINGH HIGH-STAKES VIP LOUNGE IS NOW OPEN." },
     { type: 'combat', text: "GHOST PROTOCOL ACTIVATED FOR UNRANKED LOBBIES." },
