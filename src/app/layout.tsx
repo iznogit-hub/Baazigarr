@@ -1,62 +1,68 @@
 import type { Metadata, Viewport } from "next";
-import { Orbitron, Inter, JetBrains_Mono } from "next/font/google";
+import { Josefin_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 
 // --- PROVIDERS ---
 import { AuthProvider } from "@/lib/context/auth-context";
-// REMOVED: import { GameProvider } from "@/store/gameStore"; -> Zustand does not use a Provider wrapper
 import { ThemeProvider } from "@/components/theme-provider";
 import { SoundProvider } from "@/components/sound-provider";
-import { RealtimeProvider } from "@/providers/realtime-provider"; 
+import { RealtimeProvider } from "@/providers/realtime-provider";
 
 // --- GLOBAL UI ---
-import { Cursor } from "@/components/ui/cursor"; 
+import { Cursor } from "@/components/ui/cursor";
 import { CyberContextMenu } from "@/components/ui/cyber-context-menu";
 
 // --- FONTS ---
-const inter = Inter({ 
-  subsets: ["latin"], 
+// Josefin Sans: closest Google Fonts match to Kozuki Gothic geometric sans
+const josefin = Josefin_Sans({
+  subsets: ["latin"],
   variable: "--font-sans",
+  weight: ["100", "300", "400", "600", "700"],
   display: "swap",
 });
 
-const orbitron = Orbitron({ 
-  subsets: ["latin"], 
-  variable: "--font-orbitron",
+// Kozuki-style display variant (Josefin Slab-style weight)
+const josefinDisplay = Josefin_Sans({
+  subsets: ["latin"],
+  variable: "--font-orbitron", // kept same CSS var for compatibility
+  weight: ["700"],
   display: "swap",
 });
 
-const mono = JetBrains_Mono({ 
-  subsets: ["latin"], 
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Famous Society | Underground Syndicate Arena",
-  description: "Play high-stakes card games like never before. Zero downloads. Bankrupt your rivals, claim your turf, and flex your wins. Enter the Syndicate.",
+  title: "Famous Society | High-Stakes Card Arena",
+  description:
+    "Play high-stakes card games in the underground syndicate. Zero downloads. Bankrupt rivals, claim turf, flex your wins. Enter Famous Society.",
   openGraph: {
-    title: "Famous Society | Underground Syndicate Arena",
-    description: "The most ruthless underground arena. Play instantly in your browser, steal tokens, and dominate the city leaderboards.",
+    title: "Famous Society | High-Stakes Card Arena",
+    description:
+      "The most ruthless underground arena. Play instantly in your browser, steal tokens, and dominate. Powered by famous-web.",
     url: "https://famous-web.store",
     siteName: "Famous Society",
     images: [
       {
-        url: "/opengraph-image.jpg", 
+        url: "/opengraph-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Famous Society - Enter the Arena",
+        alt: "Famous Society — Enter the Arena",
       },
     ],
-    locale: "en_IN", 
+    locale: "en_IN",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Famous Society | Underground Syndicate Arena",
-    description: "The most ruthless underground arena. Play instantly in your browser, steal tokens, and dominate.",
-    images: ["/opengraph-image.jpg"], 
+    title: "Famous Society | High-Stakes Card Arena",
+    description:
+      "The most ruthless underground arena. Play instantly, steal tokens, dominate. famous-web.store",
+    images: ["/opengraph-image.jpg"],
   },
   icons: {
     icon: "/favicon.ico",
@@ -68,8 +74,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  userScalable: false, 
-  themeColor: "#020617",
+  userScalable: false,
+  themeColor: "#080508",
 };
 
 export default function RootLayout({
@@ -80,7 +86,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${orbitron.variable} ${mono.variable} font-sans bg-[#030306] text-slate-50 antialiased selection:bg-purple-500/30 selection:text-white overflow-hidden touch-none min-h-[100dvh] w-full`}
+        className={`${josefin.variable} ${josefinDisplay.variable} ${mono.variable} font-sans bg-[#080508] text-[#faf0f4] antialiased selection:bg-[#FFB6CC]/20 selection:text-white overflow-hidden touch-none min-h-[100dvh] w-full`}
       >
         <ThemeProvider
           attribute="class"
@@ -91,7 +97,7 @@ export default function RootLayout({
           <SoundProvider>
             <AuthProvider>
               <RealtimeProvider>
-                
+
                 <div className="hidden lg:block pointer-events-none fixed inset-0 z-[9999]">
                   <Cursor />
                 </div>
@@ -100,24 +106,24 @@ export default function RootLayout({
 
                 {children}
 
-                <Toaster 
-                  position="bottom-right" 
+                <Toaster
+                  position="bottom-right"
                   toastOptions={{
                     style: {
-                      background: 'rgba(3, 3, 6, 0.95)',
-                      border: '1px solid rgba(6, 182, 212, 0.4)',
-                      boxShadow: '0 0 20px rgba(6, 182, 212, 0.2)',
-                      color: 'white',
-                      fontFamily: 'var(--font-mono)',
-                      fontWeight: '800',
-                      fontSize: '12px',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      backdropFilter: 'blur(12px)',
-                      borderRadius: '0px', 
+                      background: "rgba(8, 5, 8, 0.96)",
+                      border: "1px solid rgba(255,182,204,0.3)",
+                      boxShadow: "0 0 20px rgba(255,182,204,0.15)",
+                      color: "#faf0f4",
+                      fontFamily: "var(--font-sans)",
+                      fontWeight: "700",
+                      fontSize: "11px",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.08em",
+                      backdropFilter: "blur(16px)",
+                      borderRadius: "2px",
                     },
-                    className: "font-mono tracking-widest"
-                  }} 
+                    className: "font-sans tracking-widest",
+                  }}
                 />
 
               </RealtimeProvider>

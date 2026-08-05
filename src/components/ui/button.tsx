@@ -3,58 +3,64 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+// ─────────────────────────────────────────────────────────────────────────────
+// FAMOUS SOCIETY — Mono Baby-Pink Button System
+// All variants unified to a single #FFB6CC baby-pink accent on void-black dark.
+// ─────────────────────────────────────────────────────────────────────────────
+
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-xs font-black uppercase tracking-[0.2em] transition-all duration-200 focus-visible:outline-none disabled:opacity-40 disabled:pointer-events-none active:scale-[0.97] select-none relative overflow-hidden cursor-pointer",
+  // Base: Kozuki Gothic uppercase label + bevel clip
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-xs font-bold uppercase tracking-[0.18em] transition-all duration-200 focus-visible:outline-none disabled:opacity-40 disabled:pointer-events-none active:scale-[0.97] select-none relative overflow-hidden cursor-pointer font-sans",
   {
     variants: {
       variant: {
-        // PRIMARY — Royal Purple gradient
+        // PRIMARY — Solid baby pink fill
         default:
-          "bg-gradient-to-r from-purple-600 via-purple-500 to-fuchsia-500 text-white shadow-[0_0_25px_rgba(168,85,247,0.4)] hover:shadow-[0_0_40px_rgba(168,85,247,0.7)] hover:brightness-110 [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]",
+          "bg-[#FFB6CC] text-[#080508] shadow-[0_0_22px_rgba(255,182,204,0.4)] hover:shadow-[0_0_38px_rgba(255,182,204,0.7)] hover:bg-[#ffc5d6] [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]",
 
-        // CYAN — Electric Cyan
+        // CYAN — Remapped to baby pink (mono)
         cyan:
-          "bg-gradient-to-r from-cyan-600 via-cyan-500 to-sky-500 text-white shadow-[0_0_25px_rgba(6,182,212,0.4)] hover:shadow-[0_0_40px_rgba(6,182,212,0.7)] hover:brightness-110 [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]",
+          "bg-[#FFB6CC] text-[#080508] shadow-[0_0_22px_rgba(255,182,204,0.4)] hover:shadow-[0_0_38px_rgba(255,182,204,0.7)] hover:bg-[#ffc5d6] [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]",
 
-        // GOLD — PopCoin Gold
+        // GOLD — Remapped to pink blush outline glow
         gold:
-          "bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-400 text-black shadow-[0_0_25px_rgba(245,158,11,0.5)] hover:shadow-[0_0_40px_rgba(245,158,11,0.8)] hover:brightness-110 [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]",
+          "bg-[#FFB6CC] text-[#080508] shadow-[0_0_22px_rgba(255,182,204,0.5)] hover:shadow-[0_0_40px_rgba(255,182,204,0.8)] hover:brightness-105 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]",
 
-        // CARNIVAL — Full spectrum gradient
+        // CARNIVAL — Subtle pink gradient (light → deep rose)
         carnival:
-          "bg-gradient-to-r from-purple-600 via-pink-500 to-cyan-500 text-white shadow-[0_0_30px_rgba(168,85,247,0.5)] hover:shadow-[0_0_50px_rgba(236,72,153,0.6)] hover:brightness-110 [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]",
+          "bg-gradient-to-r from-[#FFB6CC] to-[#c9839a] text-[#080508] shadow-[0_0_28px_rgba(255,182,204,0.5)] hover:shadow-[0_0_45px_rgba(255,182,204,0.7)] hover:brightness-110 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]",
 
-        // DESTRUCTIVE — Crimson
+        // DESTRUCTIVE — Only exception: muted crimson for loss states
         destructive:
-          "bg-gradient-to-r from-red-700 to-rose-600 text-white shadow-[0_0_20px_rgba(239,68,68,0.35)] hover:shadow-[0_0_35px_rgba(239,68,68,0.6)] hover:brightness-110 [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]",
+          "bg-gradient-to-r from-[#d1485a] to-[#a83246] text-white shadow-[0_0_18px_rgba(209,72,90,0.35)] hover:shadow-[0_0_32px_rgba(209,72,90,0.6)] hover:brightness-110 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]",
 
-        // OUTLINE — Glass style
+        // OUTLINE — Ghost border in baby pink
         outline:
-          "bg-purple-950/20 border border-purple-500/40 text-purple-300 hover:bg-purple-950/50 hover:border-purple-400 hover:text-white backdrop-blur-sm hover:shadow-[0_0_20px_rgba(168,85,247,0.3)]",
+          "bg-[#FFB6CC]/5 border border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/15 hover:border-[#FFB6CC]/60 hover:text-white backdrop-blur-sm hover:shadow-[0_0_18px_rgba(255,182,204,0.25)]",
 
-        // OUTLINE CYAN
+        // OUTLINE CYAN — Remapped to outline pink
         "outline-cyan":
-          "bg-cyan-950/20 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-950/50 hover:border-cyan-400 hover:text-white backdrop-blur-sm hover:shadow-[0_0_20px_rgba(6,182,212,0.3)]",
+          "bg-[#FFB6CC]/5 border border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/15 hover:border-[#FFB6CC]/60 hover:text-white backdrop-blur-sm hover:shadow-[0_0_18px_rgba(255,182,204,0.25)]",
 
-        // GHOST — Minimal
+        // GHOST — Ultra minimal
         ghost:
-          "hover:bg-white/8 text-neutral-400 hover:text-white border border-transparent hover:border-white/10",
+          "hover:bg-[#FFB6CC]/8 text-[#8a7076] hover:text-[#FFB6CC] border border-transparent hover:border-[#FFB6CC]/15",
 
-        // SYNDICATE — VIP purple
+        // SYNDICATE — Glazed pink panel
         syndicate:
-          "bg-gradient-to-br from-purple-800/60 to-fuchsia-900/40 border border-purple-500/60 text-purple-200 hover:border-purple-400 hover:bg-purple-800/60 hover:shadow-[0_0_30px_rgba(168,85,247,0.5)] [clip-path:polygon(12px_0,100%_0,100%_calc(100%-12px),calc(100%-12px)_100%,0_100%,0_12px)]",
+          "bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:border-[#FFB6CC]/60 hover:bg-[#FFB6CC]/20 hover:shadow-[0_0_25px_rgba(255,182,204,0.35)] [clip-path:polygon(10px_0,100%_0,100%_calc(100%-10px),calc(100%-10px)_100%,0_100%,0_10px)]",
 
-        // VIP — Warm shimmer
+        // VIP — Solid fill, same as default
         vip:
-          "bg-gradient-to-r from-amber-500 via-orange-400 to-yellow-300 text-black shadow-[0_0_25px_rgba(245,158,11,0.5)] hover:brightness-110 font-black",
+          "bg-[#FFB6CC] text-[#080508] shadow-[0_0_22px_rgba(255,182,204,0.5)] hover:brightness-110 font-bold",
 
-        // NEON — Hot pink
+        // NEON — Deep rose glow
         neon:
-          "bg-gradient-to-r from-pink-600 to-fuchsia-600 text-white shadow-[0_0_25px_rgba(236,72,153,0.5)] hover:shadow-[0_0_40px_rgba(236,72,153,0.8)] hover:brightness-110 [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]",
+          "bg-gradient-to-r from-[#FFB6CC] to-[#c9839a] text-[#080508] shadow-[0_0_22px_rgba(255,182,204,0.5)] hover:shadow-[0_0_40px_rgba(255,182,204,0.8)] hover:brightness-110 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]",
 
-        // WIN — Green success
+        // WIN — Baby pink (victory state)
         win:
-          "bg-gradient-to-r from-emerald-600 to-green-500 text-white shadow-[0_0_25px_rgba(34,197,94,0.4)] hover:shadow-[0_0_40px_rgba(34,197,94,0.7)] hover:brightness-110",
+          "bg-[#FFB6CC] text-[#080508] shadow-[0_0_22px_rgba(255,182,204,0.4)] hover:shadow-[0_0_38px_rgba(255,182,204,0.7)] hover:brightness-110",
       },
       size: {
         default: "h-12 px-7",

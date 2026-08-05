@@ -36,11 +36,11 @@ import {
 
 // --- 1. NAMED INDIAN UNDERWORLD AGENTS (50 bosses across 5 city sectors) ---
 const SECTOR_META = [
-  { name: "Mumbai Marine Drive", color: "text-cyan-400", border: "border-cyan-500/50", bg: "bg-cyan-950/20", img: "/images/sectors/thumb (1).jpg", story: "Sea-front loan sharks control the high-tide tables of Marine Drive." },
-  { name: "Delhi Cannaught Hub", color: "text-indigo-400", border: "border-indigo-500/50", bg: "bg-indigo-950/20", img: "/images/sectors/thumb (5).jpg", story: "Political fixers and cybercrime syndicates run the capital's underground." },
-  { name: "Goa Mandovi Casino Turf", color: "text-emerald-400", border: "border-emerald-500/50", bg: "bg-emerald-950/20", img: "/images/sectors/thumb (9).jpg", story: "Floating casino whales throw fortunes overboard every monsoon season." },
-  { name: "Bangalore Electronic City", color: "text-purple-400", border: "border-purple-500/50", bg: "bg-purple-950/20", img: "/images/sectors/thumb (13).jpg", story: "Algorithm cartels run rigged bots disguised as human operatives." },
-  { name: "Kolkata Park Street Hub", color: "text-amber-400", border: "border-amber-500/50", bg: "bg-amber-950/20", img: "/images/sectors/thumb (17).jpg", story: "Heritage mobsters and underground chess kings run midnight street parlors." },
+  { name: "Mumbai Marine Drive", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/sectors/thumb (1).jpg", story: "Sea-front loan sharks control the high-tide tables of Marine Drive." },
+  { name: "Delhi Cannaught Hub", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/sectors/thumb (5).jpg", story: "Political fixers and cybercrime syndicates run the capital's underground." },
+  { name: "Goa Mandovi Casino Turf", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/sectors/thumb (9).jpg", story: "Floating casino whales throw fortunes overboard every monsoon season." },
+  { name: "Bangalore Electronic City", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/sectors/thumb (13).jpg", story: "Algorithm cartels run rigged bots disguised as human operatives." },
+  { name: "Kolkata Park Street Hub", color: "text-[#FFB6CC]", border: "border-[#FFB6CC]/30", bg: "bg-[#FFB6CC]/05", img: "/images/sectors/thumb (17).jpg", story: "Heritage mobsters and underground chess kings run midnight street parlors." },
 ];
 
 // 50 named agents — 10 per sector
@@ -77,7 +77,7 @@ const AGENT_NAMES = [
   { name: "High Tide Maria", title: "OFFSHORE BROKER", bountyMult: 2.4 },
   { name: "Black Pearl Drake", title: "MANDOVI WHALE", bountyMult: 2.8 },
   { name: "Govin Bhatkar", title: "FLOATING BOSS", bountyMult: 3.2 },
-  { name: "Casino King D'Souza", title: "GOA SOVEREIGN [BOSS]", bountyMult: 4, isBoss: true },
+  { name: "Naina Singh (@nonaberry)", title: "BRAND AMBASSADOR & CASINO QUEEN [BOSS]", bountyMult: 5, isBoss: true },
   // Sector 3: Bangalore (31-40)
   { name: "Coder Kiran", title: "BOT ARCHITECT", bountyMult: 1 },
   { name: "Startup Suresh", title: "ALGO TRADER", bountyMult: 1.2 },
@@ -177,9 +177,10 @@ export default function CommandCenter() {
   };
 
   // Campaign Progress (User unlocked level)
-  const defeatedBosses = userData?.reputation?.successfulDeployments || 0;
-  const currentUnlockedLevel = Math.max(1, Math.min(50, defeatedBosses + 1));
-  const campaignProgress = Math.min(100, Math.floor((defeatedBosses / 50) * 100));
+  const defeatedAgents = userData?.defeatedAgents || [];
+  const maxDefeated = defeatedAgents.length > 0 ? Math.max(...defeatedAgents) : 0;
+  const currentUnlockedLevel = Math.max(1, Math.min(50, maxDefeated + 1));
+  const campaignProgress = Math.min(100, Math.floor((maxDefeated / 50) * 100));
 
   // Glitch effect
   useEffect(() => {
@@ -332,28 +333,27 @@ export default function CommandCenter() {
       <Background />
 
       {/* TOP CALLOUT TICKER & SMART MATCHMAKING BUTTON */}
-      <div className="w-full max-w-6xl mx-auto mb-4 shrink-0 backdrop-blur-xl border-2 p-2.5 flex flex-col sm:flex-row items-center justify-between gap-3 relative overflow-hidden [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]" style={{ background: "rgba(88,28,135,0.25)", borderColor: "rgba(168,85,247,0.40)", boxShadow: "0 0 25px rgba(168,85,247,0.12)" }}>
+      <div className="w-full max-w-6xl mx-auto mb-4 shrink-0 backdrop-blur-xl border p-2.5 flex flex-col sm:flex-row items-center justify-between gap-3 relative overflow-hidden [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]" style={{ background: "rgba(13,11,14,0.92)", borderColor: "rgba(255,182,204,0.20)", boxShadow: "0 0 25px rgba(255,182,204,0.06)" }}>
         
         {/* Left Side: Solid Badge + Isolated Scrolling Marquee */}
         <div className="flex items-center gap-3 overflow-hidden w-full sm:flex-1 min-w-0 relative">
-          <div className="text-black font-black text-[10px] uppercase tracking-widest px-3 py-1 flex items-center gap-2 shrink-0 z-20 shadow-md [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]" style={{ background: "linear-gradient(to right, #a855f7, #ec4899)" }}>
-            <Ping />
+          <div className="text-[#080508] font-black text-[10px] uppercase tracking-widest px-3 py-1 flex items-center gap-2 shrink-0 z-20 shadow-md [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)] bg-[#FFB6CC]">
+            <Ping color="pink" />
             <span className="font-extrabold tracking-wider ml-1">SYNDICATE NETWORK</span>
           </div>
           
           <div className="flex-1 min-w-0 overflow-hidden relative z-10 pl-2">
-            <div className="text-[10px] font-mono uppercase tracking-widest whitespace-nowrap animate-[marquee_22s_linear_infinite]" style={{ color: "#d8b4fe" }}>
-              <span>50 NAMED AGENTS // INDIA UNDERWORLD TAKEOVER // REAL-TIME HUMAN PVP ONLINE...</span>
+            <div className="text-[10px] font-mono uppercase tracking-widest whitespace-nowrap animate-[marquee_22s_linear_infinite]" style={{ color: "#FFB6CC" }}>
+              <span>50 NAMED AGENTS // INDIA UNDERWORLD TAKEOVER // REAL-TIME HUMAN PVP LOBBY ON...</span>
             </div>
           </div>
         </div>
 
         <Button
           onClick={() => handleSmartMatchmaking("TEEN_PATTI")}
-          variant="carnival"
-          className="w-full sm:w-auto shrink-0 h-10 px-5 text-xs z-20 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]"
+          className="w-full sm:w-auto shrink-0 h-10 px-5 text-xs z-20 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] cursor-pointer"
         >
-          <Swords size={16} className="mr-2 animate-pulse text-yellow-300" /> FIND MATCH (HUMAN / AI)
+          <Swords size={16} className="mr-2 animate-pulse text-[#080508]" /> MATCH DHOONDO (HUMAN / AI)
         </Button>
       </div>
 
@@ -361,12 +361,12 @@ export default function CommandCenter() {
       <div className="w-full max-w-6xl mx-auto mb-6 relative z-10">
         <div className="flex items-center justify-between mb-3 px-1">
           <div className="flex items-center gap-2">
-            <Gamepad2 size={16} className="text-purple-400" />
+            <Gamepad2 size={16} className="text-[#FFB6CC]" />
             <h2 className="text-xs font-black uppercase tracking-[0.2em] font-orbitron text-white">
-              SELECT GAME <span className="text-purple-400">(13 PROTOCOLS)</span>
+              GAME SELECT KARO <span className="text-[#FFB6CC]">(13 PROTOCOLS)</span>
             </h2>
           </div>
-          <span className="text-[10px] font-mono text-neutral-500">ONE-TAP INSTANT PLAY</span>
+          <span className="text-[10px] font-mono text-[#8a7076]">ONE-TAP INSTANT PLAY</span>
         </div>
 
         <ScrollArea className="w-full pb-2">
@@ -408,14 +408,14 @@ export default function CommandCenter() {
       <Tabs defaultValue="ladder" className="flex-1 flex flex-col w-full max-w-6xl mx-auto relative z-10 min-h-[480px]">
         
         <TabsList className="w-full max-w-lg mx-auto shrink-0 flex gap-2 mb-6 bg-transparent">
-          <TabsTrigger value="ladder" className="w-full">
-            <Trophy size={14} className="mr-2" /> Campaign Ladder
+          <TabsTrigger value="ladder" className="w-full cursor-pointer">
+            <Trophy size={14} className="mr-2" /> Level Campaign
           </TabsTrigger>
-          <TabsTrigger value="ig_connect" className="w-full">
-            <Instagram size={14} className="mr-2" /> IG Connect
+          <TabsTrigger value="ig_connect" className="w-full cursor-pointer">
+            <Instagram size={14} className="mr-2" /> IG Direct Connect
           </TabsTrigger>
-          <TabsTrigger value="network_comms" className="w-full">
-            <MessageSquare size={14} className="mr-2" /> Network Comms
+          <TabsTrigger value="network_comms" className="w-full cursor-pointer">
+            <MessageSquare size={14} className="mr-2" /> Live Network Chat
           </TabsTrigger>
         </TabsList>
 
@@ -457,8 +457,8 @@ export default function CommandCenter() {
             <div className="w-full pb-24">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {STORY_AGENTS.map((agent) => {
+                  const isDefeated = defeatedAgents.includes(agent.id) || agent.id < currentUnlockedLevel; // fallback for backwards compat
                   const isUnlocked = agent.id <= currentUnlockedLevel;
-                  const isDefeated = agent.id < currentUnlockedLevel;
                   const isCurrentTarget = agent.id === currentUnlockedLevel;
 
                   return (

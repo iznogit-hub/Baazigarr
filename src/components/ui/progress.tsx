@@ -18,8 +18,12 @@ const Progress = React.forwardRef<
     {...props}
   >
     <ProgressPrimitive.Indicator
-      className="h-full w-full flex-1 bg-gradient-to-r from-cyan-600 to-cyan-400 transition-all shadow-[0_0_15px_rgba(6,182,212,0.8)]"
-      style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
+      className="h-full w-full flex-1 transition-all"
+      style={{
+        transform: `translateX(-${100 - (value || 0)}%)`,
+        background: "linear-gradient(to right, #c9839a, #FFB6CC)",
+        boxShadow: "0 0 15px rgba(255,182,204,0.6)"
+      }}
     />
   </ProgressPrimitive.Root>
 ));

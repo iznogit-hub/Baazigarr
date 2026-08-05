@@ -21,15 +21,12 @@ export function Navbar() {
 
   const isAdmin = userData?.email === "iznoatwork@gmail.com";
 
-  // 1. SCROLL LISTENER
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // 2. VISIBILITY LOGIC 
-  // Hide on these pages because they have the Sidebar Dock / System UI
   const appPages = ["/dashboard", "/store", "/niche", "/community", "/profile", "/admin", "/networking"];
   const isAppPage = appPages.some(page => pathname.startsWith(page));
 
@@ -39,23 +36,21 @@ export function Navbar() {
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b border-transparent",
-        scrolled ? "bg-slate-950/80 backdrop-blur-xl border-white/5 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.5)]" : "bg-transparent py-6"
+        scrolled ? "bg-[#080508]/90 backdrop-blur-xl border-[#FFB6CC]/10 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.5)]" : "bg-transparent py-6"
       )}
     >
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         
         {/* LEFT: LOGO */}
         <Link href="/" className="flex items-center gap-4 group" onClick={() => play("click")}>
-          <div className="relative flex items-center justify-center w-10 h-10 bg-purple-900/30 border border-purple-500/30 rounded-xl group-hover:border-pink-500 transition-colors shadow-[0_0_15px_rgba(168,85,247,0.2)] overflow-hidden">
-             {/* Inner glow */}
-             <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-             <Swords size={20} className="text-purple-400 group-hover:text-pink-400 transition-colors drop-shadow-md relative z-10" />
+          <div className="relative flex items-center justify-center w-10 h-10 bg-[#1a1214] border border-[#FFB6CC]/30 rounded-xl group-hover:border-[#FFB6CC] transition-colors shadow-[0_0_15px_rgba(255,182,204,0.15)] overflow-hidden">
+             <Swords size={20} className="text-[#FFB6CC] transition-colors drop-shadow-md relative z-10" />
           </div>
           <div className="flex flex-col">
-             <span className="font-black uppercase tracking-tighter text-white leading-none text-xl drop-shadow-sm">
-               LUDO SYNDICATE
+             <span className="font-black uppercase tracking-tighter text-white leading-none text-xl">
+               FAMOUS SOCIETY
              </span>
-             <span className="font-mono text-[9px] text-fuchsia-500 font-bold tracking-[0.2em] uppercase mt-1 hidden sm:block">
+             <span className="font-mono text-[9px] text-[#FFB6CC] font-bold tracking-[0.2em] uppercase mt-1 hidden sm:block">
                Underground_Arena
              </span>
           </div>
@@ -79,7 +74,7 @@ export function Navbar() {
                        </Link>
                    )}
                    <Link href="/dashboard">
-                      <Button className="h-10 px-6 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-black text-xs uppercase tracking-widest rounded-full transition-all flex items-center gap-2 shadow-[0_0_20px_rgba(168,85,247,0.4)] border border-pink-500/30">
+                      <Button className="h-10 px-6 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest rounded-full transition-all flex items-center gap-2 shadow-[0_0_20px_rgba(255,182,204,0.3)]">
                          Access_Lobby <ChevronRight size={14} />
                       </Button>
                    </Link>
@@ -87,8 +82,8 @@ export function Navbar() {
              ) : (
                 <div className="flex items-center gap-4">
                    <Link href="/">
-                      <Button className="h-10 px-6 bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs uppercase tracking-widest transition-all flex items-center gap-2 group shadow-[0_0_20px_rgba(6,182,212,0.4)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
-                         <Gamepad2 size={16} className="group-hover:animate-pulse text-black" />
+                      <Button className="h-10 px-6 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest transition-all flex items-center gap-2 group shadow-[0_0_20px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+                         <Gamepad2 size={16} className="group-hover:animate-pulse text-[#080508]" />
                          ENTER ARENA
                       </Button>
                    </Link>

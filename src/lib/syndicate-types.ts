@@ -58,6 +58,7 @@ export interface UserData {
   completedTasks?: string[];
   followedCreators?: string[];
   inventory?: string[];
+  defeatedAgents?: number[];
   stats?: { wins: number; losses: number; reputation: number };
   createdAt?: string;
 }

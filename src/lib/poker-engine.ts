@@ -14,6 +14,64 @@ export interface PokerState extends UniversalGameState {
   currentTurn: string;
 }
 
+const CARD_WEIGHTS: Record<string, number> = {
+  "A": 14, "K": 13, "Q": 12, "J": 11,
+  "10": 10, "9": 9, "8": 8, "7": 7, "6": 6, "5": 5, "4": 4, "3": 3, "2": 2
+};
+
+const getWeight = (v: string) => CARD_WEIGHTS[v] || parseInt(v, 10);
+
+const evaluate5CardHand = (cards: CardData[]): number => {
+  const sorted = [...cards].sort((a, b) => getWeight(b.value) - getWeight(a.value));
+  const weights = sorted.map(c => getWeight(c.value));
+  const suits = sorted.map(c => c.suit);
+
+  const isFlush = suits.every(s => s === suits[0]);
+  
+  let isStraight = false;
+  if (weights[0] - 4 === weights[4] && new Set(weights).size === 5) {
+    isStraight = true;
+  } else if (weights[0] === 14 && weights[1] === 5 && weights[2] === 4 && weights[3] === 3 && weights[4] === 2) {
+    isStraight = true;
+    weights[0] = 5; weights[1] = 4; weights[2] = 3; weights[3] = 2; weights[4] = 1;
+  }
+
+  const counts: Record<number, number> = {};
+  weights.forEach(w => counts[w] = (counts[w] || 0) + 1);
+
+  const freqEntries = Object.entries(counts).map(([w, count]) => ({ weight: Number(w), count }));
+  freqEntries.sort((a, b) => b.count - a.count || b.weight - a.weight);
+
+  const tieBreaker = weights.reduce((acc, w, i) => acc + w * Math.pow(15, 4 - i), 0);
+
+  if (isStraight && isFlush && weights[0] === 14) return 9e10 + tieBreaker; // Royal Flush
+  if (isStraight && isFlush) return 8e10 + tieBreaker; // Straight Flush
+  if (freqEntries[0].count === 4) return 7e10 + freqEntries[0].weight * 1e5 + freqEntries[1].weight; // 4 of a Kind
+  if (freqEntries[0].count === 3 && freqEntries[1]?.count === 2) return 6e10 + freqEntries[0].weight * 1e5 + freqEntries[1].weight; // Full House
+  if (isFlush) return 5e10 + tieBreaker; // Flush
+  if (isStraight) return 4e10 + tieBreaker; // Straight
+  if (freqEntries[0].count === 3) return 3e10 + freqEntries[0].weight * 1e5 + tieBreaker; // 3 of a Kind
+  if (freqEntries[0].count === 2 && freqEntries[1]?.count === 2) return 2e10 + freqEntries[0].weight * 1e5 + freqEntries[1].weight * 1e3 + tieBreaker; // Two Pair
+  if (freqEntries[0].count === 2) return 1e10 + freqEntries[0].weight * 1e5 + tieBreaker; // One Pair
+  return tieBreaker; // High Card
+};
+
+const evaluate7CardHand = (all7Cards: CardData[]): number => {
+  if (all7Cards.length < 5) return 0;
+  let bestScore = 0;
+
+  // Generate all 5-card combinations out of 7
+  for (let i = 0; i < all7Cards.length; i++) {
+    for (let j = i + 1; j < all7Cards.length; j++) {
+      const hand5 = all7Cards.filter((_, idx) => idx !== i && idx !== j);
+      const score = evaluate5CardHand(hand5);
+      if (score > bestScore) bestScore = score;
+    }
+  }
+
+  return bestScore;
+};
+
 export const PokerEngine = {
   generateInitialState: (issuerId: string, tier: string): PokerState => {
     const baseStake = tier === 'yacht' ? 5000 : tier === 'cabana' ? 1000 : 500;
@@ -37,7 +95,7 @@ export const PokerEngine = {
   },
 
   processAction: (state: PokerState, action: PokerAction): PokerState => {
-    let newState = JSON.parse(JSON.stringify(state));
+    let newState: PokerState = JSON.parse(JSON.stringify(state));
 
     if (action === "FOLD") {
       newState.status = "AGENT_WIN";
@@ -49,7 +107,7 @@ export const PokerEngine = {
     if (newState.phase === "PRE_FLOP") {
       newState.phase = "FLOP";
       newState.communityCards = [newState.remainingDeck.pop()!, newState.remainingDeck.pop()!, newState.remainingDeck.pop()!];
-      newState.message = "Flop dealt. Community cards active.";
+      newState.message = "Flop dealt. Check, Call or Fold.";
     } else if (newState.phase === "FLOP") {
       newState.phase = "TURN";
       newState.communityCards.push(newState.remainingDeck.pop()!);
@@ -60,8 +118,20 @@ export const PokerEngine = {
       newState.message = "River card dealt. Final betting round.";
     } else if (newState.phase === "RIVER") {
       newState.phase = "SHOWDOWN";
-      newState.status = "PLAYER_WIN"; // Simplified showdown evaluation for MVP
-      newState.message = "Showdown! Best 5-card hand wins.";
+      
+      const playerScore = evaluate7CardHand([...newState.playerState.cards, ...newState.communityCards]);
+      const agentScore = evaluate7CardHand([...newState.agentState.cards, ...newState.communityCards]);
+
+      if (playerScore > agentScore) {
+        newState.status = "PLAYER_WIN";
+        newState.message = "Showdown! Your hand beats the Target.";
+      } else if (agentScore > playerScore) {
+        newState.status = "AGENT_WIN";
+        newState.message = "Showdown! Target's hand beats yours.";
+      } else {
+        newState.status = "DRAW";
+        newState.message = "Showdown Push! Equal 5-card hands.";
+      }
     }
 
     return newState;

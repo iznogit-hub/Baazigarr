@@ -3,13 +3,14 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { HackerText } from "@/components/ui/hacker-text";
-import { Progress } from "@/components/ui/progress";
-import { Button } from "@/components/ui/button";
 import { useGameStore } from "@/store/gameStore";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
-import { cn } from "@/lib/utils";
-import { Swords, Crown, Zap, FastForward, ShieldAlert, Coins } from "lucide-react";
+import { Swords, Zap, FastForward, Coins } from "lucide-react";
+
+const PK = "#FFB6CC";
+const PK_BORDER = "rgba(255,182,204,0.30)";
+const PK_FAINT = "rgba(255,182,204,0.06)";
 
 interface MatchupSplashProps {
   userHandle: string;
@@ -32,12 +33,10 @@ export default function MatchupSplash({
   useEffect(() => {
     play("hover");
     triggerHaptic("heavy");
-
-    const duration = 2200; 
-    const interval = 40; 
+    const duration = 2200;
+    const interval = 40;
     const steps = duration / interval;
     let currentStep = 0;
-
     const timer = setInterval(() => {
       currentStep++;
       setLoadProgress((currentStep / steps) * 100);
@@ -48,7 +47,6 @@ export default function MatchupSplash({
         onAnimationComplete();
       }
     }, interval);
-
     return () => clearInterval(timer);
   }, [onAnimationComplete, play]);
 
@@ -59,91 +57,108 @@ export default function MatchupSplash({
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-[#030306] flex flex-col items-center justify-between p-6 select-none text-white font-sans overflow-hidden">
+    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-between p-4 sm:p-6 select-none text-white font-sans overflow-hidden bg-[#080508]">
       
-      {/* Background Cybernetic Grid & Neon Spotlight */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.04)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] h-[90vw] max-w-[700px] max-h-[700px] bg-cyan-900/15 rounded-full blur-[140px] pointer-events-none" />
+      {/* Background Grid & Ambient Glow */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        backgroundImage: `linear-gradient(rgba(255,182,204,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,182,204,0.03) 1px,transparent 1px)`,
+        backgroundSize: "36px 36px"
+      }} />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] h-[90vw] max-w-[700px] max-h-[700px] rounded-full blur-[140px] pointer-events-none"
+        style={{ background: PK_FAINT }} />
 
-      {/* HEADER PROTOCOL BADGE */}
-      <div className="text-center pt-8 z-10">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <Zap size={14} className="text-cyan-400 animate-pulse" />
-          <span className="text-cyan-400 font-mono text-[10px] tracking-[0.4em] uppercase">
-            PROTOCOL INITIALIZED // {protocol}
+      {/* HEADER PROTOCOL BADGE (HINGLISH) */}
+      <div className="text-center pt-4 sm:pt-8 z-10">
+        <div className="flex items-center justify-center gap-2 mb-1.5">
+          <Zap size={14} className="animate-pulse" style={{ color: PK }} />
+          <span className="font-mono text-[10px] tracking-[0.4em] uppercase text-[#FFB6CC]">
+            TAKEEAAUT ARENA // {protocol}
           </span>
         </div>
-
-        <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-widest font-orbitron text-white">
-          <HackerText text="ARENA_SHOWDOWN" />
+        <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-widest text-white">
+          <HackerText text="AA GAYA ASLI SHOWDOWN!" />
         </h1>
+        <p className="text-[10px] font-mono text-[#8a7076] mt-1 uppercase tracking-widest">
+          Tayyar ho jao, high-stakes pot lagne wala hai!
+        </p>
       </div>
 
-      {/* TALE OF THE TAPE VERSUS CARDS */}
-      <div className="relative z-10 w-full max-w-3xl my-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+      {/* TALE OF THE TAPE — BIGGER RESPONSIVE FRAMES FOR VERTICAL MOBILE SCREENS */}
+      <div className="relative z-10 w-full max-w-4xl my-auto flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 py-4">
         
-        {/* PLAYER 1 (USER) */}
+        {/* PLAYER (USER) */}
         <motion.div 
-          initial={{ x: -100, opacity: 0 }}
+          initial={{ x: -120, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
-          transition={{ type: "spring", damping: 20 }}
-          className="flex flex-col items-center sm:items-start text-center sm:text-left bg-black/80 border-2 border-cyan-500/50 p-6 shadow-[0_0_35px_rgba(6,182,212,0.2)] w-full sm:w-64 [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]"
+          transition={{ type: "spring", damping: 18 }}
+          className="flex flex-col items-center text-center p-4 sm:p-6 w-full max-w-[280px] sm:max-w-xs bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 shadow-[0_0_40px_rgba(255,182,204,0.15)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]"
         >
-          <div className="w-24 h-24 sm:w-28 sm:h-28 border-2 border-cyan-400 bg-black mb-4 overflow-hidden [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)] shadow-lg">
-            <img src={userAvatar} alt="You" className="w-full h-full object-cover grayscale contrast-125" />
+          {/* BIGGER AVATAR FRAME */}
+          <div className="relative w-32 h-32 sm:w-44 sm:h-44 md:w-52 md:h-52 mb-3 overflow-hidden border-2 border-[#FFB6CC] shadow-[0_0_30px_rgba(255,182,204,0.3)] [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)] group">
+            <img src={userAvatar || "/avatars/1.jpg"} alt="Aap" className="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition-all" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+            <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[9px] font-mono font-black uppercase text-[#FFB6CC] tracking-widest bg-[#080508]/80 px-2.5 py-0.5 border border-[#FFB6CC]/30">
+              AAP (YOU)
+            </span>
           </div>
-          <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest font-bold">OPERATIVE (YOU)</span>
-          <h3 className="text-xl font-black uppercase tracking-wider text-white font-orbitron truncate w-full">
+
+          <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#FFB6CC]">CHALLENGER OPERATIVE</span>
+          <h3 className="text-lg sm:text-2xl font-black uppercase tracking-wider text-white truncate w-full mt-0.5">
             {userHandle}
           </h3>
         </motion.div>
 
-        {/* VS SHIELD BADGE */}
-        <div className="flex flex-col items-center justify-center shrink-0 my-2 sm:my-0">
-          <div className="w-14 h-14 bg-red-950 border-2 border-red-500 flex items-center justify-center text-white shadow-[0_0_25px_rgba(239,68,68,0.5)] animate-pulse [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
-            <Swords size={24} className="text-red-500" />
+        {/* VS SHIELD */}
+        <div className="flex flex-col items-center justify-center shrink-0 z-20 my-1 sm:my-0">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-red-950 border-2 border-red-500 flex items-center justify-center text-white shadow-[0_0_35px_rgba(239,68,68,0.6)] animate-pulse [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
+            <Swords size={32} className="text-red-500" />
           </div>
-          <span className="text-[10px] font-mono text-red-500 uppercase font-black tracking-widest mt-2">VERSUS</span>
+          <span className="text-xs font-mono text-red-500 uppercase font-black tracking-widest mt-2">VERSUS</span>
         </div>
 
-        {/* PLAYER 2 (OPPONENT AGENT) */}
+        {/* OPPONENT AGENT */}
         <motion.div 
-          initial={{ x: 100, opacity: 0 }}
+          initial={{ x: 120, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
-          transition={{ type: "spring", damping: 20 }}
-          className="flex flex-col items-center sm:items-end text-center sm:text-right bg-black/80 border-2 border-purple-500/50 p-6 shadow-[0_0_35px_rgba(168,85,247,0.2)] w-full sm:w-64 [clip-path:polygon(0_0,100%_0,100%_100%,16px_100%,0_calc(100%-16px))]"
+          transition={{ type: "spring", damping: 18 }}
+          className="flex flex-col items-center text-center p-4 sm:p-6 w-full max-w-[280px] sm:max-w-xs bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 shadow-[0_0_40px_rgba(255,182,204,0.15)] [clip-path:polygon(0_0,100%_0,100%_100%,20px_100%,0_calc(100%-20px))]"
         >
-          <div className="w-24 h-24 sm:w-28 sm:h-28 border-2 border-purple-400 bg-black mb-4 overflow-hidden [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)] shadow-lg">
-            <img src={opponentAvatar} alt="Opponent" className="w-full h-full object-cover grayscale contrast-125" />
+          {/* BIGGER AVATAR FRAME */}
+          <div className="relative w-32 h-32 sm:w-44 sm:h-44 md:w-52 md:h-52 mb-3 overflow-hidden border-2 border-[#FFB6CC] shadow-[0_0_30px_rgba(255,182,204,0.3)] [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)] group">
+            <img src={opponentAvatar || "/agents/agent (1).jpg"} alt="Opponent" className="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition-all" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+            <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[9px] font-mono font-black uppercase text-[#FFB6CC] tracking-widest bg-[#080508]/80 px-2.5 py-0.5 border border-[#FFB6CC]/30">
+              TARGET BOSS
+            </span>
           </div>
-          <span className="text-[10px] font-mono text-purple-400 uppercase tracking-widest font-bold">TARGET AGENT</span>
-          <h3 className="text-xl font-black uppercase tracking-wider text-white font-orbitron truncate w-full">
+
+          <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#FFB6CC]">OPPONENT AGENT</span>
+          <h3 className="text-lg sm:text-2xl font-black uppercase tracking-wider text-white truncate w-full mt-0.5">
             {opponentHandle}
           </h3>
         </motion.div>
-
       </div>
 
-      {/* POT STAKE BANNER */}
-      <div className="relative z-10 bg-yellow-500/10 border border-yellow-500/40 px-6 py-2 flex items-center gap-2 text-yellow-400 font-mono text-xs font-bold uppercase tracking-widest [clip-path:polygon(10px_0,100%_0,calc(100%-10px)_100%,0_100%)]">
-        <Coins size={16} /> POT STAKE: {potTotal.toLocaleString()} POPCOINS
+      {/* POT STAKE BANNER (HINGLISH) */}
+      <div className="relative z-10 bg-[#1a1214] border border-[#FFB6CC]/35 px-6 py-2.5 flex items-center gap-2 text-[#FFB6CC] font-mono text-xs font-bold uppercase tracking-widest [clip-path:polygon(10px_0,100%_0,calc(100%-10px)_100%,0_100%)] shadow-[0_0_20px_rgba(255,182,204,0.15)]">
+        <Coins size={16} /> TOTAL POT STAKE: {potTotal.toLocaleString()} POPCOINS
       </div>
 
-      {/* HARDWARE LOADING BAR & FAST FORWARD */}
-      <div className="relative z-10 w-full max-w-md pb-6 flex flex-col gap-3">
-        <div className="flex justify-between text-neutral-500 font-mono text-[9px] uppercase tracking-widest">
-          <span>ALLOCATING ARENA MEMORY</span>
-          <span className="text-cyan-400 font-bold">{Math.floor(loadProgress)}%</span>
+      {/* LOADING BAR & QUICK START BUTTON (HINGLISH) */}
+      <div className="relative z-10 w-full max-w-md pb-4 flex flex-col gap-2.5">
+        <div className="flex justify-between text-[#8a7076] font-mono text-[9px] uppercase tracking-widest">
+          <span>ARENA INITIALIZING...</span>
+          <span className="font-bold text-[#FFB6CC]">{Math.floor(loadProgress)}%</span>
         </div>
-        <Progress value={loadProgress} className="h-2 [&>div]:bg-cyan-400" />
-
-        <Button
+        <div className="h-2 overflow-hidden bg-[#1a1214] border border-[#FFB6CC]/20">
+          <div className="h-full transition-all" style={{ width: `${loadProgress}%`, background: "linear-gradient(to right, #c9839a, #FFB6CC)", boxShadow: "0 0 10px rgba(255,182,204,0.7)" }} />
+        </div>
+        <button
           onClick={handleSkip}
-          variant="outline"
-          className="w-full border-cyan-500/40 text-cyan-400 hover:bg-cyan-950/40 hover:text-white font-black text-xs uppercase tracking-widest rounded-none h-11 mt-1"
+          className="w-full h-11 border border-[#FFB6CC]/40 text-[#FFB6CC] bg-[#FFB6CC]/10 hover:bg-[#FFB6CC]/20 font-black text-xs uppercase tracking-widest rounded-none mt-1 transition-all cursor-pointer shadow-[0_0_15px_rgba(255,182,204,0.2)]"
         >
-          <FastForward size={14} className="mr-2" /> ENTER ARENA NOW
-        </Button>
+          <FastForward size={14} className="mr-2 inline" /> TURBO START // DIRECT ENTRY
+        </button>
       </div>
     </div>
   );

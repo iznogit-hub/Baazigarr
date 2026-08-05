@@ -151,6 +151,13 @@ export const useGameStore = create<GameState>((set, get) => ({
       opponentTokens: 50000,
       potTotal: initialGameState.potTotal || 0,
       
+      seriesScore: {
+        playerWins: 0,
+        agentWins: 0,
+        currentRound: 1,
+        maxWins: 2
+      },
+      
       // Normalized gameState object parsed by LiveArena.tsx across all 13 game engines
       gameState: {
         ...initialGameState, 
@@ -158,8 +165,9 @@ export const useGameStore = create<GameState>((set, get) => ({
         status: initialGameState.status || "ACTIVE",
         playerState: initialGameState.playerState || initialGameState.player1State || initialGameState.player || { cards: initialGameState.playerCards || [] },
         agentState: initialGameState.agentState || initialGameState.opponentState || initialGameState.player2State || initialGameState.agent || { cards: initialGameState.opponentCards || [] },
+        communityCards: initialGameState.communityCards || (initialGameState.currentCard ? [initialGameState.currentCard] : initialGameState.jokerCard ? [initialGameState.jokerCard, ...initialGameState.andarCards, ...initialGameState.baharCards] : []),
         potTotal: initialGameState.potTotal || 0,
-        message: initialGameState.message || initialGameState.log || "Let's see what you've got." 
+        message: initialGameState.message || initialGameState.log || "Best of 3 Series Initiated. Win 2 rounds to claim bounty." 
       }
     };
 
@@ -185,23 +193,91 @@ export const useGameStore = create<GameState>((set, get) => ({
         ...rawState,
         playerState: rawState.playerState || rawState.player1State || rawState.player || { cards: rawState.playerCards || [] },
         agentState: rawState.agentState || rawState.opponentState || rawState.player2State || rawState.agent || { cards: rawState.opponentCards || [] },
+        communityCards: rawState.communityCards || (rawState.currentCard ? [rawState.currentCard] : rawState.jokerCard ? [rawState.jokerCard, ...rawState.andarCards, ...rawState.baharCards] : []),
       };
     }
 
     const prevStatus = currentMatch.gameState?.status;
     const newStatus = nextState.status;
 
-    // Check if match just completed
-    if (prevStatus === "ACTIVE" && newStatus && newStatus !== "ACTIVE") {
-      const isPlayerWin = newStatus === "PLAYER_WIN" || newStatus === "AGENT_BUST";
-      const isPlayerLoss = newStatus === "AGENT_WIN" || newStatus === "PLAYER_BUST";
+    // Check if round just completed
+    const isMatchEndingStatus = ["PLAYER_WIN", "AGENT_WIN", "PLAYER_BUST", "AGENT_BUST", "DRAW"].includes(newStatus);
+    if (!["PLAYER_WIN", "AGENT_WIN", "PLAYER_BUST", "AGENT_BUST", "DRAW", "ROUND_INTERMISSION"].includes(prevStatus) && isMatchEndingStatus) {
+      const isPlayerRoundWin = newStatus === "PLAYER_WIN" || newStatus === "AGENT_BUST";
+      const isPlayerRoundLoss = newStatus === "AGENT_WIN" || newStatus === "PLAYER_BUST";
+
+      const currentSeries = currentMatch.seriesScore || { playerWins: 0, agentWins: 0, currentRound: 1, maxWins: 2 };
+      let newPlayerWins = currentSeries.playerWins;
+      let newAgentWins = currentSeries.agentWins;
+
+      if (isPlayerRoundWin) newPlayerWins += 1;
+      if (isPlayerRoundLoss) newAgentWins += 1;
+
+      const seriesOver = newPlayerWins >= currentSeries.maxWins || newAgentWins >= currentSeries.maxWins;
+
+      if (!seriesOver) {
+        // Round Over, Series Continues -> Intermission and deal next round
+        const updatedSeries = {
+          ...currentSeries,
+          playerWins: newPlayerWins,
+          agentWins: newAgentWins,
+          currentRound: currentSeries.currentRound + 1
+        };
+
+        const winnerMsg = isPlayerRoundWin ? "ROUND WON!" : isPlayerRoundLoss ? "ROUND LOST!" : "ROUND DRAW!";
+        nextState = {
+          ...nextState,
+          status: "ROUND_INTERMISSION",
+          message: `${winnerMsg} SERIES SCORE: ${newPlayerWins} - ${newAgentWins}. PREPARING ROUND ${updatedSeries.currentRound}...`
+        };
+
+        set({
+          currentMatch: {
+            ...currentMatch,
+            seriesScore: updatedSeries,
+            gameState: nextState
+          }
+        });
+
+        // 🕒 Auto-start next round after 2 seconds
+        setTimeout(() => {
+          const m = get().currentMatch;
+          if (!m) return;
+          const Engine = getEngine(m.gameState.gameType);
+          const issuerId = state.user?.uid || "GHOST_OPERATIVE";
+          const freshInit: any = Engine ? Engine.generateInitialState(issuerId, state.currentTier) : {};
+          
+          const freshState = {
+            ...freshInit,
+            gameType: m.gameState.gameType,
+            status: "ACTIVE",
+            playerState: freshInit.playerState || freshInit.player1State || freshInit.player || { cards: freshInit.playerCards || [] },
+            agentState: freshInit.agentState || freshInit.opponentState || freshInit.player2State || freshInit.agent || { cards: freshInit.opponentCards || [] },
+            communityCards: freshInit.communityCards || (freshInit.currentCard ? [freshInit.currentCard] : freshInit.jokerCard ? [freshInit.jokerCard, ...freshInit.andarCards, ...freshInit.baharCards] : []),
+            potTotal: m.potTotal,
+            message: `Round ${m.seriesScore?.currentRound || 2} Active. Series Score: ${m.seriesScore?.playerWins || 0} - ${m.seriesScore?.agentWins || 0}.`
+          };
+
+          set({
+            currentMatch: {
+              ...m,
+              isBotTurn: false,
+              gameState: freshState
+            }
+          });
+        }, 2200);
+
+        return;
+      }
+
+      // Series is completely finished!
+      const isOverallPlayerWin = newPlayerWins >= currentSeries.maxWins;
 
       const currentUser: any = state.user || {
         uid: "guest",
         username: "GHOST_OPERATIVE",
         handle: "ghost",
         avatar: "/avatars/tourist.jpg",
-        instagramHandle: "",
         membership: { tier: "beach", isVIP: false },
         wallet: { popCoins: 50000 },
         stats: { wins: 0, losses: 0, reputation: 0 },
@@ -215,10 +291,10 @@ export const useGameStore = create<GameState>((set, get) => ({
       let updatedPopCoins = currentPopCoins;
       let updatedDeployments = currentDeployments;
 
-      if (isPlayerWin) {
+      if (isOverallPlayerWin) {
         updatedPopCoins = currentPopCoins + Math.max(1000, potAmount);
         updatedDeployments = currentDeployments + 1;
-      } else if (isPlayerLoss) {
+      } else {
         updatedPopCoins = Math.max(0, currentPopCoins - Math.max(500, Math.floor(potAmount / 2)));
       }
 
@@ -234,20 +310,20 @@ export const useGameStore = create<GameState>((set, get) => ({
         }
       };
 
+      nextState.status = isOverallPlayerWin ? "PLAYER_WIN" : "AGENT_WIN";
+      nextState.message = isOverallPlayerWin ? `SERIES VICTORY! (${newPlayerWins}-${newAgentWins}) Bounty claimed!` : `SERIES DEFEAT! (${newPlayerWins}-${newAgentWins}) House takes the pot.`;
+
       set({
         user: updatedUser,
         currentMatch: {
           ...currentMatch,
+          seriesScore: {
+            ...currentSeries,
+            playerWins: newPlayerWins,
+            agentWins: newAgentWins
+          },
           potTotal: nextState.potTotal,
-          isBotTurn: nextState.currentTurn === "AGENT",
-          gameState: nextState
-        }
-      });
-      set({
-        currentMatch: {
-          ...currentMatch,
-          potTotal: nextState.potTotal,
-          isBotTurn: nextState.currentTurn === "AGENT",
+          isBotTurn: false,
           gameState: nextState
         }
       });
@@ -288,6 +364,13 @@ export const useGameStore = create<GameState>((set, get) => ({
             }
           });
         }
+      }, 700);
+    }
+
+    // 🕒 AUTOMATIC REVEALING AUTO-RESOLVE LOOP (e.g. Hi-Lo feedback delay)
+    if (nextState.status === "REVEALING") {
+      setTimeout(() => {
+        get().executeAction("RESOLVE_REVEAL");
       }, 700);
     }
   }

@@ -1,47 +1,147 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import { 
-  RotateCw, Gift, Flame, Crown, Package, Ticket, 
-  Swords, Sparkles, Trophy, Play, Zap, Coins
+  RotateCw, Gift, Crown, 
+  Swords, Play, Zap, Coins, Spade, 
+  ArrowUpRight, SplitSquareHorizontal, Layers, ShieldAlert, 
+  Shuffle, EyeOff, ListOrdered, Grid
 } from "lucide-react";
 import { useAuth } from "@/lib/context/auth-context";
+import { useGameStore } from "@/store/gameStore";
 import { DailyBonusModal } from "@/components/game/DailyBonusModal";
 import { WatchAdWidget } from "@/components/game/WatchAdWidget";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 
+const ALL_PROTOCOLS = [
+  { id: "TEEN_PATTI",     name: "Teen Patti",       icon: Swords },
+  { id: "POKER",          name: "Texas Hold'em",    icon: Spade },
+  { id: "BLACKJACK",      name: "Blackjack",        icon: Crown },
+  { id: "HI_LO",         name: "Hi-Lo Arcade",     icon: ArrowUpRight },
+  { id: "ANDAR_BAHAR",    name: "Andar Bahar",      icon: SplitSquareHorizontal },
+  { id: "RUMMY",          name: "Rummy",            icon: Layers },
+  { id: "BACCARAT",       name: "Baccarat",         icon: Coins },
+  { id: "WAR",            name: "Casino War",       icon: ShieldAlert },
+  { id: "CALL_BREAK",     name: "Call Break",       icon: Shuffle },
+  { id: "BLUFF",          name: "Bluff",            icon: EyeOff },
+  { id: "SATTE_PE_SATTA", name: "Satte Pe Satta",   icon: ListOrdered },
+  { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch",   icon: Grid },
+  { id: "BRIDGE",         name: "Duplicate Bridge", icon: Crown }
+];
+
 export function DashboardHero() {
   const { userData } = useAuth() as any;
   const { play } = useSfx();
+  const startBotMatch = useGameStore((state) => state.startBotMatch);
   const [showBonusModal, setShowBonusModal] = useState(false);
 
   const tokens = userData?.wallet?.popCoins ?? userData?.wallet?.credits ?? 245500;
 
   return (
-    <div className="w-full space-y-4 select-none font-sans mb-6">
+    <div className="w-full space-y-4 select-none font-sans mb-6 text-white">
       
-      {/* ================= 1. COMPACT SPIN & DAILY REWARD CALLOUT STRIP ================= */}
-      <div className="relative w-full rounded-2xl bg-gradient-to-r from-[#4c1d95] via-[#6d28d9] to-[#7c3aed] p-4 sm:p-5 overflow-hidden shadow-xl border border-purple-400/30 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
-        
-        {/* Subtle background glow */}
-        <div className="absolute right-0 top-0 w-64 h-full bg-gradient-to-l from-pink-500/20 to-transparent pointer-events-none" />
+      {/* 🚀 QUICK GAME PROTOCOL LAUNCHER CAROUSEL (HINGLISH LEAN) */}
+      <div className="w-full">
+        <div className="flex items-center justify-between mb-2.5 px-1">
+          <div className="flex items-center gap-2">
+            <Zap size={16} className="text-[#FFB6CC] animate-pulse" />
+            <span className="text-xs font-black uppercase tracking-widest text-[#FFB6CC]">
+              DIRECT GAME LAUNCHER — 13 PROTOCOLS
+            </span>
+          </div>
+          <span className="text-[10px] font-mono text-[#8a7076] uppercase">1-TAP MEIN START KARO</span>
+        </div>
 
-        {/* Left Side: Callout text */}
-        <div className="flex items-center gap-3.5 z-10 w-full sm:w-auto">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center text-black font-black shrink-0 shadow-lg border border-yellow-300/40">
-            <Gift size={24} className="animate-bounce text-black" />
+        <div className="flex gap-3 overflow-x-auto pb-2 pt-1 no-scrollbar scroll-smooth">
+          {ALL_PROTOCOLS.map((p) => {
+            const Icon = p.icon;
+            return (
+              <button
+                key={p.id}
+                onClick={() => {
+                  play("bet");
+                  triggerHaptic("heavy");
+                  startBotMatch(1, p.id);
+                }}
+                className="group relative shrink-0 w-36 h-24 rounded-2xl bg-[#0d0b0e]/90 border border-[#FFB6CC]/20 hover:border-[#FFB6CC]/50 p-3 flex flex-col justify-between items-start cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,182,204,0.15)] active:scale-95 text-left"
+              >
+                <div className="w-full flex items-center justify-between">
+                  <div className="p-1.5 rounded-lg bg-[#FFB6CC]/10 text-[#FFB6CC]">
+                    <Icon size={16} />
+                  </div>
+                  <Play size={12} className="text-white/40 group-hover:text-[#FFB6CC] group-hover:translate-x-0.5 transition-all" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-black text-white group-hover:text-[#FFB6CC] transition-colors">
+                    {p.name}
+                  </h4>
+                  <span className="text-[9px] font-mono text-[#8a7076] group-hover:text-[#FFB6CC]/80">
+                    BO3 Series Match
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 👑 BRAND AMBASSADOR HERO STRIP: NAINA SINGH (@NONABERRY) (HINGLISH) */}
+      <div className="relative w-full rounded-2xl bg-[#0d0b0e]/95 p-4 sm:p-5 overflow-hidden shadow-2xl border border-[#FFB6CC]/25 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-4 z-10 w-full sm:w-auto">
+          <div className="w-14 h-14 rounded-2xl bg-[#1a1214] p-0.5 shadow-[0_0_20px_rgba(255,182,204,0.2)] shrink-0 overflow-hidden border border-[#FFB6CC]/30">
+            <img src="/avatars/1.jpg" alt="Naina Singh" className="w-full h-full object-cover rounded-[14px]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-yellow-400/20 text-yellow-300 border border-yellow-400/30">
-                FAMOUS-SOCIETY DROP
+              <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-[#FFB6CC]/10 text-[#FFB6CC] border border-[#FFB6CC]/25">
+                BRAND AMBASSADOR
               </span>
-              <span className="text-[10px] font-mono text-purple-200/80">DAILY REWARD</span>
+              <span className="text-[10px] font-mono text-[#FFB6CC]/70 font-bold">@NONABERRY</span>
+            </div>
+            <h2 className="text-base sm:text-lg font-black text-white tracking-tight mt-1">
+              NAINA SINGH — <span className="text-[#FFB6CC]">FAMOUS SOCIETY QUEEN</span>
+            </h2>
+            <p className="text-xs font-mono text-[#8a7076] mt-0.5">
+              Instagram par @nonaberry ko follow karo aur 100,000 PopCoin drops jeeto!
+            </p>
+          </div>
+        </div>
+
+        <a
+          href="https://instagram.com/nonaberry"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => {
+            play("win");
+            triggerHaptic("heavy");
+          }}
+          className="w-full sm:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs px-5 py-3 rounded-xl shadow-[0_0_20px_rgba(255,182,204,0.3)] transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer shrink-0"
+        >
+          <span>@NONABERRY ON IG FOLLOW KARO</span>
+        </a>
+      </div>
+
+      {/* ================= 1. COMPACT SPIN & DAILY REWARD CALLOUT STRIP (HINGLISH) ================= */}
+      <div className="relative w-full rounded-2xl bg-[#0d0b0e]/95 p-4 sm:p-5 overflow-hidden shadow-xl border border-[#FFB6CC]/20 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+        
+        {/* Subtle background glow */}
+        <div className="absolute right-0 top-0 w-64 h-full bg-gradient-to-l from-[#FFB6CC]/08 to-transparent pointer-events-none" />
+
+        {/* Left Side: Callout text */}
+        <div className="flex items-center gap-3.5 z-10 w-full sm:w-auto">
+          <div className="w-12 h-12 rounded-xl bg-[#FFB6CC]/15 flex items-center justify-center text-[#FFB6CC] font-black shrink-0 border border-[#FFB6CC]/35 shadow-[0_0_15px_rgba(255,182,204,0.2)]">
+            <Gift size={24} className="animate-bounce text-[#FFB6CC]" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-[#FFB6CC]/10 text-[#FFB6CC] border border-[#FFB6CC]/25">
+                FAMOUS SOCIETY DROP
+              </span>
+              <span className="text-[10px] font-mono text-[#8a7076]">DAILY INAM</span>
             </div>
             <h2 className="text-base sm:text-lg font-black text-white tracking-tight mt-0.5">
-              LUCKY SPIN WHEEL — <span className="text-yellow-300">WIN UP TO 50,000 POPS</span>
+              LUCKY SPIN WHEEL — <span className="text-[#FFB6CC]">50,000 POPS TAK JEETO</span>
             </h2>
           </div>
         </div>
@@ -54,10 +154,10 @@ export function DashboardHero() {
               triggerHaptic("win");
               setShowBonusModal(true);
             }}
-            className="w-full sm:w-auto bg-[#22c55e] hover:bg-[#16a34a] text-black font-black text-xs px-5 py-2.5 rounded-xl shadow-[0_0_20px_rgba(34,197,94,0.4)] transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs px-5 py-2.5 rounded-xl shadow-[0_0_15px_rgba(255,182,204,0.3)] transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer"
           >
-            <RotateCw size={16} className="animate-spin text-black" style={{ animationDuration: "6s" }} />
-            <span>SPIN WHEEL NOW</span>
+            <RotateCw size={16} className="animate-spin text-[#080508]" style={{ animationDuration: "6s" }} />
+            <span>WHEEL SPIN KARO ABHI</span>
           </button>
         </div>
 

@@ -6,8 +6,8 @@ import { useGameStore } from "@/store/gameStore";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { 
-  Zap, ShieldAlert, Bot, User, Users, Swords, 
-  Spade, Crown, Flame, Gamepad2, Sparkles, Trophy, Check 
+  Bot, User, Swords, 
+  Spade, Crown, Flame, Gamepad2, Sparkles, Trophy, ShieldAlert 
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HackerText } from "@/components/ui/hacker-text";
@@ -16,12 +16,12 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const PROTOCOLS = [
-  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#ffb185]" },
-  { id: "BLACKJACK", name: "Blackjack", icon: Spade, color: "text-indigo-400" },
-  { id: "POKER", name: "Texas Hold'em", icon: Crown, color: "text-yellow-400" },
-  { id: "HI_LO", name: "Hi-Lo Arcade", icon: Flame, color: "text-pink-400" },
-  { id: "ANDAR_BAHAR", name: "Andar Bahar", icon: Gamepad2, color: "text-emerald-400" },
-  { id: "RUMMY", name: "Indian Rummy", icon: Sparkles, color: "text-purple-400" },
+  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#FFB6CC]" },
+  { id: "BLACKJACK", name: "Blackjack", icon: Spade, color: "text-[#FFB6CC]" },
+  { id: "POKER", name: "Texas Hold'em", icon: Crown, color: "text-[#FFB6CC]" },
+  { id: "HI_LO", name: "Hi-Lo Arcade", icon: Flame, color: "text-[#FFB6CC]" },
+  { id: "ANDAR_BAHAR", name: "Andar Bahar", icon: Gamepad2, color: "text-[#FFB6CC]" },
+  { id: "RUMMY", name: "Indian Rummy", icon: Sparkles, color: "text-[#FFB6CC]" },
 ];
 
 export default function TournamentForge() {
@@ -65,19 +65,19 @@ export default function TournamentForge() {
   const totalPot = entryFee * maxPlayers;
 
   return (
-    <div className="w-full flex-1 flex flex-col items-center justify-center p-4 min-h-0 py-8">
-      <div className="relative z-10 w-full max-w-2xl bg-[#030306]/95 border-2 border-cyan-500/40 p-6 md:p-8 shadow-[0_0_60px_rgba(6,182,212,0.15)] [clip-path:polygon(0_0,calc(100%-24px)_0,100%_24px,100%_100%,24px_100%,0_calc(100%-24px))] flex flex-col">
+    <div className="w-full flex-1 flex flex-col items-center justify-center p-4 min-h-0 py-8 text-white">
+      <div className="relative z-10 w-full max-w-2xl bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-6 md:p-8 shadow-[0_0_60px_rgba(255,182,204,0.1)] [clip-path:polygon(0_0,calc(100%-24px)_0,100%_24px,100%_100%,24px_100%,0_calc(100%-24px))] flex flex-col">
         
         {/* HEADER */}
-        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10">
-          <div className="w-12 h-12 bg-cyan-950 border border-cyan-500 flex items-center justify-center shrink-0 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
-            <Trophy size={24} className="text-cyan-400" />
+        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#FFB6CC]/15">
+          <div className="w-12 h-12 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center shrink-0 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+            <Trophy size={24} className="text-[#FFB6CC]" />
           </div>
           <div>
-            <h2 className="text-2xl font-black uppercase text-white tracking-widest leading-none font-orbitron">
+            <h2 className="text-2xl font-black uppercase text-white tracking-widest leading-none">
               <HackerText text="TOURNAMENT FORGE" />
             </h2>
-            <div className="text-[10px] text-cyan-400 font-mono tracking-[0.2em] uppercase mt-1">
+            <div className="text-[10px] text-[#FFB6CC] font-mono tracking-[0.2em] uppercase mt-1">
               CONFIGURE CUSTOM BRACKET & BOT ENGINE
             </div>
           </div>
@@ -85,7 +85,7 @@ export default function TournamentForge() {
 
         {/* 1. PROTOCOL SELECTION */}
         <div className="mb-6">
-          <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-2.5 block font-mono">
+          <label className="text-[10px] font-black uppercase tracking-widest text-[#8a7076] mb-2.5 block font-mono">
             1. CHOOSE GAME PROTOCOL
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -97,12 +97,12 @@ export default function TournamentForge() {
                   key={p.id}
                   onClick={() => setSelectedProtocol(p.id)}
                   className={cn(
-                    "p-3 border flex items-center gap-2.5 transition-all text-left font-orbitron text-xs font-black uppercase tracking-wider",
+                    "p-3 border flex items-center gap-2.5 transition-all text-left text-xs font-black uppercase tracking-wider",
                     "[clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]",
-                    isSelected ? "bg-cyan-950/40 border-cyan-400 text-white shadow-[0_0_15px_rgba(6,182,212,0.3)]" : "bg-black border-white/10 text-neutral-500 hover:border-white/25"
+                    isSelected ? "bg-[#1a1214] border-[#FFB6CC] text-white shadow-[0_0_15px_rgba(255,182,204,0.3)]" : "bg-[#080508] border-[#FFB6CC]/15 text-[#8a7076] hover:border-[#FFB6CC]/40"
                   )}
                 >
-                  <Icon size={16} className={isSelected ? p.color : "text-neutral-500"} />
+                  <Icon size={16} className={isSelected ? "text-[#FFB6CC]" : "text-[#8a7076]"} />
                   <span className="truncate">{p.name}</span>
                 </button>
               );
@@ -113,7 +113,7 @@ export default function TournamentForge() {
         {/* 2. BOT ENGINE & CAPACITY */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           <div>
-            <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-2.5 block font-mono">
+            <label className="text-[10px] font-black uppercase tracking-widest text-[#8a7076] mb-2.5 block font-mono">
               2. OPPONENT MODE
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -122,7 +122,7 @@ export default function TournamentForge() {
                 className={cn(
                   "p-3 border flex items-center justify-center gap-2 font-mono text-xs font-bold uppercase transition-all",
                   "[clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]",
-                  includeBots ? "bg-cyan-950/40 border-cyan-400 text-cyan-300" : "bg-black border-white/10 text-neutral-500"
+                  includeBots ? "bg-[#1a1214] border-[#FFB6CC] text-[#FFB6CC]" : "bg-[#080508] border-[#FFB6CC]/15 text-[#8a7076]"
                 )}
               >
                 <Bot size={16} /> WITH BOTS
@@ -132,7 +132,7 @@ export default function TournamentForge() {
                 className={cn(
                   "p-3 border flex items-center justify-center gap-2 font-mono text-xs font-bold uppercase transition-all",
                   "[clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]",
-                  !includeBots ? "bg-pink-950/40 border-pink-500 text-pink-300" : "bg-black border-white/10 text-neutral-500"
+                  !includeBots ? "bg-[#1a1214] border-[#FFB6CC] text-[#FFB6CC]" : "bg-[#080508] border-[#FFB6CC]/15 text-[#8a7076]"
                 )}
               >
                 <User size={16} /> PVP ONLY
@@ -141,7 +141,7 @@ export default function TournamentForge() {
           </div>
 
           <div>
-            <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-2.5 block font-mono">
+            <label className="text-[10px] font-black uppercase tracking-widest text-[#8a7076] mb-2.5 block font-mono">
               3. BRACKET CAPACITY
             </label>
             <div className="grid grid-cols-4 gap-2">
@@ -152,7 +152,7 @@ export default function TournamentForge() {
                   className={cn(
                     "p-3 border text-center font-mono text-xs font-bold uppercase transition-all",
                     "[clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]",
-                    maxPlayers === count ? "bg-yellow-950/40 border-yellow-500 text-yellow-400" : "bg-black border-white/10 text-neutral-500"
+                    maxPlayers === count ? "bg-[#FFB6CC] text-[#080508] border-[#FFB6CC] font-black" : "bg-[#080508] border-[#FFB6CC]/15 text-[#8a7076]"
                   )}
                 >
                   {count}P
@@ -164,7 +164,7 @@ export default function TournamentForge() {
 
         {/* 3. VICTORY CONDITION */}
         <div className="mb-6">
-          <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-2.5 block font-mono">
+          <label className="text-[10px] font-black uppercase tracking-widest text-[#8a7076] mb-2.5 block font-mono">
             4. VICTORY CONDITION
           </label>
           <div className="grid grid-cols-1 gap-2">
@@ -175,13 +175,13 @@ export default function TournamentForge() {
                 className={cn(
                   "p-3 border cursor-pointer transition-all [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]",
                   winCondition === key 
-                    ? "bg-cyan-950/30 border-cyan-400 text-white" 
-                    : "bg-black border-white/10 text-neutral-400 hover:border-white/30"
+                    ? "bg-[#1a1214] border-[#FFB6CC] text-white" 
+                    : "bg-[#080508] border-[#FFB6CC]/15 text-[#8a7076] hover:border-[#FFB6CC]/30"
                 )}
               >
-                <div className="font-black text-xs uppercase tracking-wider mb-1 flex items-center justify-between font-orbitron">
+                <div className="font-black text-xs uppercase tracking-wider mb-1 flex items-center justify-between font-mono">
                   {key.replace(/_/g, " ")}
-                  {winCondition === key && <Badge variant="default" className="text-[8px] py-0 px-2 h-4 bg-cyan-500 text-black font-black">SELECTED</Badge>}
+                  {winCondition === key && <Badge className="text-[8px] py-0 px-2 h-4 bg-[#FFB6CC] text-[#080508] font-black">SELECTED</Badge>}
                 </div>
                 <div className="font-mono text-[9px] opacity-70 leading-relaxed">{ruleDescriptions[key]}</div>
               </div>
@@ -190,13 +190,13 @@ export default function TournamentForge() {
         </div>
 
         {/* 4. STAKE & VAULT */}
-        <div className="mb-6 p-5 bg-black border border-white/10 [clip-path:polygon(0_0,100%_0,100%_calc(100%-12px),calc(100%-12px)_100%,0_100%)]">
+        <div className="mb-6 p-5 bg-[#080508] border border-[#FFB6CC]/20 [clip-path:polygon(0_0,100%_0,100%_calc(100%-12px),calc(100%-12px)_100%,0_100%)]">
           <div className="flex justify-between items-end mb-3">
             <div>
-              <label className="text-neutral-500 text-[10px] font-black uppercase tracking-widest font-mono">Entry Fee Stake</label>
-              <div className="text-xs font-mono text-cyan-400 font-bold">TOTAL VAULT: {totalPot.toLocaleString()} POPS</div>
+              <label className="text-[#8a7076] text-[10px] font-black uppercase tracking-widest font-mono">Entry Fee Stake</label>
+              <div className="text-xs font-mono text-[#FFB6CC] font-bold">TOTAL VAULT: {totalPot.toLocaleString()} POPS</div>
             </div>
-            <span className="text-yellow-400 font-black text-xl tabular-nums tracking-tighter font-mono">
+            <span className="text-[#FFB6CC] font-black text-xl tabular-nums tracking-tighter font-mono">
               {entryFee.toLocaleString()} POPS
             </span>
           </div>
@@ -208,9 +208,9 @@ export default function TournamentForge() {
             step="1000"
             value={entryFee}
             onChange={(e) => setEntryFee(Number(e.target.value))}
-            className="w-full h-1.5 bg-neutral-800 appearance-none cursor-pointer accent-yellow-500 mb-2"
+            className="w-full h-1.5 bg-[#1a1214] appearance-none cursor-pointer accent-[#FFB6CC] mb-2"
           />
-          <div className="flex justify-between text-[9px] text-neutral-500 font-mono uppercase">
+          <div className="flex justify-between text-[9px] text-[#8a7076] font-mono uppercase">
             <span>1,000 MIN</span>
             <span>100,000 MAX</span>
           </div>
@@ -219,7 +219,7 @@ export default function TournamentForge() {
         <Button 
           size="lg" 
           onClick={handleLaunch} 
-          className="w-full h-14 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-widest rounded-none shadow-[0_0_25px_rgba(6,182,212,0.4)]"
+          className="w-full h-14 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest rounded-none shadow-[0_0_25px_rgba(255,182,204,0.3)]"
         >
           <ShieldAlert size={18} className="mr-2" /> FORGE & LAUNCH TOURNAMENT
         </Button>

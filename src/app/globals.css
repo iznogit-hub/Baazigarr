@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 
 /* ==========================================================================
-   1. CORE RENDERING & BASE STYLES
+   1. CORE RENDERING & BASE STYLES — FAMOUS SOCIETY × FAMOUS-WEB
    ========================================================================== */
 @layer base {
   :root {
@@ -23,13 +23,14 @@
     @apply bg-background text-foreground overflow-x-hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Mono pink ambient glow — all other colors stripped */
     background-image:
-      radial-gradient(ellipse 80% 40% at 50% -10%, rgba(168,85,247,0.12) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 30% at 80% 100%, rgba(6,182,212,0.08) 0%, transparent 60%);
+      radial-gradient(ellipse 70% 35% at 50% -5%, rgba(255,182,204,0.07) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 25% at 90% 100%, rgba(255,182,204,0.04) 0%, transparent 60%);
   }
 
   ::selection {
-    background-color: #a855f7;
+    background-color: rgba(255,182,204,0.4);
     color: #ffffff;
   }
 }
@@ -97,9 +98,9 @@
   }
 
   @keyframes pulse-ring {
-    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(168,85,247,0.6); }
-    70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(168,85,247,0); }
-    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(168,85,247,0); }
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255,182,204,0.5); }
+    70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(255,182,204,0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255,182,204,0); }
   }
 
   @keyframes marquee {
@@ -109,159 +110,162 @@
 }
 
 /* ==========================================================================
-   3. UNIFIED COLOR PALETTE — FAMOUS SOCIETY CARNIVAL DARK THEME
+   3. UNIFIED COLOR PALETTE — FAMOUS SOCIETY × MONO BABY PINK DARK
    ========================================================================== */
+/* 
+  FAMOUS SOCIETY Design System v3
+  ─────────────────────────────────
+  Mono accent:   Baby Pink     #FFB6CC  (rgb 255,182,204)
+  Background:    Void Black    #080508
+  Card:          Ink Black     #0d0b0e
+  Text:          Pale White    #faf0f4
+  Muted:         Dusty Rose    #8a7076
+  Border:        Pink Smoke    rgba(255,182,204,0.18)
+  ─────────────────────────────────
+*/
 :root {
   --radius: 0.25rem;
 
-  /* ──────────────────────────────────────────────
-     FAMOUS SOCIETY CARNIVAL THEME v2
-     Primary:    Royal Purple  (#a855f7)
-     Secondary:  Electric Cyan (#06b6d4)
-     Accent:     PopCoin Gold  (#f59e0b)
-     Hot:        Neon Pink     (#ec4899)
-     Background: Abyss Black  (#02010a)
-  ────────────────────────────────────────────── */
-  --background: #02010a;
-  --foreground: #f8fafc;
+  --background: #080508;
+  --foreground: #faf0f4;
 
-  --card: #0a0718;
-  --card-foreground: #ffffff;
-  --popover: #0a0718;
-  --popover-foreground: #ffffff;
+  --card: #0d0b0e;
+  --card-foreground: #faf0f4;
+  --popover: #0d0b0e;
+  --popover-foreground: #faf0f4;
 
-  /* Primary = Royal Purple */
-  --primary: #a855f7;
-  --primary-foreground: #ffffff;
+  /* Primary = Baby Pink */
+  --primary: #FFB6CC;
+  --primary-foreground: #080508;
 
-  /* Secondary = Electric Cyan */
-  --secondary: #06b6d4;
-  --secondary-foreground: #000000;
+  /* Secondary = Dimmed Pink */
+  --secondary: #c9839a;
+  --secondary-foreground: #080508;
 
   /* Muted */
-  --muted: #12102a;
-  --muted-foreground: #94a3b8;
+  --muted: #170f13;
+  --muted-foreground: #8a7076;
 
-  /* Accent = PopCoin Gold */
-  --accent: #f59e0b;
-  --accent-foreground: #000000;
+  /* Accent = Pink Blush */
+  --accent: #FFB6CC;
+  --accent-foreground: #080508;
 
-  /* Destructive */
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
+  /* Destructive = Deep Crimson (only used for loss state) */
+  --destructive: #d1485a;
+  --destructive-foreground: #faf0f4;
 
-  --border: rgba(168, 85, 247, 0.25);
-  --input: rgba(168, 85, 247, 0.15);
-  --ring: #a855f7;
+  --border: rgba(255,182,204,0.18);
+  --input: rgba(255,182,204,0.10);
+  --ring: #FFB6CC;
 }
 
 .dark {
   --radius: 0.25rem;
-  --background: #02010a;
-  --foreground: #f8fafc;
-  --card: #0a0718;
-  --card-foreground: #ffffff;
-  --popover: #0a0718;
-  --popover-foreground: #ffffff;
-  --primary: #a855f7;
-  --primary-foreground: #ffffff;
-  --secondary: #06b6d4;
-  --secondary-foreground: #000000;
-  --muted: #12102a;
-  --muted-foreground: #94a3b8;
-  --accent: #f59e0b;
-  --accent-foreground: #000000;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: rgba(168, 85, 247, 0.25);
-  --input: rgba(168, 85, 247, 0.15);
-  --ring: #a855f7;
+  --background: #080508;
+  --foreground: #faf0f4;
+  --card: #0d0b0e;
+  --card-foreground: #faf0f4;
+  --popover: #0d0b0e;
+  --popover-foreground: #faf0f4;
+  --primary: #FFB6CC;
+  --primary-foreground: #080508;
+  --secondary: #c9839a;
+  --secondary-foreground: #080508;
+  --muted: #170f13;
+  --muted-foreground: #8a7076;
+  --accent: #FFB6CC;
+  --accent-foreground: #080508;
+  --destructive: #d1485a;
+  --destructive-foreground: #faf0f4;
+  --border: rgba(255,182,204,0.18);
+  --input: rgba(255,182,204,0.10);
+  --ring: #FFB6CC;
 }
 
 /* ==========================================================================
-   4. PREMIUM CARD & PANEL SYSTEM
+   4. UTILITY CLASSES — FAMOUS SOCIETY MONO PINK
    ========================================================================== */
 @layer utilities {
   /* Scrollbar */
   .scrollbar-hide::-webkit-scrollbar { display: none; }
   .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
-  /* Glow utilities */
-  .glow-purple { box-shadow: 0 0 25px rgba(168, 85, 247, 0.5), 0 0 50px rgba(168,85,247,0.2); }
-  .glow-cyan   { box-shadow: 0 0 25px rgba(6, 182, 212, 0.5), 0 0 50px rgba(6,182,212,0.2); }
-  .glow-gold   { box-shadow: 0 0 25px rgba(245, 158, 11, 0.5), 0 0 50px rgba(245,158,11,0.2); }
-  .glow-pink   { box-shadow: 0 0 25px rgba(236, 72, 153, 0.5), 0 0 50px rgba(236,72,153,0.2); }
-  .glow-red    { box-shadow: 0 0 25px rgba(239, 68, 68, 0.5), 0 0 50px rgba(239,68,68,0.2); }
-  .glow-green  { box-shadow: 0 0 25px rgba(34, 197, 94, 0.5), 0 0 50px rgba(34,197,94,0.2); }
+  /* ── Glow utilities (mono pink only) ── */
+  .glow-pink   { box-shadow: 0 0 25px rgba(255,182,204,0.45), 0 0 50px rgba(255,182,204,0.15); }
+  .glow-purple { box-shadow: 0 0 25px rgba(255,182,204,0.45), 0 0 50px rgba(255,182,204,0.15); }
+  .glow-cyan   { box-shadow: 0 0 25px rgba(255,182,204,0.45), 0 0 50px rgba(255,182,204,0.15); }
+  .glow-gold   { box-shadow: 0 0 25px rgba(255,182,204,0.45), 0 0 50px rgba(255,182,204,0.15); }
+  .glow-red    { box-shadow: 0 0 25px rgba(209,72,90,0.45),   0 0 50px rgba(209,72,90,0.15); }
+  .glow-green  { box-shadow: 0 0 25px rgba(255,182,204,0.45), 0 0 50px rgba(255,182,204,0.15); }
 
-  /* Text glow */
-  .text-glow-purple { text-shadow: 0 0 20px rgba(168, 85, 247, 0.9), 0 0 40px rgba(168,85,247,0.4); }
-  .text-glow-cyan   { text-shadow: 0 0 20px rgba(6, 182, 212, 0.9), 0 0 40px rgba(6,182,212,0.4); }
-  .text-glow-gold   { text-shadow: 0 0 20px rgba(245, 158, 11, 0.9), 0 0 40px rgba(245,158,11,0.4); }
-  .text-glow-pink   { text-shadow: 0 0 20px rgba(236, 72, 153, 0.9); }
-  .text-glow-red    { text-shadow: 0 0 20px rgba(239, 68, 68, 0.9); }
-  .text-glow-white  { text-shadow: 0 0 15px rgba(255,255,255,0.7); }
+  /* ── Text glow ── */
+  .text-glow-pink   { text-shadow: 0 0 20px rgba(255,182,204,0.9), 0 0 40px rgba(255,182,204,0.35); }
+  .text-glow-purple { text-shadow: 0 0 20px rgba(255,182,204,0.9), 0 0 40px rgba(255,182,204,0.35); }
+  .text-glow-cyan   { text-shadow: 0 0 20px rgba(255,182,204,0.9), 0 0 40px rgba(255,182,204,0.35); }
+  .text-glow-gold   { text-shadow: 0 0 20px rgba(255,182,204,0.9), 0 0 40px rgba(255,182,204,0.35); }
+  .text-glow-red    { text-shadow: 0 0 20px rgba(209,72,90,0.9); }
+  .text-glow-white  { text-shadow: 0 0 15px rgba(255,255,255,0.5); }
 
-  /* Gradient text utility */
+  /* ── Gradient text — mono pink shades ── */
   .text-gradient-carnival {
-    background: linear-gradient(135deg, #a855f7 0%, #06b6d4 50%, #f59e0b 100%);
+    background: linear-gradient(135deg, #FFB6CC 0%, #e8849c 50%, #ffd4e2 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
   .text-gradient-purple-pink {
-    background: linear-gradient(135deg, #a855f7, #ec4899);
+    background: linear-gradient(135deg, #FFB6CC, #c9839a);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
   .text-gradient-cyan-purple {
-    background: linear-gradient(135deg, #06b6d4, #a855f7);
+    background: linear-gradient(135deg, #ffd4e2, #FFB6CC);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
-  /* Premium glassmorphism panel */
+  /* ── Glassmorphism panel ── */
   .glass-panel {
-    background: rgba(10, 7, 24, 0.8);
+    background: rgba(13, 11, 14, 0.85);
     backdrop-filter: blur(20px);
-    border: 1px solid rgba(168, 85, 247, 0.2);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,182,204,0.15);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,182,204,0.05);
   }
 
-  /* Cyber grid patterns */
+  /* ── Grid textures ── */
   .bg-syndicate-grid {
     background-image:
-      linear-gradient(rgba(168,85,247,0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(168,85,247,0.04) 1px, transparent 1px);
+      linear-gradient(rgba(255,182,204,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,182,204,0.04) 1px, transparent 1px);
     background-size: 36px 36px;
   }
   .bg-carnival-grid {
     background-image:
-      linear-gradient(rgba(168,85,247,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(6,182,212,0.03) 1px, transparent 1px);
+      linear-gradient(rgba(255,182,204,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,182,204,0.025) 1px, transparent 1px);
     background-size: 48px 48px;
   }
 
-  /* Animate utilities */
+  /* ── Animate utilities ── */
   .animate-float { animation: float 6s ease-in-out infinite; }
   .animate-shimmer {
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255,182,204,0.07), transparent);
     background-size: 200% 100%;
     animation: shimmer 2s linear infinite;
   }
   .animate-pulse-ring { animation: pulse-ring 2s cubic-bezier(0.4,0,0.6,1) infinite; }
   .animate-marquee { animation: marquee 20s linear infinite; }
 
-  /* Clip polygons */
+  /* ── Clip polygons ── */
   .clip-hex { clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
   .clip-bevel { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
   .clip-bevel-sm { clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
   .clip-corner-tr { clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%); }
   .clip-corner-tr-sm { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
 
-  /* VIP shimmer border */
+  /* ── VIP shimmer border — mono pink ── */
   .vip-border {
     position: relative;
   }
@@ -269,37 +273,43 @@
     content: '';
     position: absolute;
     inset: -1px;
-    background: linear-gradient(135deg, #a855f7, #06b6d4, #f59e0b, #ec4899, #a855f7);
+    background: linear-gradient(135deg, #FFB6CC, #c9839a, #ffd4e2, #FFB6CC);
     background-size: 300% 300%;
     animation: shimmer 3s linear infinite;
     border-radius: inherit;
     z-index: -1;
   }
 
-  /* Win/Loss glow pulses */
+  /* ── Win / Loss aura ── */
   .win-aura  { animation: win-aura 1.5s ease-in-out infinite; }
   .loss-aura { animation: loss-aura 1.5s ease-in-out infinite; }
 
   @keyframes win-aura {
-    0%, 100% { box-shadow: 0 0 30px rgba(34,197,94,0.3), 0 0 60px rgba(34,197,94,0.1); }
-    50%       { box-shadow: 0 0 60px rgba(34,197,94,0.6), 0 0 120px rgba(34,197,94,0.2); }
+    0%, 100% { box-shadow: 0 0 30px rgba(255,182,204,0.3), 0 0 60px rgba(255,182,204,0.1); }
+    50%       { box-shadow: 0 0 60px rgba(255,182,204,0.6), 0 0 120px rgba(255,182,204,0.2); }
   }
   @keyframes loss-aura {
-    0%, 100% { box-shadow: 0 0 30px rgba(239,68,68,0.3), 0 0 60px rgba(239,68,68,0.1); }
-    50%       { box-shadow: 0 0 60px rgba(239,68,68,0.6), 0 0 120px rgba(239,68,68,0.2); }
+    0%, 100% { box-shadow: 0 0 30px rgba(209,72,90,0.3), 0 0 60px rgba(209,72,90,0.1); }
+    50%       { box-shadow: 0 0 60px rgba(209,72,90,0.6), 0 0 120px rgba(209,72,90,0.2); }
   }
+
+  /* ── Font helpers ── */
+  .font-kozuki   { font-family: 'Josefin Sans', 'Helvetica Neue', sans-serif; }
+  .font-kozuki-m { font-family: 'Josefin Sans', 'Helvetica Neue', sans-serif; font-weight: 500; }
+  .font-kozuki-b { font-family: 'Josefin Sans', 'Helvetica Neue', sans-serif; font-weight: 700; }
+  .font-kozuki-xl{ font-family: 'Josefin Sans', 'Helvetica Neue', sans-serif; font-weight: 900; letter-spacing: 0.08em; }
 }
 
 /* ==========================================================================
-   5. SCROLLBAR THEMING
+   5. SCROLLBAR THEMING — MONO PINK
    ========================================================================== */
-::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: #02010a; }
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: #080508; }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #a855f7, #06b6d4);
+  background: rgba(255,182,204,0.4);
   border-radius: 2px;
 }
-::-webkit-scrollbar-thumb:hover { background: #a855f7; }
+::-webkit-scrollbar-thumb:hover { background: #FFB6CC; }
 
 /* ==========================================================================
    6. THIRD-PARTY CLEANUP
@@ -314,7 +324,7 @@ a[href*="liveblocks.io"],
 }
 
 /* ==========================================================================
-   7. ACCESSIBILITY: RESPECT USER MOTION PREFERENCES
+   7. ACCESSIBILITY
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
@@ -324,4 +334,105 @@ a[href*="liveblocks.io"],
     scroll-behavior: auto !important;
     filter: none !important;
   }
+}
+
+/* ==========================================================================
+   8. GLOBAL MONO-PINK OVERRIDE — Remove all blue/cyan/indigo/teal/sky/purple
+      from the rendered output. Every accent → baby-pink (#FFB6CC).
+      Backgrounds stay black (#080508) or dark-grey (#111).
+   ========================================================================== */
+
+/* ── Tailwind CSS custom-property overrides ── */
+/* These variables are generated by Tailwind v4 for each color scale. */
+/* Overriding at :root ensures every utility that reads these values outputs pink. */
+:root,
+.dark {
+  /* Cyan → baby pink */
+  --tw-color-cyan-50:  #fff0f4;
+  --tw-color-cyan-100: #ffd9e5;
+  --tw-color-cyan-200: #ffc5d6;
+  --tw-color-cyan-300: #FFB6CC;
+  --tw-color-cyan-400: #FFB6CC;
+  --tw-color-cyan-500: #FFB6CC;
+  --tw-color-cyan-600: #c9839a;
+  --tw-color-cyan-700: #99586e;
+  --tw-color-cyan-800: #6b3048;
+  --tw-color-cyan-900: #3d1428;
+  --tw-color-cyan-950: #200a17;
+
+  /* Sky → baby pink */
+  --tw-color-sky-400:  #FFB6CC;
+  --tw-color-sky-500:  #FFB6CC;
+  --tw-color-sky-600:  #c9839a;
+
+  /* Blue → dark grey (for backgrounds) / baby pink for text */
+  --tw-color-blue-400: #FFB6CC;
+  --tw-color-blue-500: #FFB6CC;
+  --tw-color-blue-600: #c9839a;
+  --tw-color-blue-700: #1a1a1a;
+  --tw-color-blue-800: #141414;
+  --tw-color-blue-900: #0f0f0f;
+  --tw-color-blue-950: #080508;
+
+  /* Indigo → desaturated dark for surfaces, pink for text/borders */
+  --tw-color-indigo-400: #FFB6CC;
+  --tw-color-indigo-500: #c9839a;
+  --tw-color-indigo-600: #2a1a1e;
+  --tw-color-indigo-700: #1e1214;
+  --tw-color-indigo-800: #170f12;
+  --tw-color-indigo-900: #110b0e;
+  --tw-color-indigo-950: #0d0b0e;
+
+  /* Teal → baby pink */
+  --tw-color-teal-400: #FFB6CC;
+  --tw-color-teal-500: #FFB6CC;
+  --tw-color-teal-600: #c9839a;
+
+  /* Purple → dark charcoal for bg, baby pink for accents */
+  --tw-color-purple-300: #ffd4e2;
+  --tw-color-purple-400: #FFB6CC;
+  --tw-color-purple-500: #FFB6CC;
+  --tw-color-purple-600: #c9839a;
+  --tw-color-purple-700: #2a1a1e;
+  --tw-color-purple-800: #1e1214;
+  --tw-color-purple-900: #170f12;
+  --tw-color-purple-950: #0d0b0e;
+
+  /* Fuchsia / Violet → baby pink */
+  --tw-color-fuchsia-400: #FFB6CC;
+  --tw-color-fuchsia-500: #FFB6CC;
+  --tw-color-fuchsia-600: #c9839a;
+  --tw-color-violet-400:  #FFB6CC;
+  --tw-color-violet-500:  #FFB6CC;
+  --tw-color-violet-600:  #c9839a;
+}
+
+/* ── Hard overrides for any lingering hardcoded hex values ── */
+/* All inline rgba(168,85,247,...) purple / rgba(6,182,212,...) cyan */
+/* are handled in component-level or by CSS variable remapping above. */
+
+/* Loading spinner: strip old purple/indigo backgrounds */
+[class*="bg-[#0b0a1d]"],
+[class*="bg-[#0a091a]"],
+[class*="bg-[#0e0d26]"],
+[class*="bg-[#141233]"],
+[class*="bg-[#221f4c]"],
+[class*="bg-[#181639]"],
+[class*="bg-[#201d4a]"],
+[class*="bg-[#0a0718]"],
+[class*="bg-[#12102a]"] {
+  /* Remap old purple-tinted dark backgrounds → pure void dark grey */
+  background-color: #0d0b0e !important;
+}
+
+/* Hard remap: any component still rendering with bg-purple-600/xx etc. */
+/* We use the CSS variable override above which is more powerful, but */
+/* add these explicit class overrides for any still-inline hex strings. */
+
+/* Sidebar/Header specific dark areas — keep them truly dark grey, not purple */
+aside,
+header,
+nav {
+  --sidebar-bg: #0d0b0e;
+  --header-bg: rgba(13, 11, 14, 0.92);
 }

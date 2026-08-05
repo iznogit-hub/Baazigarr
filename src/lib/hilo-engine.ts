@@ -2,7 +2,7 @@ import { CardData, CardValue } from "@/components/ui/playing-card";
 import { UniversalGameState } from "./engine-types";
 import { BlackjackEngine } from "./blackjack-engine"; 
 
-export type HiLoAction = "GUESS_HIGHER" | "GUESS_LOWER" | "CASHOUT";
+export type HiLoAction = "GUESS_HIGHER" | "GUESS_LOWER" | "CASHOUT" | "RESOLVE_REVEAL";
 
 export interface HiLoState extends UniversalGameState {
   gameType: "HI_LO";
@@ -11,6 +11,8 @@ export interface HiLoState extends UniversalGameState {
   streak: number;
   multiplier: number;
   currentTurn: string;
+  pendingCard?: CardData;
+  isCorrect?: boolean;
 }
 
 export const HiLoEngine = {
@@ -51,23 +53,35 @@ export const HiLoEngine = {
       return newState;
     }
 
-    const nextCard = newState.remainingDeck.pop()!;
-    const currentRank = HiLoEngine.getRank(newState.currentCard.value);
-    const nextRank = HiLoEngine.getRank(nextCard.value);
+    if (action === "RESOLVE_REVEAL" && newState.pendingCard !== undefined) {
+      newState.currentCard = newState.pendingCard;
+      if (newState.isCorrect) {
+        newState.streak += 1;
+        newState.multiplier += 0.5; // Aggressive scaling for the RPG feel
+        newState.message = `Correct! Next card is ${newState.currentCard.value}. Current Multiplier: ${newState.multiplier}x.`;
+        newState.status = "ACTIVE";
+      } else {
+        newState.status = "AGENT_WIN";
+        newState.message = `Incorrect. Card was ${newState.currentCard.value}. Target takes the pot.`;
+      }
+      delete newState.pendingCard;
+      delete newState.isCorrect;
+      return newState;
+    }
 
-    let isCorrect = false;
-    if (action === "GUESS_HIGHER" && nextRank > currentRank) isCorrect = true;
-    if (action === "GUESS_LOWER" && nextRank < currentRank) isCorrect = true;
+    if (action === "GUESS_HIGHER" || action === "GUESS_LOWER") {
+      const nextCard = newState.remainingDeck.pop()!;
+      const currentRank = HiLoEngine.getRank(newState.currentCard.value);
+      const nextRank = HiLoEngine.getRank(nextCard.value);
 
-    newState.currentCard = nextCard;
+      let isCorrect = false;
+      if (action === "GUESS_HIGHER" && nextRank > currentRank) isCorrect = true;
+      if (action === "GUESS_LOWER" && nextRank < currentRank) isCorrect = true;
 
-    if (isCorrect) {
-      newState.streak += 1;
-      newState.multiplier += 0.5; // Aggressive scaling for the RPG feel
-      newState.message = `Correct! Next card is ${nextCard.value}. Current Multiplier: ${newState.multiplier}x.`;
-    } else {
-      newState.status = "AGENT_WIN";
-      newState.message = `Incorrect. Card was ${nextCard.value}. Target takes the pot.`;
+      newState.pendingCard = nextCard;
+      newState.isCorrect = isCorrect;
+      newState.status = "REVEALING";
+      newState.message = "Revealing...";
     }
 
     return newState;

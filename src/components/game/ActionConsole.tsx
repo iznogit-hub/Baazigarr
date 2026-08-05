@@ -15,12 +15,19 @@ interface ActionConsoleProps {
   gameState: any; 
   onAction: (action: string, payload?: any) => void;
   disabled?: boolean;
+  selectedCardIndices?: number[];
+  setSelectedCardIndices?: (indices: number[]) => void;
 }
 
-export default function ActionConsole({ gameType, gameState, onAction, disabled }: ActionConsoleProps) {
+// Pink = primary action, destructive = fold/loss, outline = secondary
+const PK = "flex-1 h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)]";
+const PK2 = "flex-[2] h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)]";
+const SEC = "flex-1 h-12 border border-[#FFB6CC]/25 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none hover:bg-[#FFB6CC]/10 backdrop-blur-sm";
+const FOLD = "flex-1 h-12 bg-[#d1485a] hover:bg-[#b83a4a] text-white font-black text-xs uppercase tracking-wider rounded-none";
+
+export default function ActionConsole({ gameType, gameState, onAction, disabled, selectedCardIndices, setSelectedCardIndices }: ActionConsoleProps) {
   const { play } = useSfx();
-  const [selectedCardIndices, setSelectedCardIndices] = useState<number[]>([]);
-  const [bidInput, setBidInput] = useState<number>(3);
+  const [bidInput, setBidInput] = useState<string>("A");
 
   const handleAction = (action: string, payload?: any) => {
     if (action.includes("SHOW") || action.includes("WIN") || action.includes("CASHOUT")) {
@@ -38,7 +45,7 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled 
 
   const Wrapper = ({ children }: { children: React.ReactNode }) => (
     <div className={cn(
-      "w-full bg-[#030306]/95 border-t-2 border-cyan-500/40 p-2 sm:p-3 flex flex-wrap gap-2 items-center justify-center backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.8)] [clip-path:polygon(0_12px,12px_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
+      "w-full bg-[#080508]/97 border-t-2 border-[#FFB6CC]/25 p-2 sm:p-3 flex flex-wrap gap-2 items-center justify-center backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.9)] [clip-path:polygon(0_12px,12px_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
       disabled && "opacity-40 pointer-events-none transition-opacity"
     )}>
       {children}
@@ -49,55 +56,71 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled 
     case "TEEN_PATTI":
       return (
         <Wrapper>
-          <Button variant="destructive" className="flex-1 h-12 text-xs font-black uppercase tracking-wider rounded-none" onClick={() => handleAction("PACK")}>
-            <Hand size={16} className="mr-1.5" /> Fold
-          </Button>
+          <button className={FOLD} onClick={() => handleAction("PACK")}>
+            <Hand size={16} className="mr-1.5 inline" /> Fold
+          </button>
           {gameState.playerState?.isBlind && (
-            <Button variant="outline" className="flex-1 h-12 border-cyan-500/50 text-cyan-400 font-mono text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("SEE_CARDS")}>
-              <Eye size={16} className="mr-1.5" /> See Cards
-            </Button>
+            <button className={SEC} onClick={() => handleAction("SEE_CARDS")}>
+              <Eye size={16} className="mr-1.5 inline" /> See Cards
+            </button>
           )}
-          <Button variant="default" className="flex-[2] h-12 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_15px_rgba(6,182,212,0.4)]" onClick={() => handleAction("PLAY")}>
-            <Zap size={16} className="mr-1.5" /> {gameState.playerState?.isBlind ? "Blind Bet" : "Chaal"}
-          </Button>
-          <Button variant="syndicate" className="w-full h-11 text-xs font-black uppercase tracking-widest rounded-none mt-1" onClick={() => handleAction("SHOW")}>
-            <Trophy size={16} className="mr-1.5" /> Force Showdown
-          </Button>
+          <button className={PK2} onClick={() => handleAction(gameState.playerState?.isBlind ? "BLIND" : "CHAAL")}>
+            <Zap size={16} className="mr-1.5 inline" /> {gameState.playerState?.isBlind ? "Blind Bet" : "Chaal"}
+          </button>
+          <button className="w-full h-11 text-xs font-black uppercase tracking-widest rounded-none mt-1 bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all" onClick={() => handleAction("SHOW")}>
+            <Trophy size={16} className="mr-1.5 inline" /> Force Showdown
+          </button>
         </Wrapper>
       );
 
     case "POKER":
       return (
         <Wrapper>
-          <Button variant="destructive" className="flex-1 h-12 text-xs font-black uppercase tracking-wider rounded-none" onClick={() => handleAction("FOLD")}>Fold</Button>
-          <Button variant="outline" className="flex-1 h-12 border-white/20 text-neutral-300 font-mono text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("CHECK")}>Check</Button>
-          <Button variant="default" className="flex-[2] h-12 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("CALL")}>Call / Raise</Button>
+          <div className="w-full flex justify-between gap-1 mb-1.5 px-1">
+            {["MIN", "2X", "HALF POT", "ALL-IN"].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => handleAction("RAISE", { preset })}
+                className="flex-1 py-1 bg-[#1a1214] border border-[#FFB6CC]/20 text-[9px] font-mono font-black text-[#FFB6CC] hover:bg-[#FFB6CC]/15 active:scale-95 transition-all"
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+          <div className="flex w-full gap-2">
+            <button className={FOLD} onClick={() => handleAction("FOLD")}>Fold</button>
+            <button className={SEC} onClick={() => handleAction("CHECK")}>Check</button>
+            <button className={PK2} onClick={() => handleAction("CALL")}>Call / Raise</button>
+          </div>
         </Wrapper>
       );
 
     case "BLACKJACK":
       return (
         <Wrapper>
-          <Button variant="destructive" className="flex-1 h-12 text-xs font-black uppercase tracking-wider rounded-none" onClick={() => handleAction("STAND")}><Hand size={16} className="mr-1.5"/> Stand</Button>
-          <Button variant="outline" className="flex-1 h-12 border-purple-500/40 text-purple-300 font-mono text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("DOUBLE_DOWN")}><SplitSquareHorizontal size={16} className="mr-1.5"/> Double</Button>
-          <Button variant="default" className="flex-[2] h-12 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("HIT")}><Zap size={16} className="mr-1.5"/> Hit</Button>
+          <button className={FOLD} onClick={() => handleAction("STAND")}><Hand size={16} className="mr-1.5 inline"/> Stand</button>
+          <button className={SEC} onClick={() => handleAction("DOUBLE_DOWN")}><SplitSquareHorizontal size={16} className="mr-1.5 inline"/> Double</button>
+          <button className={PK2} onClick={() => handleAction("HIT")}><Zap size={16} className="mr-1.5 inline"/> Hit</button>
         </Wrapper>
       );
 
     case "HI_LO":
       return (
         <Wrapper>
-          <Button variant="default" className="flex-1 h-12 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("GUESS_HIGHER")}><ArrowUp size={16} className="mr-1.5"/> Higher</Button>
-          <Button variant="destructive" className="flex-1 h-12 text-xs font-black uppercase tracking-wider rounded-none" onClick={() => handleAction("GUESS_LOWER")}><ArrowDown size={16} className="mr-1.5"/> Lower</Button>
-          <Button variant="syndicate" className="w-full h-11 text-xs font-black uppercase tracking-widest rounded-none mt-1" onClick={() => handleAction("CASHOUT")}><Coins size={16} className="mr-1.5"/> Cashout Winnings</Button>
+          <button className={PK} onClick={() => handleAction("GUESS_HIGHER")}><ArrowUp size={16} className="mr-1.5 inline"/> Higher</button>
+          <button className={FOLD} onClick={() => handleAction("GUESS_LOWER")}><ArrowDown size={16} className="mr-1.5 inline"/> Lower</button>
+          <button className="w-full h-11 text-xs font-black uppercase tracking-widest rounded-none mt-1 bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all" onClick={() => handleAction("CASHOUT")}>
+            <Coins size={16} className="mr-1.5 inline"/> Cashout Winnings
+          </button>
         </Wrapper>
       );
 
     case "ANDAR_BAHAR":
       return (
         <Wrapper>
-          <Button variant="default" className="flex-1 h-12 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("BET_ANDAR")}>Bet Andar</Button>
-          <Button variant="destructive" className="flex-1 h-12 text-xs font-black uppercase tracking-wider rounded-none" onClick={() => handleAction("BET_BAHAR")}>Bet Bahar</Button>
+          <button className={PK} onClick={() => handleAction("BET_ANDAR")}>Bet Andar</button>
+          <button className={FOLD} onClick={() => handleAction("BET_BAHAR")}>Bet Bahar</button>
         </Wrapper>
       );
 
@@ -105,11 +128,11 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled 
       return (
         <Wrapper>
           {gameState.isInWar ? (
-            <Button variant="destructive" className="w-full h-12 font-black uppercase tracking-widest animate-pulse rounded-none" onClick={() => handleAction("GO_TO_WAR")}><Shield size={16} className="mr-1.5"/> INITIATE WAR</Button>
+            <button className={`w-full h-12 font-black uppercase tracking-widest animate-pulse rounded-none ${FOLD}`} onClick={() => handleAction("GO_TO_WAR")}><Shield size={16} className="mr-1.5 inline"/> INITIATE WAR</button>
           ) : (
             <>
-              <Button variant="outline" className="flex-1 h-12 border-white/20 text-neutral-300 font-mono text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("SURRENDER")}>Surrender</Button>
-              <Button variant="default" className="flex-[2] h-12 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("PLAY_CARD")}><Zap size={16} className="mr-1.5"/> Draw Card</Button>
+              <button className={SEC} onClick={() => handleAction("SURRENDER")}>Surrender</button>
+              <button className={PK2} onClick={() => handleAction("PLAY_CARD")}><Zap size={16} className="mr-1.5 inline"/> Draw Card</button>
             </>
           )}
         </Wrapper>
@@ -118,33 +141,74 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled 
     case "BACCARAT":
       return (
         <Wrapper>
-          <Button variant="default" className="flex-1 h-12 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("BET_PLAYER")}>Player</Button>
-          <Button variant="outline" className="flex-1 h-12 border-white/20 text-neutral-300 font-mono text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("BET_TIE")}>Tie</Button>
-          <Button variant="destructive" className="flex-1 h-12 text-xs font-black uppercase tracking-wider rounded-none" onClick={() => handleAction("BET_BANKER")}>Banker</Button>
+          <button className={PK} onClick={() => handleAction("BET_PLAYER")}>Player</button>
+          <button className={SEC} onClick={() => handleAction("BET_TIE")}>Tie</button>
+          <button className={FOLD} onClick={() => handleAction("BET_BANKER")}>Banker</button>
         </Wrapper>
       );
 
     case "RUMMY":
       return (
         <Wrapper>
-          {!gameState.playerState?.hasDrawnThisTurn ? (
-            <>
-              <Button variant="default" className="flex-1 h-12 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("DRAW_DECK")}><Layers size={16} className="mr-1.5"/> Draw Deck</Button>
-              <Button variant="outline" className="flex-1 h-12 border-purple-500/40 text-purple-300 font-mono text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("DRAW_DISCARD")}><RefreshCw size={16} className="mr-1.5"/> Draw Discard</Button>
-            </>
-          ) : (
-            <>
-              <Button variant="destructive" className="flex-1 h-12 text-xs font-black uppercase tracking-wider rounded-none" onClick={() => handleAction("DISCARD", 0)}>Discard Selected</Button>
-              <Button variant="syndicate" className="flex-1 h-12 text-xs font-black uppercase tracking-widest rounded-none" onClick={() => handleAction("DECLARE")}>Declare Win</Button>
-            </>
-          )}
+          <div className="w-full flex gap-2 items-center">
+            {!gameState.playerState?.hasDrawnThisTurn ? (
+              <>
+                <button className={PK} onClick={() => handleAction("DRAW_DECK")}><Layers size={16} className="mr-1.5 inline"/> Draw Deck</button>
+                <button className={SEC} onClick={() => handleAction("DRAW_DISCARD")}><RefreshCw size={16} className="mr-1.5 inline"/> Draw Discard</button>
+              </>
+            ) : (
+              <>
+                <button className={FOLD} onClick={() => {
+                  handleAction("DISCARD", selectedCardIndices?.[0] || 0);
+                  setSelectedCardIndices?.([]);
+                }}>
+                  Discard Selected
+                </button>
+                <button className="flex-1 h-12 text-xs font-black uppercase tracking-widest rounded-none bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all" onClick={() => handleAction("DECLARE")}>
+                  Declare Win
+                </button>
+              </>
+            )}
+            <button className="h-12 border border-[#FFB6CC]/25 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none px-3 hover:bg-[#FFB6CC]/10 transition-all" onClick={() => handleAction("SORT_HAND")}>
+              Sort
+            </button>
+          </div>
+        </Wrapper>
+      );
+
+    case "BLUFF":
+      return (
+        <Wrapper>
+          <div className="flex w-full items-center gap-2 mb-2 px-2">
+            <span className="text-[10px] text-[#FFB6CC] font-black uppercase tracking-widest">Claim:</span>
+            <select 
+              className="flex-1 bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] text-xs py-1.5 px-2 rounded-none font-black outline-none focus:border-[#FFB6CC]"
+              value={bidInput}
+              onChange={(e) => setBidInput(e.target.value)}
+            >
+              {["A","2","3","4","5","6","7","8","9","10","J","Q","K"].map(v => (
+                <option key={v} value={v}>{v}</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex w-full gap-2">
+            <button className={SEC} onClick={() => handleAction("PASS")}>Pass</button>
+            <button className={PK2} onClick={() => {
+              if (!selectedCardIndices || selectedCardIndices.length === 0) return;
+              handleAction("PLAY_CARDS", { cardsIndex: selectedCardIndices, claim: bidInput });
+              setSelectedCardIndices?.([]);
+            }}>
+              Play Selected
+            </button>
+            <button className={FOLD} onClick={() => handleAction("CALL_BLUFF")}>Call Bluff!</button>
+          </div>
         </Wrapper>
       );
 
     default:
       return (
         <Wrapper>
-          <Button variant="default" className="w-full h-12 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-wider rounded-none" onClick={() => handleAction("PLAY_CARD", { cardIndex: 0 })}>Execute Action</Button>
+          <button className={`w-full h-12 ${PK}`} onClick={() => handleAction("PLAY_CARD", { cardIndex: 0 })}>Execute Action</button>
         </Wrapper>
       );
   }

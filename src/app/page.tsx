@@ -157,7 +157,13 @@ export default function MasterLandingPage() {
           {hasPassedGate && viewState === "POST_MATCH" && (
             <motion.div key="post-match" {...pageTransition} className="absolute inset-0">
               <PostMatchReport 
-                status={currentMatch?.gameState?.status?.includes("WIN") ? "WIN" : "LOSS"}
+                status={
+                  currentMatch?.gameState?.status === "PLAYER_WIN" || currentMatch?.gameState?.status === "AGENT_BUST" 
+                    ? "WIN" 
+                    : currentMatch?.gameState?.status === "DRAW"
+                      ? "DRAW"
+                      : "LOSS"
+                }
                 opponentHandle={currentMatch?.opponentName || "Agent 1"}
                 tokensExchanged={currentMatch?.potTotal ? Math.floor(currentMatch.potTotal / 2) : 500}
                 onRematch={handleRematch}

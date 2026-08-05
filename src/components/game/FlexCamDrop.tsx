@@ -24,7 +24,7 @@ export default function FlexCamDrop() {
         className={cn(
           "relative w-full max-w-sm rounded-[1.75rem] p-7 flex flex-col items-center justify-center text-center shadow-2xl border-2 transform transition-transform animate-in zoom-in-95",
           isWin
-            ? "bg-cyan-950/25 border-cyan-500/45 text-white"
+            ? "bg-[#FFB6CC]/08 border-[#FFB6CC]/35 text-white"
             : "bg-red-950/25 border-red-500/45 text-white"
         )}
       >
@@ -37,7 +37,7 @@ export default function FlexCamDrop() {
           className={cn(
             "text-[10px] font-black tracking-[0.3em] uppercase mb-5 px-3 py-1 rounded-full border",
             isWin
-              ? "text-cyan-400 border-cyan-400/30 bg-cyan-400/10"
+              ? "text-[#FFB6CC] border-[#FFB6CC]/30 bg-[#FFB6CC]/08"
               : "text-red-400 border-red-400/30 bg-red-400/10"
           )}
         >
@@ -48,7 +48,7 @@ export default function FlexCamDrop() {
           {isWin ? (
             <>
               Secured the bag against <br />
-              <span className="text-cyan-400">
+              <span className="text-[#FFB6CC]">
                 @{currentMatch.opponentName || "Agent"}
               </span>
             </>
@@ -72,7 +72,7 @@ export default function FlexCamDrop() {
             className={cn(
               "text-5xl font-mono font-black tracking-tighter",
               isWin
-                ? "text-cyan-400 drop-shadow-[0_0_18px_rgba(6,182,212,0.45)]"
+                ? "text-[#FFB6CC] drop-shadow-[0_0_18px_rgba(255,182,204,0.45)]"
                 : "text-red-500 drop-shadow-[0_0_18px_rgba(239,68,68,0.45)]"
             )}
           >

@@ -3,10 +3,9 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  ShieldAlert, Gamepad2, Trophy, Instagram, ChevronRight, 
-  ChevronLeft, Check, Swords, Sparkles, Coins, Zap, Crosshair
+  ShieldAlert, Gamepad2, Trophy, Instagram,
+  ChevronLeft, Check, Swords
 } from "lucide-react";
-import { HackerText } from "@/components/ui/hacker-text";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { triggerHaptic } from "@/lib/haptics";
@@ -20,12 +19,12 @@ interface OnboardingProps {
 const STEPS = [
   {
     step: 1,
-    title: "13 SYNDICATE GAME PROTOCOLS",
+    title: "13 GAME PROTOCOLS",
     tag: "ZERO-FRICTION BROWSER PLAY",
     icon: Gamepad2,
-    color: "text-cyan-400",
-    borderColor: "border-cyan-500/50",
-    glowColor: "shadow-[0_0_40px_rgba(6,182,212,0.25)]",
+    color: "text-[#FFB6CC]",
+    borderColor: "border-[#FFB6CC]/30",
+    glowColor: "shadow-[0_0_40px_rgba(255,182,204,0.12)]",
     description: "Experience 13 high-stakes card game math engines directly in your browser with instant zero-download gameplay.",
     highlights: [
       "Teen Patti, Texas Hold'em, Blackjack & Hi-Lo Arcade",
@@ -38,9 +37,9 @@ const STEPS = [
     title: "50 AGENT PVE CAMPAIGN LADDER",
     tag: "TAKEOVER THE 23 SECTORS",
     icon: Trophy,
-    color: "text-yellow-400",
-    borderColor: "border-yellow-500/50",
-    glowColor: "shadow-[0_0_40px_rgba(234,179,8,0.25)]",
+    color: "text-[#FFB6CC]",
+    borderColor: "border-[#FFB6CC]/30",
+    glowColor: "shadow-[0_0_40px_rgba(255,182,204,0.12)]",
     description: "Battle through 50 AI target agents across 23 city sectors. Claim PopCoin bounties and climb from Rookie Hustler to Sovereign Kingpin.",
     highlights: [
       "Level Progression: Defeat agents to unlock higher ladder tiers",
@@ -53,9 +52,9 @@ const STEPS = [
     title: "INSTAGRAM DIRECT WARRANTS",
     tag: "ZERO-API SOCIAL INTENT",
     icon: Instagram,
-    color: "text-pink-400",
-    borderColor: "border-pink-500/50",
-    glowColor: "shadow-[0_0_40px_rgba(219,39,119,0.25)]",
+    color: "text-[#FFB6CC]",
+    borderColor: "border-[#FFB6CC]/30",
+    glowColor: "shadow-[0_0_40px_rgba(255,182,204,0.12)]",
     description: "Challenge any rival Instagram handle directly without login barriers using native OS deep-link app schemes.",
     highlights: [
       "Type any @username to connect profile or dispatch wager DM",
@@ -94,17 +93,16 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
   };
 
   return (
-    <div className="fixed inset-0 z-[300] bg-[#030306]/96 backdrop-blur-2xl flex flex-col items-center justify-center p-4 select-none font-sans text-white">
+    <div className="fixed inset-0 z-[300] bg-[#080508]/96 backdrop-blur-2xl flex flex-col items-center justify-center p-4 select-none font-sans text-white">
       
       {/* Background Cyber Grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.03)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,#030306_90%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,182,204,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,182,204,0.025)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
 
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         className={cn(
-          "relative w-full max-w-lg bg-black/90 border-2 p-6 md:p-8 backdrop-blur-xl shadow-2xl transition-all duration-500",
+          "relative w-full max-w-lg bg-[#0d0b0e]/95 border-2 p-6 md:p-8 backdrop-blur-xl shadow-2xl transition-all duration-500",
           activeStepData.borderColor,
           activeStepData.glowColor,
           "[clip-path:polygon(0_0,calc(100%-24px)_0,100%_24px,100%_100%,24px_100%,0_calc(100%-24px))]"
@@ -113,9 +111,9 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
         {/* TOP HEADER STEP INDICATOR */}
         <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
           <div className="flex items-center gap-2">
-            <ShieldAlert size={18} className="text-cyan-400" />
-            <span className="text-[10px] font-mono font-black uppercase tracking-[0.3em] text-cyan-400">
-              SYNDICATE INTEL BRIEFING
+            <ShieldAlert size={18} className="text-[#FFB6CC]" />
+            <span className="text-[10px] font-mono font-black uppercase tracking-[0.3em] text-[#FFB6CC]">
+              FAMOUS SOCIETY INTEL BRIEFING
             </span>
           </div>
 
@@ -125,7 +123,7 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
                 key={s.step}
                 className={cn(
                   "w-2.5 h-2.5 transition-all rounded-full",
-                  idx === currentStep ? "bg-cyan-400 scale-125 shadow-[0_0_8px_rgba(6,182,212,1)]" : "bg-neutral-800 border border-white/20"
+                  idx === currentStep ? "bg-[#FFB6CC] scale-125 shadow-[0_0_8px_rgba(255,182,204,1)]" : "bg-[#1a1214] border border-white/20"
                 )}
               />
             ))}
@@ -144,7 +142,7 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
           >
             <div className="flex items-center gap-4">
               <div className={cn(
-                "w-14 h-14 border-2 bg-black flex items-center justify-center shrink-0 shadow-lg",
+                "w-14 h-14 border-2 bg-[#080508] flex items-center justify-center shrink-0 shadow-lg",
                 activeStepData.borderColor,
                 "[clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]"
               )}>
@@ -155,22 +153,22 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
                 <Badge variant="outline" className={cn("text-[9px] font-mono uppercase tracking-widest mb-1", activeStepData.borderColor, activeStepData.color)}>
                   {activeStepData.tag}
                 </Badge>
-                <h2 className="text-xl md:text-2xl font-black uppercase tracking-wide font-orbitron text-white">
+                <h2 className="text-xl md:text-2xl font-black uppercase tracking-wide text-white">
                   {activeStepData.title}
                 </h2>
               </div>
             </div>
 
-            <p className="text-xs font-mono text-neutral-300 leading-relaxed bg-neutral-950/80 p-3.5 border border-white/10">
+            <p className="text-xs font-mono text-[#8a7076] leading-relaxed bg-[#1a1214]/60 p-3.5 border border-[#FFB6CC]/15">
               {activeStepData.description}
             </p>
 
             {/* HIGHLIGHT BULLETS */}
             <div className="space-y-2 pt-1">
               {activeStepData.highlights.map((h, i) => (
-                <div key={i} className="flex items-start gap-2.5 text-xs font-mono text-neutral-300">
-                  <div className="w-4 h-4 rounded-full bg-cyan-950 border border-cyan-500/50 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check size={10} className="text-cyan-400" />
+                <div key={i} className="flex items-start gap-2.5 text-xs font-mono text-[#8a7076]">
+                  <div className="w-4 h-4 rounded-full bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center shrink-0 mt-0.5">
+                    <Check size={10} className="text-[#FFB6CC]" />
                   </div>
                   <span>{h}</span>
                 </div>
@@ -185,14 +183,14 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
             onClick={handlePrev}
             disabled={currentStep === 0}
             variant="outline"
-            className="border-white/10 text-neutral-400 hover:text-white font-mono text-xs uppercase tracking-widest h-11 px-4 rounded-none disabled:opacity-30"
+            className="border-white/10 text-[#8a7076] hover:text-white font-mono text-xs uppercase tracking-widest h-11 px-4 rounded-none disabled:opacity-30"
           >
             <ChevronLeft size={16} className="mr-1" /> PREV
           </Button>
 
           <Button
             onClick={handleNext}
-            className="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-widest h-11 rounded-none shadow-[0_0_20px_rgba(6,182,212,0.4)] flex items-center justify-center gap-2"
+            className="flex-1 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-11 rounded-none shadow-[0_0_20px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2"
           >
             {currentStep === STEPS.length - 1 ? (
               <>
@@ -200,7 +198,7 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
               </>
             ) : (
               <>
-                NEXT BRIEFING <ChevronRight size={16} />
+                NEXT BRIEFING →
               </>
             )}
           </Button>

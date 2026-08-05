@@ -20,7 +20,6 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [showBriefing, setShowBriefing] = useState(false);
 
-  // Auto-check if first-time user
   useEffect(() => {
     if (typeof window !== "undefined") {
       const isOnboarded = localStorage.getItem("syndicate_onboarded");
@@ -61,20 +60,25 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
         <SyndicateOnboardingModal onComplete={() => setShowBriefing(false)} />
       )}
 
-      <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center p-4">
-        {/* Immersive Background */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <div className="absolute inset-0 bg-gradient-to-b from-[#030306]/90 via-[#030306]/95 to-[#030306]" />
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.03)_1px,transparent_1px)] bg-[size:30px_30px]" />
+      <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center p-4 text-white">
+        {/* Immersive Background Image: herobg.jpg */}
+        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+          <img
+            src="/images/herobg.jpg"
+            alt="Hero Background"
+            className="w-full h-full object-cover grayscale contrast-125 opacity-35 scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#080508]/85 via-[#080508]/95 to-[#080508]" />
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(255,182,204,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,182,204,0.03)_1px,transparent_1px)] bg-[size:30px_30px]" />
         </div>
 
-        <div className="relative z-10 w-full max-w-sm bg-[#030306]/95 border border-white/10 p-6 sm:p-8 shadow-[0_0_50px_rgba(0,0,0,0.8)] backdrop-blur-xl [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))] overflow-hidden group">
+        <div className="relative z-10 w-full max-w-sm bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-6 sm:p-8 shadow-[0_0_50px_rgba(255,182,204,0.12)] backdrop-blur-xl [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))] overflow-hidden group">
 
           {/* Terminal Scanline */}
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-cyan-500/10 to-transparent h-[200%] -translate-y-full group-hover:animate-[scan_2.5s_linear_infinite] pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#FFB6CC]/08 to-transparent h-[200%] -translate-y-full group-hover:animate-[scan_2.5s_linear_infinite] pointer-events-none" />
 
           <div className="flex justify-center mb-5">
-            <div className="w-14 h-14 bg-cyan-950/30 border-2 border-cyan-500/50 flex items-center justify-center text-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.3)] [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]">
+            <div className="w-14 h-14 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC] shadow-[0_0_20px_rgba(255,182,204,0.2)] [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]">
               <ShieldAlert size={28} />
             </div>
           </div>
@@ -83,17 +87,17 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
             <HackerText text="UPLINK_REQUIRED" />
           </h2>
 
-          <div className="bg-cyan-950/20 border border-cyan-500/30 px-4 py-2 mb-5 flex items-center justify-between [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+          <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/20 px-4 py-2 mb-5 flex items-center justify-between [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
             <div className="flex items-center gap-2">
-              <Coins size={14} className="text-cyan-400" />
-              <span className="text-xs font-mono font-bold text-cyan-300">
+              <Coins size={14} className="text-[#FFB6CC]" />
+              <span className="text-xs font-mono font-bold text-[#FFB6CC]">
                 CLAIM <HackerText text="+50,000 POPCOINS" />
               </span>
             </div>
           </div>
 
-          <p className="text-neutral-400 text-[11px] font-mono leading-relaxed mb-6 text-center uppercase tracking-wider">
-            Underground arena active. Enter as Ghost to play immediately or sign in with Google to save progress.
+          <p className="text-[#8a7076] text-[11px] font-mono leading-relaxed mb-6 text-center uppercase tracking-wider">
+            Famous Society arena active. Enter as Ghost to play immediately or sign in with Google to save progress.
           </p>
 
           <div className="w-full space-y-3">
@@ -101,7 +105,7 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
             <Button
               onClick={handleGoogleAuth}
               disabled={isAuthenticating || isDecrypting}
-              className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs uppercase tracking-widest h-12 rounded-none shadow-[0_0_20px_rgba(6,182,212,0.4)] flex items-center justify-center gap-2"
+              className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none shadow-[0_0_20px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2"
             >
               {isAuthenticating ? <Loader2 className="animate-spin" size={18} /> : <><LogIn size={18} /> SIGN IN WITH GOOGLE (+50K POPS)</>}
             </Button>
@@ -111,7 +115,7 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
               variant="outline"
               onClick={handleGhostEntry}
               disabled={isAuthenticating || isDecrypting}
-              className="w-full border-cyan-500/40 text-cyan-300 hover:bg-cyan-950/40 font-mono text-xs uppercase tracking-widest h-11 rounded-none flex items-center justify-center gap-2"
+              className="w-full border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 font-mono text-xs uppercase tracking-widest h-11 rounded-none flex items-center justify-center gap-2"
             >
               {isDecrypting ? <Loader2 className="animate-spin" size={16} /> : <><Swords size={16} /> ENTER ARENA (FREE GHOST)</>}
             </Button>
@@ -120,7 +124,7 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
             <Button
               variant="ghost"
               onClick={() => setShowBriefing(true)}
-              className="w-full text-neutral-400 hover:text-white font-mono text-[10px] uppercase tracking-widest h-8"
+              className="w-full text-[#8a7076] hover:text-white font-mono text-[10px] uppercase tracking-widest h-8"
             >
               <HelpCircle size={12} className="mr-1.5" /> HOW TO PLAY (INTEL BRIEFING)
             </Button>

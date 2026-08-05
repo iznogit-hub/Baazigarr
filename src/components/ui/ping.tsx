@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function Ping() {
+export function Ping({ color }: { color?: string }) {
   const [latency, setLatency] = useState<number | null>(null);
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export function Ping() {
     <div
       className={cn(
         "group flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest transition-colors cursor-pointer select-none",
-        isLaggy ? "text-destructive glow-red" : "text-secondary glow-cyan"
+        isLaggy ? "text-red-500" : "text-[#FFB6CC]"
       )}
       title="Server Latency"
     >

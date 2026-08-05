@@ -44,10 +44,10 @@ function incrementAdsToday() {
 //   window.googletag.cmd.push(() => { rewardedSlot.addEventListener(... }))
 // For now we show a branded countdown with a fake ad placeholder.
 const AD_VIDEOS = [
-  { brand: "Famous Society VIP", color: "#a855f7", emoji: "👑" },
+  { brand: "Famous Society VIP", color: "#FFB6CC", emoji: "👑" },
   { brand: "PopCoin Bonanza", color: "#f59e0b", emoji: "🪙" },
   { brand: "India Underworld S02", color: "#ec4899", emoji: "⚔️" },
-  { brand: "Season 01 Tournament", color: "#06b6d4", emoji: "🏆" },
+  { brand: "Season 01 Tournament", color: "#FFB6CC", emoji: "🏆" },
 ];
 
 interface WatchAdWidgetProps {
@@ -148,22 +148,22 @@ export function WatchAdWidget({ onCoinsEarned }: WatchAdWidgetProps) {
 
   return (
     <div className="relative w-full border p-4 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,14px_100%,0_calc(100%-14px))]"
-      style={{ background: "rgba(10,7,24,0.9)", borderColor: "rgba(168,85,247,0.3)" }}>
+      style={{ background: "rgba(13,11,14,0.92)", borderColor: "rgba(255,182,204,0.20)" }}>
 
       {/* Top strip */}
-      <div className="absolute top-0 left-10 right-10 h-px" style={{ background: "linear-gradient(to right, transparent, rgba(168,85,247,0.5), transparent)" }} />
+      <div className="absolute top-0 left-10 right-10 h-px" style={{ background: "linear-gradient(to right, transparent, rgba(255,182,204,0.35), transparent)" }} />
 
       {/* === IDLE STATE === */}
       {phase === "idle" && (
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 flex items-center justify-center shrink-0 [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]"
-              style={{ background: "rgba(168,85,247,0.2)", border: "1px solid rgba(168,85,247,0.5)" }}>
-              <Tv2 size={18} className="text-purple-400" />
+              style={{ background: "rgba(255,182,204,0.12)", border: "1px solid rgba(255,182,204,0.35)" }}>
+              <Tv2 size={18} className="text-[#FFB6CC]" />
             </div>
             <div>
               <div className="text-white font-black text-sm">Watch Ad → Earn Coins</div>
-              <div className="text-[10px] font-mono mt-0.5" style={{ color: "rgba(168,85,247,0.7)" }}>
+              <div className="text-[10px] font-mono mt-0.5" style={{ color: "rgba(255,182,204,0.60)" }}>
                 Watch a 30-second video, get +{AD_REWARD_COINS.toLocaleString()} PopCoins free.
                 <span className="ml-1 text-yellow-400">({adsToday}/{MAX_ADS_PER_DAY} today)</span>
               </div>
@@ -194,21 +194,21 @@ export function WatchAdWidget({ onCoinsEarned }: WatchAdWidgetProps) {
           {/* Countdown + progress */}
           <div>
             <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-              <span style={{ color: "rgba(168,85,247,0.6)" }}>WATCHING AD</span>
+              <span style={{ color: "rgba(255,182,204,0.55)" }}>WATCHING AD</span>
               <span className="text-yellow-400 font-black">
                 {countdown > 0 ? `${countdown}s left` : "Done!"}
               </span>
             </div>
-            <div className="h-2 overflow-hidden" style={{ background: "rgba(88,28,135,0.3)", border: "1px solid rgba(168,85,247,0.15)" }}>
+            <div className="h-2 overflow-hidden" style={{ background: "rgba(30,18,20,0.5)", border: "1px solid rgba(255,182,204,0.15)" }}>
               <motion.div className="h-full" style={{
                 width: `${((AD_DURATION_SEC - countdown) / AD_DURATION_SEC) * 100}%`,
-                background: "linear-gradient(to right, #a855f7, #ec4899)",
-                boxShadow: "0 0 6px rgba(168,85,247,0.8)"
+                background: "linear-gradient(to right, #c9839a, #FFB6CC)",
+                boxShadow: "0 0 6px rgba(255,182,204,0.7)"
               }} />
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-[10px] font-mono" style={{ color: "rgba(168,85,247,0.5)" }}>
+          <div className="flex items-center gap-2 text-[10px] font-mono" style={{ color: "rgba(255,182,204,0.45)" }}>
             <Loader2 size={11} className="animate-spin" />
             Please watch the full ad to earn your reward.
           </div>
@@ -244,7 +244,7 @@ export function WatchAdWidget({ onCoinsEarned }: WatchAdWidgetProps) {
               <div className="text-white font-black text-sm">Next Ad Available In</div>
               <div className="text-[10px] font-mono mt-0.5 text-neutral-400">
                 Come back in <span className="text-yellow-400 font-black">{formatTime(cooldownLeft)}</span> for another {AD_REWARD_COINS.toLocaleString()} coins.
-                <span className="ml-1" style={{ color: "rgba(168,85,247,0.6)" }}>({adsToday}/{MAX_ADS_PER_DAY} today)</span>
+                <span className="ml-1" style={{ color: "rgba(255,182,204,0.55)" }}>({adsToday}/{MAX_ADS_PER_DAY} today)</span>
               </div>
             </div>
           </div>

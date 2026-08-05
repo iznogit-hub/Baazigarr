@@ -49,7 +49,13 @@ export default function ArenaPage() {
   }
 
   if (viewState === "POST_MATCH") {
-    const status = currentMatch?.gameState?.status === "PLAYER_WIN" ? "WIN" : "LOSS";
+    const gameStateStatus = currentMatch?.gameState?.status;
+    const status = 
+      gameStateStatus === "PLAYER_WIN" || gameStateStatus === "AGENT_BUST" 
+        ? "WIN" 
+        : gameStateStatus === "DRAW" 
+          ? "DRAW" 
+          : "LOSS";
     return (
       <PostMatchReport
         status={status}

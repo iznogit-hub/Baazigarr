@@ -21,9 +21,28 @@ export function LiveArena() {
   // Syncing with the global game store
   const store = useGameStore((state: any) => state) as any;
   const { currentMatch, executeAction, setViewState } = store;
-  const { isVIP } = useAuth() as any;
+  const { isVIP, recordDeploymentWin } = useAuth() as any;
+  const processedWinRef = React.useRef(false);
+
+  useEffect(() => {
+    processedWinRef.current = false;
+  }, [currentMatch?.id]);
 
   const { play } = useSfx();
+
+  const gameState = currentMatch?.gameState || {};
+  const {
+    gameType = "TEEN_PATTI",
+    playerState = { cards: [] },
+    agentState = { cards: [] },
+    communityCards = [],
+    potTotal = 0,
+    currentTurn = "PLAYER",
+    status = "ACTIVE",
+    message = "Awaiting deployment..."
+  } = gameState;
+
+  const isAgentTurn = currentTurn === "AGENT";
 
   // ⚡ WATCH FOR MATCH END AND TRIGGER WIN/LOSS FEEDBACK
   useEffect(() => {
@@ -34,6 +53,9 @@ export function LiveArena() {
       status === "PLAYER_BUST" || 
       status === "AGENT_BUST"
     ) {
+      if (processedWinRef.current) return;
+      processedWinRef.current = true;
+
       const isWin = status === "PLAYER_WIN" || status === "AGENT_BUST";
       const isLoss = status === "AGENT_WIN" || status === "PLAYER_BUST";
 
@@ -43,6 +65,9 @@ export function LiveArena() {
         toast.success("VICTORY!", {
           description: `You defeated ${currentMatch?.opponentName || 'opponent'} and claimed the pot!`,
         });
+        if (recordDeploymentWin) {
+          recordDeploymentWin(potTotal, currentMatch?.agentId);
+        }
       } else if (isLoss) {
         play("loss");
         triggerHaptic("heavy");
@@ -67,18 +92,7 @@ export function LiveArena() {
 
   if (!currentMatch) return null;
 
-  const gameState = currentMatch.gameState || {};
-  const {
-    gameType = "TEEN_PATTI",
-    playerState = { cards: [] },
-    agentState = { cards: [] },
-    communityCards = [],
-    potTotal = 0,
-    currentTurn = "PLAYER",
-    message = "Awaiting deployment..."
-  } = gameState;
-
-  const isAgentTurn = currentTurn === "AGENT" && status === "ACTIVE";
+  const isMatchEnded = status === "PLAYER_WIN" || status === "AGENT_WIN" || status === "PLAYER_BUST" || status === "AGENT_BUST";
 
   // Unified action dispatcher sent to the ActionConsole
   const handleAction = (action: string, payload?: any) => {
@@ -89,6 +103,19 @@ export function LiveArena() {
   const agentCards = agentState?.cards || agentState?.hand || gameState?.agentCards || [];
 
   const [activeEmote, setActiveEmote] = useState<string | null>(null);
+  const [selectedCardIndices, setSelectedCardIndices] = useState<number[]>([]);
+
+  const toggleCardSelection = (index: number) => {
+    if (gameType === "RUMMY" && selectedCardIndices.length === 1 && !selectedCardIndices.includes(index)) {
+      const firstIdx = selectedCardIndices[0];
+      executeAction("SWAP_CARDS", { fromIndex: firstIdx, toIndex: index });
+      setSelectedCardIndices([]);
+      return;
+    }
+    setSelectedCardIndices(prev => 
+      prev.includes(index) ? prev.filter(i => i !== index) : [...prev, index]
+    );
+  };
 
   const handleThrowEmote = (emoji: string) => {
     triggerHaptic("tap");
@@ -115,21 +142,86 @@ export function LiveArena() {
         )}
       </AnimatePresence>
 
+      {/* 🛑 ROUND INTERMISSION OVERLAY */}
+      <AnimatePresence>
+        {status === "ROUND_INTERMISSION" && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            className="fixed inset-0 z-[250] bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center"
+          >
+            <div className="w-16 h-16 rounded-full bg-[#FFB6CC]/10 border-2 border-[#FFB6CC]/60 flex items-center justify-center mb-4 animate-pulse">
+              <span className="text-2xl font-black text-[#FFB6CC] font-mono">VS</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black tracking-widest text-[#FFB6CC] uppercase mb-2">
+              ROUND COMPLETE
+            </h2>
+            <p className="text-xs sm:text-sm font-mono text-neutral-300 max-w-md mb-6 leading-relaxed">
+              {message}
+            </p>
+            <div className="flex items-center gap-6 px-6 py-3 bg-[#080508] border border-[#FFB6CC]/30 font-mono text-sm tracking-widest">
+              <span className="text-[#FFB6CC] font-bold">OPERATIVE: {currentMatch?.seriesScore?.playerWins || 0}</span>
+              <span className="text-[#8a7076] font-bold">-</span>
+              <span className="text-red-500 font-bold">TARGET: {currentMatch?.seriesScore?.agentWins || 0}</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* 🌐 HOLOGRAPHIC FELT: Grid & Depth */}
       <div className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center">
         {/* Heavy Terminal Grid */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.03)_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,182,204,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,182,204,0.025)_1px,transparent_1px)] bg-[size:40px_40px]" />
         
         {/* Center Glow Focus */}
-        <div className="absolute w-[60vw] h-[60vw] max-w-[600px] max-h-[600px] bg-cyan-900/10 rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute w-[60vw] h-[60vw] max-w-[600px] max-h-[600px] rounded-full blur-[100px] pointer-events-none" style={{ background: "radial-gradient(circle, rgba(255,182,204,0.06) 0%, transparent 70%)" }} />
         
         {/* Table Edges (Vignette) */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_40%,#030306_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_40%,#080508_100%)]" />
       </div>
 
       {/* 🎰 THE CASINO ARENA FELT TABLE */}
-      <div className="relative z-10 w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between items-center my-1 bg-[#050f14]/85 backdrop-blur-md border-2 border-cyan-500/30 rounded-[28px] sm:rounded-[48px] p-2.5 sm:p-5 shadow-[inset_0_0_60px_rgba(6,182,212,0.15),0_0_40px_rgba(0,0,0,0.8)] overflow-hidden">
+      <div className="relative z-10 w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between items-center my-1 bg-[#0d0b0e]/90 backdrop-blur-md border-2 border-[#FFB6CC]/20 rounded-[28px] sm:rounded-[48px] p-2.5 sm:p-5 shadow-[inset_0_0_60px_rgba(255,182,204,0.04),0_0_40px_rgba(0,0,0,0.8)] overflow-hidden">
         
+        {/* 🏆 BEST OF 3 SERIES SCORE BANNER */}
+        <div className="w-full flex items-center justify-between px-3 py-1 bg-black/60 border-b border-[#FFB6CC]/12 mb-1 rounded-t-xl text-[9px] sm:text-xs font-mono uppercase tracking-widest text-[#8a7076]">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[#FFB6CC] font-black">OPERATIVE:</span>
+            <div className="flex gap-1">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div 
+                  key={`p-win-${i}`} 
+                  className={cn(
+                    "w-3 h-3 rounded-full border border-[#FFB6CC]/40 transition-all duration-500",
+                    i < (currentMatch?.seriesScore?.playerWins || 0) ? "bg-[#FFB6CC] shadow-[0_0_10px_rgba(255,182,204,0.8)]" : "bg-black/80"
+                  )} 
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 text-[#FFB6CC] font-black">
+            <span>BO3 SERIES</span>
+            <span className="text-neutral-500">•</span>
+            <span className="text-yellow-400">ROUND {currentMatch?.seriesScore?.currentRound || 1}</span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <div className="flex gap-1">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div 
+                  key={`a-win-${i}`} 
+                  className={cn(
+                    "w-3 h-3 rounded-full border border-red-500/50 transition-all duration-500",
+                    i < (currentMatch?.seriesScore?.agentWins || 0) ? "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.9)]" : "bg-black/80"
+                  )} 
+                />
+              ))}
+            </div>
+            <span className="text-red-400 font-black">TARGET:</span>
+          </div>
+        </div>
         {/* 📡 TOP SECTOR: The Agent */}
         <div className="w-full flex flex-col items-center shrink-0">
           <AIEmoteEngine />
@@ -153,7 +245,13 @@ export function LiveArena() {
               const translateY = Math.abs(idx - (count - 1) / 2) * (count > 5 ? 1 : 3);
               
               return (
-                <div key={`agent-card-${idx}`} style={{ transform: `rotate(${rotate}deg) translateY(${translateY}px)`, zIndex: idx }}>
+                <motion.div 
+                  key={`agent-card-${idx}`} 
+                  initial={{ opacity: 0, y: -60, scale: 0.5 }}
+                  animate={{ opacity: 1, y: translateY, scale: 1, rotate: rotate }}
+                  transition={{ delay: idx * 0.07, type: "spring", stiffness: 300, damping: 22 }}
+                  style={{ zIndex: idx }}
+                >
                   <PhysicsCard
                     suit={card.suit}
                     value={card.value}
@@ -161,7 +259,7 @@ export function LiveArena() {
                     isFolded={agentState.hasFolded || agentState.hasPacked}
                     position="opponent"
                   />
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -175,16 +273,16 @@ export function LiveArena() {
           <div className="mt-2 sm:mt-4 text-center px-4 py-1.5 bg-black/90 border border-white/10 backdrop-blur-md shadow-[0_0_20px_rgba(0,0,0,0.8)] [clip-path:polygon(10px_0,100%_0,calc(100%-10px)_100%,0_100%)]">
             <p className={cn(
               "text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] transition-colors duration-500",
-              status.includes("WIN") ? "text-green-400 drop-shadow-[0_0_8px_rgba(74,222,128,0.8)]" : 
+              status.includes("WIN") ? "text-[#FFB6CC] drop-shadow-[0_0_8px_rgba(255,182,204,0.8)]" : 
               status.includes("BUST") || status.includes("LOSS") ? "text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]" : 
-              "text-cyan-400 drop-shadow-[0_0_8px_rgba(6,182,212,0.8)]"
+              "text-[#FFB6CC]/70 drop-shadow-[0_0_8px_rgba(255,182,204,0.4)]"
             )}>
               <HackerText text={message} speed={25} />
             </p>
           </div>
 
           {/* Community Cards (Poker / Texas Hold'em / Baccarat - NO SCROLLBARS) */}
-          {communityCards && communityCards.length > 0 && (
+          {communityCards && communityCards.length > 0 && gameType !== "ANDAR_BAHAR" && (
             <div className="flex justify-center -space-x-3 sm:-space-x-2 mt-3 sm:mt-4 max-w-full overflow-visible py-1">
               {communityCards.map((card: any, idx: number) => (
                 <div key={`comm-${idx}`} className="transform hover:-translate-y-2 transition-transform">
@@ -204,15 +302,24 @@ export function LiveArena() {
                     </div>
                  ))}
                </div>
-               <span className="text-[9px] font-mono text-cyan-500 uppercase mt-2 bg-black/60 px-2 py-0.5 border border-white/10">Center Pile: {gameState.centerPile.length}</span>
+               <span className="text-[9px] font-mono text-[#FFB6CC]/60 uppercase mt-2 bg-black/60 px-2 py-0.5 border border-[#FFB6CC]/15">Center Pile: {gameState.centerPile.length}</span>
              </div>
           )}
 
           {/* Game-Specific Piles (Rummy Discard/Deck) */}
           {gameType === "RUMMY" && gameState.discardPile && gameState.discardPile.length > 0 && (
              <div className="mt-2 flex items-center gap-4 sm:gap-8">
-               <div className="flex flex-col items-center">
-                  <span className="text-[8px] font-black text-neutral-500 uppercase tracking-widest mb-1">Discard Pile</span>
+               <div 
+                 className="flex flex-col items-center cursor-pointer hover:scale-105 active:scale-95 transition-all group" 
+                 onClick={() => {
+                   if (!playerState?.hasDrawnThisTurn) {
+                     handleAction("DRAW_DISCARD");
+                   }
+                 }}
+               >
+                  <span className="text-[8px] font-black text-[#FFB6CC] uppercase tracking-widest mb-1 group-hover:text-[#ffd4e2]">
+                    Discard Pile {!playerState?.hasDrawnThisTurn && "(Tap to Pick)"}
+                  </span>
                   <PhysicsCard 
                     suit={gameState.discardPile[gameState.discardPile.length - 1].suit} 
                     value={gameState.discardPile[gameState.discardPile.length - 1].value} 
@@ -220,10 +327,51 @@ export function LiveArena() {
                     position="center" 
                   />
                </div>
-               <div className="flex flex-col items-center">
-                  <span className="text-[8px] font-black text-neutral-500 uppercase tracking-widest mb-1">Main Deck</span>
+               <div 
+                 className="flex flex-col items-center cursor-pointer hover:scale-105 active:scale-95 transition-all group"
+                 onClick={() => {
+                   if (!playerState?.hasDrawnThisTurn) {
+                     handleAction("DRAW_DECK");
+                   }
+                 }}
+               >
+                  <span className="text-[8px] font-black text-[#FFB6CC]/70 uppercase tracking-widest mb-1 group-hover:text-[#FFB6CC]">
+                    Main Deck {!playerState?.hasDrawnThisTurn && "(Tap to Pick)"}
+                  </span>
                   <PhysicsCard suit="spades" value="A" isRevealed={false} position="center" />
                </div>
+             </div>
+          )}
+
+          {/* Game-Specific Piles (Andar Bahar) */}
+          {gameType === "ANDAR_BAHAR" && gameState.jokerCard && (
+             <div className="mt-2 flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center">
+                   <span className="text-[8px] font-black text-[#FFB6CC]/60 uppercase tracking-widest mb-1 drop-shadow-md">Target Joker</span>
+                   <PhysicsCard suit={gameState.jokerCard.suit} value={gameState.jokerCard.value} isRevealed={true} position="center" />
+                </div>
+                <div className="flex w-full justify-around gap-8 sm:gap-16 px-4 mt-2">
+                  <div className="flex flex-col items-center">
+                     <span className="text-[10px] font-black text-[#FFB6CC] uppercase tracking-widest mb-1 drop-shadow-md">Andar</span>
+                     <div className="flex -space-x-6">
+                       {gameState.andarCards?.map((c: any, i: number) => (
+                         <div key={`andar-${i}`} style={{ zIndex: i }}>
+                           <PhysicsCard suit={c.suit} value={c.value} isRevealed={true} position="center" />
+                         </div>
+                       ))}
+                     </div>
+                  </div>
+                  <div className="flex flex-col items-center">
+                     <span className="text-[10px] font-black text-red-500 uppercase tracking-widest mb-1 drop-shadow-md">Bahar</span>
+                     <div className="flex -space-x-6">
+                       {gameState.baharCards?.map((c: any, i: number) => (
+                         <div key={`bahar-${i}`} style={{ zIndex: i }}>
+                           <PhysicsCard suit={c.suit} value={c.value} isRevealed={true} position="center" />
+                         </div>
+                       ))}
+                     </div>
+                  </div>
+                </div>
              </div>
           )}
         </div>
@@ -233,7 +381,7 @@ export function LiveArena() {
           
           {/* Player Status / Blind indicator */}
           <div className="flex items-center gap-3 mb-2">
-            <span className="text-[9px] sm:text-[10px] font-black uppercase text-cyan-500 tracking-widest">
+            <span className="text-[9px] sm:text-[10px] font-black uppercase text-[#FFB6CC]/60 tracking-widest">
               Stake: {playerState.currentStake || 0} PTS
             </span>
             {playerState.isBlind && status === "ACTIVE" && (
@@ -251,7 +399,13 @@ export function LiveArena() {
               const translateY = Math.abs(idx - (count - 1) / 2) * (count > 5 ? 1 : 3);
               
               return (
-                <div key={`player-card-${idx}`} style={{ transform: `rotate(${rotate}deg) translateY(${translateY}px)`, zIndex: idx }}>
+                <motion.div 
+                  key={`player-card-${idx}`} 
+                  initial={{ opacity: 0, y: 60, scale: 0.5 }}
+                  animate={{ opacity: 1, y: translateY, scale: 1, rotate: rotate }}
+                  transition={{ delay: idx * 0.07, type: "spring", stiffness: 300, damping: 22 }}
+                  style={{ zIndex: idx }}
+                >
                   <PhysicsCard
                     suit={card.suit}
                     value={card.value}
@@ -259,13 +413,15 @@ export function LiveArena() {
                     isFolded={playerState.hasFolded || playerState.hasPacked}
                     position="player"
                     isNeon={isVIP}
+                    isSelected={selectedCardIndices.includes(idx)}
+                    onClick={() => toggleCardSelection(idx)}
                     onReveal={() => {
                       if (playerState.isBlind && status === "ACTIVE" && !isAgentTurn) {
                         handleAction("SEE_CARDS");
                       }
                     }}
                   />
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -275,7 +431,7 @@ export function LiveArena() {
 
       {/* 🎮 BOTTOM HARDWARE TERMINAL CONSOLE & LIVE EMOTE BAR */}
       <div className="relative z-20 w-full max-w-2xl mx-auto shrink-0">
-        <div className="bg-[#030306]/95 backdrop-blur-2xl border-t-2 border-x-2 border-cyan-500/30 p-1 sm:p-2 shadow-[0_-20px_60px_rgba(0,0,0,0.9)] [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
+        <div className="bg-[#080508]/97 backdrop-blur-2xl border-t-2 border-x-2 border-[#FFB6CC]/20 p-1 sm:p-2 shadow-[0_-20px_60px_rgba(0,0,0,0.9)] [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
           
           {/* LIVE EMOTE BAR */}
           <div className="flex justify-center gap-2 mb-1 py-1 border-b border-white/10 bg-black/60">
@@ -290,11 +446,14 @@ export function LiveArena() {
             ))}
           </div>
 
-          <ActionConsole
+          {/* ACTION CONSOLE: Inject Protocol-Specific Game Actions */}
+          <ActionConsole 
             gameType={gameType}
             gameState={gameState}
             onAction={handleAction}
-            disabled={isAgentTurn || status !== "ACTIVE"}
+            disabled={isMatchEnded || isAgentTurn || status === "REVEALING"}
+            selectedCardIndices={selectedCardIndices}
+            setSelectedCardIndices={setSelectedCardIndices}
           />
         </div>
       </div>

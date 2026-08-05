@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import { onAuthStateChanged, User, signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
 import { 
   doc, onSnapshot, updateDoc, serverTimestamp, Timestamp, setDoc, getDoc, 
-  increment, collection, addDoc 
+  increment, collection, addDoc, arrayUnion
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { toast } from "sonner";
@@ -64,6 +64,7 @@ export interface UserData {
   completedTasks?: string[];
   followedCreators?: string[];
   inventory?: string[];
+  defeatedAgents?: number[];
   createdAt: string;
   lastActive?: Timestamp;
 }
@@ -88,6 +89,7 @@ const DEFAULT_USER_DATA: UserData = {
   completedTasks: [],
   followedCreators: [],
   inventory: [],
+  defeatedAgents: [],
   createdAt: new Date().toISOString(),
 };
 
@@ -100,7 +102,7 @@ interface AuthContextType {
   isVIP: boolean;
   commitFeedback: (message: string) => Promise<void>;
   addPoints: (points: number) => Promise<void>;
-  recordDeploymentWin: (potAmount: number) => Promise<void>;
+  recordDeploymentWin: (potAmount: number, agentId?: number) => Promise<void>;
   joinGuild: (guildId: string, guildName: string) => Promise<void>;
   contributeToGuild: (amount: number) => Promise<void>;
   createPaymentAttempt: (item: string, amount: number, type: string) => Promise<void>;
@@ -216,7 +218,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await setDoc(feedbackRef, {
       uid: user.uid,
       username: userData.username,
-      brandName: userData.brandData?.name || "Baazi Syndicate",
+      brandName: userData.brandData?.name || "Famous Society",
       message,
       timestamp: serverTimestamp(),
       status: "unread"
@@ -250,7 +252,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const recordDeploymentWin = async (potAmount: number) => {
+  const recordDeploymentWin = async (potAmount: number, agentId?: number) => {
     const currentDeployments = (userData.reputation?.successfulDeployments || 0) + 1;
     let newTier: UserMembership["tier"] = "recruit";
     if (currentDeployments >= 46) newTier = "sovereign";
@@ -260,14 +262,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     if (user) {
       const userDocRef = doc(db, "users", user.uid);
-      await updateDoc(userDocRef, {
+      const updates: any = {
         "reputation.successfulDeployments": increment(1),
         "wallet.popCoins": increment(potAmount),
         "reputation.trustScore": increment(2),
         "membership.tier": newTier
-      });
+      };
+      if (agentId) {
+        updates.defeatedAgents = arrayUnion(agentId);
+      }
+      await updateDoc(userDocRef, updates);
     } else {
       setUserData(prev => {
+        const updatedAgents = [...(prev.defeatedAgents || [])];
+        if (agentId && !updatedAgents.includes(agentId)) {
+          updatedAgents.push(agentId);
+        }
         const updated = {
           ...prev,
           membership: { ...prev.membership, tier: newTier },
@@ -276,7 +286,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             ...prev.reputation, 
             successfulDeployments: currentDeployments,
             trustScore: (prev.reputation?.trustScore || 100) + 2
-          }
+          },
+          defeatedAgents: updatedAgents
         };
         localStorage.setItem("famous_society_ghost", JSON.stringify(updated));
         return updated;
