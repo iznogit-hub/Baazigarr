@@ -7,7 +7,9 @@ import Script from "next/script";
 
 // --- PROVIDERS ---
 import { AuthProvider } from "@/lib/context/auth-context";
+import { LanguageProvider } from "@/lib/context/language-context";
 import { ThemeProvider } from "@/components/theme-provider";
+
 import { SoundProvider } from "@/components/sound-provider";
 import { RealtimeProvider } from "@/providers/realtime-provider";
 
@@ -103,9 +105,10 @@ export default function RootLayout({
             strategy="afterInteractive"
           />
           <SoundProvider>
+            <LanguageProvider>
+              <AuthProvider>
+                <RealtimeProvider>
 
-            <AuthProvider>
-              <RealtimeProvider>
 
                 <div className="hidden lg:block pointer-events-none fixed inset-0 z-[9999]">
                   <Cursor />
@@ -137,7 +140,9 @@ export default function RootLayout({
 
               </RealtimeProvider>
             </AuthProvider>
-          </SoundProvider>
+          </LanguageProvider>
+        </SoundProvider>
+
         </ThemeProvider>
       </body>
     </html>

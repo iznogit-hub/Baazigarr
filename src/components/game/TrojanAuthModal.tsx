@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import SyndicateOnboardingModal from "@/components/game/SyndicateOnboardingModal";
+import { LanguageToggle } from "@/components/language-toggle";
+import { useLanguage } from "@/lib/context/language-context";
+
 
 interface TrojanAuthModalProps {
   onBypassComplete: () => void;
@@ -16,6 +19,7 @@ interface TrojanAuthModalProps {
 export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
   const { play } = useSfx();
   const { upgradeToSyndicate } = useAuth() as any;
+  const { language } = useLanguage();
   const [isDecrypting, setIsDecrypting] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [showBriefing, setShowBriefing] = useState(false);
@@ -56,6 +60,8 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
     }
   };
 
+  const isEn = language === "en";
+
   return (
     <>
       {showBriefing && (
@@ -63,22 +69,15 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
       )}
 
       <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center p-4 text-white">
-        {/* ⚡ CASINO (25).JPG BACKDROP WITH ELECTRIC LIGHTNING FLASH ANIMATION */}
+        {/* ⚡ BACKDROP WITH LIGHTNING FLASH ANIMATION */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-          {/* Base Background Image: casino (25).jpg */}
           <img
             src="/images/casino (25).jpg"
-            alt="Casino 25 Backdrop"
+            alt="Backdrop"
             className="w-full h-full object-cover contrast-125 saturate-125 brightness-105 scale-105"
           />
-
-          {/* Dynamic Lightning Flash Overlay */}
           <div className="absolute inset-0 bg-white/30 mix-blend-overlay animate-lightning pointer-events-none" />
-          
-          {/* Electric Pink Lightning Glow Effect */}
           <div className="absolute inset-0 bg-[#FFB6CC]/25 mix-blend-color-dodge animate-lightning pointer-events-none" />
-
-          {/* Ambient Lighting Gradients */}
           <div className="absolute inset-0 bg-gradient-to-b from-[#080508]/85 via-[#080508]/70 to-[#080508]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,#080508_90%)]" />
           <div className="absolute inset-0 bg-[linear-gradient(rgba(255,182,204,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,182,204,0.03)_1px,transparent_1px)] bg-[size:30px_30px]" />
@@ -86,17 +85,22 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
 
         <div className="relative z-10 w-full max-w-sm bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-6 sm:p-8 shadow-[0_0_50px_rgba(255,182,204,0.12)] backdrop-blur-xl [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))] overflow-hidden group">
 
+          {/* LANGUAGE TOGGLE BUTTON IN TOP RIGHT */}
+          <div className="absolute top-4 right-4 z-20">
+            <LanguageToggle />
+          </div>
+
           {/* Terminal Scanline */}
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#FFB6CC]/08 to-transparent h-[200%] -translate-y-full group-hover:animate-[scan_2.5s_linear_infinite] pointer-events-none" />
 
-          <div className="flex justify-center mb-5">
+          <div className="flex justify-center mb-5 mt-2">
             <div className="w-14 h-14 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC] shadow-[0_0_20px_rgba(255,182,204,0.2)] [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]">
               <ShieldAlert size={28} />
             </div>
           </div>
 
           <h2 className="text-xl sm:text-2xl font-black text-white text-center tracking-widest uppercase mb-2 font-orbitron">
-            <HackerText text="ARE YOU INVITED?" />
+            <HackerText text={isEn ? "ARE YOU INVITED?" : "ARE YOU INVITED?"} />
           </h2>
 
           <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/20 px-4 py-2 mb-5 flex items-center justify-between [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
@@ -109,7 +113,9 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
           </div>
 
           <p className="text-[#8a7076] text-[11px] font-mono leading-relaxed mb-6 text-center uppercase tracking-wider">
-            Famous Society arena active. Instant match khelne ke liye Free Ghost Entry chuney ya progress aur PopCoins save karne ke liye Google sign in karein.
+            {isEn
+              ? "Famous Society arena active. Choose Free Guest Entry to play instantly or Sign In with Google to save your PopCoins and progress."
+              : "Famous Society arena active. Instant match khelne ke liye Free Ghost Entry chuney ya progress aur PopCoins save karne ke liye Google sign in karein."}
           </p>
 
           <div className="w-full space-y-3 font-orbitron">
@@ -119,7 +125,13 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
               disabled={isAuthenticating || isDecrypting}
               className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none shadow-[0_0_20px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2 cursor-pointer"
             >
-              {isAuthenticating ? <Loader2 className="animate-spin" size={18} /> : <><LogIn size={18} /> GOOGLE SE SIGN IN KARO (+50K POPS)</>}
+              {isAuthenticating ? (
+                <Loader2 className="animate-spin" size={18} />
+              ) : (
+                <>
+                  <LogIn size={18} /> {isEn ? "SIGN IN WITH GOOGLE (+50K POPS)" : "GOOGLE SE SIGN IN KARO (+50K POPS)"}
+                </>
+              )}
             </Button>
 
             {/* Free Ghost Entry Button */}
@@ -129,7 +141,13 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
               disabled={isAuthenticating || isDecrypting}
               className="w-full border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 font-mono text-xs uppercase tracking-widest h-11 rounded-none flex items-center justify-center gap-2 cursor-pointer"
             >
-              {isDecrypting ? <Loader2 className="animate-spin" size={16} /> : <><Swords size={16} /> ARENA ME ENTER KARO (FREE GHOST)</>}
+              {isDecrypting ? (
+                <Loader2 className="animate-spin" size={16} />
+              ) : (
+                <>
+                  <Swords size={16} /> {isEn ? "ENTER ARENA (FREE GUEST)" : "ARENA ME ENTER KARO (FREE GHOST)"}
+                </>
+              )}
             </Button>
 
             {/* Briefing Button */}
@@ -138,7 +156,7 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
               onClick={() => setShowBriefing(true)}
               className="w-full text-[#8a7076] hover:text-white font-mono text-[10px] uppercase tracking-widest h-8 cursor-pointer"
             >
-              <HelpCircle size={12} className="mr-1.5" /> KAISE KHELEIN? (INTEL BRIEFING)
+              <HelpCircle size={12} className="mr-1.5" /> {isEn ? "HOW TO PLAY? (INTEL BRIEFING)" : "KAISE KHELEIN? (INTEL BRIEFING)"}
             </Button>
           </div>
         </div>

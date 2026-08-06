@@ -9,17 +9,21 @@ import { auth } from "@/lib/firebase";
 import { triggerHaptic } from "@/lib/haptics";
 import { 
   LogOut, User, ShieldAlert, Gamepad2, Crosshair, Sparkles, Network, Gift, ShoppingCart, Trophy, Zap, 
-  Dices, Layers, ChevronDown, Volume2, VolumeX, Ticket, Crown, Sun, Moon, Menu, X, FileText
+  Dices, Layers, ChevronDown, Volume2, VolumeX, Ticket, Crown, Sun, Moon, Menu, X, FileText, MapPin, Users
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { SystemContextMenu } from "@/components/ui/system-context-menu";
 import { DailyBonusModal } from "@/components/game/DailyBonusModal";
+import { FriendsModal } from "@/components/game/FriendsModal";
+import { LanguageToggle } from "@/components/language-toggle";
 import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
+import { getRankFromMmr } from "@/lib/mmr-system";
 
 const NAV_ITEMS = [
   { label: "All games", href: "/dashboard", icon: Gamepad2, badge: null },
+  { label: "Sector Map", href: "/map", icon: MapPin, badge: "NEW" },
   { label: "Hit List", href: "/hit-list", icon: Crosshair, badge: "NEW" }, 
   { label: "Syndicate Pass", href: "/syndicate-pass", icon: Ticket, badge: "SEASON 1" },
   { label: "VIP Club", href: "/vip-club", icon: Crown, badge: "VIP" },
@@ -33,6 +37,7 @@ const NAV_ITEMS = [
   { label: "Privacy Policy", href: "/privacy", icon: FileText, badge: null },
 ];
 
+
 import { PWAInstallPrompt } from "@/components/ui/pwa-install-prompt";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -41,8 +46,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { userData, isVIP, isAdmin, loading, logout } = useAuth() as any;
   const { theme, setTheme } = useTheme();
   const [showDailyBonus, setShowDailyBonus] = useState(false);
+  const [showFriendsModal, setShowFriendsModal] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
 
   // Wallet & Rank
   const tokens = userData?.wallet?.popCoins ?? userData?.wallet?.credits ?? 245500;
@@ -293,6 +300,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
 
 
+              {/* LANGUAGE TOGGLE (ENGLISH / HINGLISH) */}
+              <LanguageToggle className="hidden sm:flex" />
+
+              {/* FRIENDS CREW TRIGGER */}
+              <button 
+                onClick={() => setShowFriendsModal(true)}
+                className="w-9 h-9 rounded-full bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center text-[#FFB6CC] hover:bg-[#FFB6CC]/10 transition-colors shadow-[0_0_10px_rgba(255,182,204,0.2)] cursor-pointer"
+                title="Syndicate Crew & Friends"
+              >
+                <Users size={15} />
+              </button>
+
+
               {/* DAILY BONUS TRIGGER */}
               <button 
                 onClick={() => setShowDailyBonus(true)}
@@ -300,6 +320,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               >
                 <Gift size={15} className="animate-bounce" />
               </button>
+
 
               {/* USER PROFILE BADGE */}
               <div className="flex items-center gap-2 pl-1 sm:pl-2">
@@ -488,8 +509,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <main className="flex-1 p-4 md:p-8 pb-28 lg:pb-12 max-w-7xl w-full mx-auto">
           {children}
 
-          {/* SPONSORED GLOBAL FOOTER BANNER (HIDDEN FOR VIPs) */}
-          <AdSenseBanner adSlot="global_footer_banner" className="mt-8 max-w-4xl mx-auto" />
+          {/* SPONSORED GLOBAL FOOTER BANNER (HIDDEN FOR VIPs AND ARENA GAMEPLAY) */}
+          {!pathname.startsWith("/arena") && (
+            <AdSenseBanner adSlot="global_footer_banner" className="mt-8 max-w-4xl mx-auto" />
+          )}
+
 
           {/* FOOTER */}
           <footer className="mt-8 pt-6 border-t border-[#FFB6CC]/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#8a7076]">
@@ -511,7 +535,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       <DailyBonusModal isOpen={showDailyBonus} onClose={() => setShowDailyBonus(false)} />
+      <FriendsModal isOpen={showFriendsModal} onClose={() => setShowFriendsModal(false)} />
       <PWAInstallPrompt />
     </div>
+
   );
 }

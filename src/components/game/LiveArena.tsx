@@ -13,7 +13,9 @@ import PhysicsCard from "@/components/game/PhysicsCard";
 import PlayerNode from "@/components/game/PlayerNode";
 import TablePot from "@/components/game/TablePot";
 import ActionConsole from "@/components/game/ActionConsole";
-import { AdSenseBanner } from "@/components/ui/adsense-banner";
+import { StoryDialogueModal } from "@/components/game/StoryDialogueModal";
+
+
 
 import AIEmoteEngine from "@/components/game/AIEmoteEngine";
 import BossVocalizer from "@/components/game/BossVocalizer";
@@ -25,6 +27,7 @@ export function LiveArena() {
   const { currentMatch, executeAction, setViewState } = store;
   const { isVIP, recordDeploymentWin } = useAuth() as any;
   const processedWinRef = React.useRef(false);
+  const [showStoryModal, setShowStoryModal] = useState(false);
 
   useEffect(() => {
     processedWinRef.current = false;
@@ -53,7 +56,7 @@ export function LiveArena() {
     }
   }, [status]);
 
-  // ⚡ WATCH FOR MATCH END AND TRIGGER WIN/LOSS FEEDBACK
+  // ⚡ WATCH FOR MATCH END AND TRIGGER WIN/LOSS FEEDBACK & STORY DIALOGUE
   useEffect(() => {
     if (
       status === "PLAYER_WIN" || 
@@ -81,9 +84,10 @@ export function LiveArena() {
         play("loss");
         triggerHaptic("heavy");
         toast.error("DEFEAT!", {
-          description: `${currentMatch?.opponentName || 'Opponent'} took the wager pot.`,
+          description: `${currentMatch?.opponentName || 'Opponent'} won the round.`,
         });
-      } else {
+      }
+ else {
         play("click");
         triggerHaptic("tap");
         toast.info("PUSH / DRAW", {
@@ -465,8 +469,17 @@ export function LiveArena() {
             setSelectedCardIndices={setSelectedCardIndices}
           />
         </div>
-        <AdSenseBanner adSlot="live_arena_footer" className="my-2 max-w-xl mx-auto" />
       </div>
+
+      <StoryDialogueModal 
+
+        isOpen={showStoryModal} 
+        onClose={() => setShowStoryModal(false)} 
+        agentName={currentMatch?.opponentName || "Don Vikrant"} 
+        agentAvatar={currentMatch?.opponentAvatar || "/agents/agent (1).jpg"}
+        isWin={status === "PLAYER_WIN" || status === "AGENT_BUST"}
+      />
     </div>
   );
-}
+}
+
