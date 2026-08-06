@@ -78,9 +78,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="h-[100dvh] bg-[#080508] flex flex-col items-center justify-center font-sans">
-        <div className="w-10 h-10 border-[3px] border-[#FFB6CC]/20 border-t-[#FFB6CC] rounded-full animate-spin mb-4" />
-        <div className="text-[10px] font-bold tracking-[0.3em] uppercase text-[#FFB6CC]/70">Entering Famous Society...</div>
+      <div className="h-[100dvh] bg-[#080508] flex flex-col items-center justify-center font-sans relative overflow-hidden select-none text-white">
+        <div className="w-16 h-16 rounded-2xl bg-[#FFB6CC] flex items-center justify-center font-black text-[#080508] text-2xl shadow-[0_0_40px_rgba(255,182,204,0.5)] animate-pulse mb-4 font-orbitron">
+          FS
+        </div>
+        <div className="text-xs font-mono font-bold tracking-[0.3em] uppercase text-[#FFB6CC] mb-2">
+          AUTHENTICATING // FAMOUS SOCIETY
+        </div>
+        <div className="w-48 h-1.5 bg-[#1a1214] border border-[#FFB6CC]/30 overflow-hidden">
+          <div className="h-full bg-gradient-to-r from-[#c9839a] to-[#FFB6CC] shadow-[0_0_10px_rgba(255,182,204,0.8)] animate-[marquee_1s_linear_infinite]" />
+        </div>
       </div>
     );
   }

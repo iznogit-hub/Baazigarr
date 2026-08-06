@@ -21,6 +21,8 @@ import { MagneticWrapper } from "@/components/ui/magnetic-wrapper";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { UPIPaymentModal } from "@/components/game/UPIPaymentModal";
+import { useLanguage } from "@/lib/context/language-context";
 import DramaContracts from "@/components/game/DramaContracts";
 import { STORY_AGENTS } from "@/components/game/CommandCenter";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
@@ -92,11 +94,14 @@ export default function HitList() {
   const store = useGameStore((state: any) => state) as any;
   const { startBotMatch, setMatchup, setViewState } = store;
 
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<"ALL" | "KINGPIN" | "GRUDGE" | "CONTRACTS">("ALL");
   const [targetIG, setTargetIG] = useState("");
   const [igWager, setIgWager] = useState(10000);
   const [contracts] = useState(INITIAL_CONTRACTS);
+
 
   const [liveTargets, setLiveTargets] = useState<TargetOperative[]>([]);
 
@@ -244,44 +249,47 @@ export default function HitList() {
         </div>
       </div>
 
-      {/* MAIN CONTAINER */}
-      <div className="w-full max-w-6xl mx-auto flex-1 flex flex-col gap-6 relative z-10 pb-12">
-        
-        {/* HERO HUD BANNER (HINGLISH) */}
-        <ParallaxHero imageSrc="/images/casino (12).jpg" height="h-auto md:h-auto" className="p-6 md:p-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-20 w-full">
-            <div className="flex items-center gap-5">
-              <div className="w-16 h-16 bg-[#1a1214]/90 border-2 border-[#FFB6CC]/40 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(255,182,204,0.2)] backdrop-blur-md [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
-                <Skull size={32} className="text-[#FFB6CC] animate-pulse" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#FFB6CC]">
-                    TACTICAL BOUNTY CENTER
-                  </span>
-                  <Badge variant="outline" className="border-[#FFB6CC]/30 bg-[#080508]/80 text-[#FFB6CC] text-[9px] font-mono backdrop-blur-md">
-                    LIVE FIRESTORE
-                  </Badge>
-                </div>
-                <h1 className="text-2xl md:text-3xl font-black uppercase tracking-wider text-white font-orbitron drop-shadow-md">
-                  FAMOUS SOCIETY <span className="text-[#FFB6CC]">HIT LIST</span>
-                </h1>
-                <p className="text-xs text-[#8a7076] font-mono mt-1 drop-shadow-sm">
-                  Real authenticated members aur Underworld Bosses ko challenge karo, ya custom Instagram warrants dispatch karo.
-                </p>
-              </div>
-            </div>
+      {/* HEADER HERO */}
+      <ParallaxHero imageSrc="/images/casino (6).jpg" height="h-auto" className="mb-6 p-6">
 
-            <div className="flex items-center gap-4 bg-[#1a1214]/80 border border-[#FFB6CC]/30 p-4 rounded-none w-full md:w-auto justify-between md:justify-end backdrop-blur-md">
-              <div>
-                <div className="text-[9px] font-mono uppercase tracking-widest text-[#8a7076]">AAPKA POPCOIN BALANCE</div>
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-20 w-full">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 bg-[#1a1214]/90 border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC] shadow-[0_0_30px_rgba(255,182,204,0.15)] [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
+              <Crosshair size={28} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-[10px] font-mono text-[#FFB6CC] tracking-[0.3em] uppercase">
+                  TACTICAL BOUNTY CENTER
+                </span>
+                <Badge variant="outline" className="border-[#FFB6CC]/30 bg-[#080508]/80 text-[#FFB6CC] text-[9px] font-mono backdrop-blur-md">
+                  LIVE FIRESTORE
+                </Badge>
+              </div>
+              <h1 className="text-2xl md:text-3xl font-black uppercase tracking-wider text-white font-orbitron drop-shadow-md">
+                FAMOUS SOCIETY <span className="text-[#FFB6CC]">HIT LIST</span>
+              </h1>
+              <p className="text-xs text-[#8a7076] font-mono mt-1 drop-shadow-sm">
+                {isEn
+                  ? "Challenge authentic members and Underworld Bosses, or dispatch custom Instagram warrants."
+                  : "Real authenticated members aur Underworld Bosses ko challenge karo, ya custom Instagram warrants dispatch karo."}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 bg-[#1a1214]/80 border border-[#FFB6CC]/30 p-4 rounded-none w-full md:w-auto justify-between md:justify-end backdrop-blur-md">
+            <div>
+              <div className="text-[9px] font-mono uppercase tracking-widest text-[#8a7076]">{isEn ? "YOUR POPCOIN BALANCE" : "AAPKA POPCOIN BALANCE"}</div>
+
                 <div className="text-xl font-black font-mono text-[#FFB6CC] flex items-center gap-1.5 font-orbitron">
                   <Coins size={18} /> {tokens.toLocaleString()}
                 </div>
               </div>
-            </div>
           </div>
-        </ParallaxHero>
+        </div>
+      </ParallaxHero>
+
+
 
         {/* TABS & SEARCH BAR */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -363,7 +371,12 @@ export default function HitList() {
               </div>
               <div>
                 <h2 className="text-lg font-black uppercase tracking-wider text-white font-orbitron">INSTAGRAM GRUDGE WARRANT DISPATCH</h2>
-                <p className="text-xs text-[#8a7076] font-mono">Dushman ya dost ke Instagram handle par direct wager bhejo. Jo jeetega wo poora pot le jaayega!</p>
+                <p className="text-xs text-[#8a7076] font-mono">
+                  {isEn
+                    ? "Dispatch a direct match wager warrant to any Instagram handle. Winner claims the entire pot!"
+                    : "Dushman ya dost ke Instagram handle par direct wager bhejo. Jo jeetega wo poora pot le jaayega!"}
+                </p>
+
               </div>
             </div>
 
@@ -515,8 +528,9 @@ export default function HitList() {
             </AnimatePresence>
           </div>
         )}
-
       </div>
-    </div>
   );
 }
+
+
+

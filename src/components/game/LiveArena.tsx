@@ -107,8 +107,12 @@ export function LiveArena() {
 
   const isMatchEnded = status === "PLAYER_WIN" || status === "AGENT_WIN" || status === "PLAYER_BUST" || status === "AGENT_BUST";
 
+  const [lastPlayerAction, setLastPlayerAction] = useState<string | null>(null);
+
   // Unified action dispatcher sent to the ActionConsole
   const handleAction = (action: string, payload?: any) => {
+    setLastPlayerAction(action.replace("_", " "));
+    setTimeout(() => setLastPlayerAction(null), 2200);
     executeAction(action, payload);
   };
 
@@ -280,6 +284,19 @@ export function LiveArena() {
 
         {/* 🎯 MIDDLE SECTOR: The Pot & Community */}
         <div className="flex-1 flex flex-col items-center justify-center my-1 shrink-0">
+          <AnimatePresence>
+            {lastPlayerAction && (
+              <motion.div
+                initial={{ opacity: 0, y: -10, scale: 0.8 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.8 }}
+                className="mb-2 bg-[#FFB6CC] text-[#080508] font-mono font-black text-[10px] uppercase tracking-widest px-3 py-1 border border-[#FFB6CC] shadow-[0_0_15px_rgba(255,182,204,0.6)] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)] z-30"
+              >
+                ⚡ TURN PLAYED: {lastPlayerAction}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <TablePot total={potTotal} pulse={status !== "ACTIVE"} />
           
           {/* Status Broadcast Terminal */}
@@ -319,27 +336,42 @@ export function LiveArena() {
              </div>
           )}
 
-          {/* Game-Specific Piles (Rummy Discard/Deck) */}
-          {gameType === "RUMMY" && gameState.discardPile && gameState.discardPile.length > 0 && (
+          {/* Game-Specific Piles (Rummy Wild Joker / Discard / Deck) */}
+          {gameType === "RUMMY" && (
              <div className="mt-2 flex items-center gap-4 sm:gap-8">
-               <div 
-                 className="flex flex-col items-center cursor-pointer hover:scale-105 active:scale-95 transition-all group" 
-                 onClick={() => {
-                   if (!playerState?.hasDrawnThisTurn) {
-                     handleAction("DRAW_DISCARD");
-                   }
-                 }}
-               >
-                  <span className="text-[8px] font-black text-[#FFB6CC] uppercase tracking-widest mb-1 group-hover:text-[#ffd4e2]">
-                    Discard Pile {!playerState?.hasDrawnThisTurn && "(Tap to Pick)"}
-                  </span>
-                  <PhysicsCard 
-                    suit={gameState.discardPile[gameState.discardPile.length - 1].suit} 
-                    value={gameState.discardPile[gameState.discardPile.length - 1].value} 
-                    isRevealed={true} 
-                    position="center" 
-                  />
-               </div>
+               {gameState.wildJoker && (
+                 <div className="flex flex-col items-center">
+                    <span className="text-[8px] font-black text-[#FFB6CC] uppercase tracking-widest mb-1 drop-shadow-md">
+                      Wild Joker
+                    </span>
+                    <PhysicsCard 
+                      suit={gameState.wildJoker.suit} 
+                      value={gameState.wildJoker.value} 
+                      isRevealed={true} 
+                      position="center" 
+                    />
+                 </div>
+               )}
+               {gameState.discardPile && gameState.discardPile.length > 0 && (
+                 <div 
+                   className="flex flex-col items-center cursor-pointer hover:scale-105 active:scale-95 transition-all group" 
+                   onClick={() => {
+                     if (!playerState?.hasDrawnThisTurn) {
+                       handleAction("DRAW_DISCARD");
+                     }
+                   }}
+                 >
+                    <span className="text-[8px] font-black text-[#FFB6CC] uppercase tracking-widest mb-1 group-hover:text-[#ffd4e2]">
+                      Discard Pile {!playerState?.hasDrawnThisTurn && "(Tap to Pick)"}
+                    </span>
+                    <PhysicsCard 
+                      suit={gameState.discardPile[gameState.discardPile.length - 1].suit} 
+                      value={gameState.discardPile[gameState.discardPile.length - 1].value} 
+                      isRevealed={true} 
+                      position="center" 
+                    />
+                 </div>
+               )}
                <div 
                  className="flex flex-col items-center cursor-pointer hover:scale-105 active:scale-95 transition-all group"
                  onClick={() => {

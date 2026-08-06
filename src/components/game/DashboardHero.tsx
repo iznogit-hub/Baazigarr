@@ -14,8 +14,10 @@ import { DailyBonusModal } from "@/components/game/DailyBonusModal";
 import { WatchAdWidget } from "@/components/game/WatchAdWidget";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
+import { useLanguage } from "@/lib/context/language-context";
 
 import { ParallaxHero } from "@/components/ui/parallax-hero";
+
 import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 const ALL_PROTOCOLS = [
@@ -38,8 +40,11 @@ export function DashboardHero() {
   const router = useRouter();
   const { userData } = useAuth() as any;
   const { play } = useSfx();
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const startBotMatch = useGameStore((state) => state.startBotMatch);
   const [showBonusModal, setShowBonusModal] = useState(false);
+
 
   const tokens = userData?.wallet?.popCoins ?? userData?.wallet?.credits ?? 245500;
 
@@ -118,8 +123,11 @@ export function DashboardHero() {
                 NAINA SINGH — <span className="text-[#FFB6CC]">FAMOUS SOCIETY QUEEN</span>
               </h2>
               <p className="text-[10px] sm:text-xs font-mono text-[#8a7076] mt-0.5 leading-tight drop-shadow-sm">
-                Instagram par @nonaberrry ko follow karo aur 100,000 PopCoin drops jeeto!
+                {isEn
+                  ? "Follow @nonaberrry on Instagram and win 100,000 PopCoin drops!"
+                  : "Instagram par @nonaberrry ko follow karo aur 100,000 PopCoin drops jeeto!"}
               </p>
+
             </div>
           </div>
 
@@ -133,13 +141,13 @@ export function DashboardHero() {
             }}
             className="w-full sm:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[11px] sm:text-xs px-4 py-2.5 sm:py-3 rounded-xl shadow-[0_0_20px_rgba(255,182,204,0.3)] transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer shrink-0 font-orbitron"
           >
-            <span>@NONABERRRY ON IG FOLLOW KARO</span>
+            <span>{isEn ? "FOLLOW @NONABERRRY ON IG" : "@NONABERRRY ON IG FOLLOW KARO"}</span>
           </a>
         </div>
       </ParallaxHero>
 
-      {/* ================= 1. COMPACT SPIN & DAILY REWARD CALLOUT STRIP (HINGLISH) ================= */}
-      <div className="relative w-full rounded-2xl bg-[#0d0b0e]/95 p-3.5 sm:p-5 overflow-hidden shadow-xl border border-[#FFB6CC]/20 text-white flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+      {/* 🎁 DAILY BONUS BANNER */}
+      <div className="relative w-full bg-[#0d0b0e]/95 border-2 border-[#FFB6CC]/35 p-4 sm:p-5 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl overflow-hidden">
         
         {/* Subtle background glow */}
         <div className="absolute right-0 top-0 w-64 h-full bg-gradient-to-l from-[#FFB6CC]/08 to-transparent pointer-events-none" />
@@ -154,10 +162,10 @@ export function DashboardHero() {
               <span className="text-[8px] sm:text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-[#FFB6CC]/10 text-[#FFB6CC] border border-[#FFB6CC]/25 shrink-0">
                 FAMOUS SOCIETY DROP
               </span>
-              <span className="text-[9px] sm:text-[10px] font-mono text-[#8a7076]">DAILY INAM</span>
+              <span className="text-[9px] sm:text-[10px] font-mono text-[#8a7076]">{isEn ? "DAILY REWARD" : "DAILY INAM"}</span>
             </div>
             <h2 className="text-sm sm:text-lg font-black text-white tracking-tight mt-0.5 leading-snug">
-              LUCKY SPIN WHEEL — <span className="text-[#FFB6CC]">50,000 POPS TAK JEETO</span>
+              LUCKY SPIN WHEEL — <span className="text-[#FFB6CC]">{isEn ? "WIN UP TO 50,000 POPS" : "50,000 POPS TAK JEETO"}</span>
             </h2>
           </div>
         </div>
@@ -173,7 +181,7 @@ export function DashboardHero() {
             className="w-full sm:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[11px] sm:text-xs px-4 py-2 sm:py-2.5 rounded-xl shadow-[0_0_15px_rgba(255,182,204,0.3)] transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer"
           >
             <RotateCw size={15} className="animate-spin text-[#080508]" style={{ animationDuration: "6s" }} />
-            <span>WHEEL SPIN KARO ABHI</span>
+            <span>{isEn ? "SPIN WHEEL NOW" : "WHEEL SPIN KARO ABHI"}</span>
           </button>
         </div>
 

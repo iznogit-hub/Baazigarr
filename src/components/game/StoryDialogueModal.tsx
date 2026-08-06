@@ -6,6 +6,7 @@ import { MessageSquare, SkipForward, Award, Swords, ChevronRight, X } from "luci
 import { Button } from "@/components/ui/button";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
+import { useLanguage } from "@/lib/context/language-context";
 
 interface StoryDialogueModalProps {
   isOpen: boolean;
@@ -16,17 +17,30 @@ interface StoryDialogueModalProps {
   sectorName?: string;
 }
 
-const AGENT_DIALOGUES_WIN = [
+const AGENT_DIALOGUES_WIN_EN = [
+  "Impressive move, Operative. Marine Drive's tides are turning in your favor...",
+  "Hats off to your card bluffs! The underworld syndicate acknowledges your dominance.",
+  "All regional bosses are taking note of your streak. The next sector won't be this easy!",
+];
+
+const AGENT_DIALOGUES_LOSS_EN = [
+  "Head back to the practice tables, Operative!",
+  "Underworld tables demand real precision. Better luck next hand!",
+  "Refine your card strategy. Re-train for the next sector assault!",
+];
+
+const AGENT_DIALOGUES_WIN_HINGLISH = [
   "Aapki chaal mein dum tha, Operative. Marine Drive ka mausam badal raha hai...",
   "Hats off to your card bluffs! Underworld syndicate accepts your dominance in this sector.",
   "Sabhi boss tumhare baare mein baat kar rahe hain. Next sector won't be this easy!",
 ];
 
-const AGENT_DIALOGUES_LOSS = [
+const AGENT_DIALOGUES_LOSS_HINGLISH = [
   "Abhi gully mein wapas jao aur Teen Patti ki practice karo, Operative!",
   "Underworld tables request real stakes. Better luck next hand!",
   "Chor Bazaar ka rasta yahin se jata hai. Train for the next sector assault!",
 ];
+
 
 export function StoryDialogueModal({
   isOpen,
@@ -37,12 +51,16 @@ export function StoryDialogueModal({
   sectorName = "Mumbai Marine Drive",
 }: StoryDialogueModalProps) {
   const { play } = useSfx();
+  const { language } = useLanguage();
   const [dialogueIndex, setDialogueIndex] = useState(0);
 
   if (!isOpen) return null;
 
-  const dialogues = isWin ? AGENT_DIALOGUES_WIN : AGENT_DIALOGUES_LOSS;
+  const winDialogues = language === "en" ? AGENT_DIALOGUES_WIN_EN : AGENT_DIALOGUES_WIN_HINGLISH;
+  const lossDialogues = language === "en" ? AGENT_DIALOGUES_LOSS_EN : AGENT_DIALOGUES_LOSS_HINGLISH;
+  const dialogues = isWin ? winDialogues : lossDialogues;
   const currentText = dialogues[dialogueIndex % dialogues.length];
+
 
   const handleNext = () => {
     play("click");

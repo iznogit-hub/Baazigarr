@@ -6,16 +6,14 @@ import { CardData } from "@/components/ui/playing-card";
  */
 export function createMaskedCard(): CardData {
   return {
-    id: `masked_${Math.random().toString(36).substr(2, 9)}`,
-    suit: "♠",
-    value: "?",
-    isHidden: true,
+    suit: "spades",
+    value: "A",
   } as any;
 }
 
 /**
  * Sanitizes game state before returning it to the client.
- * Strips opponent/agent cards when round is active to prevent Fog of War network leaks.
+ * Strips opponent/agent cards and deck cards when round is active to prevent Fog of War network leaks.
  */
 export function sanitizeGameState(
   state: UniversalGameState,
@@ -35,7 +33,6 @@ export function sanitizeGameState(
   // If in active play, mask agent/opponent cards
   if (!isTerminalState && sanitized.agentState?.cards) {
     sanitized.agentState.cards = sanitized.agentState.cards.map((card) => {
-      // If card is explicitly revealed or marked visible, keep it, otherwise mask
       if ((card as any).isRevealed) {
         return card;
       }
@@ -43,9 +40,10 @@ export function sanitizeGameState(
     });
   }
 
-  // Remove remaining deck details from client payload to prevent deck counting cheats
-  if (sanitized.remainingDeck) {
-    delete sanitized.remainingDeck;
+  // Mask remaining deck card values so players cannot peek at deck order,
+  // but keep remainingDeck array intact so deck length and pop() work reliably!
+  if (sanitized.remainingDeck && Array.isArray(sanitized.remainingDeck)) {
+    sanitized.remainingDeck = sanitized.remainingDeck.map(() => createMaskedCard());
   }
 
   return sanitized;

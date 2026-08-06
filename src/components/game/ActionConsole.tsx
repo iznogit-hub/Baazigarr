@@ -2,12 +2,12 @@
 
 import React, { useState } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button"; 
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
+import { toast } from "sonner";
 import { 
-  ArrowDown, ArrowUp, Coins, Eye, Hand, Shield, Zap, 
-  SplitSquareHorizontal, RefreshCw, Layers, Flame, Trophy, Crown, Sparkles 
+  ArrowDown, ArrowUp, Coins, Eye, Hand, Zap, 
+  RefreshCw, Layers, Flame, Trophy, Crown, Sparkles, Dices, ShieldAlert, SplitSquareHorizontal, Shuffle, EyeOff, ListOrdered, Grid
 } from "lucide-react";
 
 interface ActionConsoleProps {
@@ -19,27 +19,89 @@ interface ActionConsoleProps {
   setSelectedCardIndices?: (indices: number[]) => void;
 }
 
-// Pink = primary action, destructive = fold/loss, outline = secondary
-const PK = "flex-1 h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)]";
-const PK2 = "flex-[2] h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)]";
-const SEC = "flex-1 h-12 border border-[#FFB6CC]/25 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none hover:bg-[#FFB6CC]/10 backdrop-blur-sm";
-const FOLD = "flex-1 h-12 bg-[#d1485a] hover:bg-[#b83a4a] text-white font-black text-xs uppercase tracking-wider rounded-none";
+// Mono Pink primary, destructive fold/loss, outline secondary
+const PK = "flex-1 h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)] cursor-pointer active:scale-95 transition-transform";
+const PK2 = "flex-[2] h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)] cursor-pointer active:scale-95 transition-transform";
+const SEC = "flex-1 h-12 border border-[#FFB6CC]/30 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none hover:bg-[#FFB6CC]/10 backdrop-blur-sm cursor-pointer active:scale-95 transition-transform";
+const FOLD = "flex-1 h-12 bg-[#d1485a] hover:bg-[#b83a4a] text-white font-black text-xs uppercase tracking-wider rounded-none cursor-pointer active:scale-95 transition-transform";
 
-export default function ActionConsole({ gameType, gameState, onAction, disabled, selectedCardIndices, setSelectedCardIndices }: ActionConsoleProps) {
+const ACTION_DESCRIPTIONS: Record<string, { label: string; text: string; sound: string }> = {
+  // Teen Patti
+  PACK: { label: "FOLDED HAND", text: "✋ Aapne hand fold kar diya.", sound: "click" },
+  SEE_CARDS: { label: "CARDS SEEN", text: "👁️ Cards dekh liye! Ab Chaal/Show khelo.", sound: "card_deal" },
+  CHAAL: { label: "CHAAL BET", text: "⚡ Chaal bet place kar diya!", sound: "bet" },
+  BLIND: { label: "BLIND BET", text: "🔥 Blind bet place hua!", sound: "bet" },
+  SHOW: { label: "FORCE SHOWDOWN", text: "👑 Force Showdown request sent!", sound: "win" },
+
+  // Poker
+  FOLD: { label: "HAND FOLDED", text: "✋ Hand fold kar diya.", sound: "click" },
+  CHECK: { label: "CHECKED", text: "🛡️ Check! Turn passed.", sound: "click" },
+  CALL: { label: "CALLED WAGER", text: "⚡ Wager Call kar diya!", sound: "bet" },
+  RAISE: { label: "RAISED POT", text: "🔥 Pot raise kar diya!", sound: "bet" },
+
+  // Blackjack
+  HIT: { label: "HIT CARD", text: "🎴 Deck se 1 card liya!", sound: "card_deal" },
+  STAND: { label: "STOOD HAND", text: "🛡️ Stand! Current total lock ho gaya.", sound: "click" },
+  DOUBLE_DOWN: { label: "DOUBLE DOWN", text: "🔥 Bet double kar ke 1 final card draw hua!", sound: "win" },
+
+  // Rummy
+  DRAW_DECK: { label: "DRAWN FROM DECK", text: "🎴 Main Deck se card draw kiya!", sound: "card_deal" },
+  DRAW_DISCARD: { label: "DRAWN FROM DISCARD", text: "🃏 Discard Pile se top card uthaya!", sound: "card_deal" },
+  DISCARD: { label: "CARD DISCARDED", text: "🎯 Card Table par discard kar diya. Target ka turn!", sound: "card_deal" },
+  DECLARE: { label: "DECLARATION SENT", text: "👑 Indian Rummy meld verify ho raha h!", sound: "win" },
+  SORT_HAND: { label: "HAND SORTED", text: "✨ Cards Suit aur Rank me organize ho gaye!", sound: "card_deal" },
+
+  // Hi-Lo
+  GUESS_HIGHER: { label: "GUESSED HIGHER", text: "⬆️ Higher value guess kiya!", sound: "bet" },
+  GUESS_LOWER: { label: "GUESSED LOWER", text: "⬇️ Lower value guess kiya!", sound: "bet" },
+
+  // Andar Bahar
+  BET_ANDAR: { label: "BET ON ANDAR", text: "🔵 Andar spot par wager daala!", sound: "bet" },
+  BET_BAHAR: { label: "BET ON BAHAR", text: "🔴 Bahar spot par wager daala!", sound: "bet" },
+
+  // Baccarat
+  BET_PLAYER: { label: "BET ON PLAYER", text: "🔵 Player hand par bet placed!", sound: "bet" },
+  BET_BANKER: { label: "BET ON BANKER", text: "🔴 Banker hand par bet placed!", sound: "bet" },
+  BET_TIE: { label: "BET ON TIE", text: "🟡 Tie spot par wager daala!", sound: "bet" },
+
+  // War
+  BATTLE: { label: "WAR BATTLE", text: "⚔️ Battle initiated!", sound: "bet" },
+  SURRENDER: { label: "SURRENDERED", text: "✋ Surrendered round.", sound: "click" },
+
+  // Generic
+  DEFAULT: { label: "ACTION EXECUTED", text: "⚡ Turn complete ho gaya!", sound: "bet" }
+};
+
+export default function ActionConsole({ 
+  gameType, gameState, onAction, disabled, selectedCardIndices, setSelectedCardIndices 
+}: ActionConsoleProps) {
   const { play } = useSfx();
   const [bidInput, setBidInput] = useState<string>("A");
 
   const handleAction = (action: string, payload?: any) => {
-    if (action.includes("SHOW") || action.includes("WIN") || action.includes("CASHOUT")) {
+    const meta = ACTION_DESCRIPTIONS[action] || ACTION_DESCRIPTIONS.DEFAULT;
+    
+    // Audio & Haptic Feedback
+    if (meta.sound === "win" || action.includes("SHOW") || action.includes("WIN") || action.includes("DECLARE")) {
       play("win");
       triggerHaptic("win");
-    } else if (action.includes("FOLD") || action.includes("PACK")) {
+    } else if (meta.sound === "card_deal" || action.includes("DRAW") || action.includes("DISCARD") || action.includes("HIT")) {
+      play("card_deal");
+      triggerHaptic("heavy");
+    } else if (meta.sound === "click" || action.includes("FOLD") || action.includes("PACK") || action.includes("STAND")) {
       play("click");
       triggerHaptic("tap");
     } else {
       play("bet");
       triggerHaptic("heavy");
     }
+
+    // Textual Toast Notification Feedback
+    toast.success(meta.label, {
+      description: meta.text,
+      duration: 2000,
+    });
+
     onAction(action, payload);
   };
 
@@ -67,7 +129,7 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled,
           <button className={PK2} onClick={() => handleAction(gameState.playerState?.isBlind ? "BLIND" : "CHAAL")}>
             <Zap size={16} className="mr-1.5 inline" /> {gameState.playerState?.isBlind ? "Blind Bet" : "Chaal"}
           </button>
-          <button className="w-full h-11 text-xs font-black uppercase tracking-widest rounded-none mt-1 bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all" onClick={() => handleAction("SHOW")}>
+          <button className="w-full h-11 text-xs font-black uppercase tracking-widest rounded-none mt-1 bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all cursor-pointer" onClick={() => handleAction("SHOW")}>
             <Trophy size={16} className="mr-1.5 inline" /> Force Showdown
           </button>
         </Wrapper>
@@ -82,7 +144,7 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled,
                 key={preset}
                 type="button"
                 onClick={() => handleAction("RAISE", { preset })}
-                className="flex-1 py-1 bg-[#1a1214] border border-[#FFB6CC]/20 text-[9px] font-mono font-black text-[#FFB6CC] hover:bg-[#FFB6CC]/15 active:scale-95 transition-all"
+                className="flex-1 py-1 bg-[#1a1214] border border-[#FFB6CC]/20 text-[9px] font-mono font-black text-[#FFB6CC] hover:bg-[#FFB6CC]/15 active:scale-95 transition-all cursor-pointer"
               >
                 {preset}
               </button>
@@ -99,19 +161,26 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled,
     case "BLACKJACK":
       return (
         <Wrapper>
-          <button className={FOLD} onClick={() => handleAction("STAND")}><Hand size={16} className="mr-1.5 inline"/> Stand</button>
-          <button className={SEC} onClick={() => handleAction("DOUBLE_DOWN")}><SplitSquareHorizontal size={16} className="mr-1.5 inline"/> Double</button>
-          <button className={PK2} onClick={() => handleAction("HIT")}><Zap size={16} className="mr-1.5 inline"/> Hit</button>
+          <button className={SEC} onClick={() => handleAction("HIT")}>
+            <Sparkles size={16} className="mr-1.5 inline" /> Hit
+          </button>
+          <button className={PK} onClick={() => handleAction("STAND")}>
+            <Hand size={16} className="mr-1.5 inline" /> Stand
+          </button>
+          <button className={PK2} onClick={() => handleAction("DOUBLE_DOWN")}>
+            <Flame size={16} className="mr-1.5 inline" /> Double Down
+          </button>
         </Wrapper>
       );
 
     case "HI_LO":
       return (
         <Wrapper>
-          <button className={PK} onClick={() => handleAction("GUESS_HIGHER")}><ArrowUp size={16} className="mr-1.5 inline"/> Higher</button>
-          <button className={FOLD} onClick={() => handleAction("GUESS_LOWER")}><ArrowDown size={16} className="mr-1.5 inline"/> Lower</button>
-          <button className="w-full h-11 text-xs font-black uppercase tracking-widest rounded-none mt-1 bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all" onClick={() => handleAction("CASHOUT")}>
-            <Coins size={16} className="mr-1.5 inline"/> Cashout Winnings
+          <button className={PK} onClick={() => handleAction("GUESS_HIGHER")}>
+            <ArrowUp size={16} className="mr-1.5 inline" /> Higher
+          </button>
+          <button className={SEC} onClick={() => handleAction("GUESS_LOWER")}>
+            <ArrowDown size={16} className="mr-1.5 inline" /> Lower
           </button>
         </Wrapper>
       );
@@ -119,22 +188,12 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled,
     case "ANDAR_BAHAR":
       return (
         <Wrapper>
-          <button className={PK} onClick={() => handleAction("BET_ANDAR")}>Bet Andar</button>
-          <button className={FOLD} onClick={() => handleAction("BET_BAHAR")}>Bet Bahar</button>
-        </Wrapper>
-      );
-
-    case "WAR":
-      return (
-        <Wrapper>
-          {gameState.isInWar ? (
-            <button className={`w-full h-12 font-black uppercase tracking-widest animate-pulse rounded-none ${FOLD}`} onClick={() => handleAction("GO_TO_WAR")}><Shield size={16} className="mr-1.5 inline"/> INITIATE WAR</button>
-          ) : (
-            <>
-              <button className={SEC} onClick={() => handleAction("SURRENDER")}>Surrender</button>
-              <button className={PK2} onClick={() => handleAction("PLAY_CARD")}><Zap size={16} className="mr-1.5 inline"/> Draw Card</button>
-            </>
-          )}
+          <button className={PK} onClick={() => handleAction("BET_ANDAR")}>
+            Andar
+          </button>
+          <button className={FOLD} onClick={() => handleAction("BET_BAHAR")}>
+            Bahar
+          </button>
         </Wrapper>
       );
 
@@ -164,12 +223,12 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled,
                 }}>
                   Discard Selected
                 </button>
-                <button className="flex-1 h-12 text-xs font-black uppercase tracking-widest rounded-none bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all" onClick={() => handleAction("DECLARE")}>
+                <button className="flex-1 h-12 text-xs font-black uppercase tracking-widest rounded-none bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all cursor-pointer" onClick={() => handleAction("DECLARE")}>
                   Declare Win
                 </button>
               </>
             )}
-            <button className="h-12 border border-[#FFB6CC]/25 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none px-3 hover:bg-[#FFB6CC]/10 transition-all" onClick={() => handleAction("SORT_HAND")}>
+            <button className="h-12 border border-[#FFB6CC]/25 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none px-3 hover:bg-[#FFB6CC]/10 transition-all cursor-pointer" onClick={() => handleAction("SORT_HAND")}>
               Sort
             </button>
           </div>
@@ -179,167 +238,23 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled,
     case "BLUFF":
       return (
         <Wrapper>
-          <div className="flex w-full items-center gap-2 mb-2 px-2">
-            <span className="text-[10px] text-[#FFB6CC] font-black uppercase tracking-widest">Claim:</span>
-            <select 
-              className="flex-1 bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] text-xs py-1.5 px-2 rounded-none font-black outline-none focus:border-[#FFB6CC]"
-              value={bidInput}
-              onChange={(e) => setBidInput(e.target.value)}
-            >
-              {["A","2","3","4","5","6","7","8","9","10","J","Q","K"].map(v => (
-                <option key={v} value={v}>{v}</option>
-              ))}
-            </select>
-          </div>
-          <div className="flex w-full gap-2">
-            <button className={SEC} onClick={() => handleAction("PASS")}>Pass</button>
-            <button className={PK2} onClick={() => {
-              if (!selectedCardIndices || selectedCardIndices.length === 0) return;
-              handleAction("PLAY_CARDS", { cardsIndex: selectedCardIndices, claim: bidInput });
-              setSelectedCardIndices?.([]);
-            }}>
-              Play Selected
-            </button>
-            <button className={FOLD} onClick={() => handleAction("CALL_BLUFF")}>Call Bluff!</button>
-          </div>
-        </Wrapper>
-      );
-
-    case "CALL_BREAK":
-      if (gameState.phase === "BIDDING") {
-        return (
-          <Wrapper>
-            <div className="w-full text-center text-[10px] font-mono text-[#FFB6CC] uppercase mb-1">
-              Select Your Call Bid (1 - 13 Tricks):
-            </div>
-            <div className="w-full flex overflow-x-auto gap-1 py-1 no-scrollbar">
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((b) => (
-                <button
-                  key={b}
-                  onClick={() => handleAction("PLACE_BID", b)}
-                  className="flex-1 min-w-[32px] h-9 bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] font-black text-xs hover:bg-[#FFB6CC] hover:text-[#080508] transition-all"
-                >
-                  {b}
-                </button>
-              ))}
-            </div>
-          </Wrapper>
-        );
-      }
-      return (
-        <Wrapper>
-          <button 
-            className={PK2} 
-            onClick={() => {
-              const idx = selectedCardIndices?.[0] ?? 0;
-              handleAction("PLAY_CARD", idx);
-              setSelectedCardIndices?.([]);
-            }}
-          >
-            <Zap size={16} className="mr-1.5 inline" /> Play Selected Card
+          <button className={PK} onClick={() => handleAction("PLAY_CARDS", { cardIndices: selectedCardIndices || [] })}>
+            Play Cards ({selectedCardIndices?.length || 0})
+          </button>
+          <button className={FOLD} onClick={() => handleAction("CALL_BLUFF")}>
+            Call Bluff!
           </button>
         </Wrapper>
       );
 
-    case "SATTE_PE_SATTA":
+    case "WAR":
       return (
         <Wrapper>
-          <button className={SEC} onClick={() => handleAction("PASS")}>
-            Pass Turn
+          <button className={PK2} onClick={() => handleAction("BATTLE")}>
+            <Zap size={16} className="mr-1.5 inline" /> Battle
           </button>
-          <button 
-            className={PK2} 
-            onClick={() => {
-              const idx = selectedCardIndices?.[0] ?? 0;
-              handleAction("PLAY_CARD", idx);
-              setSelectedCardIndices?.([]);
-            }}
-          >
-            <Zap size={16} className="mr-1.5 inline" /> Play Selected Card
-          </button>
-        </Wrapper>
-      );
-
-    case "TEEN_DO_PAANCH":
-      if (!gameState.trumpSuit) {
-        return (
-          <Wrapper>
-            <div className="w-full text-center text-[10px] font-mono text-[#FFB6CC] uppercase mb-1">
-              Select Trump Suit:
-            </div>
-            <div className="w-full flex gap-2">
-              {[
-                { label: "Hearts ♥", value: "hearts" },
-                { label: "Spades ♠", value: "spades" },
-                { label: "Diamonds ♦", value: "diamonds" },
-                { label: "Clubs ♣", value: "clubs" }
-              ].map((s) => (
-                <button
-                  key={s.value}
-                  className={PK}
-                  onClick={() => handleAction("SET_TRUMP", { suit: s.value })}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          </Wrapper>
-        );
-      }
-      return (
-        <Wrapper>
-          <button 
-            className={PK2} 
-            onClick={() => {
-              const idx = selectedCardIndices?.[0] ?? 0;
-              handleAction("PLAY_CARD", { cardIndex: idx });
-              setSelectedCardIndices?.([]);
-            }}
-          >
-            <Zap size={16} className="mr-1.5 inline" /> Play Selected Card
-          </button>
-        </Wrapper>
-      );
-
-    case "BRIDGE":
-      if (gameState.phase === "BIDDING") {
-        return (
-          <Wrapper>
-            <div className="w-full flex items-center justify-between gap-2">
-              <span className="text-[10px] text-[#FFB6CC] font-black uppercase">Level:</span>
-              <select
-                className="bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] text-xs py-1 px-2 font-black outline-none"
-                value={bidInput === "A" ? "3" : bidInput}
-                onChange={(e) => setBidInput(e.target.value)}
-              >
-                {[1, 2, 3, 4, 5, 6, 7].map((lvl) => (
-                  <option key={lvl} value={String(lvl)}>{lvl}</option>
-                ))}
-              </select>
-              <button 
-                className={PK2}
-                onClick={() => {
-                  const levelVal = parseInt(bidInput) || 3;
-                  handleAction("BID", { level: levelVal, suit: "spades" });
-                }}
-              >
-                Place Contract Bid
-              </button>
-            </div>
-          </Wrapper>
-        );
-      }
-      return (
-        <Wrapper>
-          <button 
-            className={PK2} 
-            onClick={() => {
-              const idx = selectedCardIndices?.[0] ?? 0;
-              handleAction("PLAY_CARD", { cardIndex: idx });
-              setSelectedCardIndices?.([]);
-            }}
-          >
-            <Zap size={16} className="mr-1.5 inline" /> Play Selected Card
+          <button className={FOLD} onClick={() => handleAction("SURRENDER")}>
+            Surrender
           </button>
         </Wrapper>
       );
@@ -347,7 +262,9 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled,
     default:
       return (
         <Wrapper>
-          <button className={`w-full h-12 ${PK}`} onClick={() => handleAction("PLAY_CARD", { cardIndex: 0 })}>Execute Action</button>
+          <button className={PK2} onClick={() => handleAction("PLAY")}>
+            <Zap size={16} className="mr-1.5 inline" /> Play Turn
+          </button>
         </Wrapper>
       );
   }

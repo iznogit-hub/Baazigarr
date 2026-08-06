@@ -9,6 +9,9 @@ import { Coins, Crown, X, Check, Gift, Sparkles, Zap, Star } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/context/language-context";
+
+
 
 // ── 7-Day Streak Rewards ───────────────────────────────────────────────────
 const DAILY_REWARDS = [
@@ -40,7 +43,9 @@ type ActiveTab = "streak" | "spin";
 
 export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { addPoints, userData } = useAuth() as any;
+  const { language } = useLanguage();
   const [activeTab, setActiveTab] = useState<ActiveTab>("streak");
+
 
   // ── Streak State ───────────────────────────────────────────────────────────
   const [currentStreak, setCurrentStreak] = useState(1);
@@ -136,8 +141,9 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
           toast.error("Drop credit failed.");
         }
       } else {
-        toast.error("💀 BUSTED!", { description: "Aaj kismat ne saath nahi diya. Kal try karo!" });
+        toast.error("💀 BUSTED!", { description: language === "en" ? "Better luck next time. Try again tomorrow!" : "Aaj kismat ne saath nahi diya. Kal try karo!" });
       }
+
     }, 4500);
   };
 

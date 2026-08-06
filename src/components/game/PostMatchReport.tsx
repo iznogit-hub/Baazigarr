@@ -9,6 +9,7 @@ import { IGRouter } from "@/lib/ig-router";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
 import { toast } from "sonner";
+import { useLanguage } from "@/lib/context/language-context";
 import {
   Share, LogIn, Swords, Skull, RotateCcw, ArrowUpRight, 
   Spade, SplitSquareHorizontal, Crown, Layers, Coins, 
@@ -53,6 +54,9 @@ export default function PostMatchReport({
 }: PostMatchProps) {
   const router = useRouter();
   const { isGuest, userData } = useAuth() as any;
+  const { language } = useLanguage();
+  const isEn = language === "en";
+
   const startBotMatch = useGameStore((state) => state.startBotMatch);
   const setViewState = useGameStore((state) => state.setViewState);
 
@@ -87,8 +91,12 @@ export default function PostMatchReport({
 
   const shareToInstagram = async () => {
     const message = isWin
-      ? `🔥 Direct Jeet! @${opponentHandle} ko ${tokensExchanged.toLocaleString()} PopCoins se haraya on Famous Society! Kaun aayega next match me?`
-      : `⚔️ @${opponentHandle} ke saath intense match hua Famous Society me. Revenge match jaldi hoga!`;
+      ? (isEn
+          ? `🔥 Direct Victory! Defeated @${opponentHandle} for ${tokensExchanged.toLocaleString()} PopCoins on Famous Society!`
+          : `🔥 Direct Jeet! @${opponentHandle} ko ${tokensExchanged.toLocaleString()} PopCoins se haraya on Famous Society!`)
+      : (isEn
+          ? `⚔️ Intense match against @${opponentHandle} on Famous Society! Rematch coming soon!`
+          : `⚔️ @${opponentHandle} ke saath intense match hua Famous Society me. Revenge match jaldi hoga!`);
 
     const result = await IGRouter.triggerFlexShare("Famous Society Flex", message, window.location.href);
     if (result === "copied") {
@@ -164,45 +172,46 @@ export default function PostMatchReport({
             className="w-full h-full object-cover contrast-125 brightness-90 group-hover:scale-105 transition-all duration-700"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0d0b0e] via-[#0d0b0e]/40 to-transparent" />
+        </div>
 
-          {/* OVERLAY BADGE ICON */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center z-10">
-            <motion.div
-              initial={{ scale: 0.3, rotate: -15 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: "spring", damping: 12, stiffness: 240, delay: 0.1 }}
-              className={cn(
-                "w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center border-2 [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)] shadow-2xl backdrop-blur-md",
-                isWin
-                  ? "bg-[#1a1214]/90 border-[#FFB6CC] text-[#FFB6CC] shadow-[0_0_30px_rgba(255,182,204,0.5)]"
-                  : "bg-red-950/80 border-red-500 text-red-400 shadow-[0_0_30px_rgba(239,68,68,0.5)] animate-pulse"
-              )}
-            >
-              {isWin ? <Crown size={36} className="text-[#FFB6CC]" /> : <Skull size={36} />}
-            </motion.div>
+        {/* ICON BADGE */}
+        <div className="flex justify-center mb-4">
+          <div className={cn(
+            "w-16 h-16 border-2 flex items-center justify-center shadow-lg transition-transform hover:scale-105 [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]",
+            isWin 
+              ? "bg-[#1a1214] border-[#FFB6CC] text-[#FFB6CC] shadow-[0_0_25px_rgba(255,182,204,0.3)]" 
+              : "bg-red-950/80 border-red-500/60 text-red-400 shadow-[0_0_20px_rgba(239,68,68,0.2)]"
+          )}>
+            {isWin ? <Trophy size={32} /> : <Skull size={32} />}
           </div>
         </div>
 
-        {/* HINGLISH VICTORY / DEFEAT HEADERS */}
+        {/* STATUS TITLE */}
         <div className={cn(
-          "text-[10px] font-black tracking-[0.35em] uppercase mb-1 font-mono",
+          "text-[10px] font-mono font-black uppercase tracking-[0.3em] mb-1",
           isWin ? "text-[#FFB6CC]" : "text-red-400"
         )}>
-          {isWin ? "✦ JEET MUBARAK HO! ✦" : "✦ HAR GAYE BOSS! ✦"}
+          {isWin 
+            ? (isEn ? "✦ VICTORY DECLARED! ✦" : "✦ JEET MUBARAK HO! ✦") 
+            : (isEn ? "✦ MATCH CONCEDED! ✦" : "✦ HAR GAYE BOSS! ✦")}
         </div>
 
         <h2 className={cn(
           "text-3xl sm:text-4xl font-black uppercase tracking-tighter mb-1 leading-none font-orbitron",
           isWin ? "text-[#FFB6CC]" : "text-red-400"
         )}>
-          {isWin ? "SHANDAR JEET" : "MATCH LOST"}
+          {isWin 
+            ? (isEn ? "VICTORY" : "SHANDAR JEET") 
+            : (isEn ? "DEFEAT" : "MATCH LOST")}
         </h2>
 
         <p className="text-[#8a7076] text-[11px] font-mono mb-4 tracking-wider">
-          {isWin ? `${opponentHandle} ko dharashayi kar diya aapne!` : `${opponentHandle} ne iss round me बाज़ी maar li.`}
+          {isWin 
+            ? (isEn ? `You defeated ${opponentHandle}!` : `${opponentHandle} ko dharashayi kar diya aapne!`) 
+            : (isEn ? `${opponentHandle} won this round.` : `${opponentHandle} ne iss round me बाज़ी maar li.`)}
         </p>
 
-        {/* TOKEN SHIFT (HINGLISH) */}
+        {/* TOKEN SHIFT */}
         <div className={cn(
           "relative p-4 w-full border mb-5 overflow-hidden [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]",
           isWin
@@ -213,7 +222,7 @@ export default function PostMatchReport({
             "text-[9px] font-black tracking-[0.3em] uppercase mb-1.5 font-mono",
             isWin ? "text-[#FFB6CC]" : "text-red-400"
           )}>
-            PopCoins Ka Shift
+            {isEn ? "POPCOIN BALANCE SHIFT" : "PopCoins Ka Shift"}
           </div>
           <div className={cn(
             "text-3xl sm:text-4xl font-mono font-black tracking-tighter tabular-nums",
@@ -224,7 +233,7 @@ export default function PostMatchReport({
           </div>
         </div>
 
-        {/* ACTION BUTTONS (HINGLISH LEAN) */}
+        {/* ACTION BUTTONS */}
         <div className="w-full flex flex-col gap-2.5">
           {isWin && (
             <Button
@@ -232,7 +241,7 @@ export default function PostMatchReport({
               className="w-full h-12 text-xs bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] cursor-pointer"
               onClick={handleNextLevel}
             >
-              <ArrowUpRight className="mr-2" size={16} /> AGLA TARGET KHELO (NEXT LEVEL)
+              <ArrowUpRight className="mr-2" size={16} /> {isEn ? "NEXT TARGET LEVEL" : "AGLA TARGET KHELO (NEXT LEVEL)"}
             </Button>
           )}
 
@@ -260,16 +269,18 @@ export default function PostMatchReport({
             className="w-full h-12 text-xs border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 rounded-none font-black uppercase tracking-widest cursor-pointer"
             onClick={() => {
               const username = userData?.username || "GHOST_OPERATIVE";
-              const challengeText = `🎯 Maine Famous Society me ${status} score kiya h! Mujhse challenge karo: ${window.location.origin}?warrant=${encodeURIComponent(username)}`;
+              const challengeText = isEn
+                ? `🎯 Scored ${status} on Famous Society! Challenge me: ${window.location.origin}?warrant=${encodeURIComponent(username)}`
+                : `🎯 Maine Famous Society me ${status} score kiya h! Mujhse challenge karo: ${window.location.origin}?warrant=${encodeURIComponent(username)}`;
               if (navigator.share) {
                 navigator.share({ title: "Famous Society Challenge Warrant", text: challengeText, url: window.location.origin });
               } else {
                 navigator.clipboard.writeText(challengeText);
-                toast.success("WARRANT LINK COPIED!", { description: "WhatsApp ya Instagram DM me bhej kar dosto ko challenge karo!" });
+                toast.success("WARRANT LINK COPIED!", { description: isEn ? "Share link to challenge your friends!" : "WhatsApp ya Instagram DM me bhej kar dosto ko challenge karo!" });
               }
             }}
           >
-            <Share className="mr-2" size={16} /> DOSTON KO CHALLENGE KARO (IG SHARE)
+            <Share className="mr-2" size={16} /> {isEn ? "CHALLENGE FRIENDS (IG SHARE)" : "DOSTON KO CHALLENGE KARO (IG SHARE)"}
           </Button>
 
           <Button
@@ -279,7 +290,7 @@ export default function PostMatchReport({
             onClick={onRematch}
           >
             <RotateCcw className="mr-2" size={15} />
-            {isWin ? "Phir Se Match Khelo" : "Dobara Try Karo (Rematch)"}
+            {isEn ? (isWin ? "Play Again" : "Retry Match") : (isWin ? "Phir Se Match Khelo" : "Dobara Try Karo (Rematch)")}
           </Button>
 
           {(!userData || isGuest) && (
@@ -290,7 +301,7 @@ export default function PostMatchReport({
               className="w-full h-12 text-xs bg-[#FFB6CC] text-[#080508] hover:bg-[#ffc5d6] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] cursor-pointer"
             >
               <LogIn className="mr-2" size={16} />
-              {isAuthenticating ? "SIGNING IN..." : "50,000 POPS CLAIM KARO — GOOGLE SIGN IN"}
+              {isAuthenticating ? "SIGNING IN..." : (isEn ? "CLAIM 50,000 POPS — GOOGLE SIGN IN" : "50,000 POPS CLAIM KARO — GOOGLE SIGN IN")}
             </Button>
           )}
 
@@ -300,14 +311,14 @@ export default function PostMatchReport({
               className="flex-1 h-10 text-[11px] border-[#FFB6CC]/25 text-[#FFB6CC] rounded-none uppercase font-black cursor-pointer"
               onClick={() => setShowGameSelector(!showGameSelector)}
             >
-              Game Badlo
+              {isEn ? "Switch Game" : "Game Badlo"}
             </Button>
             <Button
               variant="ghost"
               className="flex-1 h-10 text-[11px] text-[#8a7076] hover:text-white rounded-none uppercase font-black cursor-pointer"
               onClick={onExit}
             >
-              Lobby Wapas
+              {isEn ? "Return to Lobby" : "Lobby Wapas"}
             </Button>
           </div>
 
@@ -316,7 +327,7 @@ export default function PostMatchReport({
               onClick={shareToInstagram}
               className="w-full h-9 text-[10px] uppercase font-mono text-[#FFB6CC] hover:text-white flex items-center justify-center gap-1.5 transition-colors border border-[#FFB6CC]/20 hover:border-[#FFB6CC]/40 cursor-pointer"
             >
-              <Share size={12} /> Instagram Story Pe Flex Karo
+              <Share size={12} /> {isEn ? "Flex on Instagram Story" : "Instagram Story Pe Flex Karo"}
             </button>
           )}
         </div>
@@ -332,7 +343,7 @@ export default function PostMatchReport({
             className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 w-[92%] max-w-md bg-[#0d0b0e] border border-[#FFB6CC]/35 rounded-2xl p-4 shadow-2xl backdrop-blur-xl"
           >
             <div className="text-[10px] font-black uppercase tracking-[0.25em] text-[#FFB6CC] mb-3 text-center">
-              Game Protocol Select Karo ({ALL_PROTOCOLS.length} Available)
+              {isEn ? `Select Game Protocol (${ALL_PROTOCOLS.length} Available)` : `Game Protocol Select Karo (${ALL_PROTOCOLS.length} Available)`}
             </div>
             <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1 mb-3 no-scrollbar">
               {ALL_PROTOCOLS.map((p) => {

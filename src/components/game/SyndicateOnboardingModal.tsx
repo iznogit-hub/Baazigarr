@@ -11,12 +11,61 @@ import { Badge } from "@/components/ui/badge";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/context/language-context";
 
 interface OnboardingProps {
   onComplete: () => void;
 }
 
-const STEPS = [
+const STEPS_EN = [
+  {
+    step: 1,
+    title: "13 GAME PROTOCOLS",
+    tag: "DIRECT BROWSER GAMEPLAY",
+    icon: Gamepad2,
+    color: "text-[#FFB6CC]",
+    borderColor: "border-[#FFB6CC]/30",
+    glowColor: "shadow-[0_0_40px_rgba(255,182,204,0.12)]",
+    description: "Play 13 high-stakes card games directly in your web browser with zero additional app downloads required.",
+    highlights: [
+      "Teen Patti, Texas Hold'em, Blackjack & Hi-Lo Arcade",
+      "Andar Bahar, Indian Rummy, Call Break & Satte Pe Satta",
+      "Casino War, Bluff, Duplicate Bridge, Baccarat & Teen Do Paanch"
+    ]
+  },
+  {
+    step: 2,
+    title: "50 UNDERWORLD AGENT LADDER",
+    tag: "TAKEOVER 23 CITY SECTORS",
+    icon: Trophy,
+    color: "text-[#FFB6CC]",
+    borderColor: "border-[#FFB6CC]/30",
+    glowColor: "shadow-[0_0_40px_rgba(255,182,204,0.12)]",
+    description: "Compete against 50 Underworld Bosses across 23 city sectors. Claim bounties to rise from a Rookie Hustler to a Sovereign Kingpin.",
+    highlights: [
+      "Level Progression: Defeat agents to unlock higher ladder tiers",
+      "Bounty Claims: Win matches and stack PopCoins in your wallet",
+      "AI Emotes & Voice Engine: Real-time reactions and boss vocalizations during matches"
+    ]
+  },
+  {
+    step: 3,
+    title: "INSTAGRAM DIRECT WARRANTS",
+    tag: "CHALLENGE INSTAGRAM RIVALS",
+    icon: Instagram,
+    color: "text-[#FFB6CC]",
+    borderColor: "border-[#FFB6CC]/30",
+    glowColor: "shadow-[0_0_40px_rgba(255,182,204,0.12)]",
+    description: "Send direct match warrants to your friends or rivals using their Instagram handle with zero login friction.",
+    highlights: [
+      "Send direct match wager links to any @username",
+      "Native Instagram DM and Share sheet support",
+      "Claim an instant +50,000 PopCoin bonus when signing in with Google"
+    ]
+  }
+];
+
+const STEPS_HINGLISH = [
   {
     step: 1,
     title: "13 GAME PROTOCOLS",
@@ -66,15 +115,18 @@ const STEPS = [
 
 export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps) {
   const { play } = useSfx();
+  const { language } = useLanguage();
   const [currentStep, setCurrentStep] = useState(0);
 
-  const activeStepData = STEPS[currentStep];
+  const steps = language === "en" ? STEPS_EN : STEPS_HINGLISH;
+  const activeStepData = steps[currentStep];
   const Icon = activeStepData.icon;
+
 
   const handleNext = () => {
     play("click");
     triggerHaptic("tap");
-    if (currentStep < STEPS.length - 1) {
+    if (currentStep < steps.length - 1) {
       setCurrentStep((prev) => prev + 1);
     } else {
       if (typeof window !== "undefined") {
@@ -118,7 +170,7 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
           </div>
 
           <div className="flex items-center gap-1.5 font-mono text-xs font-bold">
-            {STEPS.map((s, idx) => (
+            {steps.map((s: any, idx: number) => (
               <div
                 key={s.step}
                 className={cn(
@@ -128,6 +180,7 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
               />
             ))}
           </div>
+
         </div>
 
         {/* STEP CONTENT */}
@@ -192,15 +245,16 @@ export default function SyndicateOnboardingModal({ onComplete }: OnboardingProps
             onClick={handleNext}
             className="flex-1 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-11 rounded-none shadow-[0_0_20px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2 cursor-pointer"
           >
-            {currentStep === STEPS.length - 1 ? (
+            {currentStep === steps.length - 1 ? (
               <>
-                <Swords size={16} /> ARENA ENTER KARO // MATCH SHURU KARO
+                <Swords size={16} /> {language === "en" ? "ENTER ARENA // START MATCH" : "ARENA ENTER KARO // MATCH SHURU KARO"}
               </>
             ) : (
               <>
-                AAGE BADHO (NEXT BRIEFING) →
+                {language === "en" ? "CONTINUE (NEXT BRIEFING) →" : "AAGE BADHO (NEXT BRIEFING) →"}
               </>
             )}
+
           </Button>
         </div>
 

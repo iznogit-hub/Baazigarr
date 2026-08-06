@@ -382,37 +382,8 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (nextState.status === "ACTIVE" && nextState.currentTurn === "AGENT") {
       setTimeout(() => {
         const match = get().currentMatch;
-        if (!match || match.gameState?.status !== "ACTIVE") return;
-        
-        const Engine = getEngine(match.gameState.gameType) as any;
-        if (Engine && typeof Engine.processAction === 'function') {
-          const botResult = Engine.processAction(match.gameState, "AGENT_AUTO_RESOLVE");
-          const botState = {
-            ...botResult,
-            currentTurn: "PLAYER",
-            playerState: botResult.playerState || botResult.player1State || botResult.player || { cards: [] },
-            agentState: botResult.agentState || botResult.opponentState || botResult.player2State || botResult.agent || { cards: [] },
-          };
-          set({
-            currentMatch: {
-              ...match,
-              potTotal: botState.potTotal || match.potTotal,
-              isBotTurn: false,
-              gameState: botState
-            }
-          });
-        } else {
-          set({
-            currentMatch: {
-              ...match,
-              isBotTurn: false,
-              gameState: {
-                ...match.gameState,
-                currentTurn: "PLAYER"
-              }
-            }
-          });
-        }
+        if (!match || match.gameState?.status !== "ACTIVE" || match.gameState?.currentTurn !== "AGENT") return;
+        get().executeAction("AGENT_AUTO_RESOLVE");
       }, 700);
     }
 
