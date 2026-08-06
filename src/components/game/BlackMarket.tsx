@@ -15,6 +15,8 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { UPIPaymentModal } from "@/components/game/UPIPaymentModal";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
+
 
 // ─── INVENTORY CATALOG ──────────────────────────────────────────────────────
 
@@ -157,6 +159,10 @@ export default function BlackMarket() {
         </div>
       </ParallaxHero>
 
+      {/* SPONSORED STORE BANNER (HIDDEN FOR VIPs) */}
+      <AdSenseBanner adSlot="store_blackmarket_banner" />
+
+      {/* CATALOG GRID */}
       {/* ── 1. CARD DECK SKINS ─────────────────────────────────────────── */}
       {activeTab === "decks" && (
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-12">

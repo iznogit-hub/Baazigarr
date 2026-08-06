@@ -179,27 +179,57 @@ export const useGameStore = create<GameState>((set, get) => ({
     });
   },
 
-  executeAction: (action, payload) => {
+  executeAction: async (action, payload) => {
     const state = get();
     const currentMatch = state.currentMatch;
     if (!currentMatch) return;
 
     const protocolId = currentMatch.gameState.gameType;
-    const GameEngine = getEngine(protocolId) as any;
-    
     let nextState = currentMatch.gameState;
 
-    if (typeof GameEngine.processAction === 'function') {
-      const rawState = GameEngine.processAction({ ...currentMatch.gameState, agentId: currentMatch.agentId, opponentName: currentMatch.opponentName }, action, payload);
-      nextState = {
-        ...rawState,
-        agentId: currentMatch.agentId,
-        opponentName: currentMatch.opponentName,
-        playerState: rawState.playerState || rawState.player1State || rawState.player || { cards: rawState.playerCards || [] },
-        agentState: rawState.agentState || rawState.opponentState || rawState.player2State || rawState.agent || { cards: rawState.opponentCards || [] },
-        communityCards: rawState.communityCards || (rawState.currentCard ? [rawState.currentCard] : rawState.jokerCard ? [rawState.jokerCard, ...rawState.andarCards, ...rawState.baharCards] : []),
-      };
+    // 1. Dispatch action to Server-Authoritative API
+    try {
+      const res = await fetch("/api/game/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          gameType: protocolId,
+          action,
+          payload,
+          currentState: currentMatch.gameState,
+          userId: state.user?.uid,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.state) {
+          nextState = {
+            ...data.state,
+            agentId: currentMatch.agentId,
+            opponentName: currentMatch.opponentName,
+            playerState: data.state.playerState || data.state.player1State || data.state.player || { cards: data.state.playerCards || [] },
+            agentState: data.state.agentState || data.state.opponentState || data.state.player2State || data.state.agent || { cards: data.state.opponentCards || [] },
+            communityCards: data.state.communityCards || (data.state.currentCard ? [data.state.currentCard] : data.state.jokerCard ? [data.state.jokerCard, ...data.state.andarCards, ...data.state.baharCards] : []),
+          };
+        }
+      }
+    } catch {
+      // Local engine fallback if offline or unreachable
+      const GameEngine = getEngine(protocolId) as any;
+      if (typeof GameEngine.processAction === 'function') {
+        const rawState = GameEngine.processAction({ ...currentMatch.gameState, agentId: currentMatch.agentId, opponentName: currentMatch.opponentName }, action, payload);
+        nextState = {
+          ...rawState,
+          agentId: currentMatch.agentId,
+          opponentName: currentMatch.opponentName,
+          playerState: rawState.playerState || rawState.player1State || rawState.player || { cards: rawState.playerCards || [] },
+          agentState: rawState.agentState || rawState.opponentState || rawState.player2State || rawState.agent || { cards: rawState.opponentCards || [] },
+          communityCards: rawState.communityCards || (rawState.currentCard ? [rawState.currentCard] : rawState.jokerCard ? [rawState.jokerCard, ...rawState.andarCards, ...rawState.baharCards] : []),
+        };
+      }
     }
+
 
     const prevStatus = currentMatch.gameState?.status;
     const newStatus = nextState.status;

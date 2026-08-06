@@ -3,6 +3,8 @@ import { Josefin_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 
+import Script from "next/script";
+
 // --- PROVIDERS ---
 import { AuthProvider } from "@/lib/context/auth-context";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -94,7 +96,14 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
+          <Script
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3080380027324783"
+            crossOrigin="anonymous"
+            strategy="afterInteractive"
+          />
           <SoundProvider>
+
             <AuthProvider>
               <RealtimeProvider>
 

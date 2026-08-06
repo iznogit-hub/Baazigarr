@@ -9,12 +9,14 @@ import { auth } from "@/lib/firebase";
 import { triggerHaptic } from "@/lib/haptics";
 import { 
   LogOut, User, ShieldAlert, Gamepad2, Crosshair, Sparkles, Network, Gift, ShoppingCart, Trophy, Zap, 
-  Dices, Layers, ChevronDown, Volume2, VolumeX, Ticket, Crown, Sun, Moon
+  Dices, Layers, ChevronDown, Volume2, VolumeX, Ticket, Crown, Sun, Moon, Menu, X, FileText
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { SystemContextMenu } from "@/components/ui/system-context-menu";
 import { DailyBonusModal } from "@/components/game/DailyBonusModal";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
+
 
 const NAV_ITEMS = [
   { label: "All games", href: "/dashboard", icon: Gamepad2, badge: null },
@@ -27,6 +29,8 @@ const NAV_ITEMS = [
   { label: "Cartel", href: "/referrals", icon: Network, badge: null },
   { label: "Dossier", href: "/dossier", icon: User, badge: null },
   { label: "Overseer", href: "/overseer", icon: ShieldAlert, vip: true, badge: "ADMIN" },
+  { label: "Terms & Conditions", href: "/terms", icon: FileText, badge: null },
+  { label: "Privacy Policy", href: "/privacy", icon: FileText, badge: null },
 ];
 
 import { PWAInstallPrompt } from "@/components/ui/pwa-install-prompt";
@@ -38,6 +42,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { theme, setTheme } = useTheme();
   const [showDailyBonus, setShowDailyBonus] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Wallet & Rank
   const tokens = userData?.wallet?.popCoins ?? userData?.wallet?.credits ?? 245500;
@@ -247,10 +252,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {userData && (
           <header className="h-16 px-4 md:px-8 border-b border-[#FFB6CC]/15 bg-[#0d0b0e]/95 backdrop-blur-xl sticky top-0 z-40 flex items-center justify-between gap-4">
             
-            {/* LEFT TOP PILLS */}
+            {/* LEFT TOP PILLS & MOBILE HAMBURGER BUTTON */}
             <div className="flex items-center gap-2">
-              <Link href="/dashboard" className="lg:hidden flex items-center gap-2 mr-2">
-                <div className="w-8 h-8 rounded-lg bg-[#FFB6CC] flex items-center justify-center font-black text-[#080508] text-sm">
+              <button 
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="lg:hidden p-2 rounded-xl bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/15 transition-colors cursor-pointer"
+                aria-label="Toggle Mobile Navigation"
+              >
+                {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
+
+              <Link href="/dashboard" className="lg:hidden flex items-center gap-2 mr-1">
+                <div className="w-8 h-8 rounded-lg bg-[#FFB6CC] flex items-center justify-center font-black text-[#080508] text-sm shadow-[0_0_12px_rgba(255,182,204,0.4)]">
                   FS
                 </div>
               </Link>
@@ -278,22 +291,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </span>
               </div>
 
-              {/* THEME TOGGLE (DARK / LIGHT MODE) */}
-              <button 
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                className="w-9 h-9 rounded-full bg-[#1a1214] border border-[#FFB6CC]/20 flex items-center justify-center text-[#8a7076] hover:text-[#FFB6CC] transition-colors cursor-pointer"
-                title="Toggle Light/Dark Theme"
-              >
-                {theme === "dark" ? <Sun size={15} className="text-yellow-400" /> : <Moon size={15} className="text-[#080508]" />}
-              </button>
 
-              {/* MUTE TOGGLE */}
-              <button 
-                onClick={() => setIsMuted(!isMuted)}
-                className="w-9 h-9 rounded-full bg-[#1a1214] border border-[#FFB6CC]/20 flex items-center justify-center text-[#8a7076] hover:text-[#FFB6CC] transition-colors cursor-pointer"
-              >
-                {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-              </button>
 
               {/* DAILY BONUS TRIGGER */}
               <button 
@@ -327,11 +325,122 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </header>
         )}
 
+        {/* 📱 FULL SLIDE-OVER MOBILE DRAWER NAVIGATION MENU */}
+        {isMobileMenuOpen && userData && (
+          <div className="fixed inset-0 z-[100] lg:hidden bg-[#0d0b0e]/98 backdrop-blur-2xl overflow-y-auto p-5 flex flex-col justify-between select-none animate-in fade-in slide-in-from-top-4 duration-300">
+            
+            {/* Top Header inside Drawer */}
+            <div>
+              <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#FFB6CC]/20">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-[#FFB6CC] flex items-center justify-center font-black text-[#080508] text-base shadow-[0_0_16px_rgba(255,182,204,0.5)]">
+                    FS
+                  </div>
+                  <div>
+                    <h3 className="font-black text-sm tracking-tight text-white font-orbitron uppercase">
+                      FAMOUS<span className="text-[#FFB6CC]">-SOCIETY</span>
+                    </h3>
+                    <p className="text-[10px] font-mono text-[#8a7076]">ALL APP ROUTES & CONTROLS</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="p-2 rounded-xl bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-colors"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* MEMBER XP STATUS CARD */}
+              <div className="relative rounded-2xl bg-[#1a1214] p-3.5 mb-4 text-white border border-[#FFB6CC]/25 shadow-[0_0_20px_rgba(255,182,204,0.1)]">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[9px] font-mono text-[#FFB6CC] font-bold uppercase">
+                    LVL {Math.max(1, Math.min(50, ((userData?.defeatedAgents?.length || 0) + 1)))}/50
+                  </span>
+                  <span className="text-[9px] font-mono text-[#8a7076]">
+                    TAKEOVER: {Math.min(100, Math.floor(((userData?.defeatedAgents?.length || 0) / 50) * 100))}%
+                  </span>
+                </div>
+                <div className="h-1.5 w-full bg-[#080508] rounded-full overflow-hidden border border-[#FFB6CC]/15">
+                  <div 
+                    className="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#c9839a] to-[#FFB6CC]"
+                    style={{ width: `${Math.max(5, Math.min(100, Math.floor(((userData?.defeatedAgents?.length || 0) / 50) * 100)))}%` }} 
+                  />
+                </div>
+              </div>
+
+              {/* 100% COMPLETE ROUTE LISTING */}
+              <div className="space-y-1">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#8a7076] px-2 mb-2 font-mono">
+                  All Routes Navigation
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {visibleNavItems.map((item) => {
+                    const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className={cn(
+                          "flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-bold transition-all duration-200 border",
+                          isActive 
+                            ? "bg-[#1a1214] text-white border-[#FFB6CC] shadow-[0_0_12px_rgba(255,182,204,0.15)]" 
+                            : "bg-[#120d11]/80 text-[#8a7076] border-white/05 hover:text-white hover:border-[#FFB6CC]/30"
+                        )}
+                      >
+                        <div className="flex items-center gap-3">
+                          <Icon size={18} className={isActive ? "text-[#FFB6CC]" : "text-[#8a7076]"} />
+                          <span>{item.label}</span>
+                        </div>
+                        {item.badge && (
+                          <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider bg-[#FFB6CC]/10 text-[#FFB6CC] border border-[#FFB6CC]/25">
+                            {item.badge}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Actions inside Mobile Drawer */}
+            <div className="pt-4 mt-6 border-t border-[#FFB6CC]/15 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  onClick={() => {
+                    setShowDailyBonus(true);
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="flex-1 py-2.5 px-3 bg-[#FFB6CC] text-[#080508] font-black text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(255,182,204,0.3)]"
+                >
+                  <Gift size={16} /> Spin Wheel Drop
+                </button>
+
+              </div>
+
+              <button
+                onClick={(e) => {
+                  setIsMobileMenuOpen(false);
+                  handleLogout(e);
+                }}
+                className="w-full py-2.5 bg-red-950/40 hover:bg-red-900/60 border border-red-500/40 text-red-400 font-extrabold text-xs uppercase tracking-widest rounded-xl flex items-center justify-center gap-2"
+              >
+                <LogOut size={16} /> Sign Out
+              </button>
+            </div>
+
+          </div>
+        )}
+
         {/* MOBILE BOTTOM DOCK */}
         {userData && (
           <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0d0b0e]/97 backdrop-blur-xl border-t border-[#FFB6CC]/15 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 px-2 shadow-2xl">
             <div className="w-full flex items-center justify-around h-12">
-              {visibleNavItems.slice(0, 5).map((item) => {
+              {/* 4 Core Nav Items */}
+              {visibleNavItems.slice(0, 4).map((item) => {
                 const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
                 const Icon = item.icon;
                 return (
@@ -353,6 +462,24 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   </Link>
                 );
               })}
+
+              {/* 5th Item: Mobile Hamburger Drawer Toggle */}
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="relative flex flex-col items-center justify-center w-11 h-11 cursor-pointer"
+                aria-label="Open Navigation Menu"
+              >
+                <Menu 
+                  size={20} 
+                  className={cn(
+                    "transition-all duration-200",
+                    isMobileMenuOpen ? "text-[#FFB6CC] scale-110 rotate-90" : "text-[#8a7076] hover:text-white"
+                  )} 
+                />
+                {isMobileMenuOpen && (
+                  <span className="w-1.5 h-1.5 bg-[#FFB6CC] rounded-full shadow-[0_0_8px_rgba(255,182,204,0.9)] mt-1" />
+                )}
+              </button>
             </div>
           </nav>
         )}
@@ -361,8 +488,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <main className="flex-1 p-4 md:p-8 pb-28 lg:pb-12 max-w-7xl w-full mx-auto">
           {children}
 
+          {/* SPONSORED GLOBAL FOOTER BANNER (HIDDEN FOR VIPs) */}
+          <AdSenseBanner adSlot="global_footer_banner" className="mt-8 max-w-4xl mx-auto" />
+
           {/* FOOTER */}
-          <footer className="mt-12 pt-6 border-t border-[#FFB6CC]/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#8a7076]">
+          <footer className="mt-8 pt-6 border-t border-[#FFB6CC]/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#8a7076]">
+
             <div className="flex items-center gap-2">
               <span className="text-[#FFB6CC] font-extrabold bg-[#1a1214] border border-[#FFB6CC]/25 px-2 py-0.5 rounded-md">
                 FAMOUS-SOCIETY SEASON 01

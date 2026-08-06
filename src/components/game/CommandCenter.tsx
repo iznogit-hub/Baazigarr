@@ -198,9 +198,7 @@ export default function CommandCenter() {
     if (startBotMatch) {
       startBotMatch(currentUnlockedLevel, protocolId);
     }
-    if (pathname !== "/") {
-      router.push("/");
-    }
+    router.push(`/arena?protocol=${protocolId}`);
   };
 
   // Engage specific agent from ladder
@@ -225,10 +223,7 @@ export default function CommandCenter() {
     }
     
     setSelectedBoss(null);
-
-    if (pathname !== "/") {
-      router.push("/");
-    }
+    router.push(`/arena?protocol=${protocolId}`);
   };
 
   // Zero-API direct Instagram intent profile opener

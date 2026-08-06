@@ -13,6 +13,8 @@ import PhysicsCard from "@/components/game/PhysicsCard";
 import PlayerNode from "@/components/game/PlayerNode";
 import TablePot from "@/components/game/TablePot";
 import ActionConsole from "@/components/game/ActionConsole";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
+
 import AIEmoteEngine from "@/components/game/AIEmoteEngine";
 import BossVocalizer from "@/components/game/BossVocalizer";
 import { HackerText } from "@/components/ui/hacker-text";
@@ -463,7 +465,8 @@ export function LiveArena() {
             setSelectedCardIndices={setSelectedCardIndices}
           />
         </div>
+        <AdSenseBanner adSlot="live_arena_footer" className="my-2 max-w-xl mx-auto" />
       </div>
     </div>
   );
-}
+}

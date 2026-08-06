@@ -7,8 +7,6 @@ import {
   ShieldAlert, ChevronRight, Swords, Gamepad2 
 } from "lucide-react";
 import { useAuth } from "@/lib/context/auth-context";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { SoundToggle } from "@/components/sound-toggle";
 import { Button } from "@/components/ui/button";
 import { useSfx } from "@/hooks/use-sfx";
 import { cn } from "@/lib/utils";
@@ -58,10 +56,7 @@ export function Navbar() {
 
         {/* RIGHT: CONTROLS */}
         <div className="flex items-center gap-4">
-          <div className="hidden sm:flex items-center gap-2 mr-2 border-r border-white/10 pr-6">
-            <SoundToggle />
-            <ThemeToggle />
-          </div>
+
 
           {!loading && (
              userData ? (

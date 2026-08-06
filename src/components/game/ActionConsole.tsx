@@ -205,6 +205,145 @@ export default function ActionConsole({ gameType, gameState, onAction, disabled,
         </Wrapper>
       );
 
+    case "CALL_BREAK":
+      if (gameState.phase === "BIDDING") {
+        return (
+          <Wrapper>
+            <div className="w-full text-center text-[10px] font-mono text-[#FFB6CC] uppercase mb-1">
+              Select Your Call Bid (1 - 13 Tricks):
+            </div>
+            <div className="w-full flex overflow-x-auto gap-1 py-1 no-scrollbar">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((b) => (
+                <button
+                  key={b}
+                  onClick={() => handleAction("PLACE_BID", b)}
+                  className="flex-1 min-w-[32px] h-9 bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] font-black text-xs hover:bg-[#FFB6CC] hover:text-[#080508] transition-all"
+                >
+                  {b}
+                </button>
+              ))}
+            </div>
+          </Wrapper>
+        );
+      }
+      return (
+        <Wrapper>
+          <button 
+            className={PK2} 
+            onClick={() => {
+              const idx = selectedCardIndices?.[0] ?? 0;
+              handleAction("PLAY_CARD", idx);
+              setSelectedCardIndices?.([]);
+            }}
+          >
+            <Zap size={16} className="mr-1.5 inline" /> Play Selected Card
+          </button>
+        </Wrapper>
+      );
+
+    case "SATTE_PE_SATTA":
+      return (
+        <Wrapper>
+          <button className={SEC} onClick={() => handleAction("PASS")}>
+            Pass Turn
+          </button>
+          <button 
+            className={PK2} 
+            onClick={() => {
+              const idx = selectedCardIndices?.[0] ?? 0;
+              handleAction("PLAY_CARD", idx);
+              setSelectedCardIndices?.([]);
+            }}
+          >
+            <Zap size={16} className="mr-1.5 inline" /> Play Selected Card
+          </button>
+        </Wrapper>
+      );
+
+    case "TEEN_DO_PAANCH":
+      if (!gameState.trumpSuit) {
+        return (
+          <Wrapper>
+            <div className="w-full text-center text-[10px] font-mono text-[#FFB6CC] uppercase mb-1">
+              Select Trump Suit:
+            </div>
+            <div className="w-full flex gap-2">
+              {[
+                { label: "Hearts ♥", value: "hearts" },
+                { label: "Spades ♠", value: "spades" },
+                { label: "Diamonds ♦", value: "diamonds" },
+                { label: "Clubs ♣", value: "clubs" }
+              ].map((s) => (
+                <button
+                  key={s.value}
+                  className={PK}
+                  onClick={() => handleAction("SET_TRUMP", { suit: s.value })}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </Wrapper>
+        );
+      }
+      return (
+        <Wrapper>
+          <button 
+            className={PK2} 
+            onClick={() => {
+              const idx = selectedCardIndices?.[0] ?? 0;
+              handleAction("PLAY_CARD", { cardIndex: idx });
+              setSelectedCardIndices?.([]);
+            }}
+          >
+            <Zap size={16} className="mr-1.5 inline" /> Play Selected Card
+          </button>
+        </Wrapper>
+      );
+
+    case "BRIDGE":
+      if (gameState.phase === "BIDDING") {
+        return (
+          <Wrapper>
+            <div className="w-full flex items-center justify-between gap-2">
+              <span className="text-[10px] text-[#FFB6CC] font-black uppercase">Level:</span>
+              <select
+                className="bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] text-xs py-1 px-2 font-black outline-none"
+                value={bidInput === "A" ? "3" : bidInput}
+                onChange={(e) => setBidInput(e.target.value)}
+              >
+                {[1, 2, 3, 4, 5, 6, 7].map((lvl) => (
+                  <option key={lvl} value={String(lvl)}>{lvl}</option>
+                ))}
+              </select>
+              <button 
+                className={PK2}
+                onClick={() => {
+                  const levelVal = parseInt(bidInput) || 3;
+                  handleAction("BID", { level: levelVal, suit: "spades" });
+                }}
+              >
+                Place Contract Bid
+              </button>
+            </div>
+          </Wrapper>
+        );
+      }
+      return (
+        <Wrapper>
+          <button 
+            className={PK2} 
+            onClick={() => {
+              const idx = selectedCardIndices?.[0] ?? 0;
+              handleAction("PLAY_CARD", { cardIndex: idx });
+              setSelectedCardIndices?.([]);
+            }}
+          >
+            <Zap size={16} className="mr-1.5 inline" /> Play Selected Card
+          </button>
+        </Wrapper>
+      );
+
     default:
       return (
         <Wrapper>

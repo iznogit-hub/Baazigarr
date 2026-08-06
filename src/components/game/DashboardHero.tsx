@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { 
   RotateCw, Gift, Crown, 
   Swords, Play, Zap, Coins, Spade, 
@@ -15,6 +16,7 @@ import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 
 import { ParallaxHero } from "@/components/ui/parallax-hero";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 const ALL_PROTOCOLS = [
   { id: "TEEN_PATTI",     name: "Teen Patti",       icon: Swords, img: "/images/casino (1).jpg" },
@@ -33,6 +35,7 @@ const ALL_PROTOCOLS = [
 ];
 
 export function DashboardHero() {
+  const router = useRouter();
   const { userData } = useAuth() as any;
   const { play } = useSfx();
   const startBotMatch = useGameStore((state) => state.startBotMatch);
@@ -55,7 +58,7 @@ export function DashboardHero() {
           <span className="text-[10px] font-mono text-[#8a7076] uppercase">1-TAP MEIN START KARO</span>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto pb-2 pt-1 no-scrollbar scroll-smooth">
+        <div className="flex gap-2.5 sm:gap-3 overflow-x-auto pb-2 pt-1 no-scrollbar scroll-smooth touch-pan-x overscroll-x-contain">
           {ALL_PROTOCOLS.map((p) => {
             const Icon = p.icon;
             return (
@@ -65,8 +68,9 @@ export function DashboardHero() {
                   play("bet");
                   triggerHaptic("heavy");
                   startBotMatch(1, p.id);
+                  router.push(`/arena?protocol=${p.id}`);
                 }}
-                className="group relative shrink-0 w-36 h-24 rounded-2xl bg-[#0d0b0e]/90 border border-[#FFB6CC]/20 hover:border-[#FFB6CC]/50 p-3 flex flex-col justify-between items-start cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,182,204,0.15)] active:scale-95 text-left overflow-hidden"
+                className="group relative shrink-0 w-32 sm:w-36 h-22 sm:h-24 rounded-2xl bg-[#0d0b0e]/90 border border-[#FFB6CC]/20 hover:border-[#FFB6CC]/50 p-2.5 sm:p-3 flex flex-col justify-between items-start cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,182,204,0.15)] active:scale-95 text-left overflow-hidden"
               >
                 {/* Background Image Thumbnail */}
                 <img
@@ -77,16 +81,16 @@ export function DashboardHero() {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#080508] via-[#080508]/60 to-transparent pointer-events-none" />
 
                 <div className="relative z-10 w-full flex items-center justify-between">
-                  <div className="p-1.5 rounded-lg bg-[#FFB6CC]/20 text-[#FFB6CC] border border-[#FFB6CC]/30 backdrop-blur-md">
-                    <Icon size={16} />
+                  <div className="p-1 sm:p-1.5 rounded-lg bg-[#FFB6CC]/20 text-[#FFB6CC] border border-[#FFB6CC]/30 backdrop-blur-md">
+                    <Icon size={14} className="sm:w-4 sm:h-4" />
                   </div>
                   <Play size={12} className="text-white/60 group-hover:text-[#FFB6CC] group-hover:translate-x-0.5 transition-all" />
                 </div>
                 <div className="relative z-10">
-                  <h4 className="text-xs font-black text-white group-hover:text-[#FFB6CC] transition-colors font-orbitron">
+                  <h4 className="text-[11px] sm:text-xs font-black text-white group-hover:text-[#FFB6CC] transition-colors font-orbitron truncate max-w-[110px]">
                     {p.name}
                   </h4>
-                  <span className="text-[9px] font-mono text-[#8a7076] group-hover:text-[#FFB6CC]/90">
+                  <span className="text-[8px] sm:text-[9px] font-mono text-[#8a7076] group-hover:text-[#FFB6CC]/90 block">
                     BO3 Series Match
                   </span>
                 </div>
@@ -97,23 +101,23 @@ export function DashboardHero() {
       </div>
 
       {/* 👑 BRAND AMBASSADOR HERO STRIP: NAINA SINGH (@NONABERRRY) (HINGLISH) */}
-      <ParallaxHero imageSrc="/images/casino (1).jpg" height="h-auto md:h-auto" className="p-4 sm:p-5">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 relative z-20 w-full">
-          <div className="flex items-center gap-4 z-10 w-full sm:flex-1 min-w-0">
-            <div className="w-14 h-14 rounded-2xl bg-[#1a1214]/90 p-0.5 shadow-[0_0_20px_rgba(255,182,204,0.2)] shrink-0 overflow-hidden border border-[#FFB6CC]/40 backdrop-blur-md">
+      <ParallaxHero imageSrc="/images/casino (1).jpg" height="h-auto md:h-auto" className="p-3.5 sm:p-5">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 relative z-20 w-full">
+          <div className="flex items-center gap-3 sm:gap-4 z-10 w-full sm:flex-1 min-w-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#1a1214]/90 p-0.5 shadow-[0_0_20px_rgba(255,182,204,0.2)] shrink-0 overflow-hidden border border-[#FFB6CC]/40 backdrop-blur-md">
               <img src="/avatars/assassin_1.jpg" alt="Naina Singh" className="w-full h-full object-cover rounded-[14px]" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-[#FFB6CC]/20 text-[#FFB6CC] border border-[#FFB6CC]/35 shrink-0 backdrop-blur-md">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-[#FFB6CC]/20 text-[#FFB6CC] border border-[#FFB6CC]/35 shrink-0 backdrop-blur-md">
                   BRAND AMBASSADOR
                 </span>
-                <span className="text-[10px] font-mono text-[#FFB6CC]/80 font-bold truncate">@NONABERRRY</span>
+                <span className="text-[10px] font-mono text-[#FFB6CC]/80 font-bold">@NONABERRRY</span>
               </div>
-              <h2 className="text-base sm:text-lg font-black text-white tracking-tight mt-1 truncate font-orbitron drop-shadow-md">
+              <h2 className="text-sm sm:text-lg font-black text-white tracking-tight mt-1 leading-snug font-orbitron drop-shadow-md">
                 NAINA SINGH — <span className="text-[#FFB6CC]">FAMOUS SOCIETY QUEEN</span>
               </h2>
-              <p className="text-xs font-mono text-[#8a7076] mt-0.5 truncate drop-shadow-sm">
+              <p className="text-[10px] sm:text-xs font-mono text-[#8a7076] mt-0.5 leading-tight drop-shadow-sm">
                 Instagram par @nonaberrry ko follow karo aur 100,000 PopCoin drops jeeto!
               </p>
             </div>
@@ -127,7 +131,7 @@ export function DashboardHero() {
               play("win");
               triggerHaptic("heavy");
             }}
-            className="w-full sm:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs px-5 py-3 rounded-xl shadow-[0_0_20px_rgba(255,182,204,0.3)] transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer shrink-0 font-orbitron"
+            className="w-full sm:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[11px] sm:text-xs px-4 py-2.5 sm:py-3 rounded-xl shadow-[0_0_20px_rgba(255,182,204,0.3)] transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer shrink-0 font-orbitron"
           >
             <span>@NONABERRRY ON IG FOLLOW KARO</span>
           </a>
@@ -135,24 +139,24 @@ export function DashboardHero() {
       </ParallaxHero>
 
       {/* ================= 1. COMPACT SPIN & DAILY REWARD CALLOUT STRIP (HINGLISH) ================= */}
-      <div className="relative w-full rounded-2xl bg-[#0d0b0e]/95 p-4 sm:p-5 overflow-hidden shadow-xl border border-[#FFB6CC]/20 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="relative w-full rounded-2xl bg-[#0d0b0e]/95 p-3.5 sm:p-5 overflow-hidden shadow-xl border border-[#FFB6CC]/20 text-white flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
         
         {/* Subtle background glow */}
         <div className="absolute right-0 top-0 w-64 h-full bg-gradient-to-l from-[#FFB6CC]/08 to-transparent pointer-events-none" />
 
         {/* Left Side: Callout text */}
-        <div className="flex items-center gap-3.5 z-10 w-full sm:flex-1 min-w-0">
-          <div className="w-12 h-12 rounded-xl bg-[#FFB6CC]/15 flex items-center justify-center text-[#FFB6CC] font-black shrink-0 border border-[#FFB6CC]/35 shadow-[0_0_15px_rgba(255,182,204,0.2)]">
-            <Gift size={24} className="animate-bounce text-[#FFB6CC]" />
+        <div className="flex items-center gap-3 sm:gap-3.5 z-10 w-full sm:flex-1 min-w-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#FFB6CC]/15 flex items-center justify-center text-[#FFB6CC] font-black shrink-0 border border-[#FFB6CC]/35 shadow-[0_0_15px_rgba(255,182,204,0.2)]">
+            <Gift size={20} className="sm:w-6 sm:h-6 animate-bounce text-[#FFB6CC]" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-[#FFB6CC]/10 text-[#FFB6CC] border border-[#FFB6CC]/25 shrink-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[8px] sm:text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-[#FFB6CC]/10 text-[#FFB6CC] border border-[#FFB6CC]/25 shrink-0">
                 FAMOUS SOCIETY DROP
               </span>
-              <span className="text-[10px] font-mono text-[#8a7076] truncate">DAILY INAM</span>
+              <span className="text-[9px] sm:text-[10px] font-mono text-[#8a7076]">DAILY INAM</span>
             </div>
-            <h2 className="text-base sm:text-lg font-black text-white tracking-tight mt-0.5 truncate">
+            <h2 className="text-sm sm:text-lg font-black text-white tracking-tight mt-0.5 leading-snug">
               LUCKY SPIN WHEEL — <span className="text-[#FFB6CC]">50,000 POPS TAK JEETO</span>
             </h2>
           </div>
@@ -166,9 +170,9 @@ export function DashboardHero() {
               triggerHaptic("win");
               setShowBonusModal(true);
             }}
-            className="w-full sm:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs px-5 py-2.5 rounded-xl shadow-[0_0_15px_rgba(255,182,204,0.3)] transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[11px] sm:text-xs px-4 py-2 sm:py-2.5 rounded-xl shadow-[0_0_15px_rgba(255,182,204,0.3)] transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer"
           >
-            <RotateCw size={16} className="animate-spin text-[#080508]" style={{ animationDuration: "6s" }} />
+            <RotateCw size={15} className="animate-spin text-[#080508]" style={{ animationDuration: "6s" }} />
             <span>WHEEL SPIN KARO ABHI</span>
           </button>
         </div>
@@ -178,7 +182,11 @@ export function DashboardHero() {
       {/* WATCH AD EARN COINS COMPACT WIDGET */}
       <WatchAdWidget />
 
+      {/* SPONSORED AD BANNER (HIDDEN FOR VIPs) */}
+      <AdSenseBanner adSlot="dashboard_hero_slot" />
+
       <DailyBonusModal isOpen={showBonusModal} onClose={() => setShowBonusModal(false)} />
+
 
     </div>
   );
