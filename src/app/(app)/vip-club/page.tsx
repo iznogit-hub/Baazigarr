@@ -115,7 +115,7 @@ export default function VIPClubPage() {
       </ParallaxHero>
 
       {/* PERKS GRID */}
-      <div className="mb-10">
+      <div className="mb-8">
         <div className="text-xs font-black uppercase tracking-widest text-[#8a7076] font-mono mb-4 px-1">
           SOVEREIGN VIP MEMBER PERKS
         </div>
@@ -125,11 +125,11 @@ export default function VIPClubPage() {
             return (
               <div
                 key={i}
-                className="bg-[#0d0b0e]/90 border border-[#FFB6CC]/20 p-5 flex flex-col justify-between shadow-lg hover:border-[#FFB6CC]/50 transition-all [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]"
+                className="bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 p-4.5 rounded-2xl flex flex-col justify-between shadow-xl hover:border-[#FFB6CC]/60 transition-all"
               >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center text-[#FFB6CC] shrink-0">
-                    <Icon size={20} />
+                <div className="flex items-center gap-3 mb-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center text-[#FFB6CC] shrink-0">
+                    <Icon size={18} />
                   </div>
                   <h3 className="text-sm font-black uppercase tracking-wide text-white font-orbitron">
                     {perk.title}
@@ -154,19 +154,19 @@ export default function VIPClubPage() {
           {VIP_TIERS.map((tier) => (
             <div
               key={tier.id}
-              className="bg-[#0d0b0e]/90 border border-[#FFB6CC]/20 p-5 flex flex-col justify-between [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)]"
+              className="bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 p-4.5 rounded-2xl flex flex-col justify-between shadow-xl"
             >
               <div>
                 <div className="flex justify-between items-center mb-3">
-                  <Badge variant="outline" className={cn("text-[9px] font-mono uppercase tracking-widest", tier.badgeColor)}>
+                  <Badge variant="outline" className={cn("text-[9px] font-mono uppercase tracking-widest rounded-lg", tier.badgeColor)}>
                     {tier.levelReq}
                   </Badge>
                   <Crown size={14} className="text-[#FFB6CC]" />
                 </div>
-                <h3 className="text-sm font-black uppercase tracking-wide text-white font-orbitron mb-4">
+                <h3 className="text-sm font-black uppercase tracking-wide text-white font-orbitron mb-3">
                   {tier.name}
                 </h3>
-                <ul className="space-y-2 mb-6">
+                <ul className="space-y-2 mb-5">
                   {tier.perks.map((p, idx) => (
                     <li key={idx} className="text-xs font-mono text-[#8a7076] flex items-center gap-2">
                       <Check size={12} className="text-[#FFB6CC] shrink-0" />
@@ -178,9 +178,9 @@ export default function VIPClubPage() {
 
               <Button
                 variant="outline"
-                className="w-full border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 text-xs font-black uppercase tracking-wider rounded-none font-orbitron"
+                className="w-full border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 text-xs font-black uppercase tracking-wider rounded-xl font-orbitron cursor-pointer"
               >
-                VIEW TIER DETAILS
+                TIER DETAILS
               </Button>
             </div>
           ))}

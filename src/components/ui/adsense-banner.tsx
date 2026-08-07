@@ -18,13 +18,18 @@ declare global {
 }
 
 export function AdSenseBanner({
-  adSlot = "1234567890",
+  adSlot,
   adFormat = "auto",
   fullWidthResponsive = true,
   className,
 }: AdSenseBannerProps) {
-  const { isVIP, isAdmin } = useAuth() as any;
+  const { isVIP } = useAuth() as any;
   const isPushed = useRef(false);
+
+  // Check if adSlot is a valid 10-digit numeric ID or env override
+  const resolvedSlot =
+    (adSlot && /^\d+$/.test(adSlot) ? adSlot : undefined) ||
+    process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID;
 
   useEffect(() => {
     if (isVIP) return; // VIP Members get 100% ad-free experience
@@ -62,19 +67,19 @@ export function AdSenseBanner({
         <ins
           className="adsbygoogle w-full block text-center"
           data-ad-client="ca-pub-3080380027324783"
-          data-ad-slot={adSlot}
+          data-ad-slot={resolvedSlot}
           data-ad-format={adFormat}
           data-full-width-responsive={fullWidthResponsive ? "true" : "false"}
           data-ad-test={process.env.NODE_ENV === "development" ? "on" : undefined}
           style={{ display: "block" }}
         />
         {process.env.NODE_ENV === "development" && (
-          <div className="text-[10px] font-mono text-yellow-400/70 mt-1 uppercase tracking-widest text-center">
-            [AdSense Slot Ready: {adSlot}] • Live ads display after domain approval in AdSense Console.
+          <div className="text-[10px] font-mono text-yellow-400/70 mt-1.5 uppercase tracking-widest text-center">
+            [AdSense Status: {resolvedSlot ? `Slot ID ${resolvedSlot}` : "Auto Responsive Mode"}] • Live ads serve after domain approval on famous-web.store
           </div>
         )}
       </div>
-
     </div>
   );
 }
+

@@ -130,31 +130,31 @@ export default function AffiliateNetworkPage() {
             </ParallaxHero>
           </motion.div>
 
-          {/* THE THREE STEPS (HINGLISH) */}
+          {/* THE THREE STEPS */}
           <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-3 gap-4">
             
-            <div className="bg-[#0d0b0e]/95 backdrop-blur-xl border border-[#FFB6CC]/20 p-6 shadow-xl relative overflow-hidden group hover:border-[#FFB6CC]/50 transition-colors [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
-              <div className="w-10 h-10 bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center mb-4 [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]">
-                <Share2 size={18} className="text-[#FFB6CC]" />
+            <div className="bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 p-5 rounded-2xl shadow-xl relative overflow-hidden group hover:border-[#FFB6CC]/50 transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center mb-3">
+                <Share2 size={16} className="text-[#FFB6CC]" />
               </div>
-              <h3 className="font-black uppercase text-white tracking-widest text-sm mb-1">1. Link Share Karo</h3>
-              <p className="text-[10px] font-mono text-[#8a7076] leading-relaxed">WhatsApp & Instagram par apna direct link broadcast karo.</p>
+              <h3 className="font-black uppercase text-white tracking-wider text-xs mb-1 font-orbitron">1. Share Referral Link</h3>
+              <p className="text-[10px] font-mono text-[#8a7076] leading-relaxed">Broadcast your invite link to WhatsApp & Instagram.</p>
             </div>
 
-            <div className="bg-[#0d0b0e]/95 backdrop-blur-xl border border-[#FFB6CC]/20 p-6 shadow-xl relative overflow-hidden group hover:border-[#FFB6CC]/50 transition-colors [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
-              <div className="w-10 h-10 bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center mb-4 [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]">
-                <Target size={18} className="text-[#FFB6CC]" />
+            <div className="bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 p-5 rounded-2xl shadow-xl relative overflow-hidden group hover:border-[#FFB6CC]/50 transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center mb-3">
+                <Target size={16} className="text-[#FFB6CC]" />
               </div>
-              <h3 className="font-black uppercase text-white tracking-widest text-sm mb-1">2. Instant Bounty</h3>
-              <p className="text-[10px] font-mono text-[#8a7076] leading-relaxed">Dost ko 500 Coins milenge. Aapko <span className="text-[#FFB6CC] font-bold">5,000 POPS</span> har head par!</p>
+              <h3 className="font-black uppercase text-white tracking-wider text-xs mb-1 font-orbitron">2. Instant Bounty</h3>
+              <p className="text-[10px] font-mono text-[#8a7076] leading-relaxed">Friend gets 500 Coins. You get <span className="text-[#FFB6CC] font-bold">5,000 POPS</span> per recruit!</p>
             </div>
 
-            <div className="bg-[#0d0b0e]/95 backdrop-blur-xl border border-[#FFB6CC]/20 p-6 shadow-xl relative overflow-hidden group hover:border-[#FFB6CC]/50 transition-colors [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
-              <div className="w-10 h-10 bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center mb-4 [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]">
-                <Activity size={18} className="text-[#FFB6CC]" />
+            <div className="bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 p-5 rounded-2xl shadow-xl relative overflow-hidden group hover:border-[#FFB6CC]/50 transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center mb-3">
+                <Activity size={16} className="text-[#FFB6CC]" />
               </div>
-              <h3 className="font-black uppercase text-white tracking-widest text-sm mb-1">3. Lifetime Share</h3>
-              <p className="text-[10px] font-mono text-[#8a7076] leading-relaxed">Dost ke jeete hue pots se <span className="text-[#FFB6CC] font-bold">2% - 5% tax</span> aapke wallet me aayega.</p>
+              <h3 className="font-black uppercase text-white tracking-wider text-xs mb-1 font-orbitron">3. Lifetime Tax Share</h3>
+              <p className="text-[10px] font-mono text-[#8a7076] leading-relaxed">Siphon <span className="text-[#FFB6CC] font-bold">2% - 5% tax</span> from every match won by your recruits.</p>
             </div>
 
           </motion.div>
@@ -162,31 +162,31 @@ export default function AffiliateNetworkPage() {
           {/* TELEMETRY */}
           <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             
-            <div className="sm:col-span-2 bg-[#0d0b0e]/95 backdrop-blur-xl border border-[#FFB6CC]/30 p-6 shadow-xl relative overflow-hidden [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]">
-              <div className="flex items-center justify-between mb-4">
+            <div className="sm:col-span-2 bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-5 rounded-2xl shadow-xl relative overflow-hidden">
+              <div className="flex items-center justify-between mb-3">
                 <div className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest">Network Hierarchy</div>
-                <div className="bg-[#1a1214] border border-[#FFB6CC]/40 px-3 py-1 text-xs font-black uppercase text-[#FFB6CC] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]">
+                <div className="bg-[#1a1214] border border-[#FFB6CC]/40 px-3 py-1 rounded-lg text-xs font-black uppercase text-[#FFB6CC] font-orbitron">
                   {mockNetwork.currentRank}
                 </div>
               </div>
 
               <div className="flex items-end gap-2 mb-2">
-                <span className="text-4xl font-black tracking-tighter text-white">{mockNetwork.totalSubNodes}</span>
+                <span className="text-3xl font-black tracking-tight text-white font-orbitron">{mockNetwork.totalSubNodes}</span>
                 <span className="text-xs font-mono text-[#8a7076] uppercase tracking-widest pb-1">/ {mockNetwork.nextRankAt} Sub-Nodes</span>
               </div>
               
               <p className="text-[10px] font-mono text-[#8a7076]">Recruit {mockNetwork.nextRankAt} targets to upgrade your Cartel Rank and increase your Lifetime Tax siphon to <span className="text-[#FFB6CC] font-bold">3%</span>.</p>
             </div>
 
-            <div className="bg-[#0d0b0e]/95 backdrop-blur-xl border border-[#FFB6CC]/20 p-6 shadow-xl flex flex-col justify-center [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
-              <div className="w-10 h-10 bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center mb-2 [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]">
-                <Crown size={18} className="text-[#FFB6CC]" />
+            <div className="bg-[#0d0b0e]/95 border border-[#FFB6CC]/20 p-5 rounded-2xl shadow-xl flex flex-col justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center mb-2">
+                <Crown size={16} className="text-[#FFB6CC]" />
               </div>
-              <div className="text-xs font-black uppercase tracking-widest text-[#8a7076] mb-1">Tax Harvested</div>
-              <div className="text-3xl font-black text-[#FFB6CC] tracking-tighter tabular-nums">
+              <div className="text-xs font-black uppercase tracking-wider text-[#8a7076] mb-1 font-orbitron">Tax Harvested</div>
+              <div className="text-2xl font-black text-[#FFB6CC] tracking-tight font-orbitron">
                 {mockNetwork.lifetimeTaxFarmed.toLocaleString()}
               </div>
-              <div className="text-[9px] font-mono text-[#8a7076] uppercase tracking-widest mt-1">PopCoins</div>
+              <div className="text-[9px] font-mono text-[#8a7076] uppercase tracking-widest mt-0.5">PopCoins</div>
             </div>
 
           </motion.div>
@@ -196,10 +196,10 @@ export default function AffiliateNetworkPage() {
 
       {/* STICKY VIRAL SHARE CONSOLE */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-[#080508] via-[#080508]/95 to-transparent z-50">
-        <div className="max-w-2xl mx-auto space-y-3 bg-[#0d0b0e]/95 border border-[#FFB6CC]/40 p-4 shadow-[0_0_40px_rgba(255,182,204,0.15)] relative overflow-hidden [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))]">
+        <div className="max-w-2xl mx-auto space-y-3 bg-[#0d0b0e]/95 border border-[#FFB6CC]/40 p-4 rounded-2xl shadow-[0_0_40px_rgba(255,182,204,0.15)] relative overflow-hidden">
           
           {isGuest && (
-            <div className="absolute inset-0 z-30 bg-[#080508]/90 backdrop-blur-md flex flex-col items-center justify-center p-4 border border-red-500/30">
+            <div className="absolute inset-0 z-30 bg-[#080508]/90 backdrop-blur-md flex flex-col items-center justify-center p-4 border border-red-500/30 rounded-2xl">
               <div className="flex items-center gap-2 text-red-500 font-black uppercase tracking-widest text-xs mb-1">
                 <ShieldAlert size={16} /> Unauthorized Clearance
               </div>
@@ -213,15 +213,15 @@ export default function AffiliateNetworkPage() {
             
             {/* LINK DISPLAY & COPY */}
             <div className="flex gap-2">
-              <div className="flex-1 bg-[#080508] border border-[#FFB6CC]/30 flex items-center px-3 overflow-hidden relative group [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+              <div className="flex-1 bg-[#080508] border border-[#FFB6CC]/30 flex items-center px-3.5 rounded-xl overflow-hidden relative group">
                 <Terminal size={14} className="text-[#FFB6CC] mr-2 shrink-0" />
                 <span className="text-xs font-mono text-[#FFB6CC] truncate select-all">{inviteLink}</span>
               </div>
               <Button 
                 onClick={handleCopy}
-                className="w-12 h-12 bg-[#FFB6CC] text-[#080508] hover:bg-[#ffc5d6] border border-[#FFB6CC]/30 shrink-0 transition-all [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)] cursor-pointer"
+                className="w-11 h-11 bg-[#FFB6CC] text-[#080508] hover:bg-[#ffc5d6] border border-[#FFB6CC]/30 rounded-xl shrink-0 transition-all cursor-pointer"
               >
-                {isCopied ? <Zap size={18} /> : <Copy size={18} />}
+                {isCopied ? <Zap size={16} /> : <Copy size={16} />}
               </Button>
             </div>
 
@@ -230,26 +230,26 @@ export default function AffiliateNetworkPage() {
               <Button 
                 onClick={handleWhatsAppBlast}
                 disabled={isGuest}
-                className="h-12 bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/15 font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-1.5 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] cursor-pointer"
+                className="h-11 bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/15 font-black uppercase tracking-wider text-[10px] rounded-xl flex items-center justify-center gap-1.5 cursor-pointer font-orbitron"
               >
-                <MessageSquare size={16} /> WhatsApp
+                <MessageSquare size={14} /> WhatsApp
               </Button>
 
               <Button 
                 onClick={handleIGDeepLink}
                 disabled={isGuest}
-                className="h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-1.5 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] cursor-pointer"
+                className="h-11 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-wider text-[10px] rounded-xl flex items-center justify-center gap-1.5 cursor-pointer font-orbitron"
               >
-                <Instagram size={16} /> Instagram
+                <Instagram size={14} /> Instagram
               </Button>
 
               <Button 
                 onClick={handleNativeShare}
                 disabled={isGuest}
                 variant="outline"
-                className="h-12 border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-1.5 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] cursor-pointer"
+                className="h-11 border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 font-black uppercase tracking-wider text-[10px] rounded-xl flex items-center justify-center gap-1.5 cursor-pointer font-orbitron"
               >
-                <Share2 size={16} /> Share All
+                <Share2 size={14} /> Share All
               </Button>
             </div>
             

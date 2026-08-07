@@ -106,158 +106,158 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="absolute top-[40%] right-[30%] w-[400px] h-[400px] rounded-full" style={{ background: "radial-gradient(circle, rgba(255,182,204,0.03) 0%, transparent 70%)", filter: "blur(80px)" }} />
       </div>
 
-      {/* ================= 1. DESKTOP MONO-PINK LEFT SIDEBAR ================= */}
+      {/* ================= 1. DESKTOP CYBER-HUD LEFT SIDEBAR ================= */}
       {userData && (
-        <aside className="hidden lg:flex w-64 shrink-0 bg-[#0d0b0e]/97 border-r border-[#FFB6CC]/15 flex-col z-40 relative h-screen sticky top-0 overflow-y-auto select-none p-4">
+        <aside className="hidden lg:flex w-64 shrink-0 bg-[#0d0b0e]/98 border-r border-[#FFB6CC]/30 flex-col z-40 relative h-screen sticky top-0 overflow-y-auto select-none p-3.5 no-scrollbar shadow-[10px_0_30px_rgba(0,0,0,0.8)]">
           
-          {/* BRAND LOGO */}
-          <div className="flex items-center justify-between mb-6 px-2">
-            <Link href="/dashboard" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-[#FFB6CC] flex items-center justify-center font-black text-[#080508] text-lg shadow-[0_0_18px_rgba(255,182,204,0.4)] group-hover:scale-105 transition-transform">
+          {/* BRAND LOGO HEADER */}
+          <div className="flex items-center justify-between mb-6 px-1 pt-1 border-b border-[#FFB6CC]/15 pb-4">
+            <Link 
+              href="/dashboard" 
+              onClick={() => triggerHaptic("tap")}
+              className="flex items-center gap-2.5 group"
+            >
+              <div className="w-9 h-9 rounded-xl bg-[#FFB6CC] flex items-center justify-center font-black text-[#080508] text-lg shadow-[0_0_18px_rgba(255,182,204,0.5)] group-hover:scale-105 transition-transform font-orbitron">
                 FS
               </div>
-              <span className="font-black text-base tracking-tight text-white font-sans uppercase">
+              <span className="font-black text-base tracking-tight text-white font-orbitron uppercase">
                 FAMOUS<span className="text-[#FFB6CC]">-SOCIETY</span>
               </span>
             </Link>
-            <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#1a1214] text-[#FFB6CC] font-bold border border-[#FFB6CC]/20 flex items-center gap-1">
+            <span className="text-[9px] px-2 py-0.5 rounded-md bg-[#1a1214] text-[#FFB6CC] font-mono font-bold border border-[#FFB6CC]/30 flex items-center gap-1 shrink-0">
               🇮🇳 IN
             </span>
           </div>
 
-          {/* OPERATIVE MEMBER STATUS & LEVEL CARD */}
-          <div className="relative rounded-2xl bg-[#1a1214] p-3 mb-4 text-white overflow-hidden border border-[#FFB6CC]/25 shadow-[0_0_20px_rgba(255,182,204,0.08)]">
-            {/* Top Row: Membership Status Badge & Level Counter */}
-            <div className="flex items-center justify-between gap-1.5 mb-2 min-w-0">
-              {isVIP || isAdmin ? (
-                <span className="text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FFB6CC]/15 text-[#FFB6CC] border border-[#FFB6CC]/35 flex items-center gap-1 shadow-[0_0_10px_rgba(255,182,204,0.2)] font-mono shrink-0">
-                  <Crown size={10} className="text-[#FFB6CC]" /> VIP SOVEREIGN
-                </span>
-              ) : userData?.email ? (
-                <span className="text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-400 border border-emerald-500/40 flex items-center gap-1 font-mono shrink-0">
-                  <Sparkles size={10} className="text-emerald-400" /> VERIFIED MEMBER
-                </span>
-              ) : (
-                <span className="text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-950/90 text-amber-400 border border-amber-500/40 flex items-center gap-1 font-mono shrink-0">
-                  <Zap size={10} className="text-amber-400" /> GUEST OPERATIVE
-                </span>
-              )}
+          {/* GAMIFIED CATEGORIZED NAVIGATION LIST (STRICTLY ROUTES) */}
+          <div className="space-y-5 mb-4 flex-1">
+            
+            {/* CATEGORY 1: CORE ARENAS */}
+            <div>
+              <div className="text-[9px] font-mono font-black uppercase tracking-widest text-[#FFB6CC]/70 px-2 mb-1.5 flex items-center gap-1.5">
+                <Gamepad2 size={11} className="text-[#FFB6CC]" /> CORE ARENAS
+              </div>
+              <div className="space-y-0.5">
+                {visibleNavItems.slice(0, 4).map((item) => {
+                  const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => triggerHaptic("tap")}
+                      className={cn(
+                        "flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 group font-orbitron",
+                        isActive 
+                          ? "bg-[#1a1214] text-white shadow-md border-l-2 border-[#FFB6CC]" 
+                          : "text-[#8a7076] hover:text-white hover:bg-[#1a1214]/50"
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Icon size={16} className={isActive ? "text-[#FFB6CC]" : "text-[#8a7076] group-hover:text-white"} />
+                        <span className="text-[11px]">{item.label}</span>
+                      </div>
+                      {item.badge && (
+                        <span className="text-[8px] font-mono font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider bg-[#FFB6CC]/15 text-[#FFB6CC] border border-[#FFB6CC]/30">
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
 
-              <span className="text-[9px] font-mono text-[#FFB6CC] uppercase font-bold shrink-0">
-                LVL {Math.max(1, Math.min(50, ((userData?.defeatedAgents?.length || 0) + 1)))}/50
+            {/* CATEGORY 2: VAULT & CLUB */}
+            <div>
+              <div className="text-[9px] font-mono font-black uppercase tracking-widest text-[#FFB6CC]/70 px-2 mb-1.5 flex items-center gap-1.5">
+                <Crown size={11} className="text-[#FFB6CC]" /> VAULT & CLUB
+              </div>
+              <div className="space-y-0.5">
+                {visibleNavItems.slice(4, 8).map((item) => {
+                  const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => triggerHaptic("tap")}
+                      className={cn(
+                        "flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 group font-orbitron",
+                        isActive 
+                          ? "bg-[#1a1214] text-white shadow-md border-l-2 border-[#FFB6CC]" 
+                          : "text-[#8a7076] hover:text-white hover:bg-[#1a1214]/50"
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Icon size={16} className={isActive ? "text-[#FFB6CC]" : "text-[#8a7076] group-hover:text-white"} />
+                        <span className="text-[11px]">{item.label}</span>
+                      </div>
+                      {item.badge && (
+                        <span className="text-[8px] font-mono font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider bg-[#FFB6CC]/15 text-[#FFB6CC] border border-[#FFB6CC]/30">
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* CATEGORY 3: OPERATIVE HUB */}
+            <div>
+              <div className="text-[9px] font-mono font-black uppercase tracking-widest text-[#FFB6CC]/70 px-2 mb-1.5 flex items-center gap-1.5">
+                <Network size={11} className="text-[#FFB6CC]" /> OPERATIVE HUB
+              </div>
+              <div className="space-y-0.5">
+                {visibleNavItems.slice(8).map((item) => {
+                  const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => triggerHaptic("tap")}
+                      className={cn(
+                        "flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 group font-orbitron",
+                        isActive 
+                          ? "bg-[#1a1214] text-white shadow-md border-l-2 border-[#FFB6CC]" 
+                          : "text-[#8a7076] hover:text-white hover:bg-[#1a1214]/50"
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Icon size={16} className={isActive ? "text-[#FFB6CC]" : "text-[#8a7076] group-hover:text-white"} />
+                        <span className="text-[11px]">{item.label}</span>
+                      </div>
+                      {item.badge && (
+                        <span className="text-[8px] font-mono font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider bg-[#FFB6CC]/15 text-[#FFB6CC] border border-[#FFB6CC]/30">
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+          </div>
+
+          {/* SIDEBAR FOOTER & SYSTEM STATUS */}
+          <div className="pt-3 border-t border-[#FFB6CC]/15 text-[9px] font-mono text-[#8a7076] space-y-1">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-emerald-400 font-bold flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> SYSTEM ONLINE
               </span>
+              <span>50 AGENTS</span>
             </div>
-
-            {/* Level Title & Subtext */}
-            <div className="mb-2 min-w-0">
-              <div className="text-[11px] font-black uppercase tracking-wide text-white font-orbitron truncate">
-                {((userData?.defeatedAgents?.length || 0) + 1) <= 10 ? "Mumbai Marine Operative" :
-                 ((userData?.defeatedAgents?.length || 0) + 1) <= 20 ? "Delhi Cannaught Fixer" :
-                 ((userData?.defeatedAgents?.length || 0) + 1) <= 30 ? "Goa Mandovi High Roller" :
-                 ((userData?.defeatedAgents?.length || 0) + 1) <= 40 ? "Bangalore Tech Architect" :
-                 "Kolkata Park Street Sovereign"}
-              </div>
-              <div className="text-[9px] font-mono text-[#8a7076] truncate mt-0.5">
-                {userData?.email ? "Syndicate Account Active" : "Sign in to save progress"}
-              </div>
+            <div className="px-1 text-[8px]">
+              FAMOUS-SOCIETY © 2026
             </div>
-
-            {/* Level XP Progress Bar */}
-            <div className="w-full">
-              <div className="flex justify-between items-center text-[8px] font-mono text-[#8a7076] mb-1">
-                <span>TAKEOVER PROGRESS</span>
-                <span className="text-[#FFB6CC] font-bold">{Math.min(100, Math.floor(((userData?.defeatedAgents?.length || 0) / 50) * 100))}%</span>
-              </div>
-              <div className="h-1.5 w-full bg-[#080508] rounded-full overflow-hidden border border-[#FFB6CC]/15">
-                <div 
-                  className="h-full rounded-full transition-all duration-500 shadow-[0_0_8px_rgba(255,182,204,0.8)]"
-                  style={{ 
-                    width: `${Math.max(5, Math.min(100, Math.floor(((userData?.defeatedAgents?.length || 0) / 50) * 100)))}%`, 
-                    background: "linear-gradient(to right, #c9839a, #FFB6CC)" 
-                  }} 
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* SPIN A WHEEL SIDEBAR PROMO CARD */}
-          <div className="relative rounded-2xl bg-[#1a1214] p-3.5 mb-4 text-white overflow-hidden shadow-lg border border-[#FFB6CC]/25">
-            <div className="absolute right-[-10px] bottom-[-10px] w-20 h-20 opacity-20 pointer-events-none">
-              <Dices size={80} className="text-[#FFB6CC]" />
-            </div>
-            <div className="text-[9px] font-extrabold uppercase tracking-widest text-[#FFB6CC] mb-1 font-mono">
-              LUCKY SPIN WHEEL
-            </div>
-            <h4 className="text-xs font-black leading-snug mb-2.5 pr-2 font-orbitron">
-              Spin karke <span className="text-[#FFB6CC]">50,000 Pops</span> jeeto
-            </h4>
-            <button 
-              onClick={() => setShowDailyBonus(true)}
-              className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-extrabold text-[11px] px-3.5 py-1.5 rounded-xl shadow-[0_0_12px_rgba(255,182,204,0.3)] transition-all hover:scale-105 cursor-pointer font-sans"
-            >
-              Spin karo
-            </button>
-          </div>
-
-          {/* MAIN NAVIGATION LIST */}
-          <div className="space-y-1 mb-6">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#8a7076] px-3 mb-2">
-              Casino Navigation
-            </div>
-            {visibleNavItems.map((item) => {
-              const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 group",
-                    isActive 
-                      ? "bg-[#1a1214] text-white shadow-md border-l-2 border-[#FFB6CC]" 
-                      : "text-[#8a7076] hover:text-white hover:bg-[#1a1214]/50"
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon size={18} className={isActive ? "text-[#FFB6CC]" : "text-[#8a7076] group-hover:text-white"} />
-                    <span>{item.label}</span>
-                  </div>
-                  {item.badge && (
-                    <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md uppercase tracking-wider bg-[#FFB6CC]/10 text-[#FFB6CC] border border-[#FFB6CC]/25">
-                      {item.badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* ADDITIONAL SECTION */}
-          <div className="space-y-1 mt-auto pt-4 border-t border-[#FFB6CC]/10">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#8a7076] px-3 mb-2 flex items-center justify-between">
-              <span>Additional</span>
-              <ChevronDown size={12} />
-            </div>
-            <Link href="/store" className="flex items-center gap-3 px-3 py-2 text-xs font-bold text-[#8a7076] hover:text-white rounded-xl hover:bg-[#1a1214]/50 transition-colors">
-              <Layers size={16} />
-              <span>All providers</span>
-            </Link>
-            <button onClick={() => setShowDailyBonus(true)} className="flex items-center gap-3 w-full px-3 py-2 text-xs font-bold text-[#8a7076] hover:text-white rounded-xl hover:bg-[#1a1214]/50 transition-colors text-left cursor-pointer">
-              <Ticket size={16} className="text-[#FFB6CC]" />
-              <span>Offers & Drops</span>
-            </button>
-            <Link href="/dossier" className="flex items-center gap-3 px-3 py-2 text-xs font-bold text-[#8a7076] hover:text-white rounded-xl hover:bg-[#1a1214]/50 transition-colors">
-              <Crown size={16} className="text-[#FFB6CC]" />
-              <span>Loyalty program</span>
-            </Link>
-          </div>
-
-          <div className="mt-4 px-3 text-[10px] text-[#8a7076] font-medium">
-            All rights reserved. FAMOUS-SOCIETY © 2026
           </div>
 
         </aside>
       )}
+
 
       {/* ================= 2. MAIN CONTAINER ================= */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto z-10 relative">
@@ -463,10 +463,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* MOBILE BOTTOM DOCK */}
+        {/* 🎮 MOBILE CONSOLE HUD BOTTOM DOCK */}
         {userData && (
-          <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0d0b0e]/97 backdrop-blur-xl border-t border-[#FFB6CC]/15 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 px-2 shadow-2xl">
-            <div className="w-full flex items-center justify-around h-12">
+          <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0d0b0e]/98 backdrop-blur-2xl border-t border-[#FFB6CC]/30 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2 px-3 shadow-[0_-10px_30px_rgba(0,0,0,0.8)]">
+            <div className="w-full flex items-center justify-around h-14 max-w-md mx-auto">
               {/* 4 Core Nav Items */}
               {visibleNavItems.slice(0, 4).map((item) => {
                 const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
@@ -475,17 +475,27 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <Link 
                     key={item.href} 
                     href={item.href} 
-                    className="relative flex flex-col items-center justify-center w-11 h-11"
+                    onClick={() => triggerHaptic("tap")}
+                    className={cn(
+                      "relative flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all duration-200 cursor-pointer min-w-[56px]",
+                      isActive ? "bg-[#FFB6CC]/15 text-[#FFB6CC]" : "text-[#8a7076] hover:text-white"
+                    )}
                   >
                     <Icon 
-                      size={20} 
+                      size={18} 
                       className={cn(
-                        "transition-all duration-200",
-                        isActive ? "text-[#FFB6CC] scale-110" : "text-[#8a7076] hover:text-white"
+                        "transition-transform duration-200",
+                        isActive ? "scale-110 text-[#FFB6CC] drop-shadow-[0_0_8px_rgba(255,182,204,0.8)]" : ""
                       )} 
                     />
+                    <span className={cn(
+                      "text-[9px] font-mono font-bold uppercase tracking-wider mt-0.5 transition-colors",
+                      isActive ? "text-[#FFB6CC]" : "text-[#8a7076]"
+                    )}>
+                      {item.label === "All games" ? "Games" : item.label === "Sector Map" ? "Map" : item.label === "Hit List" ? "HitList" : item.label.split(" ")[0]}
+                    </span>
                     {isActive && (
-                      <span className="w-1.5 h-1.5 bg-[#FFB6CC] rounded-full shadow-[0_0_8px_rgba(255,182,204,0.9)] mt-1" />
+                      <span className="w-1 h-1 bg-[#FFB6CC] rounded-full shadow-[0_0_6px_rgba(255,182,204,1)] absolute -bottom-0.5" />
                     )}
                   </Link>
                 );
@@ -493,19 +503,31 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
               {/* 5th Item: Mobile Hamburger Drawer Toggle */}
               <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="relative flex flex-col items-center justify-center w-11 h-11 cursor-pointer"
+                onClick={() => {
+                  triggerHaptic("tap");
+                  setIsMobileMenuOpen(!isMobileMenuOpen);
+                }}
+                className={cn(
+                  "relative flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all duration-200 cursor-pointer min-w-[56px]",
+                  isMobileMenuOpen ? "bg-[#FFB6CC]/15 text-[#FFB6CC]" : "text-[#8a7076] hover:text-white"
+                )}
                 aria-label="Open Navigation Menu"
               >
                 <Menu 
-                  size={20} 
+                  size={18} 
                   className={cn(
-                    "transition-all duration-200",
-                    isMobileMenuOpen ? "text-[#FFB6CC] scale-110 rotate-90" : "text-[#8a7076] hover:text-white"
+                    "transition-transform duration-200",
+                    isMobileMenuOpen ? "scale-110 text-[#FFB6CC] rotate-90 drop-shadow-[0_0_8px_rgba(255,182,204,0.8)]" : ""
                   )} 
                 />
+                <span className={cn(
+                  "text-[9px] font-mono font-bold uppercase tracking-wider mt-0.5 transition-colors",
+                  isMobileMenuOpen ? "text-[#FFB6CC]" : "text-[#8a7076]"
+                )}>
+                  Console
+                </span>
                 {isMobileMenuOpen && (
-                  <span className="w-1.5 h-1.5 bg-[#FFB6CC] rounded-full shadow-[0_0_8px_rgba(255,182,204,0.9)] mt-1" />
+                  <span className="w-1 h-1 bg-[#FFB6CC] rounded-full shadow-[0_0_6px_rgba(255,182,204,1)] absolute -bottom-0.5" />
                 )}
               </button>
             </div>

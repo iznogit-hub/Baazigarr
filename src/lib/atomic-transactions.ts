@@ -20,6 +20,11 @@ export async function atomicDebitBalance(
     return { success: false, newBalance: 0, error: "Invalid debit amount" };
   }
 
+  // Guest or Ghost Operatives bypass database transaction
+  if (!userId || userId === "GHOST_OPERATIVE" || userId.startsWith("GHOST_") || userId.startsWith("guest")) {
+    return { success: true, newBalance: 100000 };
+  }
+
   try {
     const userRef = doc(db, "users", userId);
     
@@ -63,6 +68,11 @@ export async function atomicCreditBalance(
 ): Promise<TransactionResult> {
   if (amount <= 0) {
     return { success: false, newBalance: 0, error: "Invalid credit amount" };
+  }
+
+  // Guest or Ghost Operatives bypass database transaction
+  if (!userId || userId === "GHOST_OPERATIVE" || userId.startsWith("GHOST_") || userId.startsWith("guest")) {
+    return { success: true, newBalance: 100000 };
   }
 
   try {

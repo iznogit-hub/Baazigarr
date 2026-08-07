@@ -72,10 +72,14 @@ const ACTION_DESCRIPTIONS: Record<string, { label: string; text: string; sound: 
   DEFAULT: { label: "ACTION EXECUTED", text: "⚡ Turn complete ho gaya!", sound: "bet" }
 };
 
+import { useLanguage } from "@/lib/context/language-context";
+
 export default function ActionConsole({ 
   gameType, gameState, onAction, disabled, selectedCardIndices, setSelectedCardIndices 
 }: ActionConsoleProps) {
   const { play } = useSfx();
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const [bidInput, setBidInput] = useState<string>("A");
 
   const handleAction = (action: string, payload?: any) => {
@@ -119,18 +123,18 @@ export default function ActionConsole({
       return (
         <Wrapper>
           <button className={FOLD} onClick={() => handleAction("PACK")}>
-            <Hand size={16} className="mr-1.5 inline" /> Fold
+            <Hand size={16} className="mr-1.5 inline" /> {isEn ? "Fold" : "Fold (Pack)"}
           </button>
           {gameState.playerState?.isBlind && (
             <button className={SEC} onClick={() => handleAction("SEE_CARDS")}>
-              <Eye size={16} className="mr-1.5 inline" /> See Cards
+              <Eye size={16} className="mr-1.5 inline" /> {isEn ? "See Cards" : "Cards Dekho"}
             </button>
           )}
           <button className={PK2} onClick={() => handleAction(gameState.playerState?.isBlind ? "BLIND" : "CHAAL")}>
-            <Zap size={16} className="mr-1.5 inline" /> {gameState.playerState?.isBlind ? "Blind Bet" : "Chaal"}
+            <Zap size={16} className="mr-1.5 inline" /> {gameState.playerState?.isBlind ? (isEn ? "Blind Bet" : "Blind Bet") : (isEn ? "Chaal Wager" : "Chaal Bet")}
           </button>
           <button className="w-full h-11 text-xs font-black uppercase tracking-widest rounded-none mt-1 bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all cursor-pointer" onClick={() => handleAction("SHOW")}>
-            <Trophy size={16} className="mr-1.5 inline" /> Force Showdown
+            <Trophy size={16} className="mr-1.5 inline" /> {isEn ? "Force Showdown" : "Showdown Karo"}
           </button>
         </Wrapper>
       );

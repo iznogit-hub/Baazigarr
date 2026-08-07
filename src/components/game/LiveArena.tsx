@@ -263,7 +263,7 @@ export function LiveArena() {
               
               return (
                 <motion.div 
-                  key={`agent-card-${idx}`} 
+                  key={`agent-card-${card.suit}-${card.value}-${idx}`} 
                   initial={{ opacity: 0, y: -60, scale: 0.5 }}
                   animate={{ opacity: 1, y: translateY, scale: 1, rotate: rotate }}
                   transition={{ delay: idx * 0.07, type: "spring", stiffness: 300, damping: 22 }}
@@ -445,7 +445,7 @@ export function LiveArena() {
               
               return (
                 <motion.div 
-                  key={`player-card-${idx}`} 
+                  key={`player-card-${card.suit}-${card.value}-${idx}`} 
                   initial={{ opacity: 0, y: 60, scale: 0.5 }}
                   animate={{ opacity: 1, y: translateY, scale: 1, rotate: rotate }}
                   transition={{ delay: idx * 0.07, type: "spring", stiffness: 300, damping: 22 }}

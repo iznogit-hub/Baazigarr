@@ -45,8 +45,8 @@ export function PlayingCard({ suit, value, isFlipped = true, className, isNeon =
   useEffect(() => { setFlipped(isFlipped); }, [isFlipped]);
 
   const handleInteraction = () => {
+    setFlipped(!flipped);
     if (onClick) onClick();
-    else setFlipped(!flipped);
   };
 
   const isRed = suit === "hearts" || suit === "diamonds";

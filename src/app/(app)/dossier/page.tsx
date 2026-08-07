@@ -195,38 +195,38 @@ export default function ProfilePage() {
       </ParallaxHero>
 
         {/* COMBAT TELEMETRY STATS GRID */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[#FFB6CC]/15">
-          <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/15 p-3 text-center [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
-            <span className="text-[8px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">PopCoins</span>
-            <span className="text-xl font-black text-[#FFB6CC] font-mono">{tokens.toLocaleString()}</span>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-3.5 text-center rounded-xl shadow-md">
+            <span className="text-[9px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">PopCoins</span>
+            <span className="text-xl font-black text-[#FFB6CC] font-mono font-orbitron">{tokens.toLocaleString()}</span>
           </div>
 
-          <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/15 p-3 text-center [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
-            <span className="text-[8px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">Win Rate</span>
-            <span className="text-xl font-black text-[#FFB6CC] font-mono">{winRate}%</span>
+          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-3.5 text-center rounded-xl shadow-md">
+            <span className="text-[9px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">Win Rate</span>
+            <span className="text-xl font-black text-[#FFB6CC] font-mono font-orbitron">{winRate}%</span>
           </div>
 
-          <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/15 p-3 text-center [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
-            <span className="text-[8px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">Deployments</span>
-            <span className="text-xl font-black text-[#FFB6CC] font-mono">{deployments}</span>
+          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-3.5 text-center rounded-xl shadow-md">
+            <span className="text-[9px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">Deployments</span>
+            <span className="text-xl font-black text-[#FFB6CC] font-mono font-orbitron">{deployments}</span>
           </div>
 
-          <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/15 p-3 text-center [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
-            <span className="text-[8px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">Guild Bank</span>
-            <span className="text-xl font-black text-[#FFB6CC] font-mono">{(userData?.guildBankContribution || 0).toLocaleString()}</span>
+          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-3.5 text-center rounded-xl shadow-md">
+            <span className="text-[9px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">Guild Bank</span>
+            <span className="text-xl font-black text-[#FFB6CC] font-mono font-orbitron">{(userData?.guildBankContribution || 0).toLocaleString()}</span>
           </div>
         </div>
 
         {/* GUILD & MISSION INFORMATION */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-          <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/20 p-4 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
-            <span className="text-[9px] font-mono text-[#FFB6CC] uppercase tracking-widest block mb-1">GUILD AFFILIATION</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-4.5 rounded-2xl shadow-md">
+            <span className="text-[9px] font-mono text-[#FFB6CC] uppercase tracking-widest block mb-1 font-bold">GUILD AFFILIATION</span>
             <h4 className="text-sm font-black text-white uppercase font-orbitron">{userData?.guildName || "SHADOW_SYNDICATE"}</h4>
             <p className="text-[10px] font-mono text-[#8a7076] mt-1">Status: Active Operative</p>
           </div>
 
-          <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/20 p-4 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
-            <span className="text-[9px] font-mono text-[#FFB6CC] uppercase tracking-widest block mb-1">LOCATION SECTOR</span>
+          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-4.5 rounded-2xl shadow-md">
+            <span className="text-[9px] font-mono text-[#FFB6CC] uppercase tracking-widest block mb-1 font-bold">LOCATION SECTOR</span>
             <h4 className="text-sm font-black text-white uppercase font-orbitron">{locationSector}</h4>
             <p className="text-[10px] font-mono text-[#8a7076] mt-1">Assigned via Google Auth Region</p>
           </div>

@@ -292,27 +292,27 @@ export default function HitList() {
 
 
         {/* TABS & SEARCH BAR */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 my-4">
           
           {/* TAB BUTTONS */}
-          <div className="flex items-center gap-2 bg-[#0d0b0e]/80 border border-[#FFB6CC]/15 p-1.5 w-full sm:w-auto">
+          <div className="flex items-center gap-2 bg-[#0d0b0e]/95 border border-[#FFB6CC]/20 p-1.5 rounded-xl w-full sm:w-auto overflow-x-auto no-scrollbar">
             <button
               onClick={() => setActiveTab("ALL")}
               className={cn(
-                "px-4 py-2 text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer font-orbitron",
+                "px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer font-orbitron rounded-lg shrink-0",
                 activeTab === "ALL" 
-                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.3)]" 
+                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.4)]" 
                   : "text-[#8a7076] hover:text-white hover:bg-white/5"
               )}
             >
-              <Target size={14} /> Sabhi Bounties ({filteredTargets.length})
+              <Target size={14} /> All ({filteredTargets.length})
             </button>
             <button
               onClick={() => setActiveTab("KINGPIN")}
               className={cn(
-                "px-4 py-2 text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer font-orbitron",
+                "px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer font-orbitron rounded-lg shrink-0",
                 activeTab === "KINGPIN" 
-                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.3)]" 
+                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.4)]" 
                   : "text-[#8a7076] hover:text-white hover:bg-white/5"
               )}
             >
@@ -321,9 +321,9 @@ export default function HitList() {
             <button
               onClick={() => setActiveTab("GRUDGE")}
               className={cn(
-                "px-4 py-2 text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer font-orbitron",
+                "px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer font-orbitron rounded-lg shrink-0",
                 activeTab === "GRUDGE" 
-                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.3)]" 
+                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.4)]" 
                   : "text-[#8a7076] hover:text-white hover:bg-white/5"
               )}
             >
@@ -332,9 +332,9 @@ export default function HitList() {
             <button
               onClick={() => setActiveTab("CONTRACTS")}
               className={cn(
-                "px-4 py-2 text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer font-orbitron",
+                "px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer font-orbitron rounded-lg shrink-0",
                 activeTab === "CONTRACTS" 
-                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.3)]" 
+                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.4)]" 
                   : "text-[#8a7076] hover:text-white hover:bg-white/5"
               )}
             >
@@ -345,13 +345,13 @@ export default function HitList() {
           {/* SEARCH INPUT */}
           {activeTab !== "CONTRACTS" && activeTab !== "GRUDGE" && (
             <div className="relative w-full sm:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8a7076]" size={14} />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8a7076]" size={14} />
               <Input
                 type="text"
-                placeholder="OPERATIVE YA HANDLE SEARCH KARO..."
+                placeholder="Search operative or handle..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 bg-[#0d0b0e]/90 border-[#FFB6CC]/20 text-xs font-mono placeholder:text-[#8a7076] focus:border-[#FFB6CC] rounded-none"
+                className="pl-9 bg-[#0d0b0e]/95 border-[#FFB6CC]/20 text-xs font-mono placeholder:text-[#8a7076] focus:border-[#FFB6CC] rounded-xl"
               />
             </div>
           )}
@@ -427,7 +427,7 @@ export default function HitList() {
                 type="submit"
                 className="w-full h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest shadow-[0_0_20px_rgba(255,182,204,0.3)] rounded-none cursor-pointer font-orbitron"
               >
-                <Instagram size={16} className="mr-2" /> INSTAGRAM WARRANT DISPATCH KARO
+                <Instagram size={16} className="mr-2" /> {isEn ? "DISPATCH INSTAGRAM WARRANT" : "INSTAGRAM WARRANT DISPATCH KARO"}
               </Button>
             </form>
           </motion.div>
@@ -461,22 +461,22 @@ export default function HitList() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  className="group relative bg-[#0d0b0e]/90 backdrop-blur-md border border-[#FFB6CC]/20 hover:border-[#FFB6CC]/60 p-5 flex flex-col justify-between transition-all duration-300 shadow-lg hover:shadow-[0_0_25px_rgba(255,182,204,0.18)] [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)]"
+                  className="group relative bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 hover:border-[#FFB6CC]/60 p-4.5 rounded-2xl flex flex-col justify-between transition-all duration-300 shadow-xl hover:shadow-[0_0_25px_rgba(255,182,204,0.2)]"
                 >
                   {/* CARD HEADER BADGES */}
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border bg-[#FFB6CC]/10 text-[#FFB6CC] border-[#FFB6CC]/30 font-mono">
+                  <div className="flex items-center justify-between mb-3.5">
+                    <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#FFB6CC]/15 text-[#FFB6CC] border border-[#FFB6CC]/30 font-mono">
                       {target.tier}
                     </span>
 
-                    <span className="text-[9px] font-mono uppercase tracking-widest text-[#FFB6CC] flex items-center gap-1 font-bold">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-[#FFB6CC] flex items-center gap-1 font-bold">
                       <Flame size={10} /> {target.status}
                     </span>
                   </div>
 
                   {/* TARGET AVATAR & NAME */}
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 rounded-none border border-[#FFB6CC]/30 bg-[#1a1214] flex items-center justify-center text-[#FFB6CC] font-black text-lg shrink-0 shadow-inner font-orbitron">
+                    <div className="w-11 h-11 rounded-xl border border-[#FFB6CC]/40 bg-[#1a1214] flex items-center justify-center text-[#FFB6CC] font-black text-base shrink-0 shadow-inner font-orbitron">
                       {target.name.replace('@', '')[0]?.toUpperCase() || 'O'}
                     </div>
                     <div className="overflow-hidden">
@@ -485,7 +485,7 @@ export default function HitList() {
                           {target.name}
                         </h3>
                         {target.isRealUser && (
-                          <span className="text-[8px] font-mono text-emerald-400 bg-emerald-950 border border-emerald-500/40 px-1 font-bold">LIVE</span>
+                          <span className="text-[8px] font-mono text-emerald-400 bg-emerald-950 border border-emerald-500/40 px-1 rounded font-bold">LIVE</span>
                         )}
                       </div>
                       <p className="text-[10px] text-[#8a7076] font-mono truncate">
@@ -495,7 +495,7 @@ export default function HitList() {
                   </div>
 
                   {/* STATS & REWARD INFO */}
-                  <div className="space-y-2 mb-5 bg-[#1a1214]/80 p-3 border border-[#FFB6CC]/10">
+                  <div className="space-y-2 mb-4 bg-[#1a1214]/90 p-3 rounded-xl border border-[#FFB6CC]/15">
                     <div className="flex justify-between items-center text-[10px] font-mono">
                       <span className="text-[#8a7076]">BOUNTY STAKE:</span>
                       <span className="text-[#FFB6CC] font-bold flex items-center gap-1">
@@ -504,7 +504,7 @@ export default function HitList() {
                     </div>
 
                     <div className="flex justify-between items-center text-[10px] font-mono">
-                      <span className="text-[#8a7076]">GAME PROTOCOL:</span>
+                      <span className="text-[#8a7076]">PROTOCOL:</span>
                       <span className="text-white font-bold">{target.protocolName}</span>
                     </div>
 
@@ -518,9 +518,9 @@ export default function HitList() {
                   <MagneticWrapper>
                     <button
                       onClick={() => handleEngageTarget(target)}
-                      className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-10 rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer font-orbitron"
+                      className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider h-10 rounded-xl shadow-[0_0_15px_rgba(255,182,204,0.35)] flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer font-orbitron"
                     >
-                      <Crosshair size={14} /> ENGAGE TARGET (MATCH KHELO)
+                      <Crosshair size={14} /> {isEn ? "ENGAGE TARGET" : "TARGET SE KHELO (ENGAGE)"}
                     </button>
                   </MagneticWrapper>
                 </motion.div>

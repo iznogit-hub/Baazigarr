@@ -154,22 +154,22 @@ export default function SyndicatePassPage() {
           <div
             key={tier.level}
             className={cn(
-              "relative bg-[#0d0b0e]/90 border p-4 transition-all duration-300 flex flex-col md:flex-row items-center justify-between gap-4",
+              "relative bg-[#0d0b0e]/95 border p-3.5 rounded-2xl transition-all duration-300 flex flex-col md:flex-row items-center justify-between gap-3",
               tier.isUnlocked 
-                ? "border-[#FFB6CC]/30 bg-[#0d0b0e]/95 shadow-[0_0_20px_rgba(255,182,204,0.05)]" 
+                ? "border-[#FFB6CC]/30 shadow-[0_0_20px_rgba(255,182,204,0.06)]" 
                 : "border-white/5 opacity-60"
             )}
           >
             {/* TIER LEVEL BADGE */}
-            <div className="flex items-center gap-4 w-full md:w-48 shrink-0">
+            <div className="flex items-center gap-3 w-full md:w-44 shrink-0">
               <div className={cn(
-                "w-10 h-10 border flex items-center justify-center font-black text-sm font-orbitron shrink-0",
+                "w-9 h-9 rounded-xl border flex items-center justify-center font-black text-xs font-orbitron shrink-0",
                 tier.isUnlocked ? "bg-[#FFB6CC] text-[#080508] border-[#FFB6CC]" : "bg-[#1a1214] text-[#8a7076] border-white/10"
               )}>
                 {tier.level}
               </div>
               <div>
-                <div className="text-[10px] font-mono text-[#8a7076] uppercase">TIER #{tier.level}</div>
+                <div className="text-[9px] font-mono text-[#8a7076] uppercase">TIER #{tier.level}</div>
                 <div className="text-xs font-black uppercase text-white font-orbitron">
                   {tier.level % 5 === 0 ? "MILESTONE VAULT" : `LEVEL ${tier.level}`}
                 </div>
@@ -177,9 +177,9 @@ export default function SyndicatePassPage() {
             </div>
 
             {/* FREE TRACK REWARD */}
-            <div className="flex-1 w-full bg-[#1a1214]/60 border border-white/10 p-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <Coins size={18} className="text-[#FFB6CC]" />
+            <div className="flex-1 w-full bg-[#1a1214]/80 border border-white/10 p-3 rounded-xl flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Coins size={16} className="text-[#FFB6CC]" />
                 <div>
                   <div className="text-[9px] font-mono text-[#8a7076] uppercase">FREE REWARD</div>
                   <div className="text-xs font-bold text-white">{tier.freeReward.title}</div>
@@ -188,13 +188,13 @@ export default function SyndicatePassPage() {
 
               {tier.isUnlocked ? (
                 tier.isClaimedFree ? (
-                  <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-[9px] font-mono">
+                  <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-[9px] font-mono rounded-lg">
                     <Check size={10} className="mr-1" /> CLAIMED
                   </Badge>
                 ) : (
                   <Button
                     onClick={() => handleClaimReward(tier.level, false, tier.freeReward.amount)}
-                    className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[10px] uppercase h-8 px-3 rounded-none font-orbitron cursor-pointer"
+                    className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[10px] uppercase h-8 px-3 rounded-lg font-orbitron cursor-pointer"
                   >
                     CLAIM
                   </Button>
@@ -205,26 +205,26 @@ export default function SyndicatePassPage() {
             </div>
 
             {/* SOVEREIGN PASS TRACK REWARD */}
-            <div className="flex-1 w-full bg-[#1a1214] border border-[#FFB6CC]/20 p-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <Crown size={18} className="text-[#FFB6CC]" />
+            <div className="flex-1 w-full bg-[#1a1214] border border-[#FFB6CC]/20 p-3 rounded-xl flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Crown size={16} className="text-[#FFB6CC]" />
                 <div>
-                  <div className="text-[9px] font-mono text-[#FFB6CC] uppercase font-bold">SOVEREIGN PASS REWARD</div>
+                  <div className="text-[9px] font-mono text-[#FFB6CC] uppercase font-bold">SOVEREIGN PASS</div>
                   <div className="text-xs font-bold text-white">{tier.sovereignReward.title}</div>
                 </div>
               </div>
 
               {tier.isUnlocked ? (
                 tier.isClaimedSovereign ? (
-                  <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-[9px] font-mono">
+                  <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-[9px] font-mono rounded-lg">
                     <Check size={10} className="mr-1" /> CLAIMED
                   </Badge>
                 ) : (
                   <Button
                     onClick={() => handleClaimReward(tier.level, true, tier.sovereignReward.amount)}
-                    className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[10px] uppercase h-8 px-3 rounded-none font-orbitron cursor-pointer"
+                    className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[10px] uppercase h-8 px-3 rounded-lg font-orbitron cursor-pointer"
                   >
-                    CLAIM SOVEREIGN
+                    CLAIM VIP
                   </Button>
                 )
               ) : (

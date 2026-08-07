@@ -320,18 +320,17 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
               <Button
                 onClick={handleClaim}
                 disabled={claimedToday || isClaiming}
-                className="w-full h-14 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] disabled:opacity-60"
+                className="w-full h-14 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] disabled:opacity-60 cursor-pointer"
               >
                 {claimedToday ? (
-                  <span className="flex items-center gap-2 text-emerald-700">
-                    <Check size={18} /> STREAK SECURED FOR TODAY
+                  <span className="flex items-center gap-2 text-emerald-700 font-black">
+                    <Check size={18} /> {language === "en" ? "STREAK SECURED FOR TODAY" : "AAJ KA STREAK CLAIM HO GAYA"}
                   </span>
                 ) : isClaiming ? (
-                  "CREDITING LEDGER..."
+                  language === "en" ? "CREDITING LEDGER..." : "REWARD ADD HO RAHA HAI..."
                 ) : (
                   <span className="flex items-center gap-2">
-                    <Sparkles size={18} /> CLAIM DAY 0{currentStreak} REWARD (+
-                    {DAILY_REWARDS[(currentStreak - 1) % 7].reward.toLocaleString()})
+                    <Sparkles size={18} /> {language === "en" ? `CLAIM DAY 0${currentStreak} REWARD (+${DAILY_REWARDS[(currentStreak - 1) % 7].reward.toLocaleString()})` : `DAY 0${currentStreak} REWARD CLAIM KARO (+${DAILY_REWARDS[(currentStreak - 1) % 7].reward.toLocaleString()})`}
                   </span>
                 )}
               </Button>
@@ -404,12 +403,12 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
               <Button
                 onClick={handleSpin}
                 disabled={spinning || spunToday}
-                className="w-full h-14 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_20px_rgba(255,182,204,0.4)] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-14 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_20px_rgba(255,182,204,0.4)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {spinning ? (
                   <span className="flex items-center gap-2">
                     <div className="w-4 h-4 border-2 border-[#080508]/30 border-t-[#080508] rounded-full animate-spin" />
-                    SPINNING...
+                    {language === "en" ? "SPINNING..." : "WHEEL GHUM RAHA HAI..."}
                   </span>
                 ) : spunToday ? (
                   <span className="flex items-center gap-2">

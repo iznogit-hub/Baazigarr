@@ -141,11 +141,15 @@ const PROTOCOLS = [
   { id: "SATTE_PE_SATTA", name: "Satte Pe Satta", icon: Trophy, color: "text-teal-400", glow: "shadow-[0_0_15px_rgba(45,212,191,0.3)] border-teal-500/50", description: "7-Card Chain Expansion", tags: ["CHAIN", "7 OF HEARTS"], sectorImage: "/images/casino (13).jpg" },
 ];
 
+import { useLanguage } from "@/lib/context/language-context";
+
 export default function CommandCenter() {
   const router = useRouter();
   const pathname = usePathname();
   const { play } = useSfx();
   const { user, userData, sendNetworkMessage } = useAuth() as any;
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const store = useGameStore((state: any) => state) as any;
   const { setMatchup, setViewState, startBotMatch } = store;
   
@@ -346,23 +350,23 @@ export default function CommandCenter() {
             onClick={() => handleSmartMatchmaking("TEEN_PATTI")}
             className="w-full sm:w-auto shrink-0 h-10 px-5 text-xs z-20 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] cursor-pointer"
           >
-            <Swords size={16} className="mr-2 animate-pulse text-[#080508]" /> MATCH DHOONDO (HUMAN / AI)
+            <Swords size={16} className="mr-2 animate-pulse text-[#080508]" /> {isEn ? "FIND MATCH (HUMAN / AI)" : "MATCH DHOONDO (HUMAN / AI)"}
           </Button>
         </div>
       </ParallaxHero>
 
-      {/* MAIN NAVIGATION TABS */}
+      {/* MAIN NAVIGATION TABS (MOBILE GAMIFIED CONSOLE BAR) */}
       <Tabs defaultValue="ladder" className="flex-1 flex flex-col w-full max-w-6xl mx-auto relative z-10 min-h-[480px]">
         
-        <TabsList className="w-full max-w-lg mx-auto shrink-0 flex gap-2 mb-6 bg-transparent">
-          <TabsTrigger value="ladder" className="w-full cursor-pointer">
-            <Trophy size={14} className="mr-2" /> Level Campaign
+        <TabsList className="w-full max-w-xl mx-auto shrink-0 flex overflow-x-auto no-scrollbar gap-1.5 p-1 mb-6 bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 rounded-xl shadow-[0_0_15px_rgba(255,182,204,0.1)] touch-pan-x">
+          <TabsTrigger value="ladder" className="flex-1 py-2 px-3 text-xs font-black uppercase tracking-wider font-orbitron shrink-0 cursor-pointer font-bold">
+            <Trophy size={13} className="mr-1.5 text-[#FFB6CC]" /> 50 Level Campaign
           </TabsTrigger>
-          <TabsTrigger value="ig_connect" className="w-full cursor-pointer">
-            <Instagram size={14} className="mr-2" /> IG Direct Connect
+          <TabsTrigger value="ig_connect" className="flex-1 py-2 px-3 text-xs font-black uppercase tracking-wider font-orbitron shrink-0 cursor-pointer font-bold">
+            <Instagram size={13} className="mr-1.5 text-[#FFB6CC]" /> IG Direct
           </TabsTrigger>
-          <TabsTrigger value="network_comms" className="w-full cursor-pointer">
-            <MessageSquare size={14} className="mr-2" /> Live Network Chat
+          <TabsTrigger value="network_comms" className="flex-1 py-2 px-3 text-xs font-black uppercase tracking-wider font-orbitron shrink-0 cursor-pointer font-bold">
+            <MessageSquare size={13} className="mr-1.5 text-[#FFB6CC]" /> Live Comms
           </TabsTrigger>
         </TabsList>
 

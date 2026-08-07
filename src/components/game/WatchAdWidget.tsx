@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 // --- CONFIG ---
 const AD_REWARD_COINS = 500;        // coins per ad
@@ -50,12 +51,16 @@ const AD_VIDEOS = [
   { brand: "Season 01 Tournament", color: "#FFB6CC", emoji: "🏆" },
 ];
 
+import { useLanguage } from "@/lib/context/language-context";
+
 interface WatchAdWidgetProps {
   onCoinsEarned?: (amount: number) => void;
 }
 
 export function WatchAdWidget({ onCoinsEarned }: WatchAdWidgetProps) {
   const { play } = useSfx();
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const [phase, setPhase] = useState<"idle" | "watching" | "done" | "cooldown" | "maxed">("idle");
   const [countdown, setCountdown] = useState(AD_DURATION_SEC);
   const [cooldownLeft, setCooldownLeft] = useState(0);
@@ -162,15 +167,15 @@ export function WatchAdWidget({ onCoinsEarned }: WatchAdWidgetProps) {
               <Tv2 size={18} className="text-[#FFB6CC]" />
             </div>
             <div>
-              <div className="text-white font-black text-sm">Watch Ad → Earn Coins</div>
+              <div className="text-white font-black text-sm">{isEn ? "Watch Ad → Earn Coins" : "Ad Dekho → Coins Kamao"}</div>
               <div className="text-[10px] font-mono mt-0.5" style={{ color: "rgba(255,182,204,0.60)" }}>
-                Watch a 30-second video, get +{AD_REWARD_COINS.toLocaleString()} PopCoins free.
-                <span className="ml-1 text-yellow-400">({adsToday}/{MAX_ADS_PER_DAY} today)</span>
+                {isEn ? `Watch a 30-second video, get +${AD_REWARD_COINS.toLocaleString()} PopCoins free.` : `30-sec video dekho, +${AD_REWARD_COINS.toLocaleString()} PopCoins free pao.`}
+                <span className="ml-1 text-yellow-400">({adsToday}/{MAX_ADS_PER_DAY} {isEn ? "today" : "aaj"})</span>
               </div>
             </div>
           </div>
           <Button variant="carnival" size="sm" onClick={startAd} className="shrink-0">
-            <Play size={13} className="mr-1" /> Watch
+            <Play size={13} className="mr-1" /> {isEn ? "Watch" : "Dekho"}
           </Button>
         </div>
       )}
@@ -178,23 +183,26 @@ export function WatchAdWidget({ onCoinsEarned }: WatchAdWidgetProps) {
       {/* === WATCHING STATE === */}
       {phase === "watching" && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
-          {/* Fake ad creative */}
-          <div className="w-full h-28 flex flex-col items-center justify-center border rounded-sm relative overflow-hidden"
-            style={{ background: "rgba(0,0,0,0.8)", borderColor: currentAd.color + "60" }}>
-            <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at center, ${currentAd.color}18 0%, transparent 70%)` }} />
-            <div className="text-4xl mb-1 z-10">{currentAd.emoji}</div>
-            <div className="text-xs font-black uppercase tracking-widest z-10" style={{ color: currentAd.color }}>
-              {currentAd.brand}
+          {/* Live AdSense Unit Frame */}
+          <div className="w-full border rounded-sm relative overflow-hidden bg-[#060406] p-2"
+            style={{ borderColor: "rgba(255,182,204,0.30)" }}>
+            
+            {/* Header Badge */}
+            <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-widest text-[#FFB6CC] border-b border-[#FFB6CC]/15 pb-1 mb-2">
+              <span className="flex items-center gap-1">
+                <Tv2 size={11} className="text-[#FFB6CC]" /> SPONSORED REWARDED AD
+              </span>
+              <span className="text-yellow-400 font-bold">{currentAd.brand}</span>
             </div>
-            <div className="text-[9px] font-mono text-neutral-500 z-10 mt-1 uppercase tracking-widest">SPONSORED</div>
-            {/* In production: replace the above with actual ad network iframe */}
-            {/* <iframe src="YOUR_AD_TAG_URL" className="absolute inset-0 w-full h-full border-0" /> */}
+
+            {/* Live Google AdSense Display Unit */}
+            <AdSenseBanner className="my-1 border-0 bg-transparent p-0 shadow-none min-h-[120px]" />
           </div>
 
           {/* Countdown + progress */}
           <div>
             <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-              <span style={{ color: "rgba(255,182,204,0.55)" }}>WATCHING AD</span>
+              <span style={{ color: "rgba(255,182,204,0.55)" }}>WATCHING SPONSORED AD</span>
               <span className="text-yellow-400 font-black">
                 {countdown > 0 ? `${countdown}s left` : "Done!"}
               </span>
@@ -208,9 +216,12 @@ export function WatchAdWidget({ onCoinsEarned }: WatchAdWidgetProps) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-[10px] font-mono" style={{ color: "rgba(255,182,204,0.45)" }}>
-            <Loader2 size={11} className="animate-spin" />
-            Please watch the full ad to earn your reward.
+          <div className="flex items-center justify-between text-[10px] font-mono" style={{ color: "rgba(255,182,204,0.45)" }}>
+            <span className="flex items-center gap-1.5">
+              <Loader2 size={11} className="animate-spin text-[#FFB6CC]" />
+              Watch full 30s ad to credit +{AD_REWARD_COINS} PopCoins.
+            </span>
+            <span className="text-yellow-400 font-bold">Reward +500 POPS</span>
           </div>
         </motion.div>
       )}

@@ -122,25 +122,25 @@ export default function LeaderboardPage() {
       </ParallaxHero>
 
       {/* TOP 3 PODIUM */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         {displayList.slice(0, 3).map((op, idx) => {
           return (
             <div
               key={op.handle || idx}
-              className="relative bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-6 flex flex-col items-center text-center shadow-[0_0_30px_rgba(255,182,204,0.1)] [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,16px_100%,0_calc(100%-16px))]"
+              className="relative bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-5 rounded-2xl flex flex-col items-center text-center shadow-xl"
             >
-              <div className="absolute top-0 right-0 bg-[#FFB6CC] text-[#080508] font-mono font-black text-xs px-3 py-1 uppercase tracking-widest [clip-path:polygon(0_0,100%_0,100%_100%,10px_100%)]">
+              <div className="absolute top-2.5 right-2.5 bg-[#FFB6CC] text-[#080508] font-mono font-black text-xs px-2.5 py-0.5 rounded-md uppercase tracking-wider font-orbitron">
                 #{op.rank}
               </div>
 
-              <div className="w-20 h-20 border-2 border-[#FFB6CC] mb-3 overflow-hidden [clip-path:polygon(20%_0%,80%_0%,100%_20%,100%_80%,80%_100%,20%_100%,0%_80%,0%_20%)]">
-                <img src={op.avatar} alt={op.handle} className="w-full h-full object-cover grayscale" />
+              <div className="w-18 h-18 rounded-2xl border-2 border-[#FFB6CC] mb-3 overflow-hidden shadow-[0_0_15px_rgba(255,182,204,0.3)]">
+                <img src={op.avatar} alt={op.handle} className="w-full h-full object-cover" />
               </div>
 
               <div className="text-white font-black text-base uppercase tracking-wider mb-0.5 font-orbitron">@{op.handle}</div>
               <div className="text-[#8a7076] font-mono text-[10px] uppercase tracking-widest mb-3">{op.title}</div>
 
-              <div className="w-full bg-[#1a1214] border border-[#FFB6CC]/15 p-2 flex justify-between items-center text-xs font-mono">
+              <div className="w-full bg-[#1a1214] border border-[#FFB6CC]/20 p-2.5 rounded-xl flex justify-between items-center text-xs font-mono">
                 <span className="text-[#8a7076]">Bankroll:</span>
                 <span className="text-[#FFB6CC] font-bold">{op.bounty.toLocaleString()} POPS</span>
               </div>
@@ -150,8 +150,8 @@ export default function LeaderboardPage() {
       </div>
 
       {/* FULL LEADERBOARD TABLE */}
-      <div className="w-full bg-[#0d0b0e]/95 border border-[#FFB6CC]/20 p-4 mb-12 shadow-2xl [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
-        <div className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest mb-4 pb-2 border-b border-[#FFB6CC]/15 flex justify-between">
+      <div className="w-full bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 p-4 rounded-2xl mb-10 shadow-2xl space-y-3">
+        <div className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest px-1 pb-2 border-b border-[#FFB6CC]/15 flex justify-between">
           <span>RANK & OPERATIVE</span>
           <span>STREAK & BANKROLL</span>
         </div>
@@ -160,12 +160,12 @@ export default function LeaderboardPage() {
           {displayList.map((op) => (
             <div
               key={op.handle || op.rank}
-              className="flex items-center justify-between p-3 bg-[#080508]/70 border border-[#FFB6CC]/10 hover:border-[#FFB6CC]/40 transition-all [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]"
+              className="flex items-center justify-between p-3 bg-[#1a1214]/70 border border-[#FFB6CC]/15 hover:border-[#FFB6CC]/40 rounded-xl transition-all"
             >
               <div className="flex items-center gap-3">
                 <span className="w-6 font-mono font-bold text-xs text-[#8a7076]">#{op.rank}</span>
-                <div className="w-9 h-9 border border-[#FFB6CC]/20 overflow-hidden shrink-0 [clip-path:polygon(20%_0%,80%_0%,100%_20%,100%_80%,80%_100%,20%_100%,0%_80%,0%_20%)]">
-                  <img src={op.avatar} alt={op.handle} className="w-full h-full object-cover grayscale" />
+                <div className="w-9 h-9 border border-[#FFB6CC]/30 rounded-lg overflow-hidden shrink-0">
+                  <img src={op.avatar} alt={op.handle} className="w-full h-full object-cover" />
                 </div>
                 <div>
                   <div className="text-white font-bold text-xs uppercase tracking-wider font-orbitron">@{op.handle}</div>
@@ -185,7 +185,7 @@ export default function LeaderboardPage() {
           ))}
 
           {/* USER SELF RANK BAR */}
-          <div className="mt-4 pt-4 border-t border-[#FFB6CC]/25 flex items-center justify-between p-3 bg-[#1a1214] border border-[#FFB6CC]/40 shadow-[0_0_20px_rgba(255,182,204,0.15)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+          <div className="mt-3 pt-3 border-t border-[#FFB6CC]/25 flex items-center justify-between p-3 bg-[#1a1214] border border-[#FFB6CC]/40 rounded-xl shadow-lg">
             <div className="flex items-center gap-3">
               <span className="font-mono font-black text-xs text-[#FFB6CC] font-orbitron">YOUR RANK: #{userRank}</span>
               <div className="text-white font-black text-xs uppercase tracking-wider font-orbitron">@{userHandle}</div>
