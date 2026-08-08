@@ -25,6 +25,7 @@ export function AdSenseBanner({
 }: AdSenseBannerProps) {
   const { isVIP } = useAuth() as any;
   const isPushed = useRef(false);
+  const insRef = useRef<HTMLModElement | null>(null);
 
   // Check if adSlot is a valid 10-digit numeric ID or env override
   const resolvedSlot =
@@ -37,9 +38,12 @@ export function AdSenseBanner({
     // Use a small delay to ensure DOM element is mounted in SPA transitions
     const timer = setTimeout(() => {
       try {
-        if (typeof window !== "undefined") {
-          (window.adsbygoogle = window.adsbygoogle || []).push({});
-          isPushed.current = true;
+        if (typeof window !== "undefined" && !isPushed.current && insRef.current) {
+          const status = insRef.current.getAttribute("data-adsbygoogle-status");
+          if (!status) {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+            isPushed.current = true;
+          }
         }
       } catch (err) {
         console.warn("AdSense push warning:", err);
@@ -70,6 +74,7 @@ export function AdSenseBanner({
       {/* AdSense Ins Container */}
       <div className="w-full flex flex-col justify-center items-center min-h-[90px] relative">
         <ins
+          ref={insRef}
           className="adsbygoogle w-full block text-center min-h-[90px]"
           data-ad-client="ca-pub-3080380027324783"
           data-ad-slot={resolvedSlot}
