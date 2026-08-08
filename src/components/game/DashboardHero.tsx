@@ -448,7 +448,7 @@ export function DashboardHero() {
       </div>
 
       {/* WATCH AD EARN COINS COMPACT WIDGET */}
-      <WatchAdWidget />
+      <WatchAdWidget onCoinsEarned={(amount) => addPoints?.(amount)} />
 
       {/* SPONSORED AD BANNER (HIDDEN FOR VIPs) */}
       <AdSenseBanner adSlot="dashboard_hero_slot" />

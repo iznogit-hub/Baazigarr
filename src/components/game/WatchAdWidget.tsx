@@ -196,7 +196,7 @@ export function WatchAdWidget({ onCoinsEarned }: WatchAdWidgetProps) {
             </div>
 
             {/* Live Google AdSense Display Unit */}
-            <AdSenseBanner className="my-1 border-0 bg-transparent p-0 shadow-none min-h-[120px]" />
+            <AdSenseBanner adSlot="watch_ad_rewarded_slot" className="my-1 border-0 bg-transparent p-0 shadow-none min-h-[120px]" />
           </div>
 
           {/* Countdown + progress */}

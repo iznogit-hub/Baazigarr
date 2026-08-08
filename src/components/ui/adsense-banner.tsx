@@ -34,14 +34,19 @@ export function AdSenseBanner({
   useEffect(() => {
     if (isVIP) return; // VIP Members get 100% ad-free experience
 
-    try {
-      if (!isPushed.current && typeof window !== "undefined") {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-        isPushed.current = true;
+    // Use a small delay to ensure DOM element is mounted in SPA transitions
+    const timer = setTimeout(() => {
+      try {
+        if (typeof window !== "undefined") {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+          isPushed.current = true;
+        }
+      } catch (err) {
+        console.warn("AdSense push warning:", err);
       }
-    } catch (err) {
-      console.warn("AdSense push warning:", err);
-    }
+    }, 250);
+
+    return () => clearTimeout(timer);
   }, [isVIP]);
 
   // If user is VIP, render zero ads
@@ -52,32 +57,26 @@ export function AdSenseBanner({
   return (
     <div
       className={cn(
-        "my-4 w-full flex flex-col items-center justify-center overflow-hidden border border-[#FFB6CC]/15 bg-[#0a070a]/80 backdrop-blur-md p-3 relative rounded-xl shadow-lg select-none",
+        "my-4 w-full flex flex-col items-center justify-center overflow-hidden border border-[#FFB6CC]/15 bg-[#0a070a]/80 backdrop-blur-md p-3 relative rounded-xl shadow-lg select-none min-h-[110px]",
         className
       )}
     >
       {/* Header Label */}
       <div className="w-full flex items-center justify-between mb-2 text-[9px] font-mono uppercase tracking-widest text-[#FFB6CC]/60 border-b border-[#FFB6CC]/10 pb-1">
-        <span>SPONSORED ARENA BANNER</span>
+        <span>SPONSORED ARENA BANNER (ca-pub-3080380027324783)</span>
         <span className="text-yellow-400/80 font-bold">VIP = AD FREE</span>
       </div>
 
       {/* AdSense Ins Container */}
-      <div className="w-full flex flex-col justify-center items-center min-h-[90px]">
+      <div className="w-full flex flex-col justify-center items-center min-h-[90px] relative">
         <ins
-          className="adsbygoogle w-full block text-center"
+          className="adsbygoogle w-full block text-center min-h-[90px]"
           data-ad-client="ca-pub-3080380027324783"
           data-ad-slot={resolvedSlot}
           data-ad-format={adFormat}
           data-full-width-responsive={fullWidthResponsive ? "true" : "false"}
-          data-ad-test={process.env.NODE_ENV === "development" ? "on" : undefined}
-          style={{ display: "block" }}
+          style={{ display: "block", minHeight: "90px" }}
         />
-        {process.env.NODE_ENV === "development" && (
-          <div className="text-[10px] font-mono text-yellow-400/70 mt-1.5 uppercase tracking-widest text-center">
-            [AdSense Status: {resolvedSlot ? `Slot ID ${resolvedSlot}` : "Auto Responsive Mode"}] • Live ads serve after domain approval on famous-web.store
-          </div>
-        )}
       </div>
     </div>
   );
