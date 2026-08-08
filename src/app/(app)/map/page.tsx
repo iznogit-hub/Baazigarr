@@ -16,6 +16,7 @@ import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 const SECTORS = [
   {
@@ -296,6 +297,9 @@ export default function SectorMapPage() {
         </div>
 
       </div>
+
+      {/* SPONSORED AD BANNER */}
+      <AdSenseBanner adSlot="sectormap_page_slot" className="mt-6 max-w-6xl mx-auto" />
 
     </div>
   );

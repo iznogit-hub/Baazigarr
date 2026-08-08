@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 export default function ProfilePage() {
   const { play } = useSfx();
@@ -231,6 +232,9 @@ export default function ProfilePage() {
             <p className="text-[10px] font-mono text-[#8a7076] mt-1">Assigned via Google Auth Region</p>
           </div>
         </div>
+
+        {/* SPONSORED AD BANNER */}
+        <AdSenseBanner adSlot="dossier_profile_slot" className="mt-6" />
 
     </div>
   );

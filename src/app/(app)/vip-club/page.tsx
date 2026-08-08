@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { HackerText } from "@/components/ui/hacker-text";
 import { cn } from "@/lib/utils";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 const VIP_TIERS = [
   {
@@ -186,6 +187,9 @@ export default function VIPClubPage() {
           ))}
         </div>
       </div>
+
+      {/* SPONSORED AD BANNER */}
+      <AdSenseBanner adSlot="vip_club_slot" className="mt-6" />
 
     </div>
   );

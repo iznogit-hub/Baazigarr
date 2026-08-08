@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 const PROTOCOLS = [
   { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#FFB6CC]" },
@@ -243,6 +244,9 @@ export default function TournamentForge() {
         >
           <ShieldAlert size={18} className="mr-2" /> FORGE & LAUNCH TOURNAMENT
         </Button>
+
+        {/* SPONSORED AD BANNER */}
+        <AdSenseBanner adSlot="tournaments_forge_slot" className="mt-6" />
 
       </div>
     </div>

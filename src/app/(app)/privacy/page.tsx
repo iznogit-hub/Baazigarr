@@ -5,6 +5,7 @@ import { ShieldCheck, Lock, Trophy, ArrowLeft } from "lucide-react";
 import { HackerText } from "@/components/ui/hacker-text";
 import { TransitionLink } from "@/components/ui/transition-link";
 import { Badge } from "@/components/ui/badge";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 export default function PrivacyPage() {
   return (
@@ -85,6 +86,10 @@ export default function PrivacyPage() {
           </TransitionLink>
         </div>
       </div>
+
+      {/* SPONSORED AD BANNER */}
+      <AdSenseBanner adSlot="privacy_page_slot" className="mt-6" />
+
     </div>
   );
 }

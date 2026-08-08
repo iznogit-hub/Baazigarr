@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { UPIPaymentModal } from "@/components/game/UPIPaymentModal";
 import { useLanguage } from "@/lib/context/language-context";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 import DramaContracts from "@/components/game/DramaContracts";
 import { STORY_AGENTS } from "@/components/game/CommandCenter";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
@@ -528,6 +529,9 @@ export default function HitList() {
             </AnimatePresence>
           </div>
         )}
+
+        {/* SPONSORED AD BANNER */}
+        <AdSenseBanner adSlot="hitlist_page_slot" className="mt-6 max-w-6xl mx-auto" />
       </div>
   );
 }

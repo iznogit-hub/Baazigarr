@@ -14,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { HackerText } from "@/components/ui/hacker-text";
 import { cn } from "@/lib/utils";
-
 import { ParallaxHero } from "@/components/ui/parallax-hero";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 interface PassTier {
   level: number;
@@ -235,6 +235,9 @@ export default function SyndicatePassPage() {
           </div>
         ))}
       </div>
+
+      {/* SPONSORED AD BANNER */}
+      <AdSenseBanner adSlot="syndicate_pass_slot" className="mt-6" />
 
     </div>
   );

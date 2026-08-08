@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/context/auth-context";
 import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 const DEFAULT_OPERATIVES = [
   { rank: 1, handle: "Viper_09", title: "Cartel Sovereign", bounty: 485000, streak: 14, avatar: "/avatars/1.jpg", tier: "SOVEREIGN" },
@@ -195,6 +196,9 @@ export default function LeaderboardPage() {
             </div>
           </div>
         </div>
+
+        {/* SPONSORED AD BANNER */}
+        <AdSenseBanner adSlot="leaderboard_page_slot" className="mt-6" />
       </div>
     </div>
   );

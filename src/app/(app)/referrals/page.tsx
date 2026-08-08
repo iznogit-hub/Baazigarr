@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -255,6 +256,9 @@ export default function AffiliateNetworkPage() {
             
           </div>
         </div>
+
+        {/* SPONSORED AD BANNER */}
+        <AdSenseBanner adSlot="referrals_page_slot" className="mt-6" />
       </div>
 
     </main>

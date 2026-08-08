@@ -5,6 +5,7 @@ import { FileText, Sparkles, Trophy, ArrowLeft } from "lucide-react";
 import { HackerText } from "@/components/ui/hacker-text";
 import { TransitionLink } from "@/components/ui/transition-link";
 import { Badge } from "@/components/ui/badge";
+import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 export default function TermsPage() {
   return (
@@ -91,6 +92,10 @@ export default function TermsPage() {
           </TransitionLink>
         </div>
       </div>
+
+      {/* SPONSORED AD BANNER */}
+      <AdSenseBanner adSlot="terms_page_slot" className="mt-6" />
+
     </div>
   );
 }

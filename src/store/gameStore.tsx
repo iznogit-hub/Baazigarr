@@ -531,11 +531,19 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
 
     // 🤖 AUTOMATIC BOT TURN AUTO-RESOLVE LOOP FOR BOT MATCHES
-    if (nextState.status === "ACTIVE" && nextState.currentTurn === "AGENT") {
+    const isBotTurn = nextState.currentTurn && 
+                      nextState.currentTurn !== "PLAYER" && 
+                      nextState.currentTurn !== "SOUTH" && 
+                      nextState.currentTurn !== "HUMAN";
+
+    if (nextState.status === "ACTIVE" && isBotTurn) {
       setTimeout(() => {
         const match = get().currentMatch;
-        if (!match || match.gameState?.status !== "ACTIVE" || match.gameState?.currentTurn !== "AGENT") return;
-        get().executeAction("AGENT_AUTO_RESOLVE");
+        if (!match || match.gameState?.status !== "ACTIVE") return;
+        const turn = match.gameState?.currentTurn;
+        if (turn && turn !== "PLAYER" && turn !== "SOUTH" && turn !== "HUMAN") {
+          get().executeAction("AGENT_AUTO_RESOLVE");
+        }
       }, 700);
     }
 
