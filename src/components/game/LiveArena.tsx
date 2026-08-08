@@ -28,6 +28,24 @@ export function LiveArena() {
   const { isVIP, recordDeploymentWin } = useAuth() as any;
   const processedWinRef = React.useRef(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
+  const [tableTheme, setTableTheme] = useState<"emerald" | "crimson" | "cobalt" | "obsidian">("emerald");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("baazi_table_theme") as any;
+      if (saved && ["emerald", "crimson", "cobalt", "obsidian"].includes(saved)) {
+        setTableTheme(saved);
+      }
+    }
+  }, []);
+
+  const handleThemeChange = (theme: "emerald" | "crimson" | "cobalt" | "obsidian") => {
+    setTableTheme(theme);
+    triggerHaptic("tap");
+    if (typeof window !== "undefined") {
+      localStorage.setItem("baazi_table_theme", theme);
+    }
+  };
 
   useEffect(() => {
     processedWinRef.current = false;
@@ -236,10 +254,47 @@ export function LiveArena() {
       </div>
 
       {/* 🎰 THE CASINO ARENA FELT TABLE */}
-      <div className="relative z-10 w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between items-center my-0.5 sm:my-1 bg-[#0d0b0e]/90 backdrop-blur-md border-2 border-[#FFB6CC]/20 rounded-[24px] sm:rounded-[40px] p-2 sm:p-4 pb-4 sm:pb-6 shadow-[inset_0_0_60px_rgba(255,182,204,0.04),0_0_40px_rgba(0,0,0,0.8)] overflow-hidden">
+      <div className={cn(
+        "relative z-10 w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between items-center my-0.5 sm:my-1 rounded-[24px] sm:rounded-[40px] p-2 sm:p-4 pb-4 sm:pb-6 overflow-hidden transition-all duration-700 backdrop-blur-md",
+        tableTheme === "emerald" && "bg-[radial-gradient(ellipse_at_center,#0e4d31_0%,#062417_70%,#03140c_100%)] border-2 border-emerald-500/50 shadow-[inset_0_0_90px_rgba(14,77,49,0.8),0_0_50px_rgba(0,0,0,0.9)]",
+        tableTheme === "crimson" && "bg-[radial-gradient(ellipse_at_center,#4a0e19_0%,#26050b_70%,#120205_100%)] border-2 border-red-500/50 shadow-[inset_0_0_90px_rgba(74,14,25,0.8),0_0_50px_rgba(0,0,0,0.9)]",
+        tableTheme === "cobalt" && "bg-[radial-gradient(ellipse_at_center,#0e2c5e_0%,#051533_70%,#020919_100%)] border-2 border-cyan-400/50 shadow-[inset_0_0_90px_rgba(14,44,94,0.8),0_0_50px_rgba(0,0,0,0.9)]",
+        tableTheme === "obsidian" && "bg-[#0d0b0e]/95 border-2 border-[#FFB6CC]/30 shadow-[inset_0_0_60px_rgba(255,182,204,0.06),0_0_40px_rgba(0,0,0,0.9)]"
+      )}>
         
+        {/* 🎮 SELECTED PROTOCOL TITLE HEADING & FELT THEME SWITCHER */}
+        <div className="w-full flex items-center justify-between py-1 px-3 bg-black/90 border-b border-[#FFB6CC]/25 mb-1 text-xs sm:text-sm font-mono uppercase tracking-widest shadow-[0_0_15px_rgba(255,182,204,0.3)]">
+          <span className="text-[#FFB6CC] font-black tracking-[0.2em]">
+            ♠ PROTOCOL: {gameType.replace(/_/g, " ")} ♠
+          </span>
+
+          {/* FELT COLOR THEME SELECTOR PILL */}
+          <div className="flex items-center gap-1 bg-black/80 p-0.5 border border-white/15 rounded-full">
+            <button
+              onClick={() => handleThemeChange("emerald")}
+              title="Vegas Emerald Green"
+              className={cn("w-4 h-4 rounded-full bg-emerald-600 border transition-all cursor-pointer", tableTheme === "emerald" ? "border-white scale-110 shadow-[0_0_8px_rgba(16,185,129,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
+            />
+            <button
+              onClick={() => handleThemeChange("crimson")}
+              title="Macau Ruby Red"
+              className={cn("w-4 h-4 rounded-full bg-red-700 border transition-all cursor-pointer", tableTheme === "crimson" ? "border-white scale-110 shadow-[0_0_8px_rgba(239,68,68,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
+            />
+            <button
+              onClick={() => handleThemeChange("cobalt")}
+              title="Monaco Sapphire Blue"
+              className={cn("w-4 h-4 rounded-full bg-cyan-600 border transition-all cursor-pointer", tableTheme === "cobalt" ? "border-white scale-110 shadow-[0_0_8px_rgba(6,182,212,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
+            />
+            <button
+              onClick={() => handleThemeChange("obsidian")}
+              title="Obsidian Cyber Pink"
+              className={cn("w-4 h-4 rounded-full bg-[#FFB6CC] border transition-all cursor-pointer", tableTheme === "obsidian" ? "border-white scale-110 shadow-[0_0_8px_rgba(255,182,204,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
+            />
+          </div>
+        </div>
+
         {/* 🏆 BEST OF 3 SERIES SCORE BANNER */}
-        <div className="w-full flex items-center justify-between px-3 py-1 bg-black/60 border-b border-[#FFB6CC]/12 mb-1 rounded-t-xl text-[9px] sm:text-xs font-mono uppercase tracking-widest text-[#8a7076]">
+        <div className="w-full flex items-center justify-between px-3 py-1 bg-black/60 border-b border-[#FFB6CC]/12 mb-1 text-[9px] sm:text-xs font-mono uppercase tracking-widest text-[#8a7076]">
           <div className="flex items-center gap-1.5">
             <span className="text-[#FFB6CC] font-black">OPERATIVE:</span>
             <div className="flex gap-1">
@@ -455,6 +510,44 @@ export function LiveArena() {
                   </div>
                 </div>
              </div>
+          )}
+
+          {/* Game-Specific Piles (Spite & Malice Center Stacks & Pay-Off Piles) */}
+          {gameType === "SPITE_AND_MALICE" && (
+            <div className="mt-2 flex flex-col items-center gap-2">
+              <span className="text-[9px] font-black text-[#FFB6CC] uppercase tracking-widest bg-black/60 px-3.5 py-0.5 border border-[#FFB6CC]/20 rounded-full shadow-[0_0_10px_rgba(255,182,204,0.2)]">
+                Spite & Malice 4 Center Stacks (Ace ➔ Queen)
+              </span>
+              <div className="flex gap-2 sm:gap-4 justify-center">
+                {(gameState.centerStacks || [[], [], [], []]).map((stack: any[], idx: number) => {
+                  const topCard = stack.length > 0 ? stack[stack.length - 1] : null;
+                  return (
+                    <div 
+                      key={`center-stack-${idx}`}
+                      onClick={() => handleAction("PLAY_TO_CENTER", { cardIndex: selectedCardIndices?.[0] ?? 0, stackIndex: idx })}
+                      className="flex flex-col items-center cursor-pointer hover:scale-105 transition-all group"
+                    >
+                      <span className="text-[8px] font-mono font-bold text-[#8a7076] group-hover:text-[#FFB6CC] uppercase mb-1">
+                        Stack #{idx + 1} ({stack.length}/12)
+                      </span>
+                      {topCard ? (
+                        <PhysicsCard suit={topCard.suit} value={topCard.value} isRevealed={true} position="center" />
+                      ) : (
+                        <div className="w-[58px] h-[86px] sm:w-[74px] sm:h-[108px] border-2 border-dashed border-[#FFB6CC]/30 rounded-xl flex items-center justify-center font-mono text-xs text-[#FFB6CC]/50 group-hover:border-[#FFB6CC]">
+                          A
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Pay-Off Piles Indicator */}
+              <div className="flex justify-between w-full px-6 mt-1 text-[10px] font-mono font-bold uppercase text-[#FFB6CC]">
+                <span>Pay-Off Pile: {playerState?.payOffPile?.length || 0} cards left</span>
+                <span>Agent Pay-Off: {agentState?.payOffPile?.length || 0} cards left</span>
+              </div>
+            </div>
           )}
         </div>
 

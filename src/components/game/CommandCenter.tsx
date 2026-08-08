@@ -126,7 +126,7 @@ export const STORY_AGENTS = AGENT_NAMES.map((agent, i) => {
   };
 });
 
-// --- 2. THE 13 GAME PROTOCOLS WITH SECTOR THUMBNAILS ---
+// --- 2. ALL 23 GAME PROTOCOLS WITH SECTOR THUMBNAILS ---
 const PROTOCOLS = [
   { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#ffb185]", glow: "shadow-[0_0_15px_rgba(255,177,133,0.3)] border-[#ffb185]/50", description: "3-Card High Stakes Blind Bets", tags: ["POPULAR", "BLIND BETS"], sectorImage: "/images/casino (1).jpg" },
   { id: "BLACKJACK", name: "Blackjack", icon: Spade, color: "text-indigo-400", glow: "shadow-[0_0_15px_rgba(129,140,248,0.3)] border-indigo-500/50", description: "Race to 21 vs The Dealer", tags: ["ALGORITHMIC", "STRATEGY"], sectorImage: "/images/casino (2).jpg" },
@@ -141,6 +141,16 @@ const PROTOCOLS = [
   { id: "WAR", name: "Casino War", icon: ShieldAlert, color: "text-red-400", glow: "shadow-[0_0_15px_rgba(248,113,113,0.3)] border-red-400/50", description: "Instant Card Showdown", tags: ["HIGH RNG", "BRUTAL"], sectorImage: "/images/casino (11).jpg" },
   { id: "BACCARAT", name: "Baccarat", icon: Sparkles, color: "text-amber-400", glow: "shadow-[0_0_15px_rgba(251,191,36,0.3)] border-amber-500/50", description: "Punto Banco 9-Point Race", tags: ["WHALE TIER", "FAST"], sectorImage: "/images/casino (12).jpg" },
   { id: "SATTE_PE_SATTA", name: "Satte Pe Satta", icon: Trophy, color: "text-teal-400", glow: "shadow-[0_0_15px_rgba(45,212,191,0.3)] border-teal-500/50", description: "7-Card Chain Expansion", tags: ["CHAIN", "7 OF HEARTS"], sectorImage: "/images/casino (13).jpg" },
+  { id: "TWENTY_EIGHT", name: "28 Card Game", icon: Target, color: "text-[#FFB6CC]", glow: "shadow-[0_0_15px_rgba(255,182,204,0.3)] border-[#FFB6CC]/50", description: "J-9-A-10 Points & Hidden Trump", tags: ["HIDDEN TRUMP", "POINTS"], sectorImage: "/images/casino (1).jpg" },
+  { id: "HEARTS", name: "Hearts", icon: Flame, color: "text-rose-400", glow: "shadow-[0_0_15px_rgba(251,113,133,0.3)] border-rose-500/50", description: "Trick Avoidance & Moon Shooting", tags: ["SHOOT MOON", "AVOID ♠Q"], sectorImage: "/images/casino (2).jpg" },
+  { id: "CASINO", name: "Casino", icon: Gamepad2, color: "text-cyan-400", glow: "shadow-[0_0_15px_rgba(34,211,238,0.3)] border-cyan-500/50", description: "Trailing & Pairing Card Captures", tags: ["PAIRS", "BIG 10♦"], sectorImage: "/images/casino (3).jpg" },
+  { id: "CRIBBAGE", name: "Cribbage", icon: Terminal, color: "text-amber-400", glow: "shadow-[0_0_15px_rgba(251,191,36,0.3)] border-amber-500/50", description: "31 Count Pegging & Crib Toss", tags: ["PEGGING", "CRIB"], sectorImage: "/images/casino (4).jpg" },
+  { id: "BIG_TWO", name: "Big Two", icon: Crown, color: "text-emerald-400", glow: "shadow-[0_0_15px_rgba(52,211,153,0.3)] border-emerald-500/50", description: "3♣ Opening & Deuces High", tags: ["DEUCES", "COMBOS"], sectorImage: "/images/casino (5).jpg" },
+  { id: "SIXTY_SIX", name: "Sixty-Six", icon: Trophy, color: "text-[#FFB6CC]", glow: "shadow-[0_0_15px_rgba(255,182,204,0.3)] border-[#FFB6CC]/50", description: "24-Card Deck & K+Q Marriages", tags: ["MARRIAGES", "66 PTS"], sectorImage: "/images/casino (6).jpg" },
+  { id: "SPITE_AND_MALICE", name: "Spite & Malice", icon: Swords, color: "text-violet-400", glow: "shadow-[0_0_15px_rgba(167,139,250,0.3)] border-violet-500/50", description: "Double Deck Payoff Pile Clear", tags: ["WILD KINGS", "PAYOFF"], sectorImage: "/images/casino (7).jpg" },
+  { id: "CANASTA", name: "Canasta", icon: Sparkles, color: "text-pink-400", glow: "shadow-[0_0_15px_rgba(244,114,182,0.3)] border-pink-500/50", description: "108-Card Red Three Bonuses", tags: ["108 CARDS", "5000 PTS"], sectorImage: "/images/casino (8).jpg" },
+  { id: "EUCHRE", name: "Euchre", icon: Crosshair, color: "text-blue-400", glow: "shadow-[0_0_15px_rgba(96,165,250,0.3)] border-blue-500/50", description: "24-Card Bower Trumps & Euchres", tags: ["BOWERS", "EUCHRED"], sectorImage: "/images/casino (9).jpg" },
+  { id: "GIN_RUMMY", name: "Gin Rummy", icon: Gamepad2, color: "text-[#FFB6CC]", glow: "shadow-[0_0_15px_rgba(255,182,204,0.3)] border-[#FFB6CC]/50", description: "10-Card Deadwood Knock & Gin", tags: ["KNOCK", "GIN BONUS"], sectorImage: "/images/casino (10).jpg" },
 ];
 
 import { useLanguage } from "@/lib/context/language-context";

@@ -23,6 +23,23 @@ const PROTOCOLS = [
   { id: "HI_LO", name: "Hi-Lo Arcade", icon: Flame, color: "text-[#FFB6CC]" },
   { id: "ANDAR_BAHAR", name: "Andar Bahar", icon: Gamepad2, color: "text-[#FFB6CC]" },
   { id: "RUMMY", name: "Indian Rummy", icon: Sparkles, color: "text-[#FFB6CC]" },
+  { id: "BACCARAT", name: "Baccarat 9", icon: Sparkles, color: "text-[#FFB6CC]" },
+  { id: "WAR", name: "Casino War", icon: ShieldAlert, color: "text-[#FFB6CC]" },
+  { id: "CALL_BREAK", name: "Call Break", icon: Swords, color: "text-[#FFB6CC]" },
+  { id: "BLUFF", name: "Bluff Master", icon: Gamepad2, color: "text-[#FFB6CC]" },
+  { id: "SATTE_PE_SATTA", name: "Satte Pe Satta", icon: Trophy, color: "text-[#FFB6CC]" },
+  { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch", icon: Swords, color: "text-[#FFB6CC]" },
+  { id: "BRIDGE", name: "Contract Bridge", icon: Crown, color: "text-[#FFB6CC]" },
+  { id: "TWENTY_EIGHT", name: "28 Card Game", icon: Trophy, color: "text-[#FFB6CC]" },
+  { id: "HEARTS", name: "Hearts", icon: Flame, color: "text-[#FFB6CC]" },
+  { id: "CASINO", name: "Casino", icon: Gamepad2, color: "text-[#FFB6CC]" },
+  { id: "CRIBBAGE", name: "Cribbage", icon: Sparkles, color: "text-[#FFB6CC]" },
+  { id: "BIG_TWO", name: "Big Two", icon: Crown, color: "text-[#FFB6CC]" },
+  { id: "SIXTY_SIX", name: "Sixty-Six", icon: Trophy, color: "text-[#FFB6CC]" },
+  { id: "SPITE_AND_MALICE", name: "Spite & Malice", icon: Swords, color: "text-[#FFB6CC]" },
+  { id: "CANASTA", name: "Canasta", icon: Sparkles, color: "text-[#FFB6CC]" },
+  { id: "EUCHRE", name: "Euchre", icon: ShieldAlert, color: "text-[#FFB6CC]" },
+  { id: "GIN_RUMMY", name: "Gin Rummy", icon: Gamepad2, color: "text-[#FFB6CC]" },
 ];
 
 export default function TournamentForge() {

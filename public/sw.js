@@ -1,5 +1,5 @@
 // Famous Society Syndicate PWA Service Worker
-const CACHE_NAME = "famous-syndicate-v1";
+const CACHE_NAME = "famous-syndicate-v2";
 const ASSETS_TO_CACHE = [
   "/",
   "/manifest.json",
@@ -28,6 +28,41 @@ self.addEventListener("activate", (event) => {
     })
   );
   self.clients.claim();
+});
+
+// === NETWORK-FIRST WITH CACHE FALLBACK STRATEGY ===
+self.addEventListener("fetch", (event) => {
+  // Only handle GET requests
+  if (event.request.method !== "GET") return;
+
+  // Skip browser extension requests or non-http requests
+  if (!event.request.url.startsWith("http")) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((networkResponse) => {
+        // Cache successful responses for offline use
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          });
+        }
+        return networkResponse;
+      })
+      .catch(() => {
+        // Fallback to cache if network fails (offline mode)
+        return caches.match(event.request).then((cachedResponse) => {
+          if (cachedResponse) {
+            return cachedResponse;
+          }
+          if (event.request.headers.get("accept")?.includes("text/html")) {
+            return caches.match("/");
+          }
+          return new Response("Offline Content Unavailable", { status: 503 });
+        });
+      })
+  );
 });
 
 // === PUSH NOTIFICATION LISTENER ===

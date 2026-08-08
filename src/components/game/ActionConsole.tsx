@@ -111,7 +111,7 @@ export default function ActionConsole({
 
   const Wrapper = ({ children }: { children: React.ReactNode }) => (
     <div className={cn(
-      "w-full bg-[#080508]/97 border-t-2 border-[#FFB6CC]/25 p-1.5 sm:p-2 flex flex-wrap gap-1.5 sm:gap-2 items-center justify-center backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.9)] [clip-path:polygon(0_12px,12px_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
+      "w-full bg-[#080508]/97 border-t-2 border-[#FFB6CC]/25 p-1.5 sm:p-2 flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 items-center justify-center backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.9)] [clip-path:polygon(0_12px,12px_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
       disabled && "opacity-40 pointer-events-none transition-opacity"
     )}>
       {children}
@@ -123,18 +123,18 @@ export default function ActionConsole({
       return (
         <Wrapper>
           <button className={FOLD} onClick={() => handleAction("PACK")}>
-            <Hand size={16} className="mr-1.5 inline" /> {isEn ? "Fold" : "Fold (Pack)"}
+            <Hand size={16} className="mr-1 inline" /> {isEn ? "Fold" : "Fold"}
           </button>
           {gameState.playerState?.isBlind && (
             <button className={SEC} onClick={() => handleAction("SEE_CARDS")}>
-              <Eye size={16} className="mr-1.5 inline" /> {isEn ? "See Cards" : "Cards Dekho"}
+              <Eye size={16} className="mr-1 inline" /> {isEn ? "See" : "See"}
             </button>
           )}
           <button className={PK2} onClick={() => handleAction(gameState.playerState?.isBlind ? "BLIND" : "CHAAL")}>
-            <Zap size={16} className="mr-1.5 inline" /> {gameState.playerState?.isBlind ? (isEn ? "Blind Bet" : "Blind Bet") : (isEn ? "Chaal Wager" : "Chaal Bet")}
+            <Zap size={16} className="mr-1 inline" /> {gameState.playerState?.isBlind ? "Blind" : "Chaal"}
           </button>
-          <button className="w-full h-9 sm:h-10 text-xs font-black uppercase tracking-widest rounded-none mt-1 bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all cursor-pointer flex items-center justify-center" onClick={() => handleAction("SHOW")}>
-            <Trophy size={16} className="mr-1.5 inline" /> {isEn ? "Force Showdown" : "Showdown Karo"}
+          <button className={SEC} onClick={() => handleAction("SHOW")}>
+            <Trophy size={16} className="mr-1 inline" /> Show
           </button>
         </Wrapper>
       );
@@ -142,23 +142,11 @@ export default function ActionConsole({
     case "POKER":
       return (
         <Wrapper>
-          <div className="w-full flex justify-between gap-1 mb-1.5 px-1">
-            {["MIN", "2X", "HALF POT", "ALL-IN"].map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => handleAction("RAISE", { preset })}
-                className="flex-1 py-1 bg-[#1a1214] border border-[#FFB6CC]/20 text-[9px] font-mono font-black text-[#FFB6CC] hover:bg-[#FFB6CC]/15 active:scale-95 transition-all cursor-pointer"
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
-          <div className="flex w-full gap-2">
-            <button className={FOLD} onClick={() => handleAction("FOLD")}>Fold</button>
-            <button className={SEC} onClick={() => handleAction("CHECK")}>Check</button>
-            <button className={PK2} onClick={() => handleAction("CALL")}>Call / Raise</button>
-          </div>
+          <button className={FOLD} onClick={() => handleAction("FOLD")}>Fold</button>
+          <button className={SEC} onClick={() => handleAction("CHECK")}>Check</button>
+          <button className={PK} onClick={() => handleAction("CALL")}>Call</button>
+          <button className={PK2} onClick={() => handleAction("RAISE", { preset: "2X" })}>Raise 2x</button>
+          <button className={SEC} onClick={() => handleAction("RAISE", { preset: "ALL-IN" })}>All-In</button>
         </Wrapper>
       );
 
@@ -468,19 +456,31 @@ export default function ActionConsole({
         </Wrapper>
       );
 
+    case "SPITE_AND_MALICE":
+      return (
+        <Wrapper>
+          <button className={PK} onClick={() => handleAction("PLAY_TO_CENTER", { cardIndex: selectedCardIndices?.[0] ?? 0, stackIndex: 0 })}>
+            Play Center
+          </button>
+          <button className={SEC} onClick={() => handleAction("DISCARD_TO_SIDE", { cardIndex: selectedCardIndices?.[0] ?? 0, sideIndex: 0 })}>
+            Discard Side
+          </button>
+        </Wrapper>
+      );
+
     case "CANASTA":
       return (
         <Wrapper>
           {gameState.phase === "DRAWING" ? (
-            <div className="flex w-full gap-2">
+            <>
               <button className={PK} onClick={() => handleAction("DRAW_STOCK")}>Draw Stock</button>
               <button className={SEC} onClick={() => handleAction("TAKE_DISCARD_PILE")}>Take Discard</button>
-            </div>
+            </>
           ) : (
-            <div className="flex w-full gap-2">
+            <>
               <button className={PK2} onClick={() => handleAction("MELD_CARDS", { cardIndices: selectedCardIndices || [0, 1, 2] })}>Meld Cards</button>
               <button className={FOLD} onClick={() => handleAction("DISCARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>Discard</button>
-            </div>
+            </>
           )}
         </Wrapper>
       );
@@ -489,13 +489,13 @@ export default function ActionConsole({
       return (
         <Wrapper>
           {gameState.phase === "ORDERING" ? (
-            <div className="flex w-full gap-2">
-              <button className={PK2} onClick={() => handleAction("ORDER_UP", { suit: "spades" })}>Order Up Spades</button>
+            <>
+              <button className={PK2} onClick={() => handleAction("ORDER_UP", { suit: "spades" })}>Order Spades</button>
               <button className={SEC} onClick={() => handleAction("PASS_BID")}>Pass</button>
-            </div>
+            </>
           ) : (
             <button className={PK2} onClick={() => handleAction("PLAY_CARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>
-              <Zap size={16} className="mr-1.5 inline" /> Play Card
+              <Zap size={16} className="mr-1 inline" /> Play Card
             </button>
           )}
         </Wrapper>
@@ -505,15 +505,15 @@ export default function ActionConsole({
       return (
         <Wrapper>
           {gameState.phase === "DRAWING" ? (
-            <div className="flex w-full gap-2">
+            <>
               <button className={PK} onClick={() => handleAction("DRAW_STOCK")}>Draw Stock</button>
               <button className={SEC} onClick={() => handleAction("DRAW_DISCARD")}>Draw Discard</button>
-            </div>
+            </>
           ) : (
-            <div className="flex w-full gap-2">
+            <>
               <button className={FOLD} onClick={() => handleAction("DISCARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>Discard</button>
               <button className={PK} onClick={() => handleAction("KNOCK")}>Knock / Gin!</button>
-            </div>
+            </>
           )}
         </Wrapper>
       );

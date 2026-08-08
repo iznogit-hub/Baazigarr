@@ -35,7 +35,17 @@ const ALL_PROTOCOLS = [
   { id: "BLUFF",          name: "Bluff Master",     icon: EyeOff, img: "/images/casino (10).jpg", badge: "DECEPTION", color: "text-orange-400" },
   { id: "SATTE_PE_SATTA", name: "Satte Pe Satta",   icon: ListOrdered, img: "/images/casino (11).jpg", badge: "CHAIN 7", color: "text-teal-300" },
   { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch",   icon: Grid, img: "/images/casino (12).jpg", badge: "3-2-5", color: "text-violet-400" },
-  { id: "BRIDGE",         name: "Contract Bridge", icon: Crown, img: "/images/casino (13).jpg", badge: "ELITE", color: "text-yellow-400" }
+  { id: "BRIDGE",         name: "Contract Bridge", icon: Crown, img: "/images/casino (13).jpg", badge: "ELITE", color: "text-yellow-400" },
+  { id: "TWENTY_EIGHT",   name: "28 Card Game",    icon: Target, img: "/images/casino (1).jpg", badge: "POINTS", color: "text-[#FFB6CC]" },
+  { id: "HEARTS",         name: "Hearts",          icon: Flame, img: "/images/casino (2).jpg", badge: "MOON", color: "text-rose-400" },
+  { id: "CASINO",         name: "Casino",          icon: Grid, img: "/images/casino (3).jpg", badge: "PAIRS", color: "text-cyan-400" },
+  { id: "CRIBBAGE",       name: "Cribbage",        icon: Sparkles, img: "/images/casino (4).jpg", badge: "PEG 31", color: "text-amber-400" },
+  { id: "BIG_TWO",        name: "Big Two",         icon: Crown, img: "/images/casino (5).jpg", badge: "DEUCES", color: "text-emerald-400" },
+  { id: "SIXTY_SIX",      name: "Sixty-Six",       icon: Trophy, img: "/images/casino (6).jpg", badge: "66 PTS", color: "text-[#FFB6CC]" },
+  { id: "SPITE_AND_MALICE", name: "Spite & Malice", icon: Swords, img: "/images/casino (7).jpg", badge: "WILD K", color: "text-violet-400" },
+  { id: "CANASTA",        name: "Canasta",         icon: Layers, img: "/images/casino (8).jpg", badge: "108 CARDS", color: "text-pink-400" },
+  { id: "EUCHRE",         name: "Euchre",          icon: ShieldAlert, img: "/images/casino (9).jpg", badge: "BOWERS", color: "text-blue-400" },
+  { id: "GIN_RUMMY",      name: "Gin Rummy",       icon: Sparkles, img: "/images/casino (10).jpg", badge: "KNOCK", color: "text-[#FFB6CC]" },
 ];
 
 export function DashboardHero() {

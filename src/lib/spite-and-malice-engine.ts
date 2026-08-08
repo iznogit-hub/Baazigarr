@@ -21,6 +21,14 @@ const getVal = (v: string): number => {
   return parseInt(v, 10) || 1;
 };
 
+const canPlayToStack = (card: CardData, stack: CardData[]): boolean => {
+  if (!card) return false;
+  const val = getVal(card.value);
+  if (val === 13) return true; // Wild King plays on any stack
+  const req = stack.length === 0 ? 1 : stack.length + 1;
+  return val === req;
+};
+
 export const SpiteAndMaliceEngine = {
   generateInitialState: (issuerId: string, tier: string): SpiteAndMaliceState => {
     const doubleDeck = [...BlackjackEngine.generateDeck(), ...BlackjackEngine.generateDeck()];
@@ -71,16 +79,20 @@ export const SpiteAndMaliceEngine = {
           if (cardIdx < 0 || cardIdx >= nextState.playerState.hand.length) cardIdx = 0;
           if (stackIdx < 0 || stackIdx >= 4) stackIdx = 0;
 
-          const card = nextState.playerState.hand.splice(cardIdx, 1)[0];
-          if (card) {
+          const card = nextState.playerState.hand[cardIdx];
+          const targetStack = nextState.centerStacks[stackIdx] || [];
+
+          if (card && canPlayToStack(card, targetStack)) {
+            nextState.playerState.hand.splice(cardIdx, 1);
             nextState.centerStacks[stackIdx].push(card);
             nextState.message = `Played ${card.value} of ${card.suit} to center stack #${stackIdx + 1}.`;
             
-            // Refill center stack if completed up to Queen (12 cards)
             if (nextState.centerStacks[stackIdx].length >= 12) {
               nextState.centerStacks[stackIdx] = [];
               nextState.message += " Stack cleared!";
             }
+          } else {
+            nextState.message = "Invalid center move! Must build Ace to Queen (or King Wild).";
           }
           checkWinCondition();
         }
@@ -99,11 +111,9 @@ export const SpiteAndMaliceEngine = {
             nextState.playerState.sideStacks[sideIdx].push(card);
           }
 
-          // Discarding to side stack ends turn
           nextState.currentTurn = "AGENT";
           nextState.message = "Discarded to side stack. Agent's turn.";
 
-          // Refill player hand to 5 cards if stock remains
           while (nextState.playerState.hand.length < 5 && nextState.sharedStock.length > 0) {
             nextState.playerState.hand.push(nextState.sharedStock.pop()!);
           }
@@ -112,18 +122,56 @@ export const SpiteAndMaliceEngine = {
 
       case "AGENT_AUTO_RESOLVE":
         if (nextState.currentTurn === "AGENT") {
-          if (nextState.agentState.hand.length > 0) {
-            const card = nextState.agentState.hand.splice(0, 1)[0];
-            nextState.agentState.sideStacks[0].push(card);
-            nextState.message = `Agent discarded ${card.value} of ${card.suit} to side stack.`;
+          let madeMove = false;
+
+          // 1. Try playing top of Payoff Pile to center stacks
+          if (nextState.agentState.payOffPile.length > 0) {
+            const topPayoff = nextState.agentState.payOffPile[nextState.agentState.payOffPile.length - 1];
+            for (let c = 0; c < 4; c++) {
+              if (canPlayToStack(topPayoff, nextState.centerStacks[c])) {
+                nextState.agentState.payOffPile.pop();
+                nextState.centerStacks[c].push(topPayoff);
+                nextState.message = `Agent played ${topPayoff.value} from Pay-Off Pile to stack #${c + 1}!`;
+                if (nextState.centerStacks[c].length >= 12) nextState.centerStacks[c] = [];
+                madeMove = true;
+                break;
+              }
+            }
           }
 
-          // Refill agent hand to 5 cards if stock remains
-          while (nextState.agentState.hand.length < 5 && nextState.sharedStock.length > 0) {
-            nextState.agentState.hand.push(nextState.sharedStock.pop()!);
+          // 2. Try playing hand cards to center stacks if payoff pile couldn't play
+          if (!madeMove && nextState.agentState.hand.length > 0) {
+            for (let h = 0; h < nextState.agentState.hand.length; h++) {
+              const card = nextState.agentState.hand[h];
+              for (let c = 0; c < 4; c++) {
+                if (canPlayToStack(card, nextState.centerStacks[c])) {
+                  nextState.agentState.hand.splice(h, 1);
+                  nextState.centerStacks[c].push(card);
+                  nextState.message = `Agent played ${card.value} of ${card.suit} to stack #${c + 1}!`;
+                  if (nextState.centerStacks[c].length >= 12) nextState.centerStacks[c] = [];
+                  madeMove = true;
+                  break;
+                }
+              }
+              if (madeMove) break;
+            }
           }
 
-          nextState.currentTurn = "PLAYER";
+          // 3. If no center moves made, discard 1 card to side stack and end agent turn
+          if (!madeMove) {
+            if (nextState.agentState.hand.length > 0) {
+              const card = nextState.agentState.hand.splice(0, 1)[0];
+              nextState.agentState.sideStacks[0].push(card);
+              nextState.message = `Agent discarded ${card.value} of ${card.suit} to side stack.`;
+            }
+
+            while (nextState.agentState.hand.length < 5 && nextState.sharedStock.length > 0) {
+              nextState.agentState.hand.push(nextState.sharedStock.pop()!);
+            }
+
+            nextState.currentTurn = "PLAYER";
+          }
+
           checkWinCondition();
         }
         return nextState;

@@ -1,11 +1,13 @@
 {
-  "name": "Famous Society",
-  "short_name": "FamSoc",
-  "description": "High-stakes underground card arena. Enter Famous Society. Powered by famous-web.",
+  "name": "Famous Society Casino Arena",
+  "short_name": "FamousSociety",
+  "description": "High-stakes underground card arena with 23 casino games, AI agents & PvP rooms.",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#080508",
   "theme_color": "#FFB6CC",
+  "categories": ["games", "entertainment"],
   "icons": [
     {
       "src": "/favicon.ico",
