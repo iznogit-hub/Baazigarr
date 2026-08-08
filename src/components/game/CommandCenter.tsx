@@ -24,11 +24,13 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
 
+import RoomLobbyModal from "@/components/game/RoomLobbyModal";
+
 // --- ICONS ---
 import { collection, query, limit, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { 
-  Swords, Map, Instagram, Lock, Crown, ShieldAlert, X, 
+  Swords, Map, Instagram, Lock, Crown, ShieldAlert, X, Users,
   Gamepad2, Spade, Flame, Crosshair, Terminal, Target, 
   Zap, Skull, Fingerprint, Sparkles, UserPlus, ExternalLink,
   CheckCircle2, ArrowRight, Trophy, Play, MessageSquare, Send, Eye
@@ -156,6 +158,7 @@ export default function CommandCenter() {
   const [targetIG, setTargetIG] = useState("");
   const [selectedBoss, setSelectedBoss] = useState<number | null>(null);
   const [glitch, setGlitch] = useState(false);
+  const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
 
   // Real-time Firestore Network Messages
   const [networkMessages, setNetworkMessages] = useState<any[]>([]);
@@ -346,12 +349,20 @@ export default function CommandCenter() {
             </div>
           </div>
 
-          <Button
-            onClick={() => handleSmartMatchmaking("TEEN_PATTI")}
-            className="w-full sm:w-auto shrink-0 h-10 px-5 text-xs z-20 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] cursor-pointer"
-          >
-            <Swords size={16} className="mr-2 animate-pulse text-[#080508]" /> {isEn ? "FIND MATCH (HUMAN / AI)" : "MATCH DHOONDO (HUMAN / AI)"}
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto shrink-0 z-20">
+            <Button
+              onClick={() => { setIsRoomModalOpen(true); triggerHaptic("tap"); play("click"); }}
+              className="w-full sm:w-auto shrink-0 h-10 px-4 text-xs bg-[#FFB6CC]/15 border border-[#FFB6CC]/40 text-[#FFB6CC] hover:bg-[#FFB6CC] hover:text-black font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.2)] transition-all cursor-pointer"
+            >
+              <Users size={16} className="mr-2 inline" /> {isEn ? "CREATE / JOIN ROOM" : "ROOM BANAO / JOIN KARO"}
+            </Button>
+            <Button
+              onClick={() => handleSmartMatchmaking("TEEN_PATTI")}
+              className="w-full sm:w-auto shrink-0 h-10 px-5 text-xs bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] cursor-pointer"
+            >
+              <Swords size={16} className="mr-2 animate-pulse text-[#080508]" /> {isEn ? "FIND MATCH (HUMAN / AI)" : "MATCH DHOONDO (HUMAN / AI)"}
+            </Button>
+          </div>
         </div>
       </ParallaxHero>
 
@@ -751,6 +762,13 @@ export default function CommandCenter() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <RoomLobbyModal
+        isOpen={isRoomModalOpen}
+        onClose={() => setIsRoomModalOpen(false)}
+        onCreateRoom={store.createPvPRoom}
+        onJoinRoom={store.joinPvPRoom}
+      />
     </div>
   );
 }

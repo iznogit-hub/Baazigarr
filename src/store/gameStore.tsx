@@ -61,6 +61,8 @@ const getEngine = (protocolId: string) => {
   }
 };
 
+import { RoomService, PvPRoomData } from '@/lib/room-service';
+
 interface GameState {
   user: UserData | null;
   viewState: ViewState | 'ENTRY' | any;
@@ -68,6 +70,10 @@ interface GameState {
   currentMatch: any | null;
   matchResult: any | null;
   incomingWarrant: SyndicateWarrant | null;
+
+  activeRoomId: string | null;
+  roomCode: string | null;
+  isHost: boolean;
   
   getPotTotal: () => number;
 
@@ -76,6 +82,10 @@ interface GameState {
   setCurrentMatch: (match: any) => void;
   setIncomingWarrant: (warrant: SyndicateWarrant | null) => void;
   
+  createPvPRoom: (gameType?: string, tier?: string) => Promise<{ code: string } | null>;
+  joinPvPRoom: (code: string) => Promise<boolean>;
+  leaveRoom: () => void;
+
   startBotMatch: (agentId?: number, protocolId?: string) => void;
   executeAction: (action: string, payload?: any) => void;
 }
@@ -88,6 +98,10 @@ export const useGameStore = create<GameState>((set, get) => ({
   matchResult: null,
   incomingWarrant: null,
 
+  activeRoomId: null,
+  roomCode: null,
+  isHost: false,
+
   getPotTotal: () => {
     const match = get().currentMatch;
     return match?.potTotal || match?.gameState?.potTotal || 0;
@@ -97,6 +111,108 @@ export const useGameStore = create<GameState>((set, get) => ({
   setCurrentTier: (tier) => set({ currentTier: tier }),
   setCurrentMatch: (match) => set({ currentMatch: match }),
   setIncomingWarrant: (warrant) => set({ incomingWarrant: warrant }),
+
+  createPvPRoom: async (gameType = "TEEN_PATTI", tier = "beach") => {
+    const state = get();
+    const user = state.user || { uid: "HOST_OPERATIVE", username: "HOST_OPERATIVE", avatar: "/avatars/tourist.jpg" };
+    
+    const GameEngine = getEngine(gameType);
+    const initialGS: any = GameEngine ? GameEngine.generateInitialState(user.uid || "HOST", tier) : {};
+
+    const room = await RoomService.createRoom(
+      { uid: user.uid, username: user.username, avatar: user.avatar },
+      gameType,
+      tier,
+      initialGS
+    );
+
+    if (!room) return null;
+
+    set({
+      activeRoomId: room.id,
+      roomCode: room.code,
+      isHost: true
+    });
+
+    // Subscribe to Firestore room updates
+    RoomService.subscribeToRoom(room.id, (updatedRoom) => {
+      const current = get().currentMatch;
+      if (updatedRoom.status === "ACTIVE" && (!current || current.id !== updatedRoom.id)) {
+        const pvpMatch = {
+          id: updatedRoom.id,
+          isPvP: true,
+          opponentName: updatedRoom.guest?.username || "Rival Operative",
+          opponentAvatar: updatedRoom.guest?.avatar || "/agents/agent (1).jpg",
+          gameState: updatedRoom.gameState
+        };
+        set({
+          currentMatch: pvpMatch,
+          viewState: "ARENA"
+        });
+      } else if (current && updatedRoom.gameState) {
+        set({
+          currentMatch: {
+            ...current,
+            gameState: updatedRoom.gameState
+          }
+        });
+      }
+    });
+
+    return { code: room.code };
+  },
+
+  joinPvPRoom: async (code: string) => {
+    const state = get();
+    const user = state.user || { uid: "GUEST_RIVAL", username: "RIVAL_OPERATIVE", avatar: "/agents/agent (1).jpg" };
+
+    const room = await RoomService.joinRoom(code, {
+      uid: user.uid,
+      username: user.username,
+      avatar: user.avatar
+    });
+
+    if (!room) return false;
+
+    const pvpMatch = {
+      id: room.id,
+      isPvP: true,
+      opponentName: room.host.username,
+      opponentAvatar: room.host.avatar,
+      gameState: room.gameState
+    };
+
+    set({
+      activeRoomId: room.id,
+      roomCode: room.code,
+      isHost: false,
+      currentMatch: pvpMatch,
+      viewState: "ARENA"
+    });
+
+    // Subscribe to live room updates
+    RoomService.subscribeToRoom(room.id, (updatedRoom) => {
+      const current = get().currentMatch;
+      if (current && updatedRoom.gameState) {
+        set({
+          currentMatch: {
+            ...current,
+            gameState: updatedRoom.gameState
+          }
+        });
+      }
+    });
+
+    return true;
+  },
+
+  leaveRoom: () => {
+    set({
+      activeRoomId: null,
+      roomCode: null,
+      isHost: false
+    });
+  },
 
   createTournament: (
     tier: string = "beach", 
@@ -263,6 +379,9 @@ export const useGameStore = create<GameState>((set, get) => ({
       }
     }
 
+    if (state.activeRoomId) {
+      RoomService.updateRoomState(state.activeRoomId, nextState);
+    }
 
     const prevStatus = currentMatch.gameState?.status;
     const newStatus = nextState.status;

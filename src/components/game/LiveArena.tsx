@@ -184,6 +184,43 @@ export function LiveArena() {
             </div>
           </motion.div>
         )}
+
+        {/* 🎆 VICTORY PARTICLE BURST OVERLAY */}
+        {(status === "PLAYER_WIN" || status === "AGENT_BUST") && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 pointer-events-none z-50 overflow-hidden"
+          >
+            {Array.from({ length: 24 }).map((_, i) => (
+              <motion.div
+                key={`confetti-${i}`}
+                initial={{
+                  x: "50vw",
+                  y: "50vh",
+                  scale: 0,
+                  opacity: 1,
+                  rotate: 0
+                }}
+                animate={{
+                  x: `${(Math.random() - 0.5) * 90}vw`,
+                  y: `${(Math.random() - 0.5) * 90}vh`,
+                  scale: [0, 1.5, 0.8],
+                  opacity: [1, 1, 0],
+                  rotate: Math.random() * 720
+                }}
+                transition={{
+                  duration: 2.2 + Math.random() * 0.8,
+                  ease: "easeOut",
+                  repeat: Infinity,
+                  repeatDelay: 0.5
+                }}
+                className="absolute w-3 h-3 bg-[#FFB6CC] shadow-[0_0_12px_rgba(255,182,204,0.9)] [clip-path:polygon(50%_0%,100%_50%,50%_100%,0%_50%)]"
+              />
+            ))}
+          </motion.div>
+        )}
       </AnimatePresence>
 
       {/* 🌐 HOLOGRAPHIC FELT: Grid & Depth */}
