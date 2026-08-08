@@ -5,7 +5,7 @@ import { auth, db } from '@/lib/firebase';
 import { UserData, ViewState, Tier, SyndicateWarrant, WinCondition } from '@/lib/syndicate-types';
 
 // ==========================================
-// IMPORT ALL 13 AVAILABLE GAME ENGINES
+// IMPORT ALL 23 AVAILABLE GAME ENGINES
 // ==========================================
 import { TeenPattiEngine } from '@/lib/teen-patti-engine';
 import { HiLoEngine } from '@/lib/hilo-engine';
@@ -19,9 +19,19 @@ import { CallBreakEngine } from '@/lib/call-break-engine';
 import { SPSEngine } from '@/lib/satte-pe-satta-engine';
 import { BluffEngine } from '@/lib/bluff-engine';
 import { TDPEngine } from '@/lib/teen-do-paanch-engine';
-import { BridgeEngine } from '@/lib/bridge-engine'; // Fully integrated 13th engine
+import { BridgeEngine } from '@/lib/bridge-engine';
+import { TwentyEightEngine } from '@/lib/twenty-eight-engine';
+import { HeartsEngine } from '@/lib/hearts-engine';
+import { CasinoEngine } from '@/lib/casino-engine';
+import { CribbageEngine } from '@/lib/cribbage-engine';
+import { BigTwoEngine } from '@/lib/big-two-engine';
+import { SixtySixEngine } from '@/lib/sixty-six-engine';
+import { SpiteAndMaliceEngine } from '@/lib/spite-and-malice-engine';
+import { CanastaEngine } from '@/lib/canasta-engine';
+import { EuchreEngine } from '@/lib/euchre-engine';
+import { GinRummyEngine } from '@/lib/gin-rummy-engine';
 
-// DISPATCHER: Routes any of the 13 protocol strings to the correct math engine
+// DISPATCHER: Routes any of the 23 protocol strings to the correct math engine
 const getEngine = (protocolId: string) => {
   switch (protocolId) {
     case "TEEN_PATTI": return TeenPattiEngine;
@@ -37,6 +47,16 @@ const getEngine = (protocolId: string) => {
     case "BLUFF": return BluffEngine;
     case "TEEN_DO_PAANCH": return TDPEngine;
     case "BRIDGE": return BridgeEngine;
+    case "TWENTY_EIGHT": return TwentyEightEngine;
+    case "HEARTS": return HeartsEngine;
+    case "CASINO": return CasinoEngine;
+    case "CRIBBAGE": return CribbageEngine;
+    case "BIG_TWO": return BigTwoEngine;
+    case "SIXTY_SIX": return SixtySixEngine;
+    case "SPITE_AND_MALICE": return SpiteAndMaliceEngine;
+    case "CANASTA": return CanastaEngine;
+    case "EUCHRE": return EuchreEngine;
+    case "GIN_RUMMY": return GinRummyEngine;
     default: return TeenPattiEngine; 
   }
 };

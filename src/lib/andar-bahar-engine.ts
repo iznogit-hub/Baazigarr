@@ -20,13 +20,13 @@ export interface AndarBaharState extends UniversalGameState {
 export const AndarBaharEngine = {
   generateInitialState: (issuerId: string, tier: string): AndarBaharState => {
     const baseStake = tier === 'yacht' ? 5000 : tier === 'cabana' ? 1000 : 500;
-    const deck = BlackjackEngine.generateDeck();
+    const deck = BlackjackEngine.generateDeck(); // Use standard deck for AB
     const joker = deck.pop()!;
 
     return {
       gameType: "ANDAR_BAHAR",
       status: "ACTIVE",
-      potTotal: baseStake * 2,
+      potTotal: baseStake,
       message: `Target Joker is ${joker.value} (${joker.suit}). Bet Andar or Bahar.`,
       remainingDeck: deck,
       jokerCard: joker,
@@ -49,9 +49,7 @@ export const AndarBaharEngine = {
     }
 
     newState.playerBetSide = action === "BET_ANDAR" ? "ANDAR" : "BAHAR";
-    if (!newState.jokerCard) {
-      newState.jokerCard = { suit: "spades", value: "A" };
-    }
+    if (!newState.jokerCard) newState.jokerCard = { suit: "spades", value: "A" };
     if (!newState.remainingDeck || newState.remainingDeck.length === 0) {
       newState.remainingDeck = BlackjackEngine.generateDeck();
     }
@@ -59,37 +57,38 @@ export const AndarBaharEngine = {
     let matchFound = false;
     let turn: "ANDAR" | "BAHAR" = "ANDAR";
 
-    // Auto-resolve the game by drawing cards until the Joker is matched
     while (!matchFound && newState.remainingDeck.length > 0) {
       const drawnCard = newState.remainingDeck.pop()!;
       if (turn === "ANDAR") {
         newState.andarCards.push(drawnCard);
-        turn = "BAHAR";
       } else {
         newState.baharCards.push(drawnCard);
-        turn = "ANDAR";
       }
 
       if (drawnCard.value === newState.jokerCard.value) {
         matchFound = true;
-        const winningSide = turn === "ANDAR" ? "BAHAR" : "ANDAR"; 
+        const winningSide = turn; 
+        
         if (newState.playerBetSide === winningSide) {
           newState.status = "PLAYER_WIN";
-          newState.message = `Match found! ${winningSide} wins the pot.`;
+          // Strict House Edge Protection
+          const multiplier = winningSide === "ANDAR" ? 1.9 : 2.0; 
+          newState.potTotal = newState.currentStake * multiplier;
+          newState.message = `Match found! ${winningSide} wins. Payout ${multiplier}x.`;
         } else {
           newState.status = "AGENT_WIN";
+          newState.potTotal = 0;
           newState.message = `Match found on ${winningSide}. House wins.`;
         }
       }
+      
+      turn = turn === "ANDAR" ? "BAHAR" : "ANDAR";
     }
 
     if (!matchFound) {
       newState.status = "DRAW";
       newState.message = "Deck exhausted without match. Stakes returned.";
     }
-
-    if (!newState.playerState) newState.playerState = { cards: [] };
-    if (!newState.agentState) newState.agentState = { cards: [] };
 
     return newState;
   }

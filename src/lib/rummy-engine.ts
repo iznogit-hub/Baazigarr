@@ -160,12 +160,22 @@ export function validateRummyHand(cards: CardData[], wildJoker?: CardData): { is
 export const RummyEngine = {
   generateInitialState: (issuerId: string, tier: string): RummyState => {
     const baseStake = tier === 'yacht' ? 5000 : tier === 'cabana' ? 1000 : 500;
-    const deck = BlackjackEngine.generateDeck();
     
-    const playerCards = deck.splice(-13);
-    const agentCards = deck.splice(-13);
-    const wildJoker = deck.pop()!;
-    const firstDiscard = deck.pop()!;
+    // 1. Generate Double Deck for standard 13-card Indian Rummy (104 cards)
+    const deck1 = BlackjackEngine.generateDeck();
+    const deck2 = BlackjackEngine.generateDeck();
+    const combinedDeck = [...deck1, ...deck2];
+
+    // Thoroughly shuffle the combined double deck
+    for (let i = combinedDeck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [combinedDeck[i], combinedDeck[j]] = [combinedDeck[j], combinedDeck[i]];
+    }
+    
+    const playerCards = combinedDeck.splice(-13);
+    const agentCards = combinedDeck.splice(-13);
+    const wildJoker = combinedDeck.pop()!;
+    const firstDiscard = combinedDeck.pop()!;
 
     playerCards.sort((a, b) => {
       const sA = SUIT_ORDER[a.suit] || 0;
@@ -179,7 +189,7 @@ export const RummyEngine = {
       status: "ACTIVE",
       potTotal: baseStake * 2,
       message: `Your turn. Wild Joker is ${wildJoker.value} of ${wildJoker.suit}. Draw from deck or discard pile.`,
-      remainingDeck: deck,
+      remainingDeck: combinedDeck,
       discardPile: [firstDiscard],
       wildJoker: wildJoker,
       playerState: { cards: playerCards, hasDrawnThisTurn: false },
@@ -192,16 +202,25 @@ export const RummyEngine = {
   processAction: (state: RummyState, action: RummyAction, payload?: any): RummyState => {
     let nextState: RummyState = JSON.parse(JSON.stringify(state));
 
-    const checkRecycleDeck = (st: RummyState) => {
+    // 2. Pure Reducer Implementation for Deck Recycling
+    const checkRecycleDeck = (st: RummyState, actionPayload?: any) => {
       if (st.remainingDeck.length === 0 && st.discardPile.length > 1) {
-        const topDiscard = st.discardPile.pop()!;
-        const recycled = [...st.discardPile];
-        for (let i = recycled.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [recycled[i], recycled[j]] = [recycled[j], recycled[i]];
+        if (actionPayload?.reshuffledDeck && Array.isArray(actionPayload.reshuffledDeck)) {
+          // PURE PATH: The frontend/provably-fair seeder passed in the verified shuffled deck
+          const topDiscard = st.discardPile.pop()!;
+          st.remainingDeck = actionPayload.reshuffledDeck;
+          st.discardPile = [topDiscard];
+        } else {
+          // IMPURE FALLBACK: Ensures game doesn't crash if UI hasn't passed deck yet
+          const topDiscard = st.discardPile.pop()!;
+          const recycled = [...st.discardPile];
+          for (let i = recycled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [recycled[i], recycled[j]] = [recycled[j], recycled[i]];
+          }
+          st.remainingDeck = recycled;
+          st.discardPile = [topDiscard];
         }
-        st.remainingDeck = recycled;
-        st.discardPile = [topDiscard];
       }
     };
 
@@ -215,7 +234,9 @@ export const RummyEngine = {
           nextState.message = "You have already drawn a card this turn. Discard a card.";
           return nextState;
         }
-        checkRecycleDeck(nextState);
+        
+        checkRecycleDeck(nextState, payload);
+        
         if (nextState.remainingDeck.length > 0) {
           const drawn = nextState.remainingDeck.pop()!;
           nextState.playerState.cards.push(drawn);
@@ -268,7 +289,8 @@ export const RummyEngine = {
 
       case "AGENT_AUTO_RESOLVE":
         if (nextState.status !== "ACTIVE") return nextState;
-        checkRecycleDeck(nextState);
+        
+        checkRecycleDeck(nextState, payload);
 
         const topDiscard = nextState.discardPile[nextState.discardPile.length - 1];
         let drewFromDiscard = false;

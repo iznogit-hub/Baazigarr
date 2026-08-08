@@ -13,7 +13,17 @@ export type GameType =
   | "BRIDGE"
   | "HI_LO"
   | "WAR"
-  | "BACCARAT";
+  | "BACCARAT"
+  | "TWENTY_EIGHT"
+  | "HEARTS"
+  | "CASINO"
+  | "CRIBBAGE"
+  | "BIG_TWO"
+  | "SIXTY_SIX"
+  | "SPITE_AND_MALICE"
+  | "CANASTA"
+  | "EUCHRE"
+  | "GIN_RUMMY";
 
 export interface UniversalGameState {
   gameType: GameType;
@@ -22,7 +32,7 @@ export interface UniversalGameState {
   message: string;
   remainingDeck?: CardData[];
   playerState?: {
-    cards: CardData[];
+    cards?: CardData[];
     score?: number;
     currentStake?: number;
     isSeen?: boolean;
@@ -31,9 +41,10 @@ export interface UniversalGameState {
     hasPacked?: boolean;
     bid?: number;
     tricksWon?: number;
+    [key: string]: any;
   };
   agentState?: {
-    cards: CardData[];
+    cards?: CardData[];
     score?: number;
     currentStake?: number;
     isSeen?: boolean;
@@ -42,6 +53,7 @@ export interface UniversalGameState {
     hasPacked?: boolean;
     bid?: number;
     tricksWon?: number;
+    [key: string]: any;
   };
   communityCards?: CardData[];
   currentCard?: CardData;

@@ -12,11 +12,18 @@ export interface BlackjackState extends UniversalGameState {
 }
 
 export const BlackjackEngine = {
-  // Global deck generator used across protocol engines
+  // Global deck generator used across protocol engines (6-deck shoe = 312 cards)
   generateDeck: (): CardData[] => {
     const suits: Suit[] = ["hearts", "spades", "diamonds", "clubs"];
     const values: CardValue[] = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
-    const deck = suits.flatMap((suit) => values.map((value) => ({ suit, value })));
+    const deck: CardData[] = [];
+    for (let deckNum = 0; deckNum < 6; deckNum++) {
+      for (const suit of suits) {
+        for (const value of values) {
+          deck.push({ suit, value });
+        }
+      }
+    }
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -79,6 +86,7 @@ export const BlackjackEngine = {
         const hitCard = nextState.remainingDeck.pop();
         if (hitCard) nextState.playerState.cards.push(hitCard);
         nextState.playerState.score = BlackjackEngine.calculateScore(nextState.playerState.cards);
+
         if (nextState.playerState.score > 21) {
           nextState.status = "AGENT_WIN";
           nextState.message = "Bust! House takes the pot.";
@@ -86,6 +94,7 @@ export const BlackjackEngine = {
         return nextState;
 
       case "DOUBLE_DOWN":
+        nextState.playerState.currentStake *= 2;
         nextState.potTotal *= 2;
         const doubleCard = nextState.remainingDeck.pop();
         if (doubleCard) nextState.playerState.cards.push(doubleCard);
@@ -95,7 +104,6 @@ export const BlackjackEngine = {
           nextState.message = "Double Down Bust! House takes the pot.";
           return nextState;
         }
-        // Fallthrough to resolve dealer hand on DOUBLE_DOWN
         /* fallthrough */
 
       case "STAND":
@@ -107,7 +115,10 @@ export const BlackjackEngine = {
 
         if (nextState.agentState.score > 21 || nextState.playerState.score > nextState.agentState.score) {
           nextState.status = "PLAYER_WIN";
-          nextState.message = "You beat the house score!";
+          const isNaturalBlackjack = nextState.playerState.cards.length === 2 && nextState.playerState.score === 21;
+          const payoutMultiplier = isNaturalBlackjack ? 2.5 : 2;
+          nextState.potTotal = nextState.playerState.currentStake * payoutMultiplier;
+          nextState.message = isNaturalBlackjack ? "BLACKJACK 21! 2.5x Payout!" : "You beat the house score!";
         } else if (nextState.playerState.score < nextState.agentState.score) {
           nextState.status = "AGENT_WIN";
           nextState.message = "House wins.";

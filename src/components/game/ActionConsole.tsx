@@ -330,11 +330,11 @@ export default function ActionConsole({
     case "BRIDGE":
       return (
         <Wrapper>
-          {gameState.phase === "BIDDING" ? (
+          {gameState.phase === "BIDDING" || gameState.phase === "AUCTION" ? (
             <div className="w-full flex flex-col items-center gap-1.5">
               <span className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest">Set Contract Bid:</span>
               <div className="flex w-full gap-1">
-                {[{ level: 3, suit: "spades" }, { level: 4, suit: "hearts" }, { level: 5, suit: "diamonds" }].map((b) => (
+                {[{ level: 1, suit: "spades" }, { level: 2, suit: "hearts" }, { level: 3, suit: "NT" }].map((b) => (
                   <button
                     key={`bridge-${b.level}-${b.suit}`}
                     onClick={() => handleAction("BID", b)}
@@ -343,12 +343,177 @@ export default function ActionConsole({
                     {b.level} {b.suit}
                   </button>
                 ))}
+                <button
+                  onClick={() => handleAction("BID", { type: "PASS" })}
+                  className="flex-1 h-9 bg-[#d1485a]/20 border border-[#d1485a]/40 text-white font-black text-xs uppercase transition-all cursor-pointer"
+                >
+                  Pass
+                </button>
               </div>
             </div>
           ) : (
             <button className={PK2} onClick={() => handleAction("PLAY_CARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>
               <Zap size={16} className="mr-1.5 inline" /> Play Card
             </button>
+          )}
+        </Wrapper>
+      );
+
+    case "TWENTY_EIGHT":
+      return (
+        <Wrapper>
+          {gameState.phase === "BIDDING" ? (
+            <div className="w-full flex flex-col items-center gap-1.5">
+              <span className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest">Bid 14 - 28 Points:</span>
+              <div className="flex w-full gap-1">
+                {[14, 16, 18, 20].map((b) => (
+                  <button
+                    key={`bid28-${b}`}
+                    onClick={() => handleAction("BID", b)}
+                    className="flex-1 h-9 bg-[#FFB6CC]/15 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC] hover:text-black font-black text-xs transition-all cursor-pointer"
+                  >
+                    {b} Pts
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="flex w-full gap-2">
+              <button className={PK2} onClick={() => handleAction("PLAY_CARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>
+                <Zap size={16} className="mr-1.5 inline" /> Play Card
+              </button>
+              <button className={SEC} onClick={() => handleAction("REVEAL_TRUMP")}>
+                <Eye size={16} className="mr-1.5 inline" /> Reveal Trump
+              </button>
+            </div>
+          )}
+        </Wrapper>
+      );
+
+    case "HEARTS":
+      return (
+        <Wrapper>
+          {gameState.phase === "PASSING" ? (
+            <button className={PK2} onClick={() => handleAction("PASS_CARDS", { cardIndices: selectedCardIndices || [0, 1, 2] })}>
+              <Shuffle size={16} className="mr-1.5 inline" /> Pass Selected 3 Cards
+            </button>
+          ) : (
+            <button className={PK2} onClick={() => handleAction("PLAY_CARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>
+              <Zap size={16} className="mr-1.5 inline" /> Play Card
+            </button>
+          )}
+        </Wrapper>
+      );
+
+    case "CASINO":
+      return (
+        <Wrapper>
+          <button className={PK} onClick={() => handleAction("PAIR", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>
+            Capture / Pair
+          </button>
+          <button className={SEC} onClick={() => handleAction("TRAIL", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>
+            Trail Card
+          </button>
+        </Wrapper>
+      );
+
+    case "CRIBBAGE":
+      return (
+        <Wrapper>
+          {gameState.phase === "DISCARDING" ? (
+            <button className={PK2} onClick={() => handleAction("DISCARD_TO_CRIB", { cardIndices: selectedCardIndices || [0, 1] })}>
+              Toss 2 to Crib
+            </button>
+          ) : (
+            <button className={PK2} onClick={() => handleAction("PLAY_PEG", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>
+              <Zap size={16} className="mr-1.5 inline" /> Peg Card
+            </button>
+          )}
+        </Wrapper>
+      );
+
+    case "BIG_TWO":
+      return (
+        <Wrapper>
+          <button className={PK2} onClick={() => handleAction("PLAY_COMBINATION", { cardIndices: selectedCardIndices || [0] })}>
+            <Zap size={16} className="mr-1.5 inline" /> Play Cards ({selectedCardIndices?.length || 1})
+          </button>
+          <button className={SEC} onClick={() => handleAction("PASS")}>
+            Pass Turn
+          </button>
+        </Wrapper>
+      );
+
+    case "SIXTY_SIX":
+      return (
+        <Wrapper>
+          <button className={PK2} onClick={() => handleAction("PLAY_CARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>
+            <Zap size={16} className="mr-1.5 inline" /> Play Card
+          </button>
+          <button className={SEC} onClick={() => handleAction("DECLARE_MARRIAGE", { suit: "hearts" })}>
+            Marriage (20/40)
+          </button>
+        </Wrapper>
+      );
+
+    case "SPITE_AND_MALICE":
+      return (
+        <Wrapper>
+          <button className={PK} onClick={() => handleAction("PLAY_TO_CENTER", { cardIndex: selectedCardIndices?.[0] ?? 0, stackIndex: 0 })}>
+            Play to Center
+          </button>
+          <button className={SEC} onClick={() => handleAction("DISCARD_TO_SIDE", { cardIndex: selectedCardIndices?.[0] ?? 0, sideIndex: 0 })}>
+            Discard Side
+          </button>
+        </Wrapper>
+      );
+
+    case "CANASTA":
+      return (
+        <Wrapper>
+          {gameState.phase === "DRAWING" ? (
+            <div className="flex w-full gap-2">
+              <button className={PK} onClick={() => handleAction("DRAW_STOCK")}>Draw Stock</button>
+              <button className={SEC} onClick={() => handleAction("TAKE_DISCARD_PILE")}>Take Discard</button>
+            </div>
+          ) : (
+            <div className="flex w-full gap-2">
+              <button className={PK2} onClick={() => handleAction("MELD_CARDS", { cardIndices: selectedCardIndices || [0, 1, 2] })}>Meld Cards</button>
+              <button className={FOLD} onClick={() => handleAction("DISCARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>Discard</button>
+            </div>
+          )}
+        </Wrapper>
+      );
+
+    case "EUCHRE":
+      return (
+        <Wrapper>
+          {gameState.phase === "ORDERING" ? (
+            <div className="flex w-full gap-2">
+              <button className={PK2} onClick={() => handleAction("ORDER_UP", { suit: "spades" })}>Order Up Spades</button>
+              <button className={SEC} onClick={() => handleAction("PASS_BID")}>Pass</button>
+            </div>
+          ) : (
+            <button className={PK2} onClick={() => handleAction("PLAY_CARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>
+              <Zap size={16} className="mr-1.5 inline" /> Play Card
+            </button>
+          )}
+        </Wrapper>
+      );
+
+    case "GIN_RUMMY":
+      return (
+        <Wrapper>
+          {gameState.phase === "DRAWING" ? (
+            <div className="flex w-full gap-2">
+              <button className={PK} onClick={() => handleAction("DRAW_STOCK")}>Draw Stock</button>
+              <button className={SEC} onClick={() => handleAction("DRAW_DISCARD")}>Draw Discard</button>
+            </div>
+          ) : (
+            <div className="flex w-full gap-2">
+              <button className={FOLD} onClick={() => handleAction("DISCARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>Discard</button>
+              <button className={PK} onClick={() => handleAction("KNOCK")}>Knock / Gin!</button>
+            </div>
           )}
         </Wrapper>
       );

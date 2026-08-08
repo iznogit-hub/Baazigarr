@@ -26,6 +26,27 @@ export const HiLoEngine = {
     return parseInt(value, 10) || 2;
   },
 
+  // Dynamic True Odds Calculator
+  calculateDynamicMultiplier: (currentRank: number, guess: "HIGHER" | "LOWER"): number => {
+    // There are 13 ranks total (2 through 14).
+    const ranksAbove = 14 - currentRank;
+    const ranksBelow = currentRank - 2;
+    
+    let winningProbability = 0;
+    if (guess === "HIGHER") winningProbability = ranksAbove / 13;
+    if (guess === "LOWER") winningProbability = ranksBelow / 13;
+
+    // If probability is 0 (guessing higher on an Ace), return 1x (no gain, auto-lose handled later)
+    if (winningProbability === 0) return 1.0;
+
+    // True odds = 1 / probability. We apply a 5% House Edge (0.95).
+    const trueOdds = 1 / winningProbability;
+    const payout = trueOdds * 0.95; 
+
+    // Cap the minimum multiplier addition to 1.05x to prevent static growth, max to 10x for extreme risk
+    return Math.min(Math.max(payout, 1.05), 10.0);
+  },
+
   generateInitialState: (issuerId: string, tier: string): HiLoState => {
     const baseStake = tier === 'yacht' ? 5000 : tier === 'cabana' ? 1000 : 500;
     const deck = BlackjackEngine.generateDeck();
@@ -64,23 +85,32 @@ export const HiLoEngine = {
     if (action === "CASHOUT") {
       newState.status = "PLAYER_WIN";
       newState.potTotal = Math.floor(newState.potTotal * newState.multiplier);
-      newState.message = `Cashed out successfully. Target eliminated.`;
+      newState.message = `Cashed out at ${newState.multiplier.toFixed(2)}x! You won ${newState.potTotal} PTS.`;
       return newState;
     }
 
     if (action === "RESOLVE_REVEAL" && newState.pendingCard !== undefined) {
+      const prevRank = HiLoEngine.getRank(newState.currentCard.value);
       newState.currentCard = newState.pendingCard;
       newState.playerState = { cards: [newState.currentCard] };
 
       if (newState.isCorrect) {
         newState.streak += 1;
-        newState.multiplier += 0.5; 
-        newState.message = `Correct! Next card is ${newState.currentCard.value}. Current Multiplier: ${newState.multiplier}x.`;
+        // Apply the mathematically sound dynamic multiplier
+        const guess = HiLoEngine.getRank(newState.currentCard.value) > prevRank ? "HIGHER" : "LOWER";
+        const oddsToAdd = HiLoEngine.calculateDynamicMultiplier(prevRank, guess);
+        
+        // Convert from (e.g.) 1.25x to adding +0.25 to the global multiplier
+        newState.multiplier += (oddsToAdd - 1);
+        
+        newState.message = `Correct! Next card is ${newState.currentCard.value}. Multiplier jumps to ${newState.multiplier.toFixed(2)}x.`;
         newState.status = "ACTIVE";
       } else {
         newState.status = "AGENT_WIN";
-        newState.message = `Incorrect. Card was ${newState.currentCard.value}. Target takes the pot.`;
+        newState.potTotal = 0;
+        newState.message = `Incorrect. Card was ${newState.currentCard.value}. House takes the pot.`;
       }
+      
       delete newState.pendingCard;
       delete newState.isCorrect;
       return newState;

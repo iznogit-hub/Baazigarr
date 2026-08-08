@@ -13,6 +13,7 @@ export interface BaccaratState extends UniversalGameState {
   currentTurn: string;
   playerState: { cards: CardData[] };
   agentState: { cards: CardData[] };
+  currentStake: number;
 }
 
 export const BaccaratEngine = {
@@ -38,8 +39,9 @@ export const BaccaratEngine = {
       gameType: "BACCARAT",
       status: "ACTIVE",
       potTotal: baseStake,
+      currentStake: baseStake,
       message: "Place your bet: Player, Banker, or Tie.",
-      remainingDeck: BlackjackEngine.generateDeck(),
+      remainingDeck: BlackjackEngine.generateDeck(), // Use 6-deck shoe from Blackjack
       playerHand: [],
       bankerHand: [],
       playerBet: null,
@@ -71,16 +73,36 @@ export const BaccaratEngine = {
         let playerScore = BaccaratEngine.calculateScore(nextState.playerHand);
         let bankerScore = BaccaratEngine.calculateScore(nextState.bankerHand);
 
-        // Baccarat Third Card Rules
-        if (playerScore <= 5 && nextState.remainingDeck.length > 0) {
-          const card = nextState.remainingDeck.pop();
-          if (card) nextState.playerHand.push(card);
-          playerScore = BaccaratEngine.calculateScore(nextState.playerHand);
-        }
-        if (bankerScore <= 5 && nextState.remainingDeck.length > 0) {
-          const card = nextState.remainingDeck.pop();
-          if (card) nextState.bankerHand.push(card);
-          bankerScore = BaccaratEngine.calculateScore(nextState.bankerHand);
+        // Natural 8 or 9 ends the drawing phase immediately
+        if (playerScore < 8 && bankerScore < 8) {
+          let playerDrew = false;
+          let pThirdVal = -1;
+
+          // Player Third Card Rule
+          if (playerScore <= 5 && nextState.remainingDeck.length > 0) {
+            const pCard = nextState.remainingDeck.pop()!;
+            nextState.playerHand.push(pCard);
+            playerDrew = true;
+            pThirdVal = BaccaratEngine.calculateScore([pCard]);
+            playerScore = BaccaratEngine.calculateScore(nextState.playerHand);
+          }
+
+          // Strict Banker Third Card Matrix
+          let bankerDraws = false;
+          if (!playerDrew) {
+            if (bankerScore <= 5) bankerDraws = true;
+          } else {
+            if (bankerScore <= 2) bankerDraws = true;
+            else if (bankerScore === 3 && pThirdVal !== 8) bankerDraws = true;
+            else if (bankerScore === 4 && pThirdVal >= 2 && pThirdVal <= 7) bankerDraws = true;
+            else if (bankerScore === 5 && pThirdVal >= 4 && pThirdVal <= 7) bankerDraws = true;
+            else if (bankerScore === 6 && (pThirdVal === 6 || pThirdVal === 7)) bankerDraws = true;
+          }
+
+          if (bankerDraws && nextState.remainingDeck.length > 0) {
+            nextState.bankerHand.push(nextState.remainingDeck.pop()!);
+            bankerScore = BaccaratEngine.calculateScore(nextState.bankerHand);
+          }
         }
 
         let actualWinner: BaccaratAction = "BET_TIE";
@@ -93,15 +115,20 @@ export const BaccaratEngine = {
         if (nextState.playerBet === actualWinner) {
           nextState.status = "PLAYER_WIN";
           if (actualWinner === "BET_TIE") {
-            nextState.potTotal *= 8;
+            nextState.potTotal = nextState.currentStake * 8;
             nextState.message = "Tie predicted correctly! Payout 8x.";
+          } else if (actualWinner === "BET_BANKER") {
+            // 5% Commission on Banker Wins to preserve house edge
+            nextState.potTotal = nextState.currentStake * 1.95;
+            nextState.message = "Banker wins! Payout 1.95x (5% commission).";
           } else {
-            nextState.potTotal *= 2;
-            nextState.message = `${actualWinner.replace('BET_', '')} wins! You took the pot.`;
+            nextState.potTotal = nextState.currentStake * 2;
+            nextState.message = "Player wins! Payout 2x.";
           }
         } else {
           nextState.status = "AGENT_WIN";
-          nextState.message = `${actualWinner.replace('BET_', '')} won. Target takes your bet.`;
+          nextState.potTotal = 0;
+          nextState.message = `${actualWinner.replace('BET_', '')} won. House takes your bet.`;
         }
         return nextState;
     }
