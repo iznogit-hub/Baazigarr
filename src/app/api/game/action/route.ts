@@ -16,6 +16,16 @@ import { SPSEngine } from "@/lib/satte-pe-satta-engine";
 import { BluffEngine } from "@/lib/bluff-engine";
 import { TDPEngine } from "@/lib/teen-do-paanch-engine";
 import { BridgeEngine } from "@/lib/bridge-engine";
+import { TwentyEightEngine } from "@/lib/twenty-eight-engine";
+import { HeartsEngine } from "@/lib/hearts-engine";
+import { CasinoEngine } from "@/lib/casino-engine";
+import { CribbageEngine } from "@/lib/cribbage-engine";
+import { BigTwoEngine } from "@/lib/big-two-engine";
+import { SixtySixEngine } from "@/lib/sixty-six-engine";
+import { SpiteAndMaliceEngine } from "@/lib/spite-and-malice-engine";
+import { CanastaEngine } from "@/lib/canasta-engine";
+import { EuchreEngine } from "@/lib/euchre-engine";
+import { GinRummyEngine } from "@/lib/gin-rummy-engine";
 
 const getEngine = (gameType: string) => {
   switch (gameType) {
@@ -32,6 +42,16 @@ const getEngine = (gameType: string) => {
     case "BLUFF": return BluffEngine;
     case "TEEN_DO_PAANCH": return TDPEngine;
     case "BRIDGE": return BridgeEngine;
+    case "TWENTY_EIGHT": return TwentyEightEngine;
+    case "HEARTS": return HeartsEngine;
+    case "CASINO": return CasinoEngine;
+    case "CRIBBAGE": return CribbageEngine;
+    case "BIG_TWO": return BigTwoEngine;
+    case "SIXTY_SIX": return SixtySixEngine;
+    case "SPITE_AND_MALICE": return SpiteAndMaliceEngine;
+    case "CANASTA": return CanastaEngine;
+    case "EUCHRE": return EuchreEngine;
+    case "GIN_RUMMY": return GinRummyEngine;
     default: return TeenPattiEngine;
   }
 };

@@ -456,18 +456,6 @@ export default function ActionConsole({
         </Wrapper>
       );
 
-    case "SPITE_AND_MALICE":
-      return (
-        <Wrapper>
-          <button className={PK} onClick={() => handleAction("PLAY_TO_CENTER", { cardIndex: selectedCardIndices?.[0] ?? 0, stackIndex: 0 })}>
-            Play Center
-          </button>
-          <button className={SEC} onClick={() => handleAction("DISCARD_TO_SIDE", { cardIndex: selectedCardIndices?.[0] ?? 0, sideIndex: 0 })}>
-            Discard Side
-          </button>
-        </Wrapper>
-      );
-
     case "CANASTA":
       return (
         <Wrapper>
