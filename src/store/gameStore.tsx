@@ -213,6 +213,19 @@ export const useGameStore = create<GameState>((set, get) => ({
             communityCards: data.state.communityCards || (data.state.currentCard ? [data.state.currentCard] : data.state.jokerCard ? [data.state.jokerCard, ...data.state.andarCards, ...data.state.baharCards] : []),
           };
         }
+      } else {
+        const GameEngine = getEngine(protocolId) as any;
+        if (typeof GameEngine.processAction === 'function') {
+          const rawState = GameEngine.processAction({ ...currentMatch.gameState, agentId: currentMatch.agentId, opponentName: currentMatch.opponentName }, action, payload);
+          nextState = {
+            ...rawState,
+            agentId: currentMatch.agentId,
+            opponentName: currentMatch.opponentName,
+            playerState: rawState.playerState || rawState.player1State || rawState.player || { cards: rawState.playerCards || [] },
+            agentState: rawState.agentState || rawState.opponentState || rawState.player2State || rawState.agent || { cards: rawState.opponentCards || [] },
+            communityCards: rawState.communityCards || (rawState.currentCard ? [rawState.currentCard] : rawState.jokerCard ? [rawState.jokerCard, ...rawState.andarCards, ...rawState.baharCards] : []),
+          };
+        }
       }
     } catch {
       // Local engine fallback if offline or unreachable

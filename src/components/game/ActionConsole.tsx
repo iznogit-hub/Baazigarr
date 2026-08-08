@@ -20,10 +20,10 @@ interface ActionConsoleProps {
 }
 
 // Mono Pink primary, destructive fold/loss, outline secondary
-const PK = "flex-1 h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)] cursor-pointer active:scale-95 transition-transform";
-const PK2 = "flex-[2] h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)] cursor-pointer active:scale-95 transition-transform";
-const SEC = "flex-1 h-12 border border-[#FFB6CC]/30 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none hover:bg-[#FFB6CC]/10 backdrop-blur-sm cursor-pointer active:scale-95 transition-transform";
-const FOLD = "flex-1 h-12 bg-[#d1485a] hover:bg-[#b83a4a] text-white font-black text-xs uppercase tracking-wider rounded-none cursor-pointer active:scale-95 transition-transform";
+const PK = "flex-1 h-10 sm:h-11 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)] cursor-pointer active:scale-95 transition-transform flex items-center justify-center";
+const PK2 = "flex-[2] h-10 sm:h-11 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)] cursor-pointer active:scale-95 transition-transform flex items-center justify-center";
+const SEC = "flex-1 h-10 sm:h-11 border border-[#FFB6CC]/30 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none hover:bg-[#FFB6CC]/10 backdrop-blur-sm cursor-pointer active:scale-95 transition-transform flex items-center justify-center";
+const FOLD = "flex-1 h-10 sm:h-11 bg-[#d1485a] hover:bg-[#b83a4a] text-white font-black text-xs uppercase tracking-wider rounded-none cursor-pointer active:scale-95 transition-transform flex items-center justify-center";
 
 const ACTION_DESCRIPTIONS: Record<string, { label: string; text: string; sound: string }> = {
   // Teen Patti
@@ -111,7 +111,7 @@ export default function ActionConsole({
 
   const Wrapper = ({ children }: { children: React.ReactNode }) => (
     <div className={cn(
-      "w-full bg-[#080508]/97 border-t-2 border-[#FFB6CC]/25 p-2 sm:p-3 flex flex-wrap gap-2 items-center justify-center backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.9)] [clip-path:polygon(0_12px,12px_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
+      "w-full bg-[#080508]/97 border-t-2 border-[#FFB6CC]/25 p-1.5 sm:p-2 flex flex-wrap gap-1.5 sm:gap-2 items-center justify-center backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.9)] [clip-path:polygon(0_12px,12px_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
       disabled && "opacity-40 pointer-events-none transition-opacity"
     )}>
       {children}
@@ -133,7 +133,7 @@ export default function ActionConsole({
           <button className={PK2} onClick={() => handleAction(gameState.playerState?.isBlind ? "BLIND" : "CHAAL")}>
             <Zap size={16} className="mr-1.5 inline" /> {gameState.playerState?.isBlind ? (isEn ? "Blind Bet" : "Blind Bet") : (isEn ? "Chaal Wager" : "Chaal Bet")}
           </button>
-          <button className="w-full h-11 text-xs font-black uppercase tracking-widest rounded-none mt-1 bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all cursor-pointer" onClick={() => handleAction("SHOW")}>
+          <button className="w-full h-9 sm:h-10 text-xs font-black uppercase tracking-widest rounded-none mt-1 bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all cursor-pointer flex items-center justify-center" onClick={() => handleAction("SHOW")}>
             <Trophy size={16} className="mr-1.5 inline" /> {isEn ? "Force Showdown" : "Showdown Karo"}
           </button>
         </Wrapper>
@@ -227,12 +227,12 @@ export default function ActionConsole({
                 }}>
                   Discard Selected
                 </button>
-                <button className="flex-1 h-12 text-xs font-black uppercase tracking-widest rounded-none bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all cursor-pointer" onClick={() => handleAction("DECLARE")}>
+                <button className="flex-1 h-10 sm:h-11 text-xs font-black uppercase tracking-widest rounded-none bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all cursor-pointer flex items-center justify-center" onClick={() => handleAction("DECLARE")}>
                   Declare Win
                 </button>
               </>
             )}
-            <button className="h-12 border border-[#FFB6CC]/25 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none px-3 hover:bg-[#FFB6CC]/10 transition-all cursor-pointer" onClick={() => handleAction("SORT_HAND")}>
+            <button className="h-10 sm:h-11 border border-[#FFB6CC]/25 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none px-3 hover:bg-[#FFB6CC]/10 transition-all cursor-pointer flex items-center justify-center" onClick={() => handleAction("SORT_HAND")}>
               Sort
             </button>
           </div>
@@ -263,10 +263,100 @@ export default function ActionConsole({
         </Wrapper>
       );
 
+    case "CALL_BREAK":
+      return (
+        <Wrapper>
+          {gameState.phase === "BIDDING" ? (
+            <div className="w-full flex flex-col items-center gap-1.5">
+              <span className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest">Select Tricks Bid (1 - 5):</span>
+              <div className="flex w-full gap-1">
+                {[1, 2, 3, 4, 5].map((bid) => (
+                  <button
+                    key={`bid-${bid}`}
+                    onClick={() => handleAction("PLACE_BID", bid)}
+                    className="flex-1 h-9 bg-[#FFB6CC]/15 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC] hover:text-black font-black text-xs transition-all cursor-pointer"
+                  >
+                    Bid {bid}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <button className={PK2} onClick={() => handleAction("PLAY_CARD", selectedCardIndices?.[0] ?? 0)}>
+              <Zap size={16} className="mr-1.5 inline" /> Play Card
+            </button>
+          )}
+        </Wrapper>
+      );
+
+    case "SATTE_PE_SATTA":
+      return (
+        <Wrapper>
+          <button className={PK2} onClick={() => handleAction("PLAY_CARD", selectedCardIndices?.[0] ?? 0)}>
+            <Zap size={16} className="mr-1.5 inline" /> Play Card
+          </button>
+          <button className={SEC} onClick={() => handleAction("PASS")}>
+            Pass Turn
+          </button>
+        </Wrapper>
+      );
+
+    case "TEEN_DO_PAANCH":
+      return (
+        <Wrapper>
+          {!gameState.trumpSuit ? (
+            <div className="w-full flex flex-col items-center gap-1.5">
+              <span className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest">Select Trump Suit:</span>
+              <div className="flex w-full gap-1">
+                {["hearts", "spades", "diamonds", "clubs"].map((s) => (
+                  <button
+                    key={`trump-${s}`}
+                    onClick={() => handleAction("SET_TRUMP", { suit: s })}
+                    className="flex-1 h-9 bg-[#FFB6CC]/15 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC] hover:text-black font-black text-xs uppercase transition-all cursor-pointer"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <button className={PK2} onClick={() => handleAction("PLAY_CARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>
+              <Zap size={16} className="mr-1.5 inline" /> Play Card
+            </button>
+          )}
+        </Wrapper>
+      );
+
+    case "BRIDGE":
+      return (
+        <Wrapper>
+          {gameState.phase === "BIDDING" ? (
+            <div className="w-full flex flex-col items-center gap-1.5">
+              <span className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest">Set Contract Bid:</span>
+              <div className="flex w-full gap-1">
+                {[{ level: 3, suit: "spades" }, { level: 4, suit: "hearts" }, { level: 5, suit: "diamonds" }].map((b) => (
+                  <button
+                    key={`bridge-${b.level}-${b.suit}`}
+                    onClick={() => handleAction("BID", b)}
+                    className="flex-1 h-9 bg-[#FFB6CC]/15 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC] hover:text-black font-black text-xs uppercase transition-all cursor-pointer"
+                  >
+                    {b.level} {b.suit}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <button className={PK2} onClick={() => handleAction("PLAY_CARD", { cardIndex: selectedCardIndices?.[0] ?? 0 })}>
+              <Zap size={16} className="mr-1.5 inline" /> Play Card
+            </button>
+          )}
+        </Wrapper>
+      );
+
     default:
       return (
         <Wrapper>
-          <button className={PK2} onClick={() => handleAction("PLAY")}>
+          <button className={PK2} onClick={() => handleAction("PLAY_CARD", selectedCardIndices?.[0] ?? 0)}>
             <Zap size={16} className="mr-1.5 inline" /> Play Turn
           </button>
         </Wrapper>

@@ -40,6 +40,7 @@ export default function PhysicsCard({ suit, value, isRevealed, isFolded, positio
     : 'shadow-2xl border-[#FFB6CC]/20';
 
   const handleClick = () => {
+    if (position === 'opponent') return;
     play("card_deal");
     triggerHaptic("tap");
     setFlipped((prev) => !prev);
@@ -55,10 +56,10 @@ export default function PhysicsCard({ suit, value, isRevealed, isFolded, positio
       dragConstraints={{ left: -120, right: 120, top: -140, bottom: 60 }}
       dragElastic={0.15}
       whileDrag={{ scale: 1.15, zIndex: 100 }}
-      whileTap={{ scale: 1.05 }}
+      whileTap={{ scale: position === 'opponent' ? 1 : 1.05 }}
       className={cn(
         "relative w-[58px] h-[86px] sm:w-[74px] sm:h-[108px] md:w-[86px] md:h-[124px] shrink-0 transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] [perspective:1200px] select-none touch-none",
-        position === 'opponent' ? 'scale-90 opacity-90' : 'cursor-grab active:cursor-grabbing',
+        position === 'opponent' ? 'scale-90 opacity-90 pointer-events-none' : 'cursor-grab active:cursor-grabbing',
         !isSelected && position !== 'opponent' ? 'hover:-translate-y-3' : '',
         isSelected ? '-translate-y-6 sm:-translate-y-8 shadow-[0_15px_35px_rgba(255,182,204,0.5)] ring-2 ring-[#FFB6CC]' : '',
         isFolded ? 'translate-y-20 opacity-0 pointer-events-none rotate-12' : 'opacity-100'

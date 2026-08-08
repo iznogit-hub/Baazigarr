@@ -18,7 +18,7 @@ const getVal = (v: string): number => {
   if (v === "K") return 13;
   if (v === "Q") return 12;
   if (v === "J") return 11;
-  return parseInt(v, 10);
+  return parseInt(v, 10) || 2;
 };
 
 const isSpade = (s: string) => s === "spades" || s === "♠";
@@ -28,7 +28,6 @@ export const CallBreakEngine = {
     const baseStake = tier === 'yacht' ? 5000 : tier === 'cabana' ? 1000 : 500;
     const deck = BlackjackEngine.generateDeck();
     
-    // Deal 13 cards each for 1v1 Call Break
     const playerCards = deck.splice(-13);
     const agentCards = deck.splice(-13);
 
@@ -46,83 +45,96 @@ export const CallBreakEngine = {
     };
   },
 
-  processAction: (state: CallBreakState, action: CallBreakAction, payload?: number): CallBreakState => {
-    let newState: CallBreakState = JSON.parse(JSON.stringify(state));
+  processAction: (state: CallBreakState, action: CallBreakAction, payload?: any): CallBreakState => {
+    let nextState: CallBreakState = JSON.parse(JSON.stringify(state));
 
-    if (action === "PLACE_BID" && newState.phase === "BIDDING" && payload !== undefined) {
-      newState.playerState.bid = payload;
-      newState.phase = "PLAYING";
-      newState.message = `You bid ${payload}. Agent bid ${newState.agentState.bid}. Play a card.`;
-    }
+    if (!nextState.playerState) nextState.playerState = { cards: [], bid: 0, tricksWon: 0 };
+    if (!nextState.agentState) nextState.agentState = { cards: [], bid: 3, tricksWon: 0 };
+    if (!nextState.currentTrick) nextState.currentTrick = [];
 
-    if (action === "PLAY_CARD" && newState.phase === "PLAYING" && payload !== undefined) {
-      let cardIdx = payload;
-      if (cardIdx < 0 || cardIdx >= newState.playerState.cards.length) cardIdx = 0;
-
-      const playedCard = newState.playerState.cards.splice(cardIdx, 1)[0];
-      newState.currentTrick = [playedCard];
-      
-      // Agent plays a card (prefer matching led suit or playing spade)
-      let agentCardIdx = newState.agentState.cards.findIndex(c => c.suit === playedCard.suit);
-      if (agentCardIdx === -1) {
-        agentCardIdx = newState.agentState.cards.findIndex(c => isSpade(c.suit));
-      }
-      if (agentCardIdx === -1) {
-        agentCardIdx = 0;
-      }
-
-      const agentPlayedCard = newState.agentState.cards.splice(agentCardIdx, 1)[0];
-      newState.currentTrick.push(agentPlayedCard);
-      
-      // Evaluate trick winner
-      const pIsSpade = isSpade(playedCard.suit);
-      const aIsSpade = isSpade(agentPlayedCard.suit);
-
-      let playerWinsTrick = false;
-      if (pIsSpade && !aIsSpade) {
-        playerWinsTrick = true;
-      } else if (!pIsSpade && aIsSpade) {
-        playerWinsTrick = false;
-      } else if (pIsSpade && aIsSpade) {
-        playerWinsTrick = getVal(playedCard.value) > getVal(agentPlayedCard.value);
-      } else {
-        if (agentPlayedCard.suit === playedCard.suit) {
-          playerWinsTrick = getVal(playedCard.value) > getVal(agentPlayedCard.value);
-        } else {
-          playerWinsTrick = true; // Agent failed to match led suit or trump
+    switch (action) {
+      case "PLACE_BID":
+        if (nextState.phase === "BIDDING") {
+          const bidVal = typeof payload === "number" ? payload : payload?.bid ?? 3;
+          nextState.playerState.bid = bidVal;
+          nextState.phase = "PLAYING";
+          nextState.message = `You bid ${bidVal}. Agent bid ${nextState.agentState.bid}. Play a card.`;
         }
-      }
+        return nextState;
 
-      if (playerWinsTrick) {
-        newState.playerState.tricksWon += 1;
-        newState.message = `You won the trick with ${playedCard.value} of ${playedCard.suit}!`;
-      } else {
-        newState.agentState.tricksWon += 1;
-        newState.message = `Target won the trick with ${agentPlayedCard.value} of ${agentPlayedCard.suit}!`;
-      }
-      
-      if (newState.playerState.cards.length === 0) {
-        const playerMet = newState.playerState.tricksWon >= newState.playerState.bid;
-        const agentMet = newState.agentState.tricksWon >= newState.agentState.bid;
+      case "PLAY_CARD":
+        if (nextState.phase === "PLAYING") {
+          let cardIdx = typeof payload === "number" ? payload : payload?.cardIndex ?? 0;
+          if (cardIdx < 0 || cardIdx >= nextState.playerState.cards.length) cardIdx = 0;
 
-        if (playerMet && (!agentMet || newState.playerState.tricksWon >= newState.agentState.tricksWon)) {
-          newState.status = "PLAYER_WIN";
-          newState.message = `Call Break victory! You won ${newState.playerState.tricksWon}/${newState.playerState.bid} tricks.`;
-        } else {
-          newState.status = "AGENT_WIN";
-          newState.message = `Call Break defeat! You won ${newState.playerState.tricksWon}/${newState.playerState.bid} tricks.`;
+          if (nextState.playerState.cards.length > 0) {
+            const playedCard = nextState.playerState.cards.splice(cardIdx, 1)[0];
+            nextState.currentTrick = [playedCard];
+            
+            let agentCardIdx = nextState.agentState.cards.findIndex(c => c.suit === playedCard.suit);
+            if (agentCardIdx === -1) {
+              agentCardIdx = nextState.agentState.cards.findIndex(c => isSpade(c.suit));
+            }
+            if (agentCardIdx === -1) {
+              agentCardIdx = 0;
+            }
+
+            if (nextState.agentState.cards.length > 0) {
+              const agentPlayedCard = nextState.agentState.cards.splice(agentCardIdx, 1)[0];
+              nextState.currentTrick.push(agentPlayedCard);
+              
+              const pIsSpade = isSpade(playedCard.suit);
+              const aIsSpade = isSpade(agentPlayedCard.suit);
+
+              let playerWinsTrick = false;
+              if (pIsSpade && !aIsSpade) {
+                playerWinsTrick = true;
+              } else if (!pIsSpade && aIsSpade) {
+                playerWinsTrick = false;
+              } else if (pIsSpade && aIsSpade) {
+                playerWinsTrick = getVal(playedCard.value) > getVal(agentPlayedCard.value);
+              } else {
+                if (agentPlayedCard.suit === playedCard.suit) {
+                  playerWinsTrick = getVal(playedCard.value) > getVal(agentPlayedCard.value);
+                } else {
+                  playerWinsTrick = true;
+                }
+              }
+
+              if (playerWinsTrick) {
+                nextState.playerState.tricksWon += 1;
+                nextState.message = `You won the trick with ${playedCard.value} of ${playedCard.suit}!`;
+              } else {
+                nextState.agentState.tricksWon += 1;
+                nextState.message = `Target won the trick with ${agentPlayedCard.value} of ${agentPlayedCard.suit}!`;
+              }
+            }
+            
+            if (nextState.playerState.cards.length === 0) {
+              const playerMet = nextState.playerState.tricksWon >= nextState.playerState.bid;
+              const agentMet = nextState.agentState.tricksWon >= nextState.agentState.bid;
+
+              if (playerMet && (!agentMet || nextState.playerState.tricksWon >= nextState.agentState.tricksWon)) {
+                nextState.status = "PLAYER_WIN";
+                nextState.message = `Call Break victory! You won ${nextState.playerState.tricksWon}/${nextState.playerState.bid} tricks.`;
+              } else {
+                nextState.status = "AGENT_WIN";
+                nextState.message = `Call Break defeat! You won ${nextState.playerState.tricksWon}/${nextState.playerState.bid} tricks.`;
+              }
+            }
+          }
         }
-      }
+        return nextState;
+
+      case "AGENT_AUTO_RESOLVE":
+        if (nextState.phase === "BIDDING") {
+          nextState.agentState.bid = 3;
+          nextState.phase = "PLAYING";
+          nextState.message = "Agent bid 3 tricks. Play a card to start!";
+        }
+        return nextState;
     }
 
-    if (action === "AGENT_AUTO_RESOLVE") {
-      if (newState.phase === "BIDDING") {
-        newState.agentState.bid = 3;
-        newState.phase = "PLAYING";
-        newState.message = "Agent bid 3 tricks. Play a card to start!";
-      }
-    }
-
-    return newState;
+    return nextState;
   }
 };

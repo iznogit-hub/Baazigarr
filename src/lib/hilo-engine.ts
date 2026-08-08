@@ -23,7 +23,7 @@ export const HiLoEngine = {
     if (value === "K") return 13;
     if (value === "Q") return 12;
     if (value === "J") return 11;
-    return parseInt(value, 10);
+    return parseInt(value, 10) || 2;
   },
 
   generateInitialState: (issuerId: string, tier: string): HiLoState => {
@@ -49,6 +49,13 @@ export const HiLoEngine = {
 
   processAction: (state: HiLoState, action: HiLoAction): HiLoState => {
     let newState: HiLoState = JSON.parse(JSON.stringify(state));
+
+    if (!newState.remainingDeck || newState.remainingDeck.length === 0) {
+      newState.remainingDeck = BlackjackEngine.generateDeck();
+    }
+    if (!newState.currentCard) {
+      newState.currentCard = newState.remainingDeck.pop()!;
+    }
 
     if (action === "AGENT_AUTO_RESOLVE") {
       return newState;

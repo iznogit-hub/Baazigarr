@@ -27,11 +27,15 @@ export interface EvaluatedHand {
 }
 
 export const evaluateHand = (hand: CardData[]): EvaluatedHand => {
-  if (!hand || hand.length !== 3) {
-    throw new Error("Invalid hand: Teen Patti evaluation requires exactly 3 cards.");
+  const safeHand = (hand || []).map(c => ({
+    suit: c?.suit || 'spades',
+    value: c?.value || '2'
+  }));
+  while (safeHand.length < 3) {
+    safeHand.push({ suit: 'spades', value: '2' });
   }
 
-  const sorted = [...hand].sort((a, b) => getValueWeight(b.value) - getValueWeight(a.value));
+  const sorted = [...safeHand].sort((a, b) => getValueWeight(b.value) - getValueWeight(a.value));
   const weights = sorted.map(c => getValueWeight(c.value));
   const suits = sorted.map(c => c.suit);
 

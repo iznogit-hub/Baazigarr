@@ -17,14 +17,16 @@ export interface BaccaratState extends UniversalGameState {
 
 export const BaccaratEngine = {
   calculateScore: (cards: CardData[]): number => {
+    if (!cards || !Array.isArray(cards)) return 0;
     let score = 0;
     cards.forEach(card => {
+      if (!card) return;
       if (["10", "J", "Q", "K"].includes(card.value)) {
         score += 0;
       } else if (card.value === "A") {
         score += 1;
       } else {
-        score += parseInt(card.value, 10);
+        score += parseInt(card.value, 10) || 0;
       }
     });
     return score % 10;
@@ -49,51 +51,61 @@ export const BaccaratEngine = {
   },
 
   processAction: (state: BaccaratState, action: BaccaratAction): BaccaratState => {
-    let newState: BaccaratState = JSON.parse(JSON.stringify(state));
+    let nextState: BaccaratState = JSON.parse(JSON.stringify(state));
 
-    if (action === "AGENT_AUTO_RESOLVE") {
-      return newState;
+    if (!nextState.remainingDeck || nextState.remainingDeck.length < 6) {
+      nextState.remainingDeck = BlackjackEngine.generateDeck();
     }
 
-    newState.playerBet = action;
+    switch (action) {
+      case "AGENT_AUTO_RESOLVE":
+        return nextState;
 
-    newState.playerHand = [newState.remainingDeck.pop()!, newState.remainingDeck.pop()!];
-    newState.bankerHand = [newState.remainingDeck.pop()!, newState.remainingDeck.pop()!];
+      case "BET_PLAYER":
+      case "BET_BANKER":
+      case "BET_TIE":
+        nextState.playerBet = action;
+        nextState.playerHand = [nextState.remainingDeck.pop()!, nextState.remainingDeck.pop()!].filter(Boolean);
+        nextState.bankerHand = [nextState.remainingDeck.pop()!, nextState.remainingDeck.pop()!].filter(Boolean);
 
-    let playerScore = BaccaratEngine.calculateScore(newState.playerHand);
-    let bankerScore = BaccaratEngine.calculateScore(newState.bankerHand);
+        let playerScore = BaccaratEngine.calculateScore(nextState.playerHand);
+        let bankerScore = BaccaratEngine.calculateScore(nextState.bankerHand);
 
-    // Baccarat Third Card Rules
-    if (playerScore <= 5) {
-      newState.playerHand.push(newState.remainingDeck.pop()!);
-      playerScore = BaccaratEngine.calculateScore(newState.playerHand);
+        // Baccarat Third Card Rules
+        if (playerScore <= 5 && nextState.remainingDeck.length > 0) {
+          const card = nextState.remainingDeck.pop();
+          if (card) nextState.playerHand.push(card);
+          playerScore = BaccaratEngine.calculateScore(nextState.playerHand);
+        }
+        if (bankerScore <= 5 && nextState.remainingDeck.length > 0) {
+          const card = nextState.remainingDeck.pop();
+          if (card) nextState.bankerHand.push(card);
+          bankerScore = BaccaratEngine.calculateScore(nextState.bankerHand);
+        }
+
+        let actualWinner: BaccaratAction = "BET_TIE";
+        if (playerScore > bankerScore) actualWinner = "BET_PLAYER";
+        if (bankerScore > playerScore) actualWinner = "BET_BANKER";
+
+        nextState.playerState = { cards: nextState.playerHand };
+        nextState.agentState = { cards: nextState.bankerHand };
+
+        if (nextState.playerBet === actualWinner) {
+          nextState.status = "PLAYER_WIN";
+          if (actualWinner === "BET_TIE") {
+            nextState.potTotal *= 8;
+            nextState.message = "Tie predicted correctly! Payout 8x.";
+          } else {
+            nextState.potTotal *= 2;
+            nextState.message = `${actualWinner.replace('BET_', '')} wins! You took the pot.`;
+          }
+        } else {
+          nextState.status = "AGENT_WIN";
+          nextState.message = `${actualWinner.replace('BET_', '')} won. Target takes your bet.`;
+        }
+        return nextState;
     }
-    if (bankerScore <= 5) {
-      newState.bankerHand.push(newState.remainingDeck.pop()!);
-      bankerScore = BaccaratEngine.calculateScore(newState.bankerHand);
-    }
 
-    let actualWinner: BaccaratAction = "BET_TIE";
-    if (playerScore > bankerScore) actualWinner = "BET_PLAYER";
-    if (bankerScore > playerScore) actualWinner = "BET_BANKER";
-
-    newState.playerState = { cards: newState.playerHand };
-    newState.agentState = { cards: newState.bankerHand };
-
-    if (newState.playerBet === actualWinner) {
-      newState.status = "PLAYER_WIN";
-      if (actualWinner === "BET_TIE") {
-        newState.potTotal *= 8;
-        newState.message = "Tie predicted correctly! Payout 8x.";
-      } else {
-        newState.potTotal *= 2;
-        newState.message = `${actualWinner.replace('BET_', '')} wins! You took the pot.`;
-      }
-    } else {
-      newState.status = "AGENT_WIN";
-      newState.message = `${actualWinner.replace('BET_', '')} won. Target takes your bet.`;
-    }
-
-    return newState;
+    return nextState;
   }
 };

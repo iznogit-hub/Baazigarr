@@ -142,7 +142,7 @@ export function LiveArena() {
   };
 
   return (
-    <div className="relative w-full h-[100dvh] max-h-[100dvh] flex flex-col justify-between overflow-hidden font-sans select-none pt-[max(3rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] px-2 sm:px-4">
+    <div className="relative w-full h-[100dvh] max-h-[100dvh] flex flex-col justify-between overflow-hidden font-sans select-none pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(0.25rem,env(safe-area-inset-bottom))] px-2 sm:px-4">
       
       {/* 🚀 LIVE ANIMATED EMOTE BUBBLE */}
       <AnimatePresence>
@@ -199,7 +199,7 @@ export function LiveArena() {
       </div>
 
       {/* 🎰 THE CASINO ARENA FELT TABLE */}
-      <div className="relative z-10 w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between items-center my-1 bg-[#0d0b0e]/90 backdrop-blur-md border-2 border-[#FFB6CC]/20 rounded-[28px] sm:rounded-[48px] p-2.5 sm:p-5 shadow-[inset_0_0_60px_rgba(255,182,204,0.04),0_0_40px_rgba(0,0,0,0.8)] overflow-hidden">
+      <div className="relative z-10 w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between items-center my-0.5 sm:my-1 bg-[#0d0b0e]/90 backdrop-blur-md border-2 border-[#FFB6CC]/20 rounded-[24px] sm:rounded-[40px] p-2 sm:p-4 pb-4 sm:pb-6 shadow-[inset_0_0_60px_rgba(255,182,204,0.04),0_0_40px_rgba(0,0,0,0.8)] overflow-hidden">
         
         {/* 🏆 BEST OF 3 SERIES SCORE BANNER */}
         <div className="w-full flex items-center justify-between px-3 py-1 bg-black/60 border-b border-[#FFB6CC]/12 mb-1 rounded-t-xl text-[9px] sm:text-xs font-mono uppercase tracking-widest text-[#8a7076]">
@@ -422,10 +422,10 @@ export function LiveArena() {
         </div>
 
         {/* 🔫 BOTTOM SECTOR: The Player & Cards */}
-        <div className="w-full flex flex-col items-center shrink-0">
+        <div className="w-full flex flex-col items-center shrink-0 relative z-30 pb-1 sm:pb-2">
           
           {/* Player Status / Blind indicator */}
-          <div className="flex items-center gap-3 mb-2">
+          <div className="flex items-center gap-3 mb-1">
             <span className="text-[9px] sm:text-[10px] font-black uppercase text-[#FFB6CC]/60 tracking-widest">
               Stake: {playerState.currentStake || 0} PTS
             </span>
@@ -437,7 +437,7 @@ export function LiveArena() {
           </div>
 
           {/* Player Cards (NO SCROLLBARS) */}
-          <div className="flex justify-center -space-x-8 sm:-space-x-12 md:-space-x-14 mb-2 max-w-full overflow-visible py-1">
+          <div className="flex justify-center -space-x-8 sm:-space-x-12 md:-space-x-14 mb-1 max-w-full overflow-visible py-2 sm:py-3">
             {playerCards.map((card: any, idx: number) => {
               const count = playerCards.length;
               const rotate = (idx - (count - 1) / 2) * (count > 5 ? 1.5 : 4);

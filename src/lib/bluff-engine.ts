@@ -36,40 +36,55 @@ export const BluffEngine = {
     };
   },
 
-  processAction: (state: BluffState, action: BluffAction, payload?: { cardsIndex: number[], claim: CardValue }): BluffState => {
+  processAction: (state: BluffState, action: BluffAction, payload?: any): BluffState => {
     let newState: BluffState = JSON.parse(JSON.stringify(state));
 
-    if (action === "PLAY_CARDS" && payload) {
-      const playedCards = payload.cardsIndex.map(index => newState.playerState.cards[index]);
-      newState.playerState.cards = newState.playerState.cards.filter((_: any, i: number) => !payload.cardsIndex.includes(i));
+    if (!newState.playerState) newState.playerState = { cards: [] };
+    if (!newState.agentState) newState.agentState = { cards: [] };
+    if (!newState.centerPile) newState.centerPile = [];
+
+    if (action === "PLAY_CARDS") {
+      const indices: number[] = payload?.cardIndices || payload?.cardsIndex || (newState.playerState.cards.length > 0 ? [0] : []);
+      const validIndices = indices.filter(i => typeof i === "number" && i >= 0 && i < newState.playerState.cards.length);
       
-      newState.centerPile.push(...playedCards);
-      newState.currentClaimValue = payload.claim;
-      newState.lastPlayedCardsCount = playedCards.length;
-      
-      newState.currentTurn = "AGENT";
-      newState.message = `You claimed ${playedCards.length} ${payload.claim}s. Agent is thinking...`;
+      const playedCards = validIndices.length > 0 
+        ? validIndices.map(index => newState.playerState.cards[index]).filter(Boolean)
+        : (newState.playerState.cards.length > 0 ? [newState.playerState.cards[0]] : []);
+
+      if (playedCards.length > 0) {
+        newState.playerState.cards = newState.playerState.cards.filter((_, i) => !validIndices.includes(i));
+        newState.centerPile.push(...playedCards);
+        
+        const claimVal: CardValue = payload?.claim || playedCards[0].value;
+        newState.currentClaimValue = claimVal;
+        newState.lastPlayedCardsCount = playedCards.length;
+        
+        newState.currentTurn = "AGENT";
+        newState.message = `You claimed ${playedCards.length} ${claimVal}s. Agent is thinking...`;
+      }
     }
 
     if (action === "CALL_BLUFF") {
-      const lastCards = newState.centerPile.slice(-newState.lastPlayedCardsCount);
-      const isBluff = lastCards.some((c: CardData) => c.value !== newState.currentClaimValue);
+      if (newState.centerPile.length > 0 && newState.lastPlayedCardsCount > 0) {
+        const lastCards = newState.centerPile.slice(-newState.lastPlayedCardsCount);
+        const isBluff = lastCards.some((c: CardData) => c.value !== newState.currentClaimValue);
 
-      if (isBluff) {
-        newState.message = "Bluff caught! Agent takes the pile.";
-        newState.agentState.cards.push(...newState.centerPile);
-      } else {
-        newState.message = "Agent told the truth. You take the pile.";
-        newState.playerState.cards.push(...newState.centerPile);
+        if (isBluff) {
+          newState.message = "Bluff caught! Target takes the pile.";
+          newState.agentState.cards.push(...newState.centerPile);
+        } else {
+          newState.message = "Target told the truth. You take the pile.";
+          newState.playerState.cards.push(...newState.centerPile);
+        }
+        newState.centerPile = [];
+        newState.currentClaimValue = null;
+        newState.currentTurn = "PLAYER";
       }
-      newState.centerPile = [];
-      newState.currentClaimValue = null;
-      newState.currentTurn = "PLAYER";
     }
 
     if (action === "PASS") {
       newState.currentTurn = "AGENT";
-      newState.message = "You passed. Agent taking turn...";
+      newState.message = "You passed. Target taking turn...";
     }
 
     if (action === "AGENT_AUTO_RESOLVE") {

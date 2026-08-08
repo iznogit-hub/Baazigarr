@@ -62,11 +62,19 @@ export default function PostMatchReport({
 
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [showGameSelector, setShowGameSelector] = useState(false);
+  const [randomImageSrc, setRandomImageSrc] = useState<string>("/images/casino (1).jpg");
 
   const isWin = status === "WIN";
   const { play } = useSfx();
 
   const [displayTokens, setDisplayTokens] = useState(0);
+
+  useEffect(() => {
+    // Pick a random artwork from public/images/casino (1..52).jpg on modal launch
+    const randomIdx = Math.floor(Math.random() * 52) + 1;
+    setRandomImageSrc(`/images/casino (${randomIdx}).jpg`);
+  }, [status, opponentHandle]);
+
   useEffect(() => {
     if (isWin) {
       play("win");
@@ -167,7 +175,7 @@ export default function PostMatchReport({
         {/* DRAMATIC VICTORY / DEFEAT ARTWORK FRAME */}
         <div className="relative w-full h-40 sm:h-48 mb-4 overflow-hidden border border-[#FFB6CC]/30 rounded-none [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] group">
           <img
-            src={isWin ? "/images/casino (1).jpg" : "/images/casino (7).jpg"}
+            src={randomImageSrc}
             alt={isWin ? "Victory Artwork" : "Defeat Artwork"}
             className="w-full h-full object-cover contrast-125 brightness-90 group-hover:scale-105 transition-all duration-700"
           />

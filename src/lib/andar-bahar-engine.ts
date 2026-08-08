@@ -49,7 +49,13 @@ export const AndarBaharEngine = {
     }
 
     newState.playerBetSide = action === "BET_ANDAR" ? "ANDAR" : "BAHAR";
-    
+    if (!newState.jokerCard) {
+      newState.jokerCard = { suit: "spades", value: "A" };
+    }
+    if (!newState.remainingDeck || newState.remainingDeck.length === 0) {
+      newState.remainingDeck = BlackjackEngine.generateDeck();
+    }
+
     let matchFound = false;
     let turn: "ANDAR" | "BAHAR" = "ANDAR";
 
@@ -64,7 +70,7 @@ export const AndarBaharEngine = {
         turn = "ANDAR";
       }
 
-      if (drawnCard.value === newState.jokerCard!.value) {
+      if (drawnCard.value === newState.jokerCard.value) {
         matchFound = true;
         const winningSide = turn === "ANDAR" ? "BAHAR" : "ANDAR"; 
         if (newState.playerBetSide === winningSide) {
@@ -75,6 +81,11 @@ export const AndarBaharEngine = {
           newState.message = `Match found on ${winningSide}. House wins.`;
         }
       }
+    }
+
+    if (!matchFound) {
+      newState.status = "DRAW";
+      newState.message = "Deck exhausted without match. Stakes returned.";
     }
 
     if (!newState.playerState) newState.playerState = { cards: [] };

@@ -3,7 +3,7 @@ import { UniversalGameState } from "./engine-types";
 import { BlackjackEngine } from "./blackjack-engine";
 import { HiLoEngine } from "./hilo-engine"; 
 
-export type WarAction = "PLAY_CARD" | "SURRENDER" | "GO_TO_WAR" | "AGENT_AUTO_RESOLVE";
+export type WarAction = "PLAY_CARD" | "SURRENDER" | "GO_TO_WAR" | "BATTLE" | "AGENT_AUTO_RESOLVE";
 
 export interface WarState extends UniversalGameState {
   gameType: "WAR";
@@ -39,50 +39,56 @@ export const WarEngine = {
   },
 
   processAction: (state: WarState, action: WarAction): WarState => {
-    let newState: WarState = JSON.parse(JSON.stringify(state));
+    let nextState: WarState = JSON.parse(JSON.stringify(state));
 
-    if (action === "AGENT_AUTO_RESOLVE") {
-      return newState;
+    switch (action) {
+      case "AGENT_AUTO_RESOLVE":
+        return nextState;
+
+      case "SURRENDER":
+        if (nextState.isInWar) {
+          nextState.status = "AGENT_WIN";
+          nextState.message = "You surrendered. Target takes half the pot.";
+        }
+        return nextState;
+
+      case "PLAY_CARD":
+      case "BATTLE":
+      case "GO_TO_WAR":
+        if (action === "GO_TO_WAR") {
+          nextState.potTotal += (nextState.baseStake * 2);
+          nextState.isInWar = false;
+          if (nextState.remainingDeck && nextState.remainingDeck.length >= 6) {
+            nextState.remainingDeck.splice(-6);
+          }
+        }
+
+        if (!nextState.remainingDeck || nextState.remainingDeck.length < 2) {
+          nextState.remainingDeck = BlackjackEngine.generateDeck();
+        }
+
+        nextState.playerCard = nextState.remainingDeck.pop()!;
+        nextState.agentCard = nextState.remainingDeck.pop()!;
+
+        nextState.playerState = { cards: [nextState.playerCard] };
+        nextState.agentState = { cards: [nextState.agentCard] };
+
+        const playerRank = HiLoEngine.getRank(nextState.playerCard.value);
+        const agentRank = HiLoEngine.getRank(nextState.agentCard.value);
+
+        if (playerRank > agentRank) {
+          nextState.status = "PLAYER_WIN";
+          nextState.message = `Your ${nextState.playerCard.value} beats Agent's ${nextState.agentCard.value}. You win!`;
+        } else if (agentRank > playerRank) {
+          nextState.status = "AGENT_WIN";
+          nextState.message = `Agent's ${nextState.agentCard.value} beats your ${nextState.playerCard.value}. You lose.`;
+        } else {
+          nextState.isInWar = true;
+          nextState.message = `Tie! Both drew ${nextState.playerCard.value}. Go to War or Surrender?`;
+        }
+        return nextState;
     }
 
-    if (action === "SURRENDER" && newState.isInWar) {
-      newState.status = "AGENT_WIN";
-      newState.message = "You surrendered. Target takes half the pot.";
-      return newState;
-    }
-
-    if (action === "PLAY_CARD" || action === "GO_TO_WAR") {
-      if (action === "GO_TO_WAR") {
-        newState.potTotal += (newState.baseStake * 2);
-        newState.isInWar = false;
-        newState.remainingDeck.splice(-6); 
-      }
-
-      if (newState.remainingDeck.length < 2) {
-        newState.remainingDeck = BlackjackEngine.generateDeck();
-      }
-
-      newState.playerCard = newState.remainingDeck.pop()!;
-      newState.agentCard = newState.remainingDeck.pop()!;
-
-      newState.playerState = { cards: [newState.playerCard] };
-      newState.agentState = { cards: [newState.agentCard] };
-
-      const playerRank = HiLoEngine.getRank(newState.playerCard.value);
-      const agentRank = HiLoEngine.getRank(newState.agentCard.value);
-
-      if (playerRank > agentRank) {
-        newState.status = "PLAYER_WIN";
-        newState.message = `Your ${newState.playerCard.value} beats Agent's ${newState.agentCard.value}. You win.`;
-      } else if (agentRank > playerRank) {
-        newState.status = "AGENT_WIN";
-        newState.message = `Agent's ${newState.agentCard.value} beats your ${newState.playerCard.value}. You lose.`;
-      } else {
-        newState.isInWar = true;
-        newState.message = `Tie! Both drew ${newState.playerCard.value}. Go to War or Surrender?`;
-      }
-    }
-
-    return newState;
+    return nextState;
   }
 };
