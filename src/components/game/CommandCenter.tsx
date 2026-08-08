@@ -729,9 +729,9 @@ export default function CommandCenter() {
                 </Button>
               </div>
 
-              {/* Protocol Grid */}
-              <ScrollArea className="flex-1 p-6 sm:p-8 bg-[#0d0b0e]">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-12">
+              {/* Protocol Vertical Cards Grid */}
+              <ScrollArea className="flex-1 p-4 sm:p-6 bg-[#0d0b0e]">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 pb-12">
                   {PROTOCOLS.map((p) => {
                     const Icon = p.icon;
                     return (
@@ -739,28 +739,39 @@ export default function CommandCenter() {
                         <button
                           onClick={() => handleEngageAgent(p.id)}
                           className={cn(
-                            "w-full flex flex-col items-start text-left p-5 bg-[#080508] border border-white/10 hover:bg-[#1a1214] hover:border-[#FFB6CC]/40 transition-all duration-300 relative overflow-hidden group cursor-pointer [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
+                            "w-full aspect-[3/4] flex flex-col justify-between items-start text-left p-4 bg-[#080508] border-2 border-white/10 hover:border-[#FFB6CC] transition-all duration-300 relative overflow-hidden group cursor-pointer rounded-2xl shadow-xl hover:scale-105 hover:shadow-[0_0_30px_rgba(255,182,204,0.3)]",
                             p.glow
                           )}
                         >
-                          <div className={cn("w-12 h-12 border border-white/10 flex items-center justify-center mb-4 transition-all group-hover:scale-110 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,8px_100%,0_calc(100%-8px))]", p.color, "bg-white/5 group-hover:bg-current/10")}>
-                            <Icon size={20} className={p.color} />
+                          {/* Full Cover Artwork */}
+                          <img
+                            src={p.sectorImage}
+                            alt={p.name}
+                            className="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:opacity-80 group-hover:scale-110 transition-all duration-500 pointer-events-none"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#080508] via-[#080508]/50 to-transparent pointer-events-none" />
+
+                          {/* Top Icon & Provider Tag */}
+                          <div className="relative z-10 w-full flex items-center justify-between">
+                            <div className={cn("p-2 rounded-xl bg-[#080508]/80 border border-white/20 backdrop-blur-md", p.color)}>
+                              <Icon size={20} className={p.color} />
+                            </div>
+                            <span className="text-[9px] font-mono font-black px-2 py-0.5 rounded-full uppercase tracking-wider bg-[#FFB6CC] text-[#080508] shadow-[0_0_10px_rgba(255,182,204,0.6)]">
+                              {p.tags[0]}
+                            </span>
                           </div>
                           
-                          <span className={cn("text-base font-black uppercase tracking-widest mb-1 leading-none font-orbitron", p.color)}>
-                            {p.name}
-                          </span>
-
-                          <span className="text-[10px] font-mono text-neutral-400 mb-3">
-                            {p.description}
-                          </span>
-                          
-                          <div className="flex flex-wrap gap-1.5 mt-auto">
-                            {p.tags.map(tag => (
-                              <div key={tag} className="text-[8px] font-mono border border-white/10 py-1 px-2 uppercase tracking-widest text-neutral-400 bg-black group-hover:border-current/30 transition-colors">
-                                {tag}
-                              </div>
-                            ))}
+                          {/* Bottom Game Meta & Engage Action */}
+                          <div className="relative z-10 w-full mt-auto pt-4">
+                            <span className={cn("text-base sm:text-lg font-black uppercase tracking-wide leading-tight font-orbitron block group-hover:text-[#FFB6CC] transition-colors", p.color)}>
+                              {p.name}
+                            </span>
+                            <span className="text-[10px] font-mono text-neutral-300 block line-clamp-1 mt-0.5">
+                              {p.description}
+                            </span>
+                            <div className="mt-3 w-full py-2 bg-[#FFB6CC] group-hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(255,182,204,0.4)] font-orbitron">
+                              <Play size={12} className="fill-[#080508]" /> ENGAGE
+                            </div>
                           </div>
                         </button>
                       </MagneticWrapper>

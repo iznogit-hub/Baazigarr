@@ -2,12 +2,12 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { 
-  RotateCw, Gift, Crown, 
-  Swords, Play, Zap, Coins, Spade, 
-  ArrowUpRight, SplitSquareHorizontal, Layers, ShieldAlert, 
+import {
+  RotateCw, Gift, Crown,
+  Swords, Play, Zap, Coins, Spade,
+  ArrowUpRight, SplitSquareHorizontal, Layers, ShieldAlert,
   Shuffle, EyeOff, ListOrdered, Grid, Sparkles, Target, Trophy, Flame,
-  Instagram, Check, Edit3
+  Instagram, Check, Edit3, Gamepad2, Users
 } from "lucide-react";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -16,36 +16,38 @@ import { useAuth } from "@/lib/context/auth-context";
 import { useGameStore } from "@/store/gameStore";
 import { DailyBonusModal } from "@/components/game/DailyBonusModal";
 import { WatchAdWidget } from "@/components/game/WatchAdWidget";
+import RoomLobbyModal from "@/components/game/RoomLobbyModal";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { useLanguage } from "@/lib/context/language-context";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
 import { AdSenseBanner } from "@/components/ui/adsense-banner";
+import { cn } from "@/lib/utils";
 
 const ALL_PROTOCOLS = [
-  { id: "TEEN_PATTI",     name: "Teen Patti",       icon: Swords, img: "/images/casino (1).jpg", badge: "POPULAR", color: "text-[#FFB6CC]" },
-  { id: "POKER",          name: "Texas Hold'em",    icon: Spade, img: "/images/casino (2).jpg", badge: "HIGH STAKES", color: "text-amber-400" },
-  { id: "BLACKJACK",      name: "Blackjack 21",     icon: Crown, img: "/images/casino (3).jpg", badge: "ALGO 21", color: "text-indigo-400" },
-  { id: "HI_LO",         name: "Hi-Lo Arcade",     icon: ArrowUpRight, img: "/images/casino (4).jpg", badge: "RAPID", color: "text-pink-400" },
-  { id: "ANDAR_BAHAR",    name: "Andar Bahar",      icon: SplitSquareHorizontal, img: "/images/casino (5).jpg", badge: "50/50 ODDS", color: "text-emerald-400" },
-  { id: "RUMMY",          name: "Indian Rummy",     icon: Layers, img: "/images/casino (6).jpg", badge: "MELDS", color: "text-purple-400" },
-  { id: "BACCARAT",       name: "Baccarat 9",       icon: Coins, img: "/images/casino (7).jpg", badge: "WHALE", color: "text-yellow-300" },
-  { id: "WAR",            name: "Casino War",       icon: ShieldAlert, img: "/images/casino (8).jpg", badge: "BRUTAL", color: "text-red-400" },
-  { id: "CALL_BREAK",     name: "Call Break",       icon: Shuffle, img: "/images/casino (9).jpg", badge: "TRICKS", color: "text-sky-400" },
-  { id: "BLUFF",          name: "Bluff Master",     icon: EyeOff, img: "/images/casino (10).jpg", badge: "DECEPTION", color: "text-orange-400" },
-  { id: "SATTE_PE_SATTA", name: "Satte Pe Satta",   icon: ListOrdered, img: "/images/casino (11).jpg", badge: "CHAIN 7", color: "text-teal-300" },
-  { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch",   icon: Grid, img: "/images/casino (12).jpg", badge: "3-2-5", color: "text-violet-400" },
-  { id: "BRIDGE",         name: "Contract Bridge", icon: Crown, img: "/images/casino (13).jpg", badge: "ELITE", color: "text-yellow-400" },
-  { id: "TWENTY_EIGHT",   name: "28 Card Game",    icon: Target, img: "/images/casino (1).jpg", badge: "POINTS", color: "text-[#FFB6CC]" },
-  { id: "HEARTS",         name: "Hearts",          icon: Flame, img: "/images/casino (2).jpg", badge: "MOON", color: "text-rose-400" },
-  { id: "CASINO",         name: "Casino",          icon: Grid, img: "/images/casino (3).jpg", badge: "PAIRS", color: "text-cyan-400" },
-  { id: "CRIBBAGE",       name: "Cribbage",        icon: Sparkles, img: "/images/casino (4).jpg", badge: "PEG 31", color: "text-amber-400" },
-  { id: "BIG_TWO",        name: "Big Two",         icon: Crown, img: "/images/casino (5).jpg", badge: "DEUCES", color: "text-emerald-400" },
-  { id: "SIXTY_SIX",      name: "Sixty-Six",       icon: Trophy, img: "/images/casino (6).jpg", badge: "66 PTS", color: "text-[#FFB6CC]" },
-  { id: "SPITE_AND_MALICE", name: "Spite & Malice", icon: Swords, img: "/images/casino (7).jpg", badge: "WILD K", color: "text-violet-400" },
-  { id: "CANASTA",        name: "Canasta",         icon: Layers, img: "/images/casino (8).jpg", badge: "108 CARDS", color: "text-pink-400" },
-  { id: "EUCHRE",         name: "Euchre",          icon: ShieldAlert, img: "/images/casino (9).jpg", badge: "BOWERS", color: "text-blue-400" },
-  { id: "GIN_RUMMY",      name: "Gin Rummy",       icon: Sparkles, img: "/images/casino (10).jpg", badge: "KNOCK", color: "text-[#FFB6CC]" },
+  { id: "TEEN_PATTI",     name: "Teen Patti",       icon: Swords, img: "/images/casino (1).jpg", badge: "POPULAR", category: "popular", color: "text-[#FFB6CC]" },
+  { id: "POKER",          name: "Texas Hold'em",    icon: Spade, img: "/images/casino (2).jpg", badge: "HIGH STAKES", category: "popular", color: "text-amber-400" },
+  { id: "BLACKJACK",      name: "Blackjack 21",     icon: Crown, img: "/images/casino (3).jpg", badge: "ALGO 21", category: "popular", color: "text-indigo-400" },
+  { id: "HI_LO",         name: "Hi-Lo Arcade",     icon: ArrowUpRight, img: "/images/casino (4).jpg", badge: "RAPID", category: "popular", color: "text-pink-400" },
+  { id: "ANDAR_BAHAR",    name: "Andar Bahar",      icon: SplitSquareHorizontal, img: "/images/casino (5).jpg", badge: "50/50 ODDS", category: "casino", color: "text-emerald-400" },
+  { id: "RUMMY",          name: "Indian Rummy",     icon: Layers, img: "/images/casino (6).jpg", badge: "MELDS", category: "popular", color: "text-purple-400" },
+  { id: "BACCARAT",       name: "Baccarat 9",       icon: Coins, img: "/images/casino (7).jpg", badge: "WHALE", category: "casino", color: "text-yellow-300" },
+  { id: "WAR",            name: "Casino War",       icon: ShieldAlert, img: "/images/casino (8).jpg", badge: "BRUTAL", category: "casino", color: "text-red-400" },
+  { id: "CALL_BREAK",     name: "Call Break",       icon: Shuffle, img: "/images/casino (9).jpg", badge: "TRICKS", category: "tricks", color: "text-sky-400" },
+  { id: "BLUFF",          name: "Bluff Master",     icon: EyeOff, img: "/images/casino (10).jpg", badge: "DECEPTION", category: "melds", color: "text-orange-400" },
+  { id: "SATTE_PE_SATTA", name: "Satte Pe Satta",   icon: ListOrdered, img: "/images/casino (11).jpg", badge: "CHAIN 7", category: "casino", color: "text-teal-300" },
+  { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch",   icon: Grid, img: "/images/casino (12).jpg", badge: "3-2-5", category: "tricks", color: "text-violet-400" },
+  { id: "BRIDGE",         name: "Contract Bridge", icon: Crown, img: "/images/casino (13).jpg", badge: "ELITE", category: "tricks", color: "text-yellow-400" },
+  { id: "TWENTY_EIGHT",   name: "28 Card Game",    icon: Target, img: "/images/casino (14).jpg", badge: "POINTS", category: "tricks", color: "text-[#FFB6CC]" },
+  { id: "HEARTS",         name: "Hearts",          icon: Flame, img: "/images/casino (15).jpg", badge: "MOON", category: "tricks", color: "text-rose-400" },
+  { id: "CASINO",         name: "Casino",          icon: Grid, img: "/images/casino (16).jpg", badge: "PAIRS", category: "casino", color: "text-cyan-400" },
+  { id: "CRIBBAGE",       name: "Cribbage",        icon: Sparkles, img: "/images/casino (17).jpg", badge: "PEG 31", category: "melds", color: "text-amber-400" },
+  { id: "BIG_TWO",        name: "Big Two",         icon: Crown, img: "/images/casino (18).jpg", badge: "DEUCES", category: "melds", color: "text-emerald-400" },
+  { id: "SIXTY_SIX",      name: "Sixty-Six",       icon: Trophy, img: "/images/casino (19).jpg", badge: "66 PTS", category: "casino", color: "text-[#FFB6CC]" },
+  { id: "SPITE_AND_MALICE", name: "Spite & Malice", icon: Swords, img: "/images/casino (20).jpg", badge: "WILD K", category: "melds", color: "text-violet-400" },
+  { id: "CANASTA",        name: "Canasta",         icon: Layers, img: "/images/casino (21).jpg", badge: "108 CARDS", category: "melds", color: "text-pink-400" },
+  { id: "EUCHRE",         name: "Euchre",          icon: ShieldAlert, img: "/images/casino (22).jpg", badge: "BOWERS", category: "tricks", color: "text-blue-400" },
+  { id: "GIN_RUMMY",      name: "Gin Rummy",       icon: Sparkles, img: "/images/casino (23).jpg", badge: "KNOCK", category: "melds", color: "text-[#FFB6CC]" },
 ];
 
 export function DashboardHero() {
@@ -55,7 +57,40 @@ export function DashboardHero() {
   const { language } = useLanguage();
   const isEn = language === "en";
   const startBotMatch = useGameStore((state) => state.startBotMatch);
+  const createPvPRoom = useGameStore((state: any) => state.createPvPRoom);
+  const joinPvPRoom = useGameStore((state: any) => state.joinPvPRoom);
   const [showBonusModal, setShowBonusModal] = useState(false);
+  const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<string>("ALL");
+
+  const filteredProtocols = activeCategory === "ALL"
+    ? ALL_PROTOCOLS
+    : ALL_PROTOCOLS.filter(p => p.category === activeCategory);
+
+  const CATEGORIES = [
+    { id: "ALL", label: "ALL GAMES (23)", icon: Gamepad2 },
+    { id: "popular", label: "🔥 HOT PICKS", icon: Flame },
+    { id: "tricks", label: "♠ TRICK-TAKING", icon: Swords },
+    { id: "casino", label: "🎰 CASINO TABLES", icon: Coins },
+    { id: "melds", label: "🃏 MELDS & SETS", icon: Layers },
+  ];
+
+  const handleInviteFriend = async (gameId: string) => {
+    play("click");
+    triggerHaptic("heavy");
+    if (createPvPRoom) {
+      const res = await createPvPRoom(gameId, "beach");
+      if (res?.code) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(res.code);
+        }
+        toast.success("PVP ROOM CREATED!", {
+          description: `6-Digit Code: ${res.code} copied to clipboard! Share with your friend to play!`,
+        });
+        setIsRoomModalOpen(true);
+      }
+    }
+  };
 
   const [igInput, setIgInput] = useState(userData?.instagramHandle || "");
   const [isSavingIG, setIsSavingIG] = useState(false);
@@ -99,11 +134,11 @@ export function DashboardHero() {
 
   return (
     <div className="w-full space-y-4 select-none font-sans mb-6 text-white">
-      
+
       {/* 📱 MOBILE OPERATIVE GAME HUD HEADER (COMPACT TACTICAL STATUS BAR) */}
       <div className="lg:hidden w-full bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-3.5 rounded-2xl shadow-[0_0_20px_rgba(255,182,204,0.12)] relative overflow-hidden backdrop-blur-xl">
         <div className="absolute top-0 right-0 w-32 h-32 bg-[#FFB6CC]/08 blur-2xl pointer-events-none" />
-        
+
         <div className="flex items-center justify-between gap-3 relative z-10">
           {/* Avatar & Level Progress */}
           <div className="flex items-center gap-3 min-w-0">
@@ -165,59 +200,108 @@ export function DashboardHero() {
         </div>
       </div>
 
-      {/* 🚀 QUICK GAME PROTOCOL LAUNCHER CAROUSEL (GAMIFIED MOBILE MATRIX) */}
-      <div className="w-full">
-        <div className="flex items-center justify-between mb-2.5 px-1">
-          <div className="flex items-center gap-2">
-            <Zap size={16} className="text-[#FFB6CC] animate-pulse" />
-            <span className="text-xs font-black uppercase tracking-widest text-[#FFB6CC] font-orbitron">
-              GAME PROTOCOL MATRIX
-            </span>
+      {/* 🎰 CATEGORIZED CASINO GAME MATRIX (ZERO HORIZONTAL SCROLL) */}
+      <div className="w-full bg-[#0d0b0e]/95 border-2 border-[#FFB6CC]/30 p-4 sm:p-6 shadow-[0_0_30px_rgba(255,182,204,0.12)] backdrop-blur-xl relative overflow-hidden [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)] mb-6">
+
+        {/* Header & Category Filters */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5 border-b border-white/10 pb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#FFB6CC]/15 border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC]">
+              <Gamepad2 size={20} />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-black uppercase text-white tracking-wider font-orbitron">
+                CASINO GAME PROTOCOLS <span className="text-[#FFB6CC]">(23 GAMES)</span>
+              </h3>
+              <p className="text-[10px] font-mono text-[#8a7076]">
+                Instant 1-Tap Play • AI Bot Arena & PvP Rooms • Best of 3 Series
+              </p>
+            </div>
           </div>
-          <span className="text-[10px] font-mono text-[#FFB6CC]/70 font-bold uppercase">1-TAP ARENA</span>
+
+          {/* Filter Pills Bar */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+            {CATEGORIES.map((cat) => {
+              const CatIcon = cat.icon;
+              const isActive = activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => {
+                    play("click");
+                    triggerHaptic("tap");
+                    setActiveCategory(cat.id);
+                  }}
+                  className={cn(
+                    "px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-wider transition-all duration-300 cursor-pointer shrink-0 flex items-center gap-1.5 rounded-full border",
+                    isActive
+                      ? "bg-[#FFB6CC] text-[#080508] border-[#FFB6CC] shadow-[0_0_12px_rgba(255,182,204,0.6)] scale-105"
+                      : "bg-black/60 text-[#8a7076] border-white/10 hover:border-[#FFB6CC]/40 hover:text-white"
+                  )}
+                >
+                  <CatIcon size={12} />
+                  <span>{cat.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex gap-2.5 sm:gap-3 overflow-x-auto pb-2 pt-1 no-scrollbar scroll-smooth touch-pan-x overscroll-x-contain">
-          {ALL_PROTOCOLS.map((p) => {
+        {/* Vertical Responsive Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4.5">
+          {filteredProtocols.map((p) => {
             const Icon = p.icon;
             return (
-              <button
+              <div
                 key={p.id}
-                onClick={() => {
-                  play("bet");
-                  triggerHaptic("heavy");
-                  startBotMatch(level, p.id);
-                  router.push(`/arena?protocol=${p.id}`);
-                }}
-                className="group relative shrink-0 w-36 sm:w-40 h-26 sm:h-28 rounded-2xl bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 hover:border-[#FFB6CC]/60 p-3 flex flex-col justify-between items-start cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,182,204,0.2)] active:scale-95 text-left overflow-hidden [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]"
+                className="group relative w-full aspect-[3/4] bg-[#080508] border-2 border-[#FFB6CC]/20 hover:border-[#FFB6CC] p-3 flex flex-col justify-between items-start transition-all duration-300 hover:scale-[1.04] hover:shadow-[0_0_25px_rgba(255,182,204,0.35)] text-left overflow-hidden rounded-2xl"
               >
-                {/* Background Image Thumbnail */}
+                {/* Background Image Artwork */}
                 <img
                   src={p.img}
                   alt={p.name}
-                  className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-55 group-hover:scale-110 transition-all duration-500 pointer-events-none"
+                  className="absolute inset-0 w-full h-full object-cover opacity-65 group-hover:opacity-85 group-hover:scale-110 transition-all duration-500 pointer-events-none"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#080508] via-[#080508]/60 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#080508] via-[#080508]/45 to-transparent pointer-events-none" />
 
+                {/* Top Badge & Icon */}
                 <div className="relative z-10 w-full flex items-center justify-between">
-                  <div className="p-1.5 rounded-lg bg-[#FFB6CC]/20 text-[#FFB6CC] border border-[#FFB6CC]/35 backdrop-blur-md">
-                    <Icon size={14} />
+                  <div className="p-1.5 rounded-lg bg-[#080508]/85 text-[#FFB6CC] border border-[#FFB6CC]/40 backdrop-blur-md shadow-md">
+                    <Icon size={16} />
                   </div>
-                  <span className="text-[8px] font-mono font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider bg-[#080508]/80 text-[#FFB6CC] border border-[#FFB6CC]/30">
+                  <span className="text-[8px] font-mono font-black px-2 py-0.5 rounded-full uppercase tracking-wider bg-[#FFB6CC] text-[#080508] shadow-[0_0_8px_rgba(255,182,204,0.7)]">
                     {p.badge}
                   </span>
                 </div>
 
-                <div className="relative z-10 w-full mt-auto">
-                  <h4 className="text-xs font-black text-white group-hover:text-[#FFB6CC] transition-colors font-orbitron truncate">
+                {/* Bottom Game Title & Dual Action Buttons */}
+                <div className="relative z-10 w-full mt-auto pt-2 space-y-2">
+                  <h4 className="text-xs sm:text-sm font-black text-white group-hover:text-[#FFB6CC] transition-colors font-orbitron truncate tracking-wide leading-tight">
                     {p.name}
                   </h4>
-                  <div className="flex items-center justify-between text-[9px] font-mono text-[#8a7076] group-hover:text-[#FFB6CC]/90 mt-0.5">
-                    <span>BO3 Series</span>
-                    <Play size={10} className="text-[#FFB6CC]" />
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        play("bet");
+                        triggerHaptic("heavy");
+                        startBotMatch(level, p.id);
+                        router.push(`/arena?protocol=${p.id}`);
+                      }}
+                      className="py-1.5 px-1 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[9px] uppercase tracking-wider flex items-center justify-center gap-1 transition-all shadow-[0_0_8px_rgba(255,182,204,0.6)] active:scale-95 font-orbitron cursor-pointer rounded-lg"
+                    >
+                      <Play size={10} className="fill-[#080508]" /> PLAY AI
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleInviteFriend(p.id)}
+                      className="py-1.5 px-1 bg-[#080508]/90 hover:bg-[#1a1214] text-[#FFB6CC] border border-[#FFB6CC]/40 hover:border-[#FFB6CC] font-black text-[9px] uppercase tracking-wider flex items-center justify-center gap-1 transition-all active:scale-95 font-orbitron cursor-pointer rounded-lg backdrop-blur-md"
+                    >
+                      <Users size={10} /> INVITE
+                    </button>
                   </div>
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>
@@ -286,7 +370,7 @@ export function DashboardHero() {
               )}
             </h3>
             <p className="text-[10px] sm:text-xs font-mono text-[#8a7076] mt-0.5">
-              {boundIG && !isEditingIG 
+              {boundIG && !isEditingIG
                 ? "Your Instagram handle is connected. Friends can challenge you to direct match wagers!"
                 : "Enter your Instagram username to accept match wagers & receive +5,000 PopCoins instantly."}
             </p>
@@ -370,6 +454,7 @@ export function DashboardHero() {
       <AdSenseBanner adSlot="dashboard_hero_slot" />
 
       <DailyBonusModal isOpen={showBonusModal} onClose={() => setShowBonusModal(false)} />
+      <RoomLobbyModal isOpen={isRoomModalOpen} onClose={() => setIsRoomModalOpen(false)} onCreateRoom={createPvPRoom} onJoinRoom={joinPvPRoom} />
     </div>
   );
 }
