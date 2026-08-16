@@ -104,6 +104,31 @@ export const RoomService = {
     }
   },
 
+  getRoom: async (roomId: string): Promise<PvPRoomData | null> => {
+    try {
+      const docSnap = await getDoc(doc(db, "rooms", roomId));
+      if (docSnap.exists()) {
+        return docSnap.data() as PvPRoomData;
+      }
+      return null;
+    } catch (e) {
+      console.warn("Error fetching room by ID:", e);
+      return null;
+    }
+  },
+
+  getRoomByCode: async (code: string): Promise<PvPRoomData | null> => {
+    try {
+      const q = query(collection(db, "rooms"), where("code", "==", code.trim()));
+      const querySnapshot = await getDocs(q);
+      if (querySnapshot.empty) return null;
+      return querySnapshot.docs[0].data() as PvPRoomData;
+    } catch (e) {
+      console.warn("Error fetching room by code:", e);
+      return null;
+    }
+  },
+
   updateRoomState: async (roomId: string, gameState: any): Promise<void> => {
     try {
       await updateDoc(doc(db, "rooms", roomId), {

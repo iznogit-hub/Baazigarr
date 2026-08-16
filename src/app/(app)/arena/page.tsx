@@ -16,22 +16,74 @@ export default function ArenaPage() {
   const setViewState = useGameStore((state) => state.setViewState);
   const startBotMatch = useGameStore((state) => state.startBotMatch);
   const currentMatch = useGameStore((state) => state.currentMatch);
+  const roomIdParam = searchParams.get("roomId");
+  const joinCodeParam = searchParams.get("joinCode");
+  const roomCodeParam = searchParams.get("roomCode");
+  const isHostParam = searchParams.get("isHost");
+  const joinPvPRoom = useGameStore((state) => state.joinPvPRoom);
+  const reconnectRoom = useGameStore((state) => state.reconnectRoom);
 
   useEffect(() => {
+    const targetRoom = roomIdParam || joinCodeParam || roomCodeParam;
+
+    if (targetRoom) {
+      if (!currentMatch || currentMatch.id !== targetRoom) {
+        if (joinCodeParam && !roomIdParam && !roomCodeParam) {
+          joinPvPRoom(joinCodeParam).then((ok) => {
+            if (!ok) reconnectRoom(joinCodeParam, isHostParam === "true");
+          });
+        } else {
+          reconnectRoom(targetRoom, isHostParam === "true");
+        }
+      }
+      return;
+    }
+
+    // Check localStorage fallback for page refresh resilience
+    if (!currentMatch && typeof window !== "undefined") {
+      const saved = localStorage.getItem("baazi_active_room");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed.roomId) {
+            reconnectRoom(parsed.roomId, parsed.isHost);
+            return;
+          }
+        } catch {}
+      }
+    }
+
     if (!currentMatch) {
       startBotMatch(1, protocolParam);
     }
-  }, [currentMatch, startBotMatch, protocolParam]);
+  }, [currentMatch, startBotMatch, protocolParam, roomIdParam, joinCodeParam, roomCodeParam, isHostParam, joinPvPRoom, reconnectRoom]);
 
   const handleRematch = () => {
+    if (currentMatch?.isPvP && (roomIdParam || currentMatch?.id)) {
+      reconnectRoom(roomIdParam || currentMatch.id, isHostParam === "true");
+      setViewState("ARENA");
+      return;
+    }
     setViewState("MATCHMAKING");
     startBotMatch(1, protocolParam);
   };
 
   const handleExit = () => {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("baazi_active_room");
+    }
     setViewState("LOBBY");
     window.location.href = "/dashboard";
   };
+
+  // PvP matches bypass single-player splash and enter Live Arena immediately
+  if (currentMatch?.isPvP && (viewState === "MATCHMAKING" || viewState === "MATCH_SPLASH" || viewState === "LOBBY")) {
+    return (
+      <div className="w-full flex-1 flex flex-col min-h-0">
+        <LiveArena />
+      </div>
+    );
+  }
 
   if (viewState === "MATCHMAKING") {
     return <RadarSweep onSweepComplete={() => setViewState("MATCH_SPLASH")} />;

@@ -89,6 +89,7 @@ interface GameState {
   
   createPvPRoom: (gameType?: string, tier?: string) => Promise<{ code: string } | null>;
   joinPvPRoom: (code: string) => Promise<boolean>;
+  reconnectRoom: (roomIdOrCode: string, asHost?: boolean) => Promise<boolean>;
   leaveRoom: () => void;
 
   startBotMatch: (agentId?: number, protocolId?: string) => void;
@@ -158,9 +159,18 @@ export const useGameStore = create<GameState>((set, get) => ({
           viewState: "ARENA"
         });
 
-        // Auto-navigate Host to Arena if on dashboard or another route
-        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/arena")) {
-          window.location.href = `/arena?protocol=${updatedRoom.gameType || "TEEN_PATTI"}&pvp=true`;
+        // Store active session in localStorage for rock-solid reload resilience
+        if (typeof window !== "undefined") {
+          localStorage.setItem("baazi_active_room", JSON.stringify({
+            roomId: updatedRoom.id,
+            roomCode: updatedRoom.code,
+            isHost: true,
+            protocol: updatedRoom.gameType || "TEEN_PATTI"
+          }));
+
+          if (!window.location.pathname.startsWith("/arena")) {
+            window.location.href = `/arena?roomId=${updatedRoom.id}&roomCode=${updatedRoom.code}&isHost=true&protocol=${updatedRoom.gameType || "TEEN_PATTI"}&pvp=true`;
+          }
         }
       } else if (current && updatedRoom.gameState) {
         set({
@@ -203,6 +213,16 @@ export const useGameStore = create<GameState>((set, get) => ({
       viewState: "ARENA"
     });
 
+    // Store active session in localStorage for rock-solid reload resilience
+    if (typeof window !== "undefined") {
+      localStorage.setItem("baazi_active_room", JSON.stringify({
+        roomId: room.id,
+        roomCode: room.code,
+        isHost: false,
+        protocol: room.gameType || "TEEN_PATTI"
+      }));
+    }
+
     // Subscribe to live room updates
     RoomService.subscribeToRoom(room.id, (updatedRoom) => {
       const current = get().currentMatch;
@@ -216,15 +236,61 @@ export const useGameStore = create<GameState>((set, get) => ({
       }
     });
 
-    // Auto-navigate Guest to Arena
+    // Auto-navigate Guest to Arena with full room parameters
     if (typeof window !== "undefined" && !window.location.pathname.startsWith("/arena")) {
-      window.location.href = `/arena?protocol=${room.gameType || "TEEN_PATTI"}&pvp=true`;
+      window.location.href = `/arena?roomId=${room.id}&roomCode=${room.code}&isHost=false&protocol=${room.gameType || "TEEN_PATTI"}&pvp=true`;
     }
 
     return true;
   },
 
+  reconnectRoom: async (roomIdOrCode: string, asHost = false) => {
+    const state = get();
+    let room = await RoomService.getRoom(roomIdOrCode);
+    if (!room) {
+      room = await RoomService.getRoomByCode(roomIdOrCode);
+    }
+    if (!room) return false;
+
+    const isUserHost = asHost || (state.user?.uid && room.host?.uid === state.user.uid);
+    const opponent = isUserHost ? (room.guest || { username: "Rival Operative", avatar: "/agents/agent (1).jpg" }) : room.host;
+
+    const pvpMatch = {
+      id: room.id,
+      isPvP: true,
+      opponentName: opponent?.username || "Rival Operative",
+      opponentAvatar: opponent?.avatar || "/agents/agent (1).jpg",
+      gameState: room.gameState
+    };
+
+    set({
+      activeRoomId: room.id,
+      roomCode: room.code,
+      isHost: Boolean(isUserHost),
+      currentMatch: pvpMatch,
+      viewState: "ARENA"
+    });
+
+    // Subscribe to live room updates
+    RoomService.subscribeToRoom(room.id, (updatedRoom) => {
+      const current = get().currentMatch;
+      if (current && updatedRoom.gameState) {
+        set({
+          currentMatch: {
+            ...current,
+            gameState: updatedRoom.gameState
+          }
+        });
+      }
+    });
+
+    return true;
+  },
+
   leaveRoom: () => {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("baazi_active_room");
+    }
     set({
       activeRoomId: null,
       roomCode: null,
