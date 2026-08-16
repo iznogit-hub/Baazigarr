@@ -54,6 +54,8 @@ export function LiveArena() {
   }, [currentMatch?.id]);
 
   const { play } = useSfx();
+  const isPvP = Boolean(currentMatch?.isPvP);
+  const isHost = Boolean(store.isHost);
 
   const gameState = currentMatch?.gameState || {};
   const {
@@ -72,7 +74,23 @@ export function LiveArena() {
     "PLAYER_1", "P1", "USER"
   ]), []);
 
-  const isAgentTurn = Boolean(currentTurn && !PLAYER_TURN_IDS.has(currentTurn));
+  const isMyTurn = React.useMemo(() => {
+    if (!currentTurn) return false;
+    if (!isPvP) {
+      return PLAYER_TURN_IDS.has(currentTurn);
+    }
+    if (isHost) {
+      return ["PLAYER", "PLAYER_1", "P1", "HOST", "SOUTH", "USER", "HUMAN", "player"].includes(currentTurn);
+    } else {
+      return ["AGENT", "PLAYER_2", "P2", "GUEST", "NORTH", "OPPONENT", "RIVAL", "agent"].includes(currentTurn);
+    }
+  }, [currentTurn, isPvP, isHost, PLAYER_TURN_IDS]);
+
+  const isAgentTurn = !isMyTurn;
+
+  // Active player's own perspective vs opponent's perspective
+  const myState = isPvP && !isHost ? (agentState || playerState) : playerState;
+  const oppState = isPvP && !isHost ? playerState : agentState;
 
   // 🤖 NOTE: Bot turn auto-resolve is handled exclusively by gameStore.executeAction
   // (see AUTOMATIC BOT TURN AUTO-RESOLVE LOOP in gameStore.tsx).
@@ -146,8 +164,8 @@ export function LiveArena() {
     executeAction(action, payload);
   };
 
-  const playerCards = playerState?.cards || playerState?.hand || gameState?.playerCards || [];
-  const agentCards = agentState?.cards || agentState?.hand || gameState?.agentCards || [];
+  const playerCards = myState?.cards || myState?.hand || (isPvP && !isHost ? (gameState?.agentCards || gameState?.opponentCards || gameState?.playerCards) : (gameState?.playerCards)) || [];
+  const agentCards = oppState?.cards || oppState?.hand || (isPvP && !isHost ? (gameState?.playerCards) : (gameState?.agentCards || gameState?.opponentCards)) || [];
 
   const [activeEmote, setActiveEmote] = useState<string | null>(null);
   const [selectedCardIndices, setSelectedCardIndices] = useState<number[]>([]);
@@ -431,12 +449,12 @@ export function LiveArena() {
           <BossVocalizer isActive={isAgentTurn} text={isAgentTurn ? "Processing logic..." : undefined} />
           
           <PlayerNode
-            name={currentMatch.opponentName || "Agent"}
+            name={currentMatch.opponentName || (isPvP ? "Rival Operative" : "Agent")}
             avatar={currentMatch.opponentAvatar}
-            tokens={agentState.currentStake || 0}
+            tokens={oppState?.currentStake || 0}
             isActive={isAgentTurn}
-            isBlind={agentState.isBlind}
-            hasPacked={agentState.hasFolded || agentState.hasPacked}
+            isBlind={oppState?.isBlind}
+            hasPacked={oppState?.hasFolded || oppState?.hasPacked}
             variant="boss"
           />
 
@@ -459,7 +477,7 @@ export function LiveArena() {
                     suit={card.suit}
                     value={card.value}
                     isRevealed={status !== "ACTIVE"}
-                    isFolded={agentState.hasFolded || agentState.hasPacked}
+                    isFolded={oppState?.hasFolded || oppState?.hasPacked}
                     position="opponent"
                   />
                 </motion.div>
@@ -661,9 +679,9 @@ export function LiveArena() {
           {/* Player Status / Blind indicator */}
           <div className="flex items-center gap-3 mb-1">
             <span className="text-[9px] sm:text-[10px] font-black uppercase text-[#FFB6CC]/60 tracking-widest">
-              Stake: {playerState.currentStake || 0} PTS
+              Stake: {myState?.currentStake || 0} PTS
             </span>
-            {playerState.isBlind && status === "ACTIVE" && (
+            {myState?.isBlind && status === "ACTIVE" && (
               <span className="bg-yellow-500 text-black text-[8px] font-black uppercase px-2 py-0.5 border border-yellow-200 shadow-[0_0_10px_rgba(234,179,8,0.8)] [clip-path:polygon(0_0,calc(100%-4px)_0,100%_4px,100%_100%,4px_100%,0_calc(100%-4px))]">
                 PLAYING BLIND
               </span>
@@ -688,14 +706,14 @@ export function LiveArena() {
                   <PhysicsCard
                     suit={card.suit}
                     value={card.value}
-                    isRevealed={status !== "ACTIVE" || (playerState.isBlind !== undefined ? !playerState.isBlind : true)}
-                    isFolded={playerState.hasFolded || playerState.hasPacked}
+                    isRevealed={status !== "ACTIVE" || (myState?.isBlind !== undefined ? !myState?.isBlind : true)}
+                    isFolded={myState?.hasFolded || myState?.hasPacked}
                     position="player"
                     isNeon={isVIP}
                     isSelected={selectedCardIndices.includes(idx)}
                     onClick={() => toggleCardSelection(idx)}
                     onReveal={() => {
-                      if (playerState.isBlind && status === "ACTIVE" && !isAgentTurn) {
+                      if (myState?.isBlind && status === "ACTIVE" && !isAgentTurn) {
                         handleAction("SEE_CARDS");
                       }
                     }}

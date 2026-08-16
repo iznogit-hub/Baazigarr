@@ -434,23 +434,33 @@ export function DashboardHero() {
                 <span className="text-yellow-400 font-bold">+5,000 POPS</span>
               </div>
               <p className="text-xs font-bold text-white mb-2 leading-tight">
-                Win 2 Table Rounds
+                Win 2 Table Matches ({(userData?.reputation?.successfulDeployments || 0)}/2)
               </p>
             </div>
             <div className="space-y-1.5">
               <div className="w-full h-1.5 bg-neutral-900 rounded-full overflow-hidden border border-white/10">
-                <div className="h-full bg-[#FFB6CC]" style={{ width: `${Math.min(100, ((userData?.reputation?.successfulDeployments || 0) >= 2 ? 100 : 50))}%` }} />
+                <div className="h-full bg-[#FFB6CC]" style={{ width: `${Math.min(100, (((userData?.reputation?.successfulDeployments || 0) / 2) * 100))}%` }} />
               </div>
               <button
+                disabled={(userData?.reputation?.successfulDeployments || 0) < 2}
                 onClick={async () => {
+                  if ((userData?.reputation?.successfulDeployments || 0) < 2) {
+                    toast.error("MISSION LOCKED", { description: "You must win at least 2 table matches first!" });
+                    return;
+                  }
                   play("win");
                   triggerHaptic("win");
                   await addPoints?.(5000);
                   toast.success("MISSION BOUNTY CLAIMED!", { description: "+5,000 PopCoins credited!" });
                 }}
-                className="w-full py-1 text-[9px] font-mono font-black uppercase bg-[#FFB6CC]/15 hover:bg-[#FFB6CC]/30 text-[#FFB6CC] border border-[#FFB6CC]/30 rounded transition-all cursor-pointer"
+                className={cn(
+                  "w-full py-1 text-[9px] font-mono font-black uppercase rounded transition-all",
+                  (userData?.reputation?.successfulDeployments || 0) >= 2
+                    ? "bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] cursor-pointer shadow-[0_0_10px_rgba(255,182,204,0.4)]"
+                    : "bg-neutral-800/60 text-neutral-500 cursor-not-allowed border border-white/5"
+                )}
               >
-                CLAIM +5,000
+                {(userData?.reputation?.successfulDeployments || 0) >= 2 ? "CLAIM +5,000" : "LOCKED (PLAY 2 MATCHES)"}
               </button>
             </div>
           </div>
@@ -463,23 +473,33 @@ export function DashboardHero() {
                 <span className="text-yellow-400 font-bold">+7,500 POPS</span>
               </div>
               <p className="text-xs font-bold text-white mb-2 leading-tight">
-                Play 3 Casino Protocols
+                Win 5 Table Matches ({(userData?.reputation?.successfulDeployments || 0)}/5)
               </p>
             </div>
             <div className="space-y-1.5">
               <div className="w-full h-1.5 bg-neutral-900 rounded-full overflow-hidden border border-white/10">
-                <div className="h-full bg-cyan-400" style={{ width: "75%" }} />
+                <div className="h-full bg-cyan-400" style={{ width: `${Math.min(100, (((userData?.reputation?.successfulDeployments || 0) / 5) * 100))}%` }} />
               </div>
               <button
+                disabled={(userData?.reputation?.successfulDeployments || 0) < 5}
                 onClick={async () => {
+                  if ((userData?.reputation?.successfulDeployments || 0) < 5) {
+                    toast.error("MISSION LOCKED", { description: "You must win at least 5 table matches first!" });
+                    return;
+                  }
                   play("win");
                   triggerHaptic("win");
                   await addPoints?.(7500);
                   toast.success("MISSION BOUNTY CLAIMED!", { description: "+7,500 PopCoins credited!" });
                 }}
-                className="w-full py-1 text-[9px] font-mono font-black uppercase bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/30 rounded transition-all cursor-pointer"
+                className={cn(
+                  "w-full py-1 text-[9px] font-mono font-black uppercase rounded transition-all",
+                  (userData?.reputation?.successfulDeployments || 0) >= 5
+                    ? "bg-cyan-400 hover:bg-cyan-300 text-[#080508] cursor-pointer shadow-[0_0_10px_rgba(34,211,238,0.4)]"
+                    : "bg-neutral-800/60 text-neutral-500 cursor-not-allowed border border-white/5"
+                )}
               >
-                CLAIM +7,500
+                {(userData?.reputation?.successfulDeployments || 0) >= 5 ? "CLAIM +7,500" : "LOCKED (PLAY 5 MATCHES)"}
               </button>
             </div>
           </div>
@@ -492,23 +512,33 @@ export function DashboardHero() {
                 <span className="text-yellow-400 font-bold">+10,000 POPS</span>
               </div>
               <p className="text-xs font-bold text-white mb-2 leading-tight">
-                Defeat a Hit List Boss
+                Defeat a Hit List Boss ({defeatedAgents.length}/1)
               </p>
             </div>
             <div className="space-y-1.5">
               <div className="w-full h-1.5 bg-neutral-900 rounded-full overflow-hidden border border-white/10">
-                <div className="h-full bg-yellow-400" style={{ width: `${defeatedAgents.length > 0 ? 100 : 33}%` }} />
+                <div className="h-full bg-yellow-400" style={{ width: `${defeatedAgents.length > 0 ? 100 : 0}%` }} />
               </div>
               <button
+                disabled={defeatedAgents.length < 1}
                 onClick={async () => {
+                  if (defeatedAgents.length < 1) {
+                    toast.error("MISSION LOCKED", { description: "Defeat a boss in the Hit List first!" });
+                    return;
+                  }
                   play("win");
                   triggerHaptic("win");
                   await addPoints?.(10000);
                   toast.success("MISSION BOUNTY CLAIMED!", { description: "+10,000 PopCoins credited!" });
                 }}
-                className="w-full py-1 text-[9px] font-mono font-black uppercase bg-yellow-500/15 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-400/30 rounded transition-all cursor-pointer"
+                className={cn(
+                  "w-full py-1 text-[9px] font-mono font-black uppercase rounded transition-all",
+                  defeatedAgents.length >= 1
+                    ? "bg-yellow-400 hover:bg-yellow-300 text-[#080508] cursor-pointer shadow-[0_0_10px_rgba(250,204,21,0.4)]"
+                    : "bg-neutral-800/60 text-neutral-500 cursor-not-allowed border border-white/5"
+                )}
               >
-                CLAIM +10,000
+                {defeatedAgents.length >= 1 ? "CLAIM +10,000" : "LOCKED (DEFEAT BOSS)"}
               </button>
             </div>
           </div>

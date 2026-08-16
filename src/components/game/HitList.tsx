@@ -119,7 +119,7 @@ export default function HitList() {
           const data = docSnap.data();
           if (data.uid !== user?.uid) {
             const handle = data.username || data.handle || "Operative";
-            const coins = data.wallet?.popCoins || 50000;
+            const coins = data.wallet?.popCoins || 2500;
             const tierRaw = (data.membership?.tier || "HUSTLER").toUpperCase();
             const tier: "KINGPIN" | "BOSS" | "HUSTLER" = 
               tierRaw.includes("SOVEREIGN") || tierRaw.includes("KINGPIN") ? "KINGPIN" :
@@ -195,7 +195,7 @@ export default function HitList() {
     return () => unsubscribe();
   }, [user]);
 
-  const tokens = userData?.wallet?.popCoins ?? userData?.wallet?.credits ?? 50000;
+  const tokens = userData?.wallet?.popCoins ?? userData?.wallet?.credits ?? 2500;
 
   const filteredTargets = liveTargets.filter((t) => {
     const matchesSearch = t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||

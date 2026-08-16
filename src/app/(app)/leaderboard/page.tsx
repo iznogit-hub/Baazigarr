@@ -39,7 +39,7 @@ export default function LeaderboardPage() {
           usersList.push({
             id: docSnap.id,
             handle: data.username || data.handle || "GHOST_OPERATIVE",
-            bounty: data.wallet?.popCoins || 50000,
+            bounty: data.wallet?.popCoins || 2500,
             tier: (data.membership?.tier || "RECRUIT").toUpperCase(),
             title: data.brandData?.name ? `${data.brandData.name} Operative` : "Syndicate Operative",
             avatar: data.avatar || "/avatars/tourist.jpg",
@@ -70,7 +70,7 @@ export default function LeaderboardPage() {
 
   const displayList = liveOperatives.length > 0 ? liveOperatives : DEFAULT_OPERATIVES;
 
-  const userCoins = userData?.wallet?.popCoins ?? 50000;
+  const userCoins = userData?.wallet?.popCoins ?? 2500;
   const userHandle = userData?.username || userData?.handle || "Ghost_Operative";
   const userRankIndex = displayList.findIndex(
     (op) => op.id === userData?.uid || op.handle?.toLowerCase() === userHandle.toLowerCase()

@@ -30,7 +30,7 @@ export default function ProfilePage() {
 
   const isVIP = userData?.membership?.isVIP === true || userData?.membership?.tier === "partner" || userData?.membership?.tier === "sovereign";
   const tierLabel = userData?.membership?.tier ? userData.membership.tier.toUpperCase() : "RECRUIT";
-  const tokens = userData?.wallet?.popCoins ?? 50000;
+  const tokens = userData?.wallet?.popCoins ?? 2500;
   const username = userData?.username || "GHOST_OPERATIVE";
   const currentAvatar = userData?.avatar || "/avatars/tourist.jpg";
   const igHandle = userData?.instagramHandle;

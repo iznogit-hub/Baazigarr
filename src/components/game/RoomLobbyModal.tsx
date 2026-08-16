@@ -42,6 +42,8 @@ interface RoomLobbyModalProps {
   onJoinRoom: (code: string) => Promise<boolean>;
 }
 
+import { useGameStore } from "@/store/gameStore";
+
 export default function RoomLobbyModal({
   isOpen, onClose, onCreateRoom, onJoinRoom
 }: RoomLobbyModalProps) {
@@ -52,6 +54,18 @@ export default function RoomLobbyModal({
   const [createdCode, setCreatedCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  const currentMatch = useGameStore((state: any) => state.currentMatch);
+
+  // Auto-close when room match becomes active
+  React.useEffect(() => {
+    if (isOpen && currentMatch?.isPvP && currentMatch?.gameState?.status === "ACTIVE") {
+      toast.success("RIVAL CONNECTED!", {
+        description: `${currentMatch.opponentName || "Rival"} has joined. Launching Arena!`,
+      });
+      onClose();
+    }
+  }, [isOpen, currentMatch, onClose]);
 
   if (!isOpen) return null;
 

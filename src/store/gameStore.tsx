@@ -3,6 +3,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { UserData, ViewState, Tier, SyndicateWarrant, WinCondition } from '@/lib/syndicate-types';
+import { logGameStart, logGameEnd } from '@/lib/analytics';
 
 // ==========================================
 // IMPORT ALL 23 AVAILABLE GAME ENGINES
@@ -141,7 +142,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     // Subscribe to Firestore room updates
     RoomService.subscribeToRoom(room.id, (updatedRoom) => {
       const current = get().currentMatch;
-      if (updatedRoom.status === "ACTIVE" && (!current || current.id !== updatedRoom.id)) {
+      if (updatedRoom.status === "ACTIVE") {
         const pvpMatch = {
           id: updatedRoom.id,
           isPvP: true,
@@ -150,9 +151,17 @@ export const useGameStore = create<GameState>((set, get) => ({
           gameState: updatedRoom.gameState
         };
         set({
+          activeRoomId: updatedRoom.id,
+          roomCode: updatedRoom.code,
+          isHost: true,
           currentMatch: pvpMatch,
           viewState: "ARENA"
         });
+
+        // Auto-navigate Host to Arena if on dashboard or another route
+        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/arena")) {
+          window.location.href = `/arena?protocol=${updatedRoom.gameType || "TEEN_PATTI"}&pvp=true`;
+        }
       } else if (current && updatedRoom.gameState) {
         set({
           currentMatch: {
@@ -206,6 +215,11 @@ export const useGameStore = create<GameState>((set, get) => ({
         });
       }
     });
+
+    // Auto-navigate Guest to Arena
+    if (typeof window !== "undefined" && !window.location.pathname.startsWith("/arena")) {
+      window.location.href = `/arena?protocol=${room.gameType || "TEEN_PATTI"}&pvp=true`;
+    }
 
     return true;
   },
@@ -312,6 +326,8 @@ export const useGameStore = create<GameState>((set, get) => ({
         message: initialGameState.message || initialGameState.log || "Best of 3 Series Initiated. Win 2 rounds to claim bounty." 
       }
     };
+
+    logGameStart(protocolId, initialGameState.potTotal || 1000, `bot_agent_${agentId}`);
 
     set({ 
       currentMatch: newMatch,
@@ -488,12 +504,12 @@ export const useGameStore = create<GameState>((set, get) => ({
         handle: "ghost",
         avatar: "/avatars/tourist.jpg",
         membership: { tier: "beach", isVIP: false },
-        wallet: { popCoins: 50000 },
+        wallet: { popCoins: 2500 },
         stats: { wins: 0, losses: 0, reputation: 0 },
         reputation: { successfulDeployments: 0 }
       };
 
-      const currentPopCoins = currentUser.wallet?.popCoins ?? 50000;
+      const currentPopCoins = currentUser.wallet?.popCoins ?? 2500;
       const currentDeployments = currentUser.reputation?.successfulDeployments ?? 0;
       const potAmount = nextState.potTotal || currentMatch.potTotal || 5000;
 
@@ -521,6 +537,13 @@ export const useGameStore = create<GameState>((set, get) => ({
 
       nextState.status = isOverallPlayerWin ? "PLAYER_WIN" : "AGENT_WIN";
       nextState.message = isOverallPlayerWin ? `SERIES VICTORY! (${newPlayerWins}-${newAgentWins}) Bounty claimed!` : `SERIES DEFEAT! (${newPlayerWins}-${newAgentWins}) House takes the pot.`;
+
+      logGameEnd(
+        protocolId,
+        isOverallPlayerWin ? "win" : "loss",
+        isOverallPlayerWin ? potAmount : 0,
+        currentSeries.currentRound || 1
+      );
 
       set({
         user: updatedUser,

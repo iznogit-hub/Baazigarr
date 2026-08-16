@@ -8,6 +8,13 @@ import {
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { toast } from "sonner";
+import { 
+  logAuthEvent, 
+  setUserAnalyticsId, 
+  setUserAnalyticsProperties, 
+  logAnalyticsEvent, 
+  logItemEquipped 
+} from "@/lib/analytics";
 
 export interface UserWallet {
   credits: number;
@@ -77,7 +84,7 @@ const DEFAULT_USER_DATA: UserData = {
   instagramHandle: "",
   linkedinHandle: "",
   youtubeHandle: "",
-  wallet: { credits: 50000, popCoins: 50000, bubblePoints: 0 },
+  wallet: { credits: 2500, popCoins: 2500, bubblePoints: 0 },
   membership: { tier: "recruit", isVIP: false },
   reputation: { trustScore: 100, intelSubmitted: 0, successfulDeployments: 0, status: "active" },
   dailyTracker: { date: new Date().toISOString().split("T")[0], bountiesClaimed: 0, audiosViewed: 0, imagesGenerated: 0 },
@@ -143,6 +150,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(currentUser);
 
       if (currentUser) {
+        setUserAnalyticsId(currentUser.uid);
+        logAuthEvent("login", {
+          method: "firebase_auth",
+          email: currentUser.email,
+        });
+
         const userDocRef = doc(db, "users", currentUser.uid);
         const docSnap = await getDoc(userDocRef);
         
@@ -179,7 +192,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           userDocRef, 
           (snap) => {
             if (snap.exists()) {
-              setUserData(snap.data() as UserData);
+              const data = snap.data() as UserData;
+              setUserData(data);
+              setUserAnalyticsProperties({
+                tier: data.membership?.tier || "recruit",
+                isVIP: !!data.membership?.isVIP,
+                popCoins: data.wallet?.popCoins || 0,
+              });
             }
             setLoading(false);
           },
@@ -192,6 +211,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return () => unsubscribeSnapshot();
       } else {
         setUser(null);
+        logAuthEvent("guest_start");
         const storedGhost = localStorage.getItem("famous_society_ghost");
         
         if (storedGhost) {
@@ -257,6 +277,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const purchaseItem = async (itemId: string, itemName: string, price: number, equipKey?: string): Promise<boolean> => {
     const currentCoins = userData?.wallet?.popCoins ?? 0;
     if (currentCoins < price) return false;
+    
+    logAnalyticsEvent("coin_spend", {
+      item_id: itemId,
+      item_name: itemName,
+      price,
+      equip_key: equipKey || "none",
+    });
+
+    if (equipKey) {
+      logItemEquipped(equipKey === "equippedDeck" ? "deck" : "avatar", itemId);
+    }
+
     if (user) {
       const userDocRef = doc(db, "users", user.uid);
       const updates: Record<string, any> = {
@@ -288,6 +320,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     else if (currentDeployments >= 31) newTier = "kingpin";
     else if (currentDeployments >= 16) newTier = "boss";
     else if (currentDeployments >= 6) newTier = "hustler";
+
+    logAnalyticsEvent("deployment_win", {
+      pot_amount: potAmount,
+      agent_id: agentId || 0,
+      deployments_count: currentDeployments,
+      new_tier: newTier,
+    });
 
     if (user) {
       const userDocRef = doc(db, "users", user.uid);
@@ -392,15 +431,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
+      logAuthEvent("login", { method: "google_popup" });
       toast.success("Identity Verified", { description: "Welcome to Famous Society." });
     } catch (error) {
       console.error("Authentication Failed", error);
+      logAnalyticsEvent("auth_failure", { error: String(error) });
       toast.error("Authentication Failed", { description: "The grid rejected your signature." });
     }
   };
 
   const logout = async () => {
     try {
+      logAuthEvent("logout");
       await signOut(auth);
       setUser(null);
       setUserData(DEFAULT_USER_DATA);

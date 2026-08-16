@@ -2,8 +2,11 @@
 
 import React, { useState } from "react";
 import { PlayingCard, Suit, CardValue } from "@/components/ui/playing-card";
-import { Sparkles, ShieldCheck, Crown } from "lucide-react";
+import { Sparkles, ShieldCheck, Crown, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/context/auth-context";
+import { UPIPaymentModal, PaymentPack } from "@/components/game/UPIPaymentModal";
+import { logItemEquipped } from "@/lib/analytics";
 
 interface DeckShowcaseProps {
   onEquip?: (deckType: "tourist" | "vip") => void;
@@ -11,10 +14,29 @@ interface DeckShowcaseProps {
 }
 
 export function PlayerDeckShowcase({ onEquip, className }: DeckShowcaseProps) {
+  const { isVIP } = useAuth() as any;
   const [equippedDeck, setEquippedDeck] = useState<"tourist" | "vip">("tourist");
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [selectedPack, setSelectedPack] = useState<PaymentPack | null>(null);
 
   const handleEquip = (deck: "tourist" | "vip") => {
+    if (deck === "vip" && !isVIP) {
+      // Prompt user to subscribe or unlock
+      setSelectedPack({
+        name: "HUSTLER PASS (MONTHLY SERVER ACCESS)",
+        tag: "MONTHLY SUBSCRIPTION",
+        price: "₹49",
+        amountInr: 49,
+        interval: "/ month",
+        type: "subscription",
+        coins: 50000,
+      });
+      setShowPaymentModal(true);
+      return;
+    }
+
     setEquippedDeck(deck);
+    logItemEquipped("deck", deck);
     if (onEquip) onEquip(deck);
   };
 
@@ -52,7 +74,7 @@ export function PlayerDeckShowcase({ onEquip, className }: DeckShowcaseProps) {
             ) : (
               <button 
                 onClick={() => handleEquip("tourist")}
-                className="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-6 py-2 rounded-full border border-slate-600 transition-colors"
+                className="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-6 py-2 rounded-full border border-slate-600 transition-colors cursor-pointer"
               >
                 EQUIP
               </button>
@@ -70,7 +92,6 @@ export function PlayerDeckShowcase({ onEquip, className }: DeckShowcaseProps) {
                     size="md" 
                     isNeon={false} 
                     variant="standard"
-                    // Map your public folder image here
                     skinImage="/images/sectors/thumb (1).jpg" 
                   />
                 </div>
@@ -95,18 +116,25 @@ export function PlayerDeckShowcase({ onEquip, className }: DeckShowcaseProps) {
           <div className="flex justify-between items-start mb-12 relative z-10">
             <div>
               <div className="text-purple-400 text-sm font-bold uppercase tracking-widest mb-1 flex items-center gap-2">
-                <Crown size={16} /> Premium
+                <Crown size={16} /> Premium VIP
               </div>
               <h3 className="text-2xl font-black text-white">Neon Syndicate Deck</h3>
             </div>
             {equippedDeck === "vip" ? (
               <span className="bg-purple-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow-[0_0_15px_rgba(168,85,247,0.5)]">EQUIPPED</span>
+            ) : isVIP ? (
+              <button 
+                onClick={() => handleEquip("vip")}
+                className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-6 py-2 rounded-full shadow-[0_0_15px_rgba(168,85,247,0.5)] cursor-pointer"
+              >
+                EQUIP VIP DECK
+              </button>
             ) : (
               <button 
                 onClick={() => handleEquip("vip")}
-                className="bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 text-xs font-bold px-6 py-2 rounded-full border border-purple-500/50 transition-all"
+                className="bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 text-xs font-bold px-4 py-2 rounded-full border border-purple-500/50 transition-all flex items-center gap-1 cursor-pointer"
               >
-                UNLOCK (₹49)
+                <Clock size={12} /> VIP PASS (₹49/mo)
               </button>
             )}
           </div>
@@ -122,7 +150,6 @@ export function PlayerDeckShowcase({ onEquip, className }: DeckShowcaseProps) {
                     size="md" 
                     isNeon={true} 
                     variant="premium"
-                    // Map your public folder image here 
                     skinImage="/images/sectors/thumb (20).jpg" 
                   />
                 </div>
@@ -131,11 +158,17 @@ export function PlayerDeckShowcase({ onEquip, className }: DeckShowcaseProps) {
           </div>
 
           <p className="text-purple-200/70 text-sm text-center relative z-10">
-            Custom sector backing and neon borders. Flex your status on the high-roller tables.
+            Custom sector backing and neon glowing borders. Included with VIP Pass (₹49/month) or Sovereign Lifetime Pass.
           </p>
         </div>
 
       </div>
+
+      <UPIPaymentModal
+        isOpen={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        pack={selectedPack}
+      />
     </div>
   );
 }

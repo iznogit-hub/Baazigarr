@@ -16,6 +16,7 @@ import { RealtimeProvider } from "@/providers/realtime-provider";
 // --- GLOBAL UI ---
 import { Cursor } from "@/components/ui/cursor";
 import { CyberContextMenu } from "@/components/ui/cyber-context-menu";
+import { AnalyticsTracker } from "@/components/analytics-tracker";
 
 // --- FONTS ---
 // Josefin Sans: closest Google Fonts match to Kozuki Gothic geometric sans
@@ -108,6 +109,7 @@ export default function RootLayout({
           <SoundProvider>
             <LanguageProvider>
               <AuthProvider>
+                <AnalyticsTracker />
                 <RealtimeProvider>
 
 

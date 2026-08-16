@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Ticket, Crown, Coins, Sparkles, Check, Lock, Shield, 
-  Flame, Zap, Trophy, Gift, ArrowRight, Star
+  Flame, Zap, Trophy, Gift, ArrowRight, Star, Clock
 } from "lucide-react";
 import { useAuth } from "@/lib/context/auth-context";
 import { triggerHaptic } from "@/lib/haptics";
@@ -16,6 +16,8 @@ import { HackerText } from "@/components/ui/hacker-text";
 import { cn } from "@/lib/utils";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
 import { AdSenseBanner } from "@/components/ui/adsense-banner";
+import { UPIPaymentModal, PaymentPack } from "@/components/game/UPIPaymentModal";
+import { logAnalyticsEvent } from "@/lib/analytics";
 
 interface PassTier {
   level: number;
@@ -28,10 +30,12 @@ interface PassTier {
 
 export default function SyndicatePassPage() {
   const { play } = useSfx();
-  const { userData, addPoints } = useAuth() as any;
+  const { userData, addPoints, isVIP } = useAuth() as any;
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [selectedPack, setSelectedPack] = useState<PaymentPack | null>(null);
 
   const userLevel = Math.max(1, Math.min(50, ((userData?.defeatedAgents?.length || 0) + 1)));
-  const isSovereignPassActive = userData?.membership?.isVIP || false;
+  const isSovereignPassActive = isVIP || userData?.membership?.isVIP || false;
 
   const [claimedTiers, setClaimedTiers] = useState<Record<string, boolean>>({});
 
@@ -59,7 +63,39 @@ export default function SyndicatePassPage() {
     };
   });
 
+  const handleOpenUpgrade = (tierType: "monthly" | "lifetime") => {
+    play("click");
+    triggerHaptic("heavy");
+    if (tierType === "monthly") {
+      setSelectedPack({
+        name: "HUSTLER PASS",
+        tag: "MONTHLY SUBSCRIPTION",
+        price: "₹49",
+        amountInr: 49,
+        interval: "/ month",
+        type: "subscription",
+        coins: 50000,
+      });
+    } else {
+      setSelectedPack({
+        name: "SOVEREIGN LIFETIME LICENSE",
+        tag: "PERMANENT LIFETIME PASS",
+        price: "₹1,499",
+        amountInr: 1499,
+        interval: "One-Time",
+        type: "lifetime",
+        coins: 2500000,
+      });
+    }
+    setShowPaymentModal(true);
+  };
+
   const handleClaimReward = async (tier: number, isSovereign: boolean, amount?: number) => {
+    if (isSovereign && !isSovereignPassActive) {
+      handleOpenUpgrade("monthly");
+      return;
+    }
+
     play("click");
     triggerHaptic("heavy");
 
@@ -74,6 +110,11 @@ export default function SyndicatePassPage() {
         await addPoints(amount);
       }
       setClaimedTiers(prev => ({ ...prev, [claimKey]: true }));
+      logAnalyticsEvent("pass_tier_claimed", {
+        tier_level: tier,
+        is_sovereign: isSovereign,
+        amount_awarded: amount || 0,
+      });
       play("win");
       triggerHaptic("win");
       toast.success("REWARD CLAIMED!", { description: `Tier ${tier} reward added to your vault!` });
@@ -107,41 +148,52 @@ export default function SyndicatePassPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 bg-[#1a1214]/90 border border-[#FFB6CC]/30 p-4 w-full md:w-auto justify-between md:justify-end backdrop-blur-md">
-            <div>
-              <div className="text-[9px] font-mono uppercase tracking-widest text-[#8a7076]">YOUR PASS LEVEL</div>
-              <div className="text-xl font-black font-mono text-[#FFB6CC] flex items-center gap-1.5 font-orbitron">
-                LEVEL {userLevel} <span className="text-xs text-[#8a7076]">/ 50</span>
+          <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+            <div className="flex items-center gap-4 bg-[#1a1214]/90 border border-[#FFB6CC]/30 p-4 w-full md:w-auto justify-between md:justify-end backdrop-blur-md">
+              <div>
+                <div className="text-[9px] font-mono uppercase tracking-widest text-[#8a7076]">YOUR PASS LEVEL</div>
+                <div className="text-xl font-black font-mono text-[#FFB6CC] flex items-center gap-1.5 font-orbitron">
+                  LEVEL {userLevel} <span className="text-xs text-[#8a7076]">/ 50</span>
+                </div>
+              </div>
+              <div className="h-8 w-px bg-[#FFB6CC]/20" />
+              <div>
+                <div className="text-[9px] font-mono uppercase tracking-widest text-[#8a7076]">PASS STATUS</div>
+                <div className="text-sm font-black font-mono text-[#FFB6CC] flex items-center gap-1">
+                  {isSovereignPassActive ? (
+                    <span className="text-emerald-400 flex items-center gap-1"><Crown size={14} /> SOVEREIGN UNLOCKED</span>
+                  ) : (
+                    <span className="text-[#8a7076]">FREE PASS ACTIVE</span>
+                  )}
+                </div>
               </div>
             </div>
-            <div className="h-8 w-px bg-[#FFB6CC]/20" />
-            <div>
-              <div className="text-[9px] font-mono uppercase tracking-widest text-[#8a7076]">PASS STATUS</div>
-              <div className="text-sm font-black font-mono text-[#FFB6CC] flex items-center gap-1">
-                {isSovereignPassActive ? (
-                  <span className="text-emerald-400 flex items-center gap-1"><Crown size={14} /> SOVEREIGN UNLOCKED</span>
-                ) : (
-                  <span className="text-[#8a7076]">FREE PASS ACTIVE</span>
-                )}
-              </div>
-            </div>
+
+            {!isSovereignPassActive && (
+              <Button
+                onClick={() => handleOpenUpgrade("monthly")}
+                className="w-full sm:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs px-5 py-6 rounded-none cursor-pointer font-orbitron flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,182,204,0.4)]"
+              >
+                <Crown size={16} /> UNLOCK VIP TRACK (₹49/mo)
+              </Button>
+            )}
           </div>
         </div>
       </ParallaxHero>
 
-        {/* PROGRESS BAR */}
-        <div className="mt-6">
-          <div className="flex justify-between items-center text-[10px] font-mono mb-2 text-[#8a7076]">
-            <span>TAKEOVER OVERALL PROGRESS</span>
-            <span className="text-[#FFB6CC] font-bold">{Math.floor((userLevel / 50) * 100)}% COMPLETE</span>
-          </div>
-          <div className="h-2 w-full bg-[#080508] border border-[#FFB6CC]/20 overflow-hidden">
-            <div 
-              className="h-full bg-gradient-to-r from-[#c9839a] to-[#FFB6CC] transition-all duration-500 shadow-[0_0_12px_rgba(255,182,204,0.6)]"
-              style={{ width: `${(userLevel / 50) * 100}%` }}
-            />
-          </div>
+      {/* PROGRESS BAR */}
+      <div className="mt-2 mb-8">
+        <div className="flex justify-between items-center text-[10px] font-mono mb-2 text-[#8a7076]">
+          <span>TAKEOVER OVERALL PROGRESS</span>
+          <span className="text-[#FFB6CC] font-bold">{Math.floor((userLevel / 50) * 100)}% COMPLETE</span>
         </div>
+        <div className="h-2 w-full bg-[#080508] border border-[#FFB6CC]/20 overflow-hidden">
+          <div 
+            className="h-full bg-gradient-to-r from-[#c9839a] to-[#FFB6CC] transition-all duration-500 shadow-[0_0_12px_rgba(255,182,204,0.6)]"
+            style={{ width: `${(userLevel / 50) * 100}%` }}
+          />
+        </div>
+      </div>
 
       {/* REWARD TIERS GRID */}
       <div className="space-y-3">
@@ -219,12 +271,19 @@ export default function SyndicatePassPage() {
                   <Badge variant="outline" className="border-emerald-500/40 text-emerald-400 text-[9px] font-mono rounded-lg">
                     <Check size={10} className="mr-1" /> CLAIMED
                   </Badge>
-                ) : (
+                ) : isSovereignPassActive ? (
                   <Button
                     onClick={() => handleClaimReward(tier.level, true, tier.sovereignReward.amount)}
                     className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[10px] uppercase h-8 px-3 rounded-lg font-orbitron cursor-pointer"
                   >
                     CLAIM VIP
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={() => handleOpenUpgrade("monthly")}
+                    className="bg-purple-900/60 hover:bg-purple-800 text-purple-200 border border-purple-500/40 font-black text-[9px] uppercase h-8 px-3 rounded-lg font-orbitron cursor-pointer flex items-center gap-1"
+                  >
+                    <Lock size={10} /> UNLOCK (₹49/mo)
                   </Button>
                 )
               ) : (
@@ -238,6 +297,12 @@ export default function SyndicatePassPage() {
 
       {/* SPONSORED AD BANNER */}
       <AdSenseBanner adSlot="syndicate_pass_slot" className="mt-6" />
+
+      <UPIPaymentModal
+        isOpen={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        pack={selectedPack}
+      />
 
     </div>
   );

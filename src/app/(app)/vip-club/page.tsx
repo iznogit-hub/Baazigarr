@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { 
   Crown, Sparkles, Shield, Zap, Coins, Check, 
-  Star, ArrowRight, Lock, Award, Flame, PhoneCall, Headphones
+  Star, ArrowRight, Lock, Award, Flame, PhoneCall, Headphones, Clock
 } from "lucide-react";
 import { useAuth } from "@/lib/context/auth-context";
 import { triggerHaptic } from "@/lib/haptics";
@@ -16,6 +16,8 @@ import { HackerText } from "@/components/ui/hacker-text";
 import { cn } from "@/lib/utils";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
 import { AdSenseBanner } from "@/components/ui/adsense-banner";
+import { UPIPaymentModal, PaymentPack } from "@/components/game/UPIPaymentModal";
+import { logVipUpgrade } from "@/lib/analytics";
 
 const VIP_TIERS = [
   {
@@ -28,22 +30,22 @@ const VIP_TIERS = [
   {
     id: "enforcer",
     name: "MUMBAI ENFORCER",
-    levelReq: "LEVEL 10+",
+    levelReq: "LEVEL 10+ (OR ₹49/MO)",
     perks: ["+10% PopCoin Multiplier", "Exclusive Pink Deck Skin", "Custom Hit List Warrant Dispatch"],
     badgeColor: "border-[#FFB6CC]/50 text-[#FFB6CC]"
   },
   {
     id: "highroller",
     name: "HIGH ROLLER",
-    levelReq: "LEVEL 25+",
+    levelReq: "LEVEL 25+ (OR ₹199/MO)",
     perks: ["+25% PopCoin Multiplier", "0% UPI Cashout Fee", "High-Stakes VIP Tables", "24k Gold Deck Skin"],
     badgeColor: "border-yellow-400 text-yellow-400"
   },
   {
     id: "sovereign",
     name: "SOVEREIGN KINGPIN",
-    levelReq: "LEVEL 45+",
-    perks: ["+50% PopCoin Multiplier", "Instant VIP Hotline Support", "All Deck & Avatar Skins Unlocked", "Overseer Control Panel Access"],
+    levelReq: "LEVEL 45+ (OR ₹1,499 LIFETIME)",
+    perks: ["+50% PopCoin Multiplier", "Instant VIP Hotline Support", "All Deck & Avatar Skins Unlocked", "Permanent Cloud Server Hosting"],
     badgeColor: "border-emerald-400 text-emerald-400 font-bold"
   }
 ];
@@ -54,31 +56,23 @@ const VIP_PERKS_GRID = [
   { title: "Exclusive Sovereign Decks", desc: "Holographic Baby Pink & 24k Gold dragon table card backs.", icon: Sparkles },
   { title: "Weekly Cashback Vault", desc: "15% automatic cashback credited to your wallet every Monday.", icon: Zap },
   { title: "Private High-Stakes Tables", desc: "Access 1,000,000+ PopCoin high stakes Teen Patti & Poker rooms.", icon: Crown },
-  { title: "Overseer Control Privileges", desc: "Invite members, host custom tournaments, and issue bounty warrants.", icon: Shield }
+  { title: "Dedicated Cloud Node Routing", desc: "Ultra-low latency server connectivity across Indian zones.", icon: Shield }
 ];
 
 export default function VIPClubPage() {
   const { play } = useSfx();
   const { userData, addPoints, isVIP, isAdmin } = useAuth() as any;
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [selectedPack, setSelectedPack] = useState<PaymentPack | null>(null);
 
   const userLevel = Math.max(1, Math.min(50, ((userData?.defeatedAgents?.length || 0) + 1)));
 
-  const handleUpgradeVIP = async () => {
+  const handleOpenCheckout = (pack: PaymentPack) => {
     play("click");
     triggerHaptic("heavy");
-
-    try {
-      if (addPoints) {
-        await addPoints(100000);
-      }
-      play("win");
-      triggerHaptic("win");
-      toast.success("SOVEREIGN VIP UNLOCKED!", {
-        description: "Welcome to the Famous Society Sovereign VIP Lounge. +100,000 PopCoins credited!"
-      });
-    } catch {
-      toast.error("UPGRADE FAILED", { description: "Handshake error." });
-    }
+    setSelectedPack(pack);
+    setShowPaymentModal(true);
+    logVipUpgrade(pack.name || pack.tag, pack.type === "lifetime");
   };
 
   return (
@@ -101,17 +95,42 @@ export default function VIPClubPage() {
                 FAMOUS SOCIETY <span className="text-[#FFB6CC]">VIP CLUB</span>
               </h1>
               <p className="text-xs text-[#8a7076] font-mono mt-1 drop-shadow-sm">
-                Exclusive high-roller benefits, 0% cashout fees, priority VIP support, aur Sovereign rewards.
+                Exclusive high-roller benefits, monthly passes from ₹49/mo, aur Sovereign Lifetime Server Licenses.
               </p>
             </div>
           </div>
 
-          <Button
-            onClick={handleUpgradeVIP}
-            className="w-full md:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs px-6 py-6 shadow-[0_0_25px_rgba(255,182,204,0.4)] rounded-none cursor-pointer font-orbitron flex items-center justify-center gap-2 shrink-0"
-          >
-            <Crown size={16} /> SOVEREIGN VIP CLAIM KARO (+100,000 POPS)
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+            <Button
+              onClick={() => handleOpenCheckout({
+                name: "HUSTLER PASS",
+                tag: "MONTHLY SUBSCRIPTION",
+                price: "₹49",
+                amountInr: 49,
+                interval: "/ month",
+                type: "subscription",
+                coins: 50000,
+              })}
+              className="bg-[#1a1214] hover:bg-[#2a1d22] border border-[#FFB6CC]/40 text-white font-black text-xs px-5 py-6 rounded-none cursor-pointer font-orbitron flex items-center justify-center gap-2 shrink-0"
+            >
+              <Clock size={14} className="text-[#FFB6CC]" /> MONTHLY PASS (₹49/mo)
+            </Button>
+
+            <Button
+              onClick={() => handleOpenCheckout({
+                name: "SOVEREIGN LIFETIME LICENSE",
+                tag: "PERMANENT LIFETIME PASS",
+                price: "₹1,499",
+                amountInr: 1499,
+                interval: "One-Time",
+                type: "lifetime",
+                coins: 2500000,
+              })}
+              className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs px-6 py-6 shadow-[0_0_25px_rgba(255,182,204,0.4)] rounded-none cursor-pointer font-orbitron flex items-center justify-center gap-2 shrink-0"
+            >
+              <Crown size={16} /> LIFETIME PASS (₹1,499)
+            </Button>
+          </div>
         </div>
       </ParallaxHero>
 
@@ -178,10 +197,19 @@ export default function VIPClubPage() {
               </div>
 
               <Button
+                onClick={() => handleOpenCheckout({
+                  name: tier.name,
+                  tag: tier.id === "sovereign" ? "LIFETIME PASS" : "MONTHLY PASS",
+                  price: tier.id === "sovereign" ? "₹1,499" : tier.id === "highroller" ? "₹199" : "₹49",
+                  amountInr: tier.id === "sovereign" ? 1499 : tier.id === "highroller" ? 199 : 49,
+                  interval: tier.id === "sovereign" ? "One-Time" : "/ month",
+                  type: tier.id === "sovereign" ? "lifetime" : "subscription",
+                  coins: tier.id === "sovereign" ? 2500000 : tier.id === "highroller" ? 250000 : 50000,
+                })}
                 variant="outline"
                 className="w-full border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 text-xs font-black uppercase tracking-wider rounded-xl font-orbitron cursor-pointer"
               >
-                TIER DETAILS
+                {tier.id === "sovereign" ? "UNLOCK LIFETIME" : tier.id === "recruit" ? "FREE TIER" : "SUBSCRIBE TIER"}
               </Button>
             </div>
           ))}
@@ -190,6 +218,12 @@ export default function VIPClubPage() {
 
       {/* SPONSORED AD BANNER */}
       <AdSenseBanner adSlot="vip_club_slot" className="mt-6" />
+
+      <UPIPaymentModal
+        isOpen={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        pack={selectedPack}
+      />
 
     </div>
   );
