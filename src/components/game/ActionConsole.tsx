@@ -113,11 +113,28 @@ export default function ActionConsole({
   };
 
   const Wrapper = ({ children }: { children: React.ReactNode }) => (
-    <div className={cn(
-      "w-full bg-[#080508]/97 border-t-2 border-[#FFB6CC]/25 p-1.5 sm:p-2 flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 items-center justify-center backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.9)] [clip-path:polygon(0_12px,12px_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
-      disabled && "opacity-40 pointer-events-none transition-opacity"
-    )}>
-      {children}
+    <div className="w-full flex flex-col items-center">
+      {disabled && (
+        <div className="w-full flex items-center justify-between px-3 py-1 bg-black/80 border-b border-white/10 text-[9px] font-mono text-[#FFB6CC]">
+          <span className="flex items-center gap-1.5 animate-pulse">
+            <span className="w-2 h-2 rounded-full bg-yellow-400" />
+            <span>WAITING FOR TURN RESOLUTION...</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => onAction("AGENT_AUTO_RESOLVE")}
+            className="text-[8px] uppercase tracking-wider text-neutral-400 hover:text-white underline cursor-pointer"
+          >
+            Sync Turn ⚡
+          </button>
+        </div>
+      )}
+      <div className={cn(
+        "w-full bg-[#080508]/97 border-t-2 border-[#FFB6CC]/25 p-1.5 sm:p-2 flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 items-center justify-center backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.9)] [clip-path:polygon(0_12px,12px_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
+        disabled && "opacity-50 pointer-events-none transition-opacity"
+      )}>
+        {children}
+      </div>
     </div>
   );
 

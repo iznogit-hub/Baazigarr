@@ -73,28 +73,61 @@ export function LiveArena() {
     message = "Awaiting deployment..."
   } = gameState;
 
+  // Active player's own perspective vs opponent's perspective
+  const myState = isPvP && !isHost ? (agentState || playerState) : playerState;
+  const oppState = isPvP && !isHost ? playerState : agentState;
+
   const PLAYER_TURN_IDS = React.useMemo(() => new Set([
     "PLAYER", "SOUTH", "HUMAN", "player", "south", "human",
     "PLAYER_1", "P1", "USER"
   ]), []);
 
   const isMyTurn = React.useMemo(() => {
-    if (!currentTurn) return false;
+    if (!currentTurn) return true; // Fail-safe: if currentTurn is missing, enable buttons!
+    
+    // Direct UID match
+    if (store.user?.uid && currentTurn === store.user.uid) return true;
+    if (myState?.id && currentTurn === myState.id) return true;
+    if (myState?.uid && currentTurn === myState.uid) return true;
+
     if (!isPvP) {
-      return PLAYER_TURN_IDS.has(currentTurn);
+      return (
+        PLAYER_TURN_IDS.has(currentTurn) || 
+        currentTurn.startsWith("PLAYER") || 
+        currentTurn.startsWith("USER") || 
+        currentTurn === "HOST" ||
+        currentTurn === "SOUTH"
+      );
     }
+
     if (isHost) {
-      return ["PLAYER", "PLAYER_1", "P1", "HOST", "SOUTH", "USER", "HUMAN", "player"].includes(currentTurn);
+      return (
+        ["PLAYER", "PLAYER_1", "P1", "HOST", "SOUTH", "USER", "HUMAN", "player", "host", "p1"].includes(currentTurn) ||
+        (store.user?.uid && currentTurn === store.user.uid) ||
+        currentTurn === "HOST_OPERATIVE" ||
+        currentTurn === "host"
+      );
     } else {
-      return ["AGENT", "PLAYER_2", "P2", "GUEST", "NORTH", "OPPONENT", "RIVAL", "agent"].includes(currentTurn);
+      return (
+        ["AGENT", "PLAYER_2", "P2", "GUEST", "NORTH", "OPPONENT", "RIVAL", "agent", "guest", "p2"].includes(currentTurn) ||
+        (store.user?.uid && currentTurn === store.user.uid) ||
+        currentTurn === "GUEST_RIVAL" ||
+        currentTurn === "guest"
+      );
     }
-  }, [currentTurn, isPvP, isHost, PLAYER_TURN_IDS]);
+  }, [currentTurn, isPvP, isHost, PLAYER_TURN_IDS, store.user?.uid, myState?.id, myState?.uid]);
 
   const isAgentTurn = !isMyTurn;
 
-  // Active player's own perspective vs opponent's perspective
-  const myState = isPvP && !isHost ? (agentState || playerState) : playerState;
-  const oppState = isPvP && !isHost ? playerState : agentState;
+  // ⚡ AUTO-UNSTICK WATCHDOG: If game is ACTIVE and turn gets stuck for >5s in bot match, automatically unstick
+  useEffect(() => {
+    if (status === "ACTIVE" && !isMyTurn && !isPvP) {
+      const watchdog = setTimeout(() => {
+        executeAction("AGENT_AUTO_RESOLVE");
+      }, 5000);
+      return () => clearTimeout(watchdog);
+    }
+  }, [status, isMyTurn, isPvP, executeAction]);
 
   // ⚡ RESET PROCESSED WIN REF ON ACTIVE GAME STATE
   useEffect(() => {
