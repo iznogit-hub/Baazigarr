@@ -197,6 +197,66 @@ export function LiveArena() {
 
   const isMatchEnded = status === "PLAYER_WIN" || status === "AGENT_WIN" || status === "PLAYER_BUST" || status === "AGENT_BUST";
 
+  // 🔔 CRISP AUDIO & HAPTIC CHIME ON TURN SHIFT
+  const prevTurnRef = React.useRef(isMyTurn);
+  useEffect(() => {
+    if (status === "ACTIVE" && isMyTurn && !prevTurnRef.current) {
+      play("card_deal");
+      triggerHaptic("tap");
+      toast.info("YOUR TURN!", {
+        description: "It is your turn to place a bet or play a card.",
+        duration: 2200,
+      });
+    }
+    prevTurnRef.current = isMyTurn;
+  }, [isMyTurn, status, play]);
+
+  // 📖 DYNAMIC SIMPLE ENGLISH TURN GUIDANCE
+  const turnGuidance = React.useMemo(() => {
+    if (status !== "ACTIVE") {
+      if (status === "PLAYER_WIN" || status === "AGENT_BUST") {
+        return `VICTORY! You claimed the ${potTotal.toLocaleString()} PopCoin pot!`;
+      } else if (status === "AGENT_WIN" || status === "PLAYER_BUST") {
+        return `ROUND COMPLETE. ${currentMatch?.opponentName || 'Opponent'} took the pot.`;
+      }
+      return "Hand finished. Stakes distributed.";
+    }
+
+    if (isMyTurn) {
+      if (gameType === "TEEN_PATTI") {
+        return myState?.isBlind 
+          ? "⚡ YOUR TURN (Playing Blind) — Bet at half rate with 'Blind', or tap 'See Cards' to view your hand."
+          : `⚡ YOUR TURN (Seen Cards) — Tap 'Chaal' to match the bet (${myState?.currentStake || 100} PopCoins), 'Show' to compare cards, or 'Fold'.`;
+      }
+      if (gameType === "POKER") {
+        return "⚡ YOUR TURN — 'Check' to pass for free, 'Call' to match the bet, 'Raise' to double stakes, or 'Fold'.";
+      }
+      if (gameType === "BLACKJACK") {
+        return `⚡ YOUR TURN (Total: ${myState?.score || 0}) — 'Hit' to draw another card, 'Stand' to hold, or 'Double Down'.`;
+      }
+      if (gameType === "RUMMY") {
+        return !myState?.hasDrawnThisTurn 
+          ? "⚡ YOUR TURN — Draw 1 card from the Main Deck or Discard Pile to start."
+          : "⚡ YOUR TURN — Pick a card from your hand and tap 'Discard', or tap 'Declare' if your sets are ready.";
+      }
+      if (gameType === "HI_LO") {
+        return "⚡ YOUR TURN — Predict if the next card will be Higher or Lower than the visible card.";
+      }
+      if (gameType === "ANDAR_BAHAR") {
+        return "⚡ YOUR TURN — Place your wager on either Andar (Inside) or Bahar (Outside).";
+      }
+      if (gameType === "WAR") {
+        return gameState?.isInWar 
+          ? "🔥 WAR DECLARED! Double your bet to Go to War, or Surrender half your stake."
+          : "⚡ YOUR TURN — Draw your battle card to challenge your opponent.";
+      }
+      return "⚡ YOUR TURN — Choose your action below to resolve your move.";
+    } else {
+      const opp = currentMatch?.opponentName || (isPvP ? "Rival Operative" : "Agent");
+      return `⏳ WAITING FOR ${opp.toUpperCase()} — Opponent is reviewing the table and deciding their move...`;
+    }
+  }, [status, isMyTurn, gameType, myState, potTotal, currentMatch?.opponentName, isPvP, gameState?.isInWar]);
+
   // Unified action dispatcher sent to the ActionConsole
   const handleAction = (action: string, payload?: any) => {
     setLastPlayerAction(action.replace("_", " "));
@@ -553,15 +613,31 @@ export function LiveArena() {
 
           <TablePot total={potTotal} pulse={status !== "ACTIVE"} />
           
-          {/* Status Broadcast Terminal */}
-          <div className="mt-2 sm:mt-4 text-center px-4 py-1.5 bg-black/90 border border-white/10 backdrop-blur-md shadow-[0_0_20px_rgba(0,0,0,0.8)] [clip-path:polygon(10px_0,100%_0,calc(100%-10px)_100%,0_100%)]">
-            <p className={cn(
-              "text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] transition-colors duration-500",
-              status.includes("WIN") ? "text-[#FFB6CC] drop-shadow-[0_0_8px_rgba(255,182,204,0.8)]" : 
-              status.includes("BUST") || status.includes("LOSS") ? "text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]" : 
-              "text-[#FFB6CC]/70 drop-shadow-[0_0_8px_rgba(255,182,204,0.4)]"
-            )}>
-              <HackerText text={message} speed={25} />
+          {/* 🎮 INTERACTIVE TURN DIRECTOR & SIMPLE ENGLISH GUIDANCE BANNER */}
+          <div className="mt-2 sm:mt-3 w-full max-w-lg mx-auto text-center px-3 py-1.5 bg-black/90 border border-[#FFB6CC]/20 backdrop-blur-md shadow-[0_0_25px_rgba(0,0,0,0.85)] [clip-path:polygon(8px_0,100%_0,calc(100%-8px)_100%,0_100%)]">
+            <div className="flex items-center justify-between gap-2 mb-1 pb-1 border-b border-white/10 text-[9px] sm:text-[10px] font-mono">
+              <span className={cn(
+                "flex items-center gap-1.5 font-black uppercase tracking-wider",
+                isMatchEnded ? "text-emerald-400" : isMyTurn ? "text-[#FFB6CC] animate-pulse" : "text-yellow-400"
+              )}>
+                <span className={cn("w-2 h-2 rounded-full", isMatchEnded ? "bg-emerald-400" : isMyTurn ? "bg-[#FFB6CC]" : "bg-yellow-400")} />
+                <span>{isMatchEnded ? "SHOWDOWN RESOLUTION" : isMyTurn ? "YOUR TURN TO ACT" : "WAITING FOR OPPONENT"}</span>
+              </span>
+
+              {status === "ACTIVE" && (
+                <button
+                  type="button"
+                  onClick={() => executeAction("AGENT_AUTO_RESOLVE")}
+                  title="Resync table state with server/rival"
+                  className="text-[8px] uppercase tracking-wider text-neutral-400 hover:text-white flex items-center gap-1 bg-white/5 px-2 py-0.5 border border-white/10 rounded cursor-pointer active:scale-95"
+                >
+                  <span>Sync</span> ⚡
+                </button>
+              )}
+            </div>
+
+            <p className="text-[10px] sm:text-xs font-sans text-neutral-200 leading-snug font-medium">
+              {turnGuidance}
             </p>
           </div>
 

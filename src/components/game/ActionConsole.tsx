@@ -165,22 +165,30 @@ export default function ActionConsole({
       return (
         <Wrapper>
           <button className={FOLD} onClick={() => handleAction("PACK")}>
-            <Hand size={16} className="mr-1 inline" /> {isEn ? "Fold" : "Fold"}
-            <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[F]</span>
+            <div className="flex flex-col items-center">
+              <span className="flex items-center text-xs font-black"><Hand size={14} className="mr-1 inline" /> Fold <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[F]</span></span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">concede hand</span>
+            </div>
           </button>
           {gameState.playerState?.isBlind && (
             <button className={SEC} onClick={() => handleAction("SEE_CARDS")}>
-              <Eye size={16} className="mr-1 inline" /> {isEn ? "See" : "See"}
-              <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span>
+              <div className="flex flex-col items-center">
+                <span className="flex items-center text-xs font-black"><Eye size={14} className="mr-1 inline" /> See Cards <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span></span>
+                <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">reveal your 3 cards</span>
+              </div>
             </button>
           )}
           <button className={PK2} onClick={() => handleAction(gameState.playerState?.isBlind ? "BLIND" : "CHAAL")}>
-            <Zap size={16} className="mr-1 inline" /> {gameState.playerState?.isBlind ? "Blind" : "Chaal"}
-            <span className="hidden md:inline ml-1 opacity-60 text-[8px] font-mono">[SPACE]</span>
+            <div className="flex flex-col items-center">
+              <span className="flex items-center text-xs font-black"><Zap size={14} className="mr-1 inline" /> {gameState.playerState?.isBlind ? "Blind Bet" : "Chaal Bet"} <span className="hidden md:inline ml-1 opacity-60 text-[8px] font-mono">[SPACE]</span></span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">{gameState.playerState?.isBlind ? "bet half without seeing" : "match current table bet"}</span>
+            </div>
           </button>
           <button className={SEC} onClick={() => handleAction("SHOW")}>
-            <Trophy size={16} className="mr-1 inline" /> Show
-            <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span>
+            <div className="flex flex-col items-center">
+              <span className="flex items-center text-xs font-black"><Trophy size={14} className="mr-1 inline" /> Showdown <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span></span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">force compare cards</span>
+            </div>
           </button>
         </Wrapper>
       );
@@ -189,16 +197,35 @@ export default function ActionConsole({
       return (
         <Wrapper>
           <button className={FOLD} onClick={() => handleAction("FOLD")}>
-            Fold <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[F]</span>
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">Fold <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[F]</span></span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">forfeit hand</span>
+            </div>
           </button>
           <button className={SEC} onClick={() => handleAction("CHECK")}>
-            Check <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span>
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">Check <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span></span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">pass for free</span>
+            </div>
           </button>
           <button className={PK} onClick={() => handleAction("CALL")}>
-            Call <span className="hidden md:inline ml-1 opacity-60 text-[8px] font-mono">[SPACE]</span>
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">Call <span className="hidden md:inline ml-1 opacity-60 text-[8px] font-mono">[SPACE]</span></span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">match current bet</span>
+            </div>
           </button>
-          <button className={PK2} onClick={() => handleAction("RAISE", { preset: "2X" })}>Raise 2x</button>
-          <button className={SEC} onClick={() => handleAction("RAISE", { preset: "ALL-IN" })}>All-In</button>
+          <button className={PK2} onClick={() => handleAction("RAISE", { preset: "2X" })}>
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">Raise 2x</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">double table pot</span>
+            </div>
+          </button>
+          <button className={SEC} onClick={() => handleAction("RAISE", { preset: "ALL-IN" })}>
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">All-In</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">maximum wager</span>
+            </div>
+          </button>
         </Wrapper>
       );
 
@@ -206,15 +233,22 @@ export default function ActionConsole({
       return (
         <Wrapper>
           <button className={SEC} onClick={() => handleAction("HIT")}>
-            <Sparkles size={16} className="mr-1.5 inline" /> Hit
-            <span className="hidden md:inline ml-1 opacity-60 text-[8px] font-mono">[SPACE]</span>
+            <div className="flex flex-col items-center">
+              <span className="flex items-center text-xs font-black"><Sparkles size={14} className="mr-1 inline" /> Hit <span className="hidden md:inline ml-1 opacity-60 text-[8px] font-mono">[SPACE]</span></span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">draw 1 card</span>
+            </div>
           </button>
           <button className={PK} onClick={() => handleAction("STAND")}>
-            <Hand size={16} className="mr-1.5 inline" /> Stand
-            <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span>
+            <div className="flex flex-col items-center">
+              <span className="flex items-center text-xs font-black"><Hand size={14} className="mr-1 inline" /> Stand <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span></span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">hold score</span>
+            </div>
           </button>
           <button className={PK2} onClick={() => handleAction("DOUBLE_DOWN")}>
-            <Flame size={16} className="mr-1.5 inline" /> Double Down
+            <div className="flex flex-col items-center">
+              <span className="flex items-center text-xs font-black"><Flame size={14} className="mr-1 inline" /> Double Down</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">2x bet + final card</span>
+            </div>
           </button>
         </Wrapper>
       );
@@ -223,18 +257,26 @@ export default function ActionConsole({
       return (
         <Wrapper>
           <button className={PK} onClick={() => handleAction("GUESS_HIGHER")}>
-            <ArrowUp size={16} className="mr-1.5 inline" /> Higher
+            <div className="flex flex-col items-center">
+              <span className="flex items-center text-xs font-black"><ArrowUp size={14} className="mr-1 inline" /> Higher</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">predict bigger rank</span>
+            </div>
           </button>
           <button className={SEC} onClick={() => handleAction("GUESS_LOWER")}>
-            <ArrowDown size={16} className="mr-1.5 inline" /> Lower
+            <div className="flex flex-col items-center">
+              <span className="flex items-center text-xs font-black"><ArrowDown size={14} className="mr-1 inline" /> Lower</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">predict smaller rank</span>
+            </div>
           </button>
           {(gameState.streak || 0) > 0 && (
             <button
               className="flex-1 h-10 sm:h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(16,185,129,0.4)] cursor-pointer active:scale-95 transition-transform flex items-center justify-center gap-1"
               onClick={() => handleAction("CASHOUT")}
             >
-              <Coins size={15} className="mr-1 inline" />
-              Cashout ({gameState.multiplier?.toFixed(2) || "1.00"}x)
+              <div className="flex flex-col items-center">
+                <span className="flex items-center text-xs font-black"><Coins size={14} className="mr-1 inline" /> Cashout ({gameState.multiplier?.toFixed(2) || "1.00"}x)</span>
+                <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">lock streak earnings</span>
+              </div>
             </button>
           )}
         </Wrapper>
@@ -244,10 +286,16 @@ export default function ActionConsole({
       return (
         <Wrapper>
           <button className={PK} onClick={() => handleAction("BET_ANDAR")}>
-            Andar
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">Bet Andar</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">inside spot</span>
+            </div>
           </button>
           <button className={PK} onClick={() => handleAction("BET_BAHAR")}>
-            Bahar
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">Bet Bahar</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">outside spot</span>
+            </div>
           </button>
         </Wrapper>
       );
@@ -255,9 +303,24 @@ export default function ActionConsole({
     case "BACCARAT":
       return (
         <Wrapper>
-          <button className={PK} onClick={() => handleAction("BET_PLAYER")}>Player</button>
-          <button className={SEC} onClick={() => handleAction("BET_TIE")}>Tie (8x)</button>
-          <button className={SEC} onClick={() => handleAction("BET_BANKER")}>Banker</button>
+          <button className={PK} onClick={() => handleAction("BET_PLAYER")}>
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">Bet Player</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">1:1 payout</span>
+            </div>
+          </button>
+          <button className={SEC} onClick={() => handleAction("BET_TIE")}>
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">Bet Tie</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">8:1 high payout</span>
+            </div>
+          </button>
+          <button className={SEC} onClick={() => handleAction("BET_BANKER")}>
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">Bet Banker</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">0.95:1 payout</span>
+            </div>
+          </button>
         </Wrapper>
       );
 
@@ -267,8 +330,18 @@ export default function ActionConsole({
           <div className="w-full flex gap-2 items-center">
             {!gameState.playerState?.hasDrawnThisTurn ? (
               <>
-                <button className={PK} onClick={() => handleAction("DRAW_DECK")}><Layers size={16} className="mr-1.5 inline"/> Draw Deck</button>
-                <button className={SEC} onClick={() => handleAction("DRAW_DISCARD")}><RefreshCw size={16} className="mr-1.5 inline"/> Draw Discard</button>
+                <button className={PK} onClick={() => handleAction("DRAW_DECK")}>
+                  <div className="flex flex-col items-center">
+                    <span className="flex items-center text-xs font-black"><Layers size={14} className="mr-1 inline"/> Draw Deck</span>
+                    <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">pick closed card</span>
+                  </div>
+                </button>
+                <button className={SEC} onClick={() => handleAction("DRAW_DISCARD")}>
+                  <div className="flex flex-col items-center">
+                    <span className="flex items-center text-xs font-black"><RefreshCw size={14} className="mr-1 inline"/> Draw Discard</span>
+                    <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">take top open card</span>
+                  </div>
+                </button>
               </>
             ) : (
               <>
@@ -276,15 +349,24 @@ export default function ActionConsole({
                   handleAction("DISCARD", { cardIndex: selectedCardIndices?.[0] ?? 0 });
                   setSelectedCardIndices?.([]);
                 }}>
-                  Discard Selected
+                  <div className="flex flex-col items-center">
+                    <span className="text-xs font-black">Discard Selected</span>
+                    <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">throw 1 card to pile</span>
+                  </div>
                 </button>
                 <button className="flex-1 h-10 sm:h-11 text-xs font-black uppercase tracking-widest rounded-none bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all cursor-pointer flex items-center justify-center" onClick={() => handleAction("DECLARE")}>
-                  Declare Win
+                  <div className="flex flex-col items-center">
+                    <span className="text-xs font-black">Declare Win</span>
+                    <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">submit valid sets</span>
+                  </div>
                 </button>
               </>
             )}
             <button className="h-10 sm:h-11 border border-[#FFB6CC]/25 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none px-3 hover:bg-[#FFB6CC]/10 transition-all cursor-pointer flex items-center justify-center" onClick={() => handleAction("SORT_HAND")}>
-              Sort
+              <div className="flex flex-col items-center">
+                <span className="text-xs font-black">Sort</span>
+                <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">group suits</span>
+              </div>
             </button>
           </div>
         </Wrapper>
@@ -298,10 +380,16 @@ export default function ActionConsole({
             onClick={() => handleAction("PLAY_CARDS", { cardIndices: selectedCardIndices || [] })}
             disabled={!selectedCardIndices || selectedCardIndices.length === 0}
           >
-            Play Cards ({selectedCardIndices?.length || 0})
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">Play Cards ({selectedCardIndices?.length || 0})</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">place facedown on table</span>
+            </div>
           </button>
           <button className={FOLD} onClick={() => handleAction("CALL_BLUFF")}>
-            Call Bluff!
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-black">Call Bluff!</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">challenge rival's claim</span>
+            </div>
           </button>
         </Wrapper>
       );
@@ -311,15 +399,24 @@ export default function ActionConsole({
         <Wrapper>
           {!gameState.isInWar ? (
             <button className={PK2} onClick={() => handleAction("PLAY_CARD")}>
-              <Zap size={16} className="mr-1.5 inline" /> Draw Battle Card
+              <div className="flex flex-col items-center">
+                <span className="flex items-center text-xs font-black"><Zap size={14} className="mr-1 inline" /> Draw Battle Card</span>
+                <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">challenge opponent rank</span>
+              </div>
             </button>
           ) : (
             <>
               <button className={PK2} onClick={() => handleAction("GO_TO_WAR")}>
-                <Flame size={16} className="mr-1.5 inline" /> Go to War!
+                <div className="flex flex-col items-center">
+                  <span className="flex items-center text-xs font-black"><Flame size={14} className="mr-1 inline" /> Go to War!</span>
+                  <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">double bet for tiebreak</span>
+                </div>
               </button>
               <button className={FOLD} onClick={() => handleAction("SURRENDER")}>
-                Surrender (½ Loss)
+                <div className="flex flex-col items-center">
+                  <span className="text-xs font-black">Surrender</span>
+                  <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">lose half stake</span>
+                </div>
               </button>
             </>
           )}
@@ -346,7 +443,10 @@ export default function ActionConsole({
             </div>
           ) : (
             <button className={PK2} onClick={() => handleAction("PLAY_CARD", selectedCardIndices?.[0] ?? 0)}>
-              <Zap size={16} className="mr-1.5 inline" /> Play Card
+              <div className="flex flex-col items-center">
+                <span className="flex items-center text-xs font-black"><Zap size={14} className="mr-1 inline" /> Play Card</span>
+                <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">lead or follow trick</span>
+              </div>
             </button>
           )}
         </Wrapper>
