@@ -23,14 +23,28 @@ import { CanastaEngine } from "./canasta-engine";
 import { EuchreEngine } from "./euchre-engine";
 import { GinRummyEngine } from "./gin-rummy-engine";
 
+import { sanitizeGameState } from "./state-sanitizer";
+
 describe("All 23 Casino Game Engines Audit & AI Agent Gameplay Verification", () => {
-  it("TEEN_PATTI: initializes and processes actions safely", () => {
+  it("TEEN_PATTI: initializes, preserves agent cards, and processes actions safely", () => {
     const s = TeenPattiEngine.generateInitialState("U1", "beach");
     expect(s.status).toBe("ACTIVE");
+    expect(s.playerState.cards).toHaveLength(3);
+    expect(s.agentState.cards).toHaveLength(3);
+
+    const originalAgentCards = [...s.agentState.cards];
+
     const s1 = TeenPattiEngine.processAction(s, "SEE_CARDS");
     expect(s1.playerState.isBlind).toBe(false);
-    const s2 = TeenPattiEngine.processAction(s1, "CHAAL");
+    expect(s1.agentState.cards).toEqual(originalAgentCards);
+
+    // Ensure sanitizeGameState doesn't corrupt agent cards to AAA
+    const sanitized = sanitizeGameState(s1 as any);
+    expect(sanitized.agentState?.cards).toEqual(originalAgentCards);
+
+    const s2 = TeenPattiEngine.processAction(sanitized, "CHAAL");
     expect(s2.potTotal).toBeGreaterThan(s1.potTotal);
+    expect(s2.agentState.cards).toEqual(originalAgentCards);
   });
 
   it("HI_LO: processes GUESS_HIGHER and CASHOUT", () => {

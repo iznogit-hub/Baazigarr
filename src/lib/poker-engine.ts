@@ -22,7 +22,7 @@ const CARD_WEIGHTS: Record<string, number> = {
 
 const getWeight = (v: string) => CARD_WEIGHTS[v] || parseInt(v, 10) || 2;
 
-const evaluate5CardHand = (cards: CardData[]): number => {
+export const evaluate5CardHand = (cards: CardData[]): number => {
   if (!cards || cards.length < 5) return 0;
   
   const safeCards = cards.slice(0, 5).map(c => ({
@@ -64,7 +64,7 @@ const evaluate5CardHand = (cards: CardData[]): number => {
   return tieBreaker; // High Card
 };
 
-const evaluate7CardHand = (all7Cards: CardData[]): number => {
+export const evaluate7CardHand = (all7Cards: CardData[]): number => {
   if (!all7Cards || all7Cards.length < 5) return 0;
   let bestScore = 0;
 

@@ -17,8 +17,12 @@ export default function AIEmoteEngine() {
   const [currentEmote, setCurrentEmote] = useState<string | null>(null);
   const [isThinking, setIsThinking] = useState(false);
 
+  const currentTurn = currentMatch?.gameState?.currentTurn;
+  const isHumanTurn = ["PLAYER", "SOUTH", "HUMAN", "player", "south", "human", "PLAYER_1", "P1", "USER"].includes(currentTurn || "");
+  const isBotActive = Boolean(currentMatch?.isBotTurn || (currentTurn && !isHumanTurn && !currentMatch?.isPvP));
+
   useEffect(() => {
-    if (currentMatch?.isBotTurn) {
+    if (isBotActive && currentMatch?.gameState?.status === "ACTIVE") {
       setIsThinking(true);
       setCurrentEmote(null);
 
@@ -31,12 +35,15 @@ export default function AIEmoteEngine() {
 
         setCurrentEmote(randomEmote);
 
-        setTimeout(() => setCurrentEmote(null), 3000);
-      }, 1200 + Math.random() * 1500);
+        const emoteTimer = setTimeout(() => setCurrentEmote(null), 2500);
+        return () => clearTimeout(emoteTimer);
+      }, 500 + Math.random() * 400);
 
       return () => clearTimeout(timeout);
+    } else {
+      setIsThinking(false);
     }
-  }, [currentMatch?.isBotTurn]);
+  }, [isBotActive, currentMatch?.gameState?.status, currentTurn]);
 
   return (
     <div className="absolute -top-4 -right-6 z-20 pointer-events-none">

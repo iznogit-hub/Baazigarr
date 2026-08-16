@@ -314,13 +314,34 @@ export const RummyEngine = {
           return nextState;
         }
 
-        let discardIndex = 0;
+        // ✅ FIX: Discard the highest-value isolated (deadwood) non-wild card
+        // instead of blindly discarding index 0.
+        let discardIndex = -1;
+        let highestDeadwoodWeight = -1;
+        const RANK_WEIGHTS: Record<string, number> = {
+          "A": 14, "K": 13, "Q": 12, "J": 11,
+          "10": 10, "9": 9, "8": 8, "7": 7, "6": 6, "5": 5, "4": 4, "3": 3, "2": 2
+        };
         for (let i = 0; i < nextState.agentState.cards.length; i++) {
-          if (!isWildJoker(nextState.agentState.cards[i], nextState.wildJoker)) {
+          const card = nextState.agentState.cards[i];
+          if (isWildJoker(card, nextState.wildJoker)) continue;
+          const w = RANK_WEIGHTS[card.value] || 2;
+          if (w > highestDeadwoodWeight) {
+            highestDeadwoodWeight = w;
             discardIndex = i;
-            break;
           }
         }
+        // Fallback to first non-wild if no weighted card found
+        if (discardIndex === -1) {
+          for (let i = 0; i < nextState.agentState.cards.length; i++) {
+            if (!isWildJoker(nextState.agentState.cards[i], nextState.wildJoker)) {
+              discardIndex = i;
+              break;
+            }
+          }
+        }
+        // Last resort: discard index 0
+        if (discardIndex === -1) discardIndex = 0;
         const agentDiscarded = nextState.agentState.cards.splice(discardIndex, 1)[0];
         if (agentDiscarded) {
           nextState.discardPile.push(agentDiscarded);

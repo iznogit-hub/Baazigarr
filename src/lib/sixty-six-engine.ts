@@ -144,7 +144,39 @@ export const SixtySixEngine = {
 
       case "AGENT_AUTO_RESOLVE":
         if (nextState.currentTurn === "AGENT" && nextState.agentState.cards.length > 0) {
-          const playedCard = nextState.agentState.cards.splice(0, 1)[0];
+          // ✅ FIX: Trump-aware play. If following, try to beat with same suit or trump.
+          const trumpSuit = nextState.trumpCard?.suit;
+          const leadEntry = nextState.currentTrick[0];
+          let chosenCard: CardData;
+
+          if (leadEntry) {
+            const leadSuit = leadEntry.card.suit;
+            const leadVal = getVal(leadEntry.card.value);
+            // Try to win with same suit
+            const sameSuit = nextState.agentState.cards.filter(c => c.suit === leadSuit);
+            const winning = sameSuit.filter(c => getVal(c.value) > leadVal);
+            if (winning.length > 0) {
+              // Play highest winning same-suit card
+              chosenCard = winning.sort((a, b) => getVal(b.value) - getVal(a.value))[0];
+            } else if (sameSuit.length > 0) {
+              // Must follow suit even if losing
+              chosenCard = sameSuit.sort((a, b) => getVal(b.value) - getVal(a.value))[0];
+            } else {
+              // Void in lead suit: play highest trump if available
+              const trumpCards = nextState.agentState.cards.filter(c => c.suit === trumpSuit);
+              chosenCard = trumpCards.length > 0
+                ? trumpCards.sort((a, b) => getVal(b.value) - getVal(a.value))[0]
+                : nextState.agentState.cards[0];
+            }
+          } else {
+            // Agent leads: play highest trump or highest card overall
+            const trumpCards = nextState.agentState.cards.filter(c => c.suit === trumpSuit);
+            const pool = trumpCards.length > 0 ? trumpCards : nextState.agentState.cards;
+            chosenCard = pool.sort((a, b) => getVal(b.value) - getVal(a.value))[0];
+          }
+
+          const agentIdx = nextState.agentState.cards.findIndex(c => c.suit === chosenCard.suit && c.value === chosenCard.value);
+          const playedCard = nextState.agentState.cards.splice(agentIdx === -1 ? 0 : agentIdx, 1)[0];
           nextState.currentTrick.push({ player: "AGENT", card: playedCard });
 
           if (nextState.currentTrick.length === 2) {

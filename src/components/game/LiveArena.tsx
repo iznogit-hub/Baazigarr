@@ -14,8 +14,9 @@ import PlayerNode from "@/components/game/PlayerNode";
 import TablePot from "@/components/game/TablePot";
 import ActionConsole from "@/components/game/ActionConsole";
 import { StoryDialogueModal } from "@/components/game/StoryDialogueModal";
-
-
+import ProvablyFairModal from "@/components/game/ProvablyFairModal";
+import TacticalRadar from "@/components/game/TacticalRadar";
+import { ShieldCheck, Keyboard } from "lucide-react";
 
 import AIEmoteEngine from "@/components/game/AIEmoteEngine";
 import BossVocalizer from "@/components/game/BossVocalizer";
@@ -28,6 +29,7 @@ export function LiveArena() {
   const { isVIP, recordDeploymentWin } = useAuth() as any;
   const processedWinRef = React.useRef(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
+  const [showProvablyFairModal, setShowProvablyFairModal] = useState(false);
   const [tableTheme, setTableTheme] = useState<"emerald" | "crimson" | "cobalt" | "obsidian">("emerald");
 
   useEffect(() => {
@@ -65,7 +67,17 @@ export function LiveArena() {
     message = "Awaiting deployment..."
   } = gameState;
 
-  const isAgentTurn = currentTurn === "AGENT";
+  const PLAYER_TURN_IDS = React.useMemo(() => new Set([
+    "PLAYER", "SOUTH", "HUMAN", "player", "south", "human",
+    "PLAYER_1", "P1", "USER"
+  ]), []);
+
+  const isAgentTurn = Boolean(currentTurn && !PLAYER_TURN_IDS.has(currentTurn));
+
+  // 🤖 NOTE: Bot turn auto-resolve is handled exclusively by gameStore.executeAction
+  // (see AUTOMATIC BOT TURN AUTO-RESOLVE LOOP in gameStore.tsx).
+  // Triggering it here as well caused AGENT_AUTO_RESOLVE to fire TWICE per agent turn,
+  // leading to double-betting, stale-state evaluations, and incorrect showdown results.
 
   // ⚡ RESET PROCESSED WIN REF ON ACTIVE GAME STATE
   useEffect(() => {
@@ -158,6 +170,69 @@ export function LiveArena() {
     toast.success("EMOTE SENT", { description: `You threw ${emoji} on the table!` });
     setTimeout(() => setActiveEmote(null), 2200);
   };
+
+  // ⌨️ DESKTOP PRO KEYBOARD SHORTCUTS
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)) return;
+      if (isMatchEnded || isAgentTurn || status === "REVEALING") return;
+
+      const emotesList = ["🔥", "💰", "👑", "🍾", "🚀", "💥"];
+      if (["1", "2", "3", "4", "5", "6"].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (emotesList[idx]) handleThrowEmote(emotesList[idx]);
+        return;
+      }
+
+      if (e.key === "p" || e.key === "P") {
+        setShowProvablyFairModal(prev => !prev);
+        return;
+      }
+
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (gameType === "TEEN_PATTI") {
+          handleAction(playerState?.isBlind ? "BLIND" : "CHAAL");
+        } else if (gameType === "BLACKJACK") {
+          handleAction("HIT");
+        } else if (gameType === "POKER") {
+          handleAction("CALL");
+        } else if (gameType === "HI_LO") {
+          handleAction("GUESS_HIGHER");
+        } else if (gameType === "ANDAR_BAHAR") {
+          handleAction("BET_ANDAR");
+        } else if (gameType === "BACCARAT") {
+          handleAction("BET_PLAYER");
+        } else if (gameType === "WAR") {
+          handleAction(gameState?.isInWar ? "GO_TO_WAR" : "PLAY_CARD");
+        } else if (gameType === "RUMMY") {
+          if (!playerState?.hasDrawnThisTurn) handleAction("DRAW_DECK");
+          else handleAction("DISCARD", { cardIndex: selectedCardIndices?.[0] ?? 0 });
+        } else {
+          handleAction("PLAY_CARD", { cardIndex: selectedCardIndices?.[0] ?? 0 });
+        }
+      } else if (e.key === "f" || e.key === "F") {
+        if (gameType === "TEEN_PATTI") handleAction("PACK");
+        else if (gameType === "POKER") handleAction("FOLD");
+        else if (gameType === "WAR") handleAction("SURRENDER");
+        else if (gameType === "BLUFF") handleAction("CALL_BLUFF");
+      } else if (e.key === "s" || e.key === "S") {
+        if (gameType === "TEEN_PATTI") {
+          if (playerState?.isBlind) handleAction("SEE_CARDS");
+          else handleAction("SHOW");
+        } else if (gameType === "BLACKJACK") {
+          handleAction("STAND");
+        } else if (gameType === "POKER") {
+          handleAction("CHECK");
+        } else if (gameType === "RUMMY") {
+          handleAction("SORT_HAND");
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [gameType, playerState, isMatchEnded, isAgentTurn, status, selectedCardIndices, gameState?.isInWar]);
 
   return (
     <div className="relative w-full h-[100dvh] max-h-[100dvh] flex flex-col justify-between overflow-hidden font-sans select-none pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(0.25rem,env(safe-area-inset-bottom))] px-2 sm:px-4">
@@ -254,42 +329,61 @@ export function LiveArena() {
       </div>
 
       {/* 🎰 THE CASINO ARENA FELT TABLE */}
-      <div className={cn(
-        "relative z-10 w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between items-center my-0.5 sm:my-1 rounded-[24px] sm:rounded-[40px] p-2 sm:p-4 pb-4 sm:pb-6 overflow-hidden transition-all duration-700 backdrop-blur-md",
-        tableTheme === "emerald" && "bg-[radial-gradient(ellipse_at_center,#0e4d31_0%,#062417_70%,#03140c_100%)] border-2 border-emerald-500/50 shadow-[inset_0_0_90px_rgba(14,77,49,0.8),0_0_50px_rgba(0,0,0,0.9)]",
-        tableTheme === "crimson" && "bg-[radial-gradient(ellipse_at_center,#4a0e19_0%,#26050b_70%,#120205_100%)] border-2 border-red-500/50 shadow-[inset_0_0_90px_rgba(74,14,25,0.8),0_0_50px_rgba(0,0,0,0.9)]",
-        tableTheme === "cobalt" && "bg-[radial-gradient(ellipse_at_center,#0e2c5e_0%,#051533_70%,#020919_100%)] border-2 border-cyan-400/50 shadow-[inset_0_0_90px_rgba(14,44,94,0.8),0_0_50px_rgba(0,0,0,0.9)]",
-        tableTheme === "obsidian" && "bg-[#0d0b0e]/95 border-2 border-[#FFB6CC]/30 shadow-[inset_0_0_60px_rgba(255,182,204,0.06),0_0_40px_rgba(0,0,0,0.9)]"
-      )}>
+      <motion.div 
+        animate={status === "PLAYER_WIN" || status === "AGENT_BUST" ? {
+          x: [0, -6, 6, -5, 5, -2, 2, 0],
+          y: [0, -4, 4, -2, 2, 0]
+        } : {}}
+        transition={{ duration: 0.55, ease: "easeInOut" }}
+        className={cn(
+          "relative z-10 w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between items-center my-0.5 sm:my-1 rounded-[24px] sm:rounded-[40px] p-2 sm:p-4 pb-4 sm:pb-6 overflow-hidden transition-all duration-700 backdrop-blur-md",
+          tableTheme === "emerald" && "bg-[radial-gradient(ellipse_at_center,#0e4d31_0%,#062417_70%,#03140c_100%)] border-2 border-emerald-500/50 shadow-[inset_0_0_90px_rgba(14,77,49,0.8),0_0_50px_rgba(0,0,0,0.9)]",
+          tableTheme === "crimson" && "bg-[radial-gradient(ellipse_at_center,#4a0e19_0%,#26050b_70%,#120205_100%)] border-2 border-red-500/50 shadow-[inset_0_0_90px_rgba(74,14,25,0.8),0_0_50px_rgba(0,0,0,0.9)]",
+          tableTheme === "cobalt" && "bg-[radial-gradient(ellipse_at_center,#0e2c5e_0%,#051533_70%,#020919_100%)] border-2 border-cyan-400/50 shadow-[inset_0_0_90px_rgba(14,44,94,0.8),0_0_50px_rgba(0,0,0,0.9)]",
+          tableTheme === "obsidian" && "bg-[#0d0b0e]/95 border-2 border-[#FFB6CC]/30 shadow-[inset_0_0_60px_rgba(255,182,204,0.06),0_0_40px_rgba(0,0,0,0.9)]"
+        )}
+      >
         
-        {/* 🎮 SELECTED PROTOCOL TITLE HEADING & FELT THEME SWITCHER */}
+        {/* 🎮 SELECTED PROTOCOL TITLE HEADING, FAIR PLAY BADGE & FELT THEME SWITCHER */}
         <div className="w-full flex items-center justify-between py-1 px-3 bg-black/90 border-b border-[#FFB6CC]/25 mb-1 text-xs sm:text-sm font-mono uppercase tracking-widest shadow-[0_0_15px_rgba(255,182,204,0.3)]">
-          <span className="text-[#FFB6CC] font-black tracking-[0.2em]">
-            ♠ PROTOCOL: {gameType.replace(/_/g, " ")} ♠
+          <span className="text-[#FFB6CC] font-black tracking-[0.2em] flex items-center gap-1.5">
+            <span>♠ {gameType.replace(/_/g, " ")}</span>
           </span>
 
-          {/* FELT COLOR THEME SELECTOR PILL */}
-          <div className="flex items-center gap-1 bg-black/80 p-0.5 border border-white/15 rounded-full">
+          <div className="flex items-center gap-2">
+            {/* PROVABLY FAIR BUTTON */}
             <button
-              onClick={() => handleThemeChange("emerald")}
-              title="Vegas Emerald Green"
-              className={cn("w-4 h-4 rounded-full bg-emerald-600 border transition-all cursor-pointer", tableTheme === "emerald" ? "border-white scale-110 shadow-[0_0_8px_rgba(16,185,129,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
-            />
-            <button
-              onClick={() => handleThemeChange("crimson")}
-              title="Macau Ruby Red"
-              className={cn("w-4 h-4 rounded-full bg-red-700 border transition-all cursor-pointer", tableTheme === "crimson" ? "border-white scale-110 shadow-[0_0_8px_rgba(239,68,68,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
-            />
-            <button
-              onClick={() => handleThemeChange("cobalt")}
-              title="Monaco Sapphire Blue"
-              className={cn("w-4 h-4 rounded-full bg-cyan-600 border transition-all cursor-pointer", tableTheme === "cobalt" ? "border-white scale-110 shadow-[0_0_8px_rgba(6,182,212,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
-            />
-            <button
-              onClick={() => handleThemeChange("obsidian")}
-              title="Obsidian Cyber Pink"
-              className={cn("w-4 h-4 rounded-full bg-[#FFB6CC] border transition-all cursor-pointer", tableTheme === "obsidian" ? "border-white scale-110 shadow-[0_0_8px_rgba(255,182,204,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
-            />
+              onClick={() => { play("click"); setShowProvablyFairModal(true); }}
+              title="Inspect SHA-256 Provably Fair Proof"
+              className="flex items-center gap-1 bg-[#FFB6CC]/10 hover:bg-[#FFB6CC]/25 border border-[#FFB6CC]/40 text-[#FFB6CC] px-2 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_10px_rgba(255,182,204,0.2)]"
+            >
+              <ShieldCheck size={11} className="text-emerald-400" />
+              <span className="hidden sm:inline">FAIR PLAY</span>
+            </button>
+
+            {/* FELT COLOR THEME SELECTOR PILL */}
+            <div className="flex items-center gap-1 bg-black/80 p-0.5 border border-white/15 rounded-full">
+              <button
+                onClick={() => handleThemeChange("emerald")}
+                title="Vegas Emerald Green"
+                className={cn("w-4 h-4 rounded-full bg-emerald-600 border transition-all cursor-pointer", tableTheme === "emerald" ? "border-white scale-110 shadow-[0_0_8px_rgba(16,185,129,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
+              />
+              <button
+                onClick={() => handleThemeChange("crimson")}
+                title="Macau Ruby Red"
+                className={cn("w-4 h-4 rounded-full bg-red-700 border transition-all cursor-pointer", tableTheme === "crimson" ? "border-white scale-110 shadow-[0_0_8px_rgba(239,68,68,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
+              />
+              <button
+                onClick={() => handleThemeChange("cobalt")}
+                title="Monaco Sapphire Blue"
+                className={cn("w-4 h-4 rounded-full bg-cyan-600 border transition-all cursor-pointer", tableTheme === "cobalt" ? "border-white scale-110 shadow-[0_0_8px_rgba(6,182,212,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
+              />
+              <button
+                onClick={() => handleThemeChange("obsidian")}
+                title="Obsidian Cyber Pink"
+                className={cn("w-4 h-4 rounded-full bg-[#FFB6CC] border transition-all cursor-pointer", tableTheme === "obsidian" ? "border-white scale-110 shadow-[0_0_8px_rgba(255,182,204,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
+              />
+            </div>
           </div>
         </div>
 
@@ -554,6 +648,16 @@ export function LiveArena() {
         {/* 🔫 BOTTOM SECTOR: The Player & Cards */}
         <div className="w-full flex flex-col items-center shrink-0 relative z-30 pb-1 sm:pb-2">
           
+          {/* Tactical Probability & Hand Strength Radar */}
+          <TacticalRadar
+            gameType={gameType}
+            playerCards={playerCards}
+            communityCards={communityCards}
+            isBlind={playerState.isBlind && status === "ACTIVE"}
+            status={status}
+            className="mb-1.5"
+          />
+
           {/* Player Status / Blind indicator */}
           <div className="flex items-center gap-3 mb-1">
             <span className="text-[9px] sm:text-[10px] font-black uppercase text-[#FFB6CC]/60 tracking-widest">
@@ -584,7 +688,7 @@ export function LiveArena() {
                   <PhysicsCard
                     suit={card.suit}
                     value={card.value}
-                    isRevealed={playerState.isBlind !== undefined ? !playerState.isBlind : true}
+                    isRevealed={status !== "ACTIVE" || (playerState.isBlind !== undefined ? !playerState.isBlind : true)}
                     isFolded={playerState.hasFolded || playerState.hasPacked}
                     position="player"
                     isNeon={isVIP}
@@ -602,7 +706,7 @@ export function LiveArena() {
           </div>
         </div>
 
-      </div>
+      </motion.div>
 
       {/* 🎮 BOTTOM HARDWARE TERMINAL CONSOLE & LIVE EMOTE BAR */}
       <div className="relative z-20 w-full max-w-2xl mx-auto shrink-0">
@@ -634,14 +738,23 @@ export function LiveArena() {
       </div>
 
       <StoryDialogueModal 
-
         isOpen={showStoryModal} 
         onClose={() => setShowStoryModal(false)} 
         agentName={currentMatch?.opponentName || "Don Vikrant"} 
         agentAvatar={currentMatch?.opponentAvatar || "/agents/agent (1).jpg"}
         isWin={status === "PLAYER_WIN" || status === "AGENT_BUST"}
       />
+
+      <ProvablyFairModal
+        isOpen={showProvablyFairModal}
+        onClose={() => setShowProvablyFairModal(false)}
+        serverSeedHash={gameState.serverSeedHash || gameState.provablyFair?.serverSeedHash}
+        clientSeed={gameState.provablyFair?.clientSeed || "baazi_client_seed_live"}
+        nonce={gameState.provablyFair?.nonce || 1}
+      />
     </div>
   );
 }
+
+export default LiveArena;
 

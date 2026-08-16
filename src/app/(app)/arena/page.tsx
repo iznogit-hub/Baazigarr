@@ -24,6 +24,7 @@ export default function ArenaPage() {
   }, [currentMatch, startBotMatch, protocolParam]);
 
   const handleRematch = () => {
+    setViewState("MATCHMAKING");
     startBotMatch(1, protocolParam);
   };
 

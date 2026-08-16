@@ -75,6 +75,17 @@ export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () =>
     onSweepComplete();
   };
 
+  const handleAbort = () => {
+    play("click");
+    triggerHaptic("tap");
+    const store = useGameStore.getState();
+    store.setViewState("LOBBY");
+    store.setCurrentMatch(null);
+    if (typeof window !== "undefined") {
+      window.location.href = "/dashboard";
+    }
+  };
+
   const handleSkip = () => {
     play("click");
     triggerHaptic("tap");
@@ -216,14 +227,20 @@ export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () =>
         </div>
       </div>
 
-      {/* BYPASS BUTTON */}
-      <div className="relative z-10 w-full max-w-sm pb-4">
+      {/* ACTION CONTROLS */}
+      <div className="relative z-10 w-full max-w-sm pb-4 flex gap-2">
+        <button
+          onClick={handleAbort}
+          className="flex-1 h-11 border border-red-500/40 text-red-400 bg-red-950/40 hover:bg-red-900/60 font-black text-xs uppercase tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(239,68,68,0.2)]"
+        >
+          <X size={14} /> ABORT
+        </button>
         <button
           onClick={handleSkip}
-          className="w-full h-11 border font-black text-xs uppercase tracking-widest transition-all hover:opacity-80"
+          className="flex-1 h-11 border font-black text-xs uppercase tracking-widest transition-all hover:opacity-80 cursor-pointer flex items-center justify-center gap-1.5"
           style={{ borderColor: PK_BORDER, color: PK, background: PK_FAINT }}
         >
-          <FastForward size={14} className="mr-2 inline" /> BYPASS SCANNER
+          <FastForward size={14} className="mr-2 inline" /> BYPASS SCAN
         </button>
       </div>
 

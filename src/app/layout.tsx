@@ -41,6 +41,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://famous-web.store"),
   title: "Famous Society | High-Stakes Card Arena",
   description:
     "Play high-stakes card games in the underground syndicate. Zero downloads. Bankrupt rivals, claim turf, flex your wins. Enter Famous Society.",

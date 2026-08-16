@@ -144,16 +144,39 @@ export const BigTwoEngine = {
           const hand = getPlayerHand(currentBot);
 
           if (hand && hand.length > 0) {
-            const played = hand.splice(0, 1);
-            nextState.currentTableCards = { owner: currentBot, cards: played, comboType: "SINGLE" };
-            nextState.passCount = 0;
+            // ✅ FIX: Only play a card that BEATS the current table cards.
+            // Sort hand by rank ascending; find the lowest card that beats the table.
+            const tableRank = nextState.currentTableCards
+              ? getBigTwoRank(nextState.currentTableCards.cards[0])
+              : -1;
             
-            checkWinCondition();
+            const sortedHand = [...hand].sort((a, b) => getBigTwoRank(a) - getBigTwoRank(b));
+            const beatableCard = sortedHand.find(c => getBigTwoRank(c) > tableRank);
+            
+            if (beatableCard || tableRank === -1) {
+              const cardToPlay = beatableCard || sortedHand[0];
+              const idx = hand.findIndex(c => c.suit === cardToPlay.suit && c.value === cardToPlay.value);
+              const played = hand.splice(idx, 1);
+              nextState.currentTableCards = { owner: currentBot, cards: played, comboType: "SINGLE" };
+              nextState.passCount = 0;
+              
+              checkWinCondition();
 
-            if (nextState.status === "ACTIVE") {
+              if (nextState.status === "ACTIVE") {
+                const nextIdx = (ROTATION.indexOf(currentBot) + 1) % 4;
+                nextState.currentTurn = ROTATION[nextIdx];
+                nextState.message = `${currentBot} played ${played[0].value} of ${played[0].suit}.`;
+              }
+            } else {
+              // ✅ Agent passes when it can't beat the table
+              nextState.passCount = (nextState.passCount || 0) + 1;
               const nextIdx = (ROTATION.indexOf(currentBot) + 1) % 4;
               nextState.currentTurn = ROTATION[nextIdx];
-              nextState.message = `${currentBot} played ${played[0].value} of ${played[0].suit}.`;
+              nextState.message = `${currentBot} passed.`;
+              if (nextState.passCount >= 3) {
+                nextState.currentTableCards = null;
+                nextState.passCount = 0;
+              }
             }
           }
         }

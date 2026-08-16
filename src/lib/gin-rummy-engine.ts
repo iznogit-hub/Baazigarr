@@ -154,7 +154,18 @@ export const GinRummyEngine = {
           if (agentDw <= 10) {
             resolveKnockOrGin("AGENT");
           } else {
-            const discarded = nextState.agentState.hand.splice(0, 1)[0];
+            // ✅ FIX: Discard highest-value card (most deadwood) instead of index 0
+            const GIN_WEIGHTS: Record<string, number> = {
+              "A": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6,
+              "7": 7, "8": 8, "9": 9, "10": 10, "J": 10, "Q": 10, "K": 10
+            };
+            let highestIdx = 0;
+            let highestW = -1;
+            nextState.agentState.hand.forEach((c, i) => {
+              const w = GIN_WEIGHTS[c.value] ?? 10;
+              if (w > highestW) { highestW = w; highestIdx = i; }
+            });
+            const discarded = nextState.agentState.hand.splice(highestIdx, 1)[0];
             nextState.discardPile.push(discarded);
             nextState.currentTurn = "PLAYER";
             nextState.phase = "DRAWING";

@@ -60,7 +60,7 @@ class AmbientSynthEngine {
 
 const synthInstance = new AmbientSynthEngine();
 
-// Sound Mapping for AAA Audio Engine
+// Sound Mapping for AAA Audio Engine (guaranteed to match assets on disk)
 const SOUND_MAPPING: Record<string, string> = {
   click: "/sounds/click.mp3",
   hover: "/sounds/hover.mp3",
@@ -69,13 +69,13 @@ const SOUND_MAPPING: Record<string, string> = {
   loss: "/sounds/error.mp3",
   error: "/sounds/error.mp3",
   off: "/sounds/off.mp3",
-  bet: "/sounds/bet.mp3",
-  card_deal: "/sounds/card_deal.mp3",
-  spin: "/sounds/spin.mp3",
-  level_up: "/sounds/level_up.mp3",
-  boss_vocal: "/sounds/boss_vocal.mp3",
-  ambient_music: "/sounds/ambient_music.mp3",
-  bg_music: "/sounds/bg_music.mp3",
+  bet: "/sounds/click.mp3",
+  card_deal: "/sounds/hover.mp3",
+  spin: "/sounds/click.mp3",
+  level_up: "/sounds/success.mp3",
+  boss_vocal: "/sounds/click.mp3",
+  ambient_music: "/sounds/click.mp3",
+  bg_music: "/sounds/click.mp3",
 };
 
 export function useSfx() {

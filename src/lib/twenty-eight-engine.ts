@@ -189,8 +189,22 @@ export const TwentyEightEngine = {
 
       case "AGENT_AUTO_RESOLVE":
         if (nextState.phase === "BIDDING") {
-          nextState.bidState.consecutivePasses += 1;
-          nextState.message = `${nextState.currentTurn} passed bid.`;
+          const currentBid = nextState.bidState.highestBid || 14;
+          // ✅ FIX: Agent bids ~50% of the time (instead of always passing),
+          // raising by 1-3 above current highest bid, up to a cap of 28.
+          // This ensures the bidding phase can always resolve to PLAYING.
+          const shouldBid = !nextState.bidState.highestBid || Math.random() > 0.5;
+          if (shouldBid && currentBid < 28) {
+            const raise = Math.floor(Math.random() * 3) + 1;
+            const newBid = Math.min(28, currentBid + raise);
+            nextState.bidState.highestBid = newBid;
+            nextState.bidState.bidder = nextState.currentTurn;
+            nextState.bidState.consecutivePasses = 0;
+            nextState.message = `${nextState.currentTurn} bids ${newBid}.`;
+          } else {
+            nextState.bidState.consecutivePasses += 1;
+            nextState.message = `${nextState.currentTurn} passed bid.`;
+          }
 
           if (nextState.bidState.consecutivePasses >= 3 && nextState.bidState.bidder) {
             nextState.phase = "PLAYING";

@@ -138,10 +138,40 @@ export const CanastaEngine = {
           const drawn = nextState.stockPile.pop()!;
           nextState.agentState.hand.push(drawn);
 
+          // ✅ FIX: Try to meld groups of 3+ same-value cards before discarding
+          const valCounts: Record<string, number[]> = {};
+          nextState.agentState.hand.forEach((c: any, i: number) => {
+            if (!valCounts[c.value]) valCounts[c.value] = [];
+            valCounts[c.value].push(i);
+          });
+          let meldedCount = 0;
+          for (const [val, indices] of Object.entries(valCounts)) {
+            if (indices.length >= 3) {
+              // Add to agent melds
+              if (!nextState.agentState.melds || !Array.isArray(nextState.agentState.melds)) nextState.agentState.melds = [];
+              const toMeld = indices.slice(0, indices.length).map(i => nextState.agentState.hand[i]);
+              nextState.agentState.melds.push(toMeld);
+              // Remove melded cards from hand (in reverse index order)
+              indices.slice().reverse().forEach((i: number) => nextState.agentState.hand.splice(i, 1));
+              meldedCount += toMeld.length;
+              break; // One meld per turn
+            }
+          }
+
           if (nextState.agentState.hand.length > 0) {
-            const discarded = nextState.agentState.hand.splice(0, 1)[0];
+            // Discard lowest-value non-wild card
+            const W: Record<string, number> = { "2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9,"10":10,"J":11,"Q":12,"K":13,"A":14 };
+            let lowestIdx = 0;
+            let lowestW = Infinity;
+            nextState.agentState.hand.forEach((c: any, i: number) => {
+              const w = W[c.value] ?? 2;
+              if (w < lowestW) { lowestW = w; lowestIdx = i; }
+            });
+            const discarded = nextState.agentState.hand.splice(lowestIdx, 1)[0];
             nextState.discardPile.push(discarded);
-            nextState.message = `Agent drawn & discarded ${discarded.value} of ${discarded.suit}.`;
+            nextState.message = meldedCount > 0
+              ? `Agent melded ${meldedCount} cards & discarded ${discarded.value} of ${discarded.suit}.`
+              : `Agent drawn & discarded ${discarded.value} of ${discarded.suit}.`;
           }
 
           nextState.currentTurn = "PLAYER";

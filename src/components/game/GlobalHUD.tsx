@@ -3,8 +3,10 @@
 import React from "react";
 import { useGameStore } from "@/store/gameStore";
 import { useAuth } from "@/lib/context/auth-context";
-import { Wallet, Crown, Volume2, VolumeX } from "lucide-react";
+import { Wallet, Crown, Volume2, VolumeX, Sparkles } from "lucide-react";
 import { useSfx } from "@/hooks/use-sfx";
+import { triggerHaptic } from "@/lib/haptics";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { HackerText } from "@/components/ui/hacker-text";
 import { Ping } from "@/components/ui/ping";
@@ -15,11 +17,23 @@ export function GlobalHUD() {
   const store = useGameStore((state: any) => state) as any;
   const { setViewState } = store;
 
-  const { userData, isVIP, isGuest, upgradeToSyndicate } = useAuth() as any;
+  const { userData, isVIP, isGuest, upgradeToSyndicate, addPoints } = useAuth() as any;
   const { toggleBGM, bgmActive, play } = useSfx();
 
   const tokens = userData?.wallet?.popCoins ?? userData?.wallet?.credits ?? 0;
   const handle = userData?.username || "GHOST_OPERATIVE";
+
+  const handleClaimBailout = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    play("win");
+    triggerHaptic("win");
+    if (addPoints) {
+      await addPoints(10000);
+    }
+    toast.success("🚨 SYNDICATE BAILOUT DISPATCHED!", {
+      description: "+10,000 PopCoins credited to your wallet vault.",
+    });
+  };
 
   const handleTriggerStore = () => {
     if (isGuest) {
@@ -75,6 +89,19 @@ export function GlobalHUD() {
         >
           {bgmActive ? <Volume2 size={16} className="animate-pulse" /> : <VolumeX size={16} />}
         </button>
+
+        {/* Emergency Bailout Button when low on coins */}
+        {tokens < 500 && (
+          <button
+            onClick={handleClaimBailout}
+            className="flex items-center gap-1.5 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-400/60 text-yellow-300 px-2.5 sm:px-3 py-1.5 rounded-xl font-mono text-[10px] font-black uppercase tracking-wider animate-pulse transition-all cursor-pointer shadow-[0_0_15px_rgba(234,179,8,0.4)]"
+            title="Claim Emergency Syndicate Airdrop"
+          >
+            <Sparkles size={13} className="text-yellow-400 shrink-0" />
+            <span className="hidden sm:inline">AIRDROP</span>
+            <span>+10K</span>
+          </button>
+        )}
 
         {/* Ledger Wallet Pill */}
         <div

@@ -39,7 +39,7 @@ export default function TermsPage() {
             <Sparkles size={18} /> Welcome to Season 01!
           </h2>
           <p className="text-xs font-sans text-neutral-300 leading-relaxed">
-            Famous Society Season 01 me aapka swagat hai. Yahan aap Teen Patti, Blackjack, Texas Hold'em, Rummy, aur 9 doosre card protocols bina kisi download ke direct browser me play kar sakte hain.
+            Famous Society Season 01 me aapka swagat hai. Yahan aap Teen Patti, Blackjack, Texas Hold'em, Rummy, aur 19 doosre card protocols (kul 23 protocols) bina kisi download ke direct browser me play kar sakte hain.
           </p>
         </section>
 
@@ -47,7 +47,7 @@ export default function TermsPage() {
         <section className="space-y-2">
           <h3 className="text-base font-black text-white font-orbitron uppercase">1. Simple Game Rules & Fair Play</h3>
           <p className="text-xs font-sans text-[#8a7076] leading-relaxed">
-            Sabhi 13 card games standard probability math rules par chalte hain. Fair play mandatory hai.
+            Sabhi 23 card games standard probability math rules aur SHA-256 Provably Fair cryptographic protocol par chalte hain. Fair play mandatory hai.
           </p>
         </section>
 

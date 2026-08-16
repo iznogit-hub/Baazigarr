@@ -177,8 +177,18 @@ export const HeartsEngine = {
           const hand = nextState.hands[botKey];
           
           if (hand && hand.length > 0) {
-            // Bot plays lowest valid card
-            const playedCard = hand.splice(0, 1)[0];
+            // ✅ FIX: Prefer safe (non-penalty) cards. Avoid Hearts and Q♠ when possible.
+            const isPenalty = (c: any) => c.suit === "hearts" || (c.suit === "spades" && c.value === "Q");
+            const safeCards = hand.filter((c: any) => !isPenalty(c));
+            const cardPool = safeCards.length > 0 ? safeCards : hand;
+            // Play the lowest card from the safe pool
+            cardPool.sort((a: any, b: any) => {
+              const W: Record<string, number> = { "2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9,"10":10,"J":11,"Q":12,"K":13,"A":14 };
+              return (W[a.value] ?? 2) - (W[b.value] ?? 2);
+            });
+            const chosenCard = cardPool[0];
+            const chosenIdx = hand.findIndex((c: any) => c.suit === chosenCard.suit && c.value === chosenCard.value);
+            const playedCard = hand.splice(chosenIdx === -1 ? 0 : chosenIdx, 1)[0];
             if (playedCard.suit === "hearts") nextState.heartsBroken = true;
 
             nextState.currentTrick.push({ player: botKey, card: playedCard });

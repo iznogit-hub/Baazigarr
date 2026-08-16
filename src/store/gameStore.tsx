@@ -63,6 +63,10 @@ const getEngine = (protocolId: string) => {
 
 import { RoomService, PvPRoomData } from '@/lib/room-service';
 
+// Module-level flag: prevents AGENT_AUTO_RESOLVE from firing twice if executeAction
+// is called concurrently (e.g. rapid re-renders or stale closures).
+let isBotResolvePending = false;
+
 interface GameState {
   user: UserData | null;
   viewState: ViewState | 'ENTRY' | any;
@@ -450,6 +454,10 @@ export const useGameStore = create<GameState>((set, get) => ({
               ...freshInit,
               gameType: m2.gameState.gameType,
               status: "ACTIVE",
+              // ✅ FIX: Carry agentId + opponentName into the new round so
+              // AGENT_AUTO_RESOLVE keeps the correct personality in round 2+.
+              agentId: m2.gameState.agentId || m2.agentId,
+              opponentName: m2.gameState.opponentName || m2.opponentName,
               playerState: freshInit.playerState || freshInit.player1State || freshInit.player || { cards: freshInit.playerCards || [] },
               agentState: freshInit.agentState || freshInit.opponentState || freshInit.player2State || freshInit.agent || { cards: freshInit.opponentCards || [] },
               communityCards: freshInit.communityCards || (freshInit.currentCard ? [freshInit.currentCard] : freshInit.jokerCard ? [freshInit.jokerCard, ...freshInit.andarCards, ...freshInit.baharCards] : []),
@@ -531,20 +539,29 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
 
     // 🤖 AUTOMATIC BOT TURN AUTO-RESOLVE LOOP FOR BOT MATCHES
-    const isBotTurn = nextState.currentTurn && 
-                      nextState.currentTurn !== "PLAYER" && 
-                      nextState.currentTurn !== "SOUTH" && 
-                      nextState.currentTurn !== "HUMAN";
+    // All known "human player" turn identifiers across all 23 engines:
+    const PLAYER_TURN_IDS = new Set([
+      "PLAYER", "SOUTH", "HUMAN", "player", "south", "human",
+      "PLAYER_1", "P1", "USER"
+    ]);
 
-    if (nextState.status === "ACTIVE" && isBotTurn) {
+    const isBotTurn = nextState.currentTurn &&
+                      !PLAYER_TURN_IDS.has(nextState.currentTurn) &&
+                      !currentMatch?.isPvP; // Never auto-resolve in live PvP rooms
+
+    // ✅ FIX: isBotResolvePending flag ensures only ONE AGENT_AUTO_RESOLVE fires per
+    // agent turn, guarding against duplicate fires from stale closures or rapid re-renders.
+    if (nextState.status === "ACTIVE" && isBotTurn && !isBotResolvePending) {
+      isBotResolvePending = true;
       setTimeout(() => {
+        isBotResolvePending = false;
         const match = get().currentMatch;
         if (!match || match.gameState?.status !== "ACTIVE") return;
         const turn = match.gameState?.currentTurn;
-        if (turn && turn !== "PLAYER" && turn !== "SOUTH" && turn !== "HUMAN") {
+        if (turn && !PLAYER_TURN_IDS.has(turn)) {
           get().executeAction("AGENT_AUTO_RESOLVE");
         }
-      }, 700);
+      }, 750);
     }
 
     // 🕒 AUTOMATIC REVEALING AUTO-RESOLVE LOOP (e.g. Hi-Lo feedback delay)
@@ -552,6 +569,18 @@ export const useGameStore = create<GameState>((set, get) => ({
       setTimeout(() => {
         get().executeAction("RESOLVE_REVEAL");
       }, 700);
+    }
+
+    // 🔄 UPDATE MATCH STATE for normal mid-game actions (bet, call, draw, play card, etc.)
+    // Round-ending statuses are handled by the block above (which returns early or sets its own state).
+    if (!isMatchEndingStatus) {
+      set({
+        currentMatch: {
+          ...currentMatch,
+          isBotTurn: Boolean(isBotTurn),
+          gameState: nextState
+        }
+      });
     }
   }
 }));

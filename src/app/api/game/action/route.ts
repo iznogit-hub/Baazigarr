@@ -112,7 +112,7 @@ export async function POST(req: Request) {
         );
       }
     } 
-    // MID-GAME ACTIONS
+    // MID-GAME ACTIONS (including AGENT_AUTO_RESOLVE)
     else {
       if (!currentState) {
         return NextResponse.json(
@@ -132,8 +132,8 @@ export async function POST(req: Request) {
         }
       }
 
+      // Process the action through the engine (handles all 23 protocols + AGENT_AUTO_RESOLVE)
       nextState = (engine as any).processAction(currentState, action, payload);
-
 
       // Handle win/payout credit atomically on terminal status
       if (userId && nextState.status === "PLAYER_WIN" && nextState.potTotal > 0) {
@@ -141,7 +141,8 @@ export async function POST(req: Request) {
       }
     }
 
-    // Sanitize state to enforce Fog of War security before sending to client
+    // Sanitize state to enforce Fog of War security before sending to client.
+    // NOTE: remainingDeck is intentionally NOT masked (see state-sanitizer.ts).
     const safeState = sanitizeGameState(nextState);
 
     return NextResponse.json({

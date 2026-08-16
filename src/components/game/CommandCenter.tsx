@@ -290,25 +290,29 @@ export default function CommandCenter() {
         const humanName = matchedHuman.username || matchedHuman.handle || "Operative";
         const humanAvatar = matchedHuman.avatar || `/avatars/tourist.jpg`;
 
-        useGameStore.setState({
-          currentMatch: {
-            id: `pvp_match_${Date.now()}`,
-            agentId: 1,
-            opponentName: `@${humanName}`,
-            opponentAvatar: humanAvatar,
-            opponentTokens: matchedHuman.wallet?.popCoins || 50000,
-            potTotal: 10000,
-            gameState: {
-              gameType: protocolId,
-              status: "ACTIVE",
-              playerState: { cards: [], currentStake: 5000 },
-              agentState: { cards: [], currentStake: 5000 },
-              potTotal: 10000,
-              message: `MATCHED WITH HUMAN OPERATIVE @${humanName.toUpperCase()}!`,
-            },
-          },
-          viewState: "MATCHMAKING",
-        });
+        // Use startBotMatch to ensure a fully initialized game state with real cards,
+        // then overlay the matched human's display info on top.
+        const randomAgent = Math.floor(Math.random() * 50) + 1;
+        startBotMatch(randomAgent, protocolId);
+
+        // Override the opponent display name/avatar with the matched human's info
+        setTimeout(() => {
+          const match = useGameStore.getState().currentMatch;
+          if (match) {
+            useGameStore.setState({
+              currentMatch: {
+                ...match,
+                opponentName: `@${humanName}`,
+                opponentAvatar: humanAvatar,
+                gameState: {
+                  ...match.gameState,
+                  opponentName: `@${humanName}`,
+                  message: `MATCHED WITH HUMAN OPERATIVE @${humanName.toUpperCase()}! Best of 3 begins.`,
+                }
+              }
+            });
+          }
+        }, 50);
 
         toast.success("HUMAN OPERATIVE MATCHED!", {
           id: "smart-match",

@@ -54,6 +54,7 @@ const ACTION_DESCRIPTIONS: Record<string, { label: string; text: string; sound: 
   // Hi-Lo
   GUESS_HIGHER: { label: "GUESSED HIGHER", text: "⬆️ Higher value guess kiya!", sound: "bet" },
   GUESS_LOWER: { label: "GUESSED LOWER", text: "⬇️ Lower value guess kiya!", sound: "bet" },
+  CASHOUT: { label: "CASHED OUT!", text: "💰 Streak multiplier lock kar liya! Bounty claimed!", sound: "win" },
 
   // Andar Bahar
   BET_ANDAR: { label: "BET ON ANDAR", text: "🔵 Andar spot par wager daala!", sound: "bet" },
@@ -65,8 +66,10 @@ const ACTION_DESCRIPTIONS: Record<string, { label: string; text: string; sound: 
   BET_TIE: { label: "BET ON TIE", text: "🟡 Tie spot par wager daala!", sound: "bet" },
 
   // War
-  BATTLE: { label: "WAR BATTLE", text: "⚔️ Battle initiated!", sound: "bet" },
+  PLAY_CARD: { label: "BATTLE DRAWN", text: "⚔️ Battle card drawn! Outcome incoming...", sound: "bet" },
+  GO_TO_WAR: { label: "WAR DECLARED!", text: "🔥 Double-down! War stakes raised!", sound: "win" },
   SURRENDER: { label: "SURRENDERED", text: "✋ Surrendered round.", sound: "click" },
+  BATTLE: { label: "BATTLE DRAWN", text: "⚔️ Battle initiated!", sound: "bet" },
 
   // Generic
   DEFAULT: { label: "ACTION EXECUTED", text: "⚡ Turn complete ho gaya!", sound: "bet" }
@@ -124,17 +127,21 @@ export default function ActionConsole({
         <Wrapper>
           <button className={FOLD} onClick={() => handleAction("PACK")}>
             <Hand size={16} className="mr-1 inline" /> {isEn ? "Fold" : "Fold"}
+            <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[F]</span>
           </button>
           {gameState.playerState?.isBlind && (
             <button className={SEC} onClick={() => handleAction("SEE_CARDS")}>
               <Eye size={16} className="mr-1 inline" /> {isEn ? "See" : "See"}
+              <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span>
             </button>
           )}
           <button className={PK2} onClick={() => handleAction(gameState.playerState?.isBlind ? "BLIND" : "CHAAL")}>
             <Zap size={16} className="mr-1 inline" /> {gameState.playerState?.isBlind ? "Blind" : "Chaal"}
+            <span className="hidden md:inline ml-1 opacity-60 text-[8px] font-mono">[SPACE]</span>
           </button>
           <button className={SEC} onClick={() => handleAction("SHOW")}>
             <Trophy size={16} className="mr-1 inline" /> Show
+            <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span>
           </button>
         </Wrapper>
       );
@@ -142,9 +149,15 @@ export default function ActionConsole({
     case "POKER":
       return (
         <Wrapper>
-          <button className={FOLD} onClick={() => handleAction("FOLD")}>Fold</button>
-          <button className={SEC} onClick={() => handleAction("CHECK")}>Check</button>
-          <button className={PK} onClick={() => handleAction("CALL")}>Call</button>
+          <button className={FOLD} onClick={() => handleAction("FOLD")}>
+            Fold <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[F]</span>
+          </button>
+          <button className={SEC} onClick={() => handleAction("CHECK")}>
+            Check <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span>
+          </button>
+          <button className={PK} onClick={() => handleAction("CALL")}>
+            Call <span className="hidden md:inline ml-1 opacity-60 text-[8px] font-mono">[SPACE]</span>
+          </button>
           <button className={PK2} onClick={() => handleAction("RAISE", { preset: "2X" })}>Raise 2x</button>
           <button className={SEC} onClick={() => handleAction("RAISE", { preset: "ALL-IN" })}>All-In</button>
         </Wrapper>
@@ -155,9 +168,11 @@ export default function ActionConsole({
         <Wrapper>
           <button className={SEC} onClick={() => handleAction("HIT")}>
             <Sparkles size={16} className="mr-1.5 inline" /> Hit
+            <span className="hidden md:inline ml-1 opacity-60 text-[8px] font-mono">[SPACE]</span>
           </button>
           <button className={PK} onClick={() => handleAction("STAND")}>
             <Hand size={16} className="mr-1.5 inline" /> Stand
+            <span className="hidden md:inline ml-1 opacity-50 text-[8px] font-mono">[S]</span>
           </button>
           <button className={PK2} onClick={() => handleAction("DOUBLE_DOWN")}>
             <Flame size={16} className="mr-1.5 inline" /> Double Down
@@ -174,6 +189,15 @@ export default function ActionConsole({
           <button className={SEC} onClick={() => handleAction("GUESS_LOWER")}>
             <ArrowDown size={16} className="mr-1.5 inline" /> Lower
           </button>
+          {(gameState.streak || 0) > 0 && (
+            <button
+              className="flex-1 h-10 sm:h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(16,185,129,0.4)] cursor-pointer active:scale-95 transition-transform flex items-center justify-center gap-1"
+              onClick={() => handleAction("CASHOUT")}
+            >
+              <Coins size={15} className="mr-1 inline" />
+              Cashout ({gameState.multiplier?.toFixed(2) || "1.00"}x)
+            </button>
+          )}
         </Wrapper>
       );
 
@@ -183,7 +207,7 @@ export default function ActionConsole({
           <button className={PK} onClick={() => handleAction("BET_ANDAR")}>
             Andar
           </button>
-          <button className={FOLD} onClick={() => handleAction("BET_BAHAR")}>
+          <button className={PK} onClick={() => handleAction("BET_BAHAR")}>
             Bahar
           </button>
         </Wrapper>
@@ -193,8 +217,8 @@ export default function ActionConsole({
       return (
         <Wrapper>
           <button className={PK} onClick={() => handleAction("BET_PLAYER")}>Player</button>
-          <button className={SEC} onClick={() => handleAction("BET_TIE")}>Tie</button>
-          <button className={FOLD} onClick={() => handleAction("BET_BANKER")}>Banker</button>
+          <button className={SEC} onClick={() => handleAction("BET_TIE")}>Tie (8x)</button>
+          <button className={SEC} onClick={() => handleAction("BET_BANKER")}>Banker</button>
         </Wrapper>
       );
 
@@ -210,7 +234,7 @@ export default function ActionConsole({
             ) : (
               <>
                 <button className={FOLD} onClick={() => {
-                  handleAction("DISCARD", selectedCardIndices?.[0] || 0);
+                  handleAction("DISCARD", { cardIndex: selectedCardIndices?.[0] ?? 0 });
                   setSelectedCardIndices?.([]);
                 }}>
                   Discard Selected
@@ -230,7 +254,11 @@ export default function ActionConsole({
     case "BLUFF":
       return (
         <Wrapper>
-          <button className={PK} onClick={() => handleAction("PLAY_CARDS", { cardIndices: selectedCardIndices || [] })}>
+          <button 
+            className={cn(PK, (!selectedCardIndices || selectedCardIndices.length === 0) && "opacity-40 cursor-not-allowed pointer-events-none")}
+            onClick={() => handleAction("PLAY_CARDS", { cardIndices: selectedCardIndices || [] })}
+            disabled={!selectedCardIndices || selectedCardIndices.length === 0}
+          >
             Play Cards ({selectedCardIndices?.length || 0})
           </button>
           <button className={FOLD} onClick={() => handleAction("CALL_BLUFF")}>
@@ -242,12 +270,20 @@ export default function ActionConsole({
     case "WAR":
       return (
         <Wrapper>
-          <button className={PK2} onClick={() => handleAction("BATTLE")}>
-            <Zap size={16} className="mr-1.5 inline" /> Battle
-          </button>
-          <button className={FOLD} onClick={() => handleAction("SURRENDER")}>
-            Surrender
-          </button>
+          {!gameState.isInWar ? (
+            <button className={PK2} onClick={() => handleAction("PLAY_CARD")}>
+              <Zap size={16} className="mr-1.5 inline" /> Draw Battle Card
+            </button>
+          ) : (
+            <>
+              <button className={PK2} onClick={() => handleAction("GO_TO_WAR")}>
+                <Flame size={16} className="mr-1.5 inline" /> Go to War!
+              </button>
+              <button className={FOLD} onClick={() => handleAction("SURRENDER")}>
+                Surrender (½ Loss)
+              </button>
+            </>
+          )}
         </Wrapper>
       );
 

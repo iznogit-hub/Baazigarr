@@ -82,8 +82,12 @@ export default function MasterLandingPage() {
   // Triggers immediately after unauthenticated user clicks Ghost Entry
   const handleBypassComplete = useCallback(() => {
     setHasPassedGate(true);
-    setViewState("MATCHMAKING");
-  }, [setViewState]);
+    if (!currentMatch) {
+      startBotMatch(1, "TEEN_PATTI");
+    } else {
+      setViewState("MATCHMAKING");
+    }
+  }, [currentMatch, startBotMatch, setViewState]);
 
   const handleRadarComplete = useCallback(() => {
     setViewState("MATCH_SPLASH");
@@ -99,8 +103,11 @@ export default function MasterLandingPage() {
   }, [router, setViewState]);
 
   const handleRematch = useCallback(() => {
-    startBotMatch(1);
-  }, [startBotMatch]);
+    const protocol = currentMatch?.gameState?.gameType || "TEEN_PATTI";
+    const agentId = currentMatch?.agentId || 1;
+    setViewState("MATCHMAKING");
+    startBotMatch(agentId, protocol);
+  }, [currentMatch, startBotMatch, setViewState]);
 
   return (
     <main className="relative w-full h-[100dvh] bg-neutral-950 overflow-hidden font-sans select-none text-white overscroll-none">

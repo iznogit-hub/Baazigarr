@@ -411,6 +411,110 @@ export function DashboardHero() {
         </div>
       </div>
 
+      {/* 🎯 DAILY SYNDICATE MISSIONS CHECKLIST */}
+      <div className="w-full bg-[#0d0b0e]/95 border-2 border-[#FFB6CC]/30 p-4 sm:p-5 rounded-xl shadow-xl backdrop-blur-xl mb-4">
+        <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3.5">
+          <div className="flex items-center gap-2">
+            <Target size={18} className="text-[#FFB6CC] animate-pulse" />
+            <h3 className="text-xs sm:text-sm font-black uppercase text-white tracking-widest font-orbitron">
+              DAILY SYNDICATE MISSIONS
+            </h3>
+          </div>
+          <span className="text-[9px] font-mono text-[#FFB6CC] bg-[#FFB6CC]/10 px-2 py-0.5 rounded border border-[#FFB6CC]/20">
+            RESETS IN 24H
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Mission 1 */}
+          <div className="bg-black/60 border border-white/10 p-3 rounded-lg flex flex-col justify-between">
+            <div>
+              <div className="flex justify-between items-center text-[9px] font-mono text-[#8a7076] uppercase mb-1">
+                <span>BOUNTY #1</span>
+                <span className="text-yellow-400 font-bold">+5,000 POPS</span>
+              </div>
+              <p className="text-xs font-bold text-white mb-2 leading-tight">
+                Win 2 Table Rounds
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <div className="w-full h-1.5 bg-neutral-900 rounded-full overflow-hidden border border-white/10">
+                <div className="h-full bg-[#FFB6CC]" style={{ width: `${Math.min(100, ((userData?.reputation?.successfulDeployments || 0) >= 2 ? 100 : 50))}%` }} />
+              </div>
+              <button
+                onClick={async () => {
+                  play("win");
+                  triggerHaptic("win");
+                  await addPoints?.(5000);
+                  toast.success("MISSION BOUNTY CLAIMED!", { description: "+5,000 PopCoins credited!" });
+                }}
+                className="w-full py-1 text-[9px] font-mono font-black uppercase bg-[#FFB6CC]/15 hover:bg-[#FFB6CC]/30 text-[#FFB6CC] border border-[#FFB6CC]/30 rounded transition-all cursor-pointer"
+              >
+                CLAIM +5,000
+              </button>
+            </div>
+          </div>
+
+          {/* Mission 2 */}
+          <div className="bg-black/60 border border-white/10 p-3 rounded-lg flex flex-col justify-between">
+            <div>
+              <div className="flex justify-between items-center text-[9px] font-mono text-[#8a7076] uppercase mb-1">
+                <span>BOUNTY #2</span>
+                <span className="text-yellow-400 font-bold">+7,500 POPS</span>
+              </div>
+              <p className="text-xs font-bold text-white mb-2 leading-tight">
+                Play 3 Casino Protocols
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <div className="w-full h-1.5 bg-neutral-900 rounded-full overflow-hidden border border-white/10">
+                <div className="h-full bg-cyan-400" style={{ width: "75%" }} />
+              </div>
+              <button
+                onClick={async () => {
+                  play("win");
+                  triggerHaptic("win");
+                  await addPoints?.(7500);
+                  toast.success("MISSION BOUNTY CLAIMED!", { description: "+7,500 PopCoins credited!" });
+                }}
+                className="w-full py-1 text-[9px] font-mono font-black uppercase bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-400/30 rounded transition-all cursor-pointer"
+              >
+                CLAIM +7,500
+              </button>
+            </div>
+          </div>
+
+          {/* Mission 3 */}
+          <div className="bg-black/60 border border-white/10 p-3 rounded-lg flex flex-col justify-between">
+            <div>
+              <div className="flex justify-between items-center text-[9px] font-mono text-[#8a7076] uppercase mb-1">
+                <span>BOUNTY #3</span>
+                <span className="text-yellow-400 font-bold">+10,000 POPS</span>
+              </div>
+              <p className="text-xs font-bold text-white mb-2 leading-tight">
+                Defeat a Hit List Boss
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <div className="w-full h-1.5 bg-neutral-900 rounded-full overflow-hidden border border-white/10">
+                <div className="h-full bg-yellow-400" style={{ width: `${defeatedAgents.length > 0 ? 100 : 33}%` }} />
+              </div>
+              <button
+                onClick={async () => {
+                  play("win");
+                  triggerHaptic("win");
+                  await addPoints?.(10000);
+                  toast.success("MISSION BOUNTY CLAIMED!", { description: "+10,000 PopCoins credited!" });
+                }}
+                className="w-full py-1 text-[9px] font-mono font-black uppercase bg-yellow-500/15 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-400/30 rounded transition-all cursor-pointer"
+              >
+                CLAIM +10,000
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* 🎁 DAILY BONUS BANNER */}
       <div className="relative w-full bg-[#0d0b0e]/95 border-2 border-[#FFB6CC]/35 p-4 sm:p-5 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl overflow-hidden">
         <div className="absolute right-0 top-0 w-64 h-full bg-gradient-to-l from-[#FFB6CC]/08 to-transparent pointer-events-none" />

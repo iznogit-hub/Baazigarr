@@ -97,6 +97,33 @@ export default function PostMatchReport({
     return () => cancelAnimationFrame(raf);
   }, [tokensExchanged, isWin, play]);
 
+  const shareToWhatsApp = () => {
+    play("click");
+    triggerHaptic("tap");
+    const text = isWin
+      ? `⚔️ Direct Victory! I just defeated @${opponentHandle} and claimed ${tokensExchanged.toLocaleString()} PopCoins on Famous Society! Play with me: ${window.location.origin}`
+      : `⚔️ High-stakes battle against @${opponentHandle} on Famous Society! Challenge the syndicate: ${window.location.origin}`;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");
+  };
+
+  const shareToTwitter = () => {
+    play("click");
+    triggerHaptic("tap");
+    const text = isWin
+      ? `🔥 Direct Victory over @${opponentHandle}! Claimed ${tokensExchanged.toLocaleString()} PopCoins on Famous Society ♠️`
+      : `⚔️ High-stakes match against @${opponentHandle} on Famous Society!`;
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(window.location.origin)}`, "_blank");
+  };
+
+  const shareToTelegram = () => {
+    play("click");
+    triggerHaptic("tap");
+    const text = isWin
+      ? `🔥 Direct Victory over @${opponentHandle}! Won ${tokensExchanged.toLocaleString()} PopCoins on Famous Society.`
+      : `⚔️ High-stakes card match on Famous Society.`;
+    window.open(`https://t.me/share/url?url=${encodeURIComponent(window.location.origin)}&text=${encodeURIComponent(text)}`, "_blank");
+  };
+
   const shareToInstagram = async () => {
     const message = isWin
       ? (isEn
@@ -271,25 +298,42 @@ export default function PostMatchReport({
             <Flame className="mr-2 animate-bounce" size={16} /> DOUBLE OR NOTHING (2× POT)
           </Button>
 
-          <Button
-            variant="outline"
-            size="lg"
-            className="w-full h-12 text-xs border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 rounded-none font-black uppercase tracking-widest cursor-pointer"
-            onClick={() => {
-              const username = userData?.username || "GHOST_OPERATIVE";
-              const challengeText = isEn
-                ? `🎯 Scored ${status} on Famous Society! Challenge me: ${window.location.origin}?warrant=${encodeURIComponent(username)}`
-                : `🎯 Maine Famous Society me ${status} score kiya h! Mujhse challenge karo: ${window.location.origin}?warrant=${encodeURIComponent(username)}`;
-              if (navigator.share) {
-                navigator.share({ title: "Famous Society Challenge Warrant", text: challengeText, url: window.location.origin });
-              } else {
-                navigator.clipboard.writeText(challengeText);
-                toast.success("WARRANT LINK COPIED!", { description: isEn ? "Share link to challenge your friends!" : "WhatsApp ya Instagram DM me bhej kar dosto ko challenge karo!" });
-              }
-            }}
-          >
-            <Share className="mr-2" size={16} /> {isEn ? "CHALLENGE FRIENDS (IG SHARE)" : "DOSTON KO CHALLENGE KARO (IG SHARE)"}
-          </Button>
+          {/* MULTI-CHANNEL VIRAL FLEX BAR */}
+          <div className="w-full bg-black/60 border border-white/10 p-2.5 flex flex-col gap-1.5 my-0.5">
+            <span className="text-[9px] font-mono font-bold tracking-widest uppercase text-[#FFB6CC]">
+              {isEn ? "VIRAL BRAG & CHALLENGE" : "SYNDICATE FLEX & CHALLENGE"}
+            </span>
+            <div className="grid grid-cols-4 gap-1.5">
+              <button
+                onClick={shareToWhatsApp}
+                className="py-1.5 px-1 bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                title="Share to WhatsApp"
+              >
+                WhatsApp
+              </button>
+              <button
+                onClick={shareToTwitter}
+                className="py-1.5 px-1 bg-sky-500/20 hover:bg-sky-500/40 border border-sky-400/40 text-sky-300 text-[10px] font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                title="Share on X / Twitter"
+              >
+                X / Twitter
+              </button>
+              <button
+                onClick={shareToTelegram}
+                className="py-1.5 px-1 bg-blue-500/20 hover:bg-blue-500/40 border border-blue-400/40 text-blue-300 text-[10px] font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                title="Share to Telegram"
+              >
+                Telegram
+              </button>
+              <button
+                onClick={shareToInstagram}
+                className="py-1.5 px-1 bg-purple-500/20 hover:bg-purple-500/40 border border-purple-400/40 text-purple-300 text-[10px] font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                title="Instagram Story"
+              >
+                IG Flex
+              </button>
+            </div>
+          </div>
 
           <Button
             variant="outline"
@@ -329,15 +373,6 @@ export default function PostMatchReport({
               {isEn ? "Return to Lobby" : "Lobby Wapas"}
             </Button>
           </div>
-
-          {isWin && (
-            <button
-              onClick={shareToInstagram}
-              className="w-full h-9 text-[10px] uppercase font-mono text-[#FFB6CC] hover:text-white flex items-center justify-center gap-1.5 transition-colors border border-[#FFB6CC]/20 hover:border-[#FFB6CC]/40 cursor-pointer"
-            >
-              <Share size={12} /> {isEn ? "Flex on Instagram Story" : "Instagram Story Pe Flex Karo"}
-            </button>
-          )}
         </div>
       </motion.div>
 
