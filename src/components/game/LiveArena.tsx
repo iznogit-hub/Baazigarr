@@ -129,58 +129,71 @@ export function LiveArena() {
     }
   }, [status, isMyTurn, isPvP, executeAction]);
 
-  // ⚡ RESET PROCESSED WIN REF ON ACTIVE GAME STATE
+  const postMatchTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+
   useEffect(() => {
-    if (status === "ACTIVE") {
-      processedWinRef.current = false;
-    }
-  }, [status]);
+    return () => {
+      if (postMatchTimerRef.current) {
+        clearTimeout(postMatchTimerRef.current);
+      }
+    };
+  }, []);
 
   // ⚡ WATCH FOR MATCH END AND TRIGGER WIN/LOSS FEEDBACK & STORY DIALOGUE
   useEffect(() => {
-    if (
+    const isTerminal = 
       status === "PLAYER_WIN" || 
       status === "AGENT_WIN" || 
       status === "DRAW" || 
       status === "PLAYER_BUST" || 
-      status === "AGENT_BUST"
-    ) {
-      if (processedWinRef.current) return;
-      processedWinRef.current = true;
+      status === "AGENT_BUST";
 
-      const isWin = status === "PLAYER_WIN" || status === "AGENT_BUST";
-      const isLoss = status === "AGENT_WIN" || status === "PLAYER_BUST";
+    if (isTerminal) {
+      if (!processedWinRef.current) {
+        processedWinRef.current = true;
 
-      if (isWin) {
-        play("win");
-        triggerHaptic("win");
-        toast.success("VICTORY!", {
-          description: `You defeated ${currentMatch?.opponentName || 'opponent'} and claimed the pot!`,
-        });
-        if (recordDeploymentWin) {
-          recordDeploymentWin(potTotal, currentMatch?.agentId);
+        const isWin = status === "PLAYER_WIN" || status === "AGENT_BUST";
+        const isLoss = status === "AGENT_WIN" || status === "PLAYER_BUST";
+
+        if (isWin) {
+          play("win");
+          triggerHaptic("win");
+          toast.success("VICTORY!", {
+            description: `You defeated ${currentMatch?.opponentName || 'opponent'} and claimed the pot!`,
+          });
+          if (recordDeploymentWin) {
+            recordDeploymentWin(potTotal, currentMatch?.agentId);
+          }
+        } else if (isLoss) {
+          play("loss");
+          triggerHaptic("heavy");
+          toast.error("DEFEAT!", {
+            description: `${currentMatch?.opponentName || 'Opponent'} won the round.`,
+          });
+        } else {
+          play("click");
+          triggerHaptic("tap");
+          toast.info("PUSH / DRAW", {
+            description: "Stakes returned to players.",
+          });
         }
-      } else if (isLoss) {
-        play("loss");
-        triggerHaptic("heavy");
-        toast.error("DEFEAT!", {
-          description: `${currentMatch?.opponentName || 'Opponent'} won the round.`,
-        });
-      } else {
-        play("click");
-        triggerHaptic("tap");
-        toast.info("PUSH / DRAW", {
-          description: "Stakes returned to players.",
-        });
       }
 
-      // Give player 3.5 seconds to read final showdown before post match report
-      const timer = setTimeout(() => {
-        setViewState("POST_MATCH");
-      }, 3500); 
-      return () => clearTimeout(timer);
+      // Guaranteed transition to POST_MATCH without timer cancellation drops
+      if (!postMatchTimerRef.current) {
+        postMatchTimerRef.current = setTimeout(() => {
+          postMatchTimerRef.current = null;
+          setViewState("POST_MATCH");
+        }, 2800);
+      }
+    } else if (status === "ACTIVE") {
+      processedWinRef.current = false;
+      if (postMatchTimerRef.current) {
+        clearTimeout(postMatchTimerRef.current);
+        postMatchTimerRef.current = null;
+      }
     }
-  }, [status, setViewState, play, currentMatch, potTotal, recordDeploymentWin]);
+  }, [status, setViewState, play, currentMatch?.opponentName, currentMatch?.agentId, potTotal, recordDeploymentWin]);
 
   const isMatchEnded = status === "PLAYER_WIN" || status === "AGENT_WIN" || status === "PLAYER_BUST" || status === "AGENT_BUST";
 
@@ -786,6 +799,8 @@ export function LiveArena() {
             gameState={gameState}
             onAction={handleAction}
             disabled={isMatchEnded || isAgentTurn || status === "REVEALING"}
+            isMatchEnded={isMatchEnded}
+            onViewReport={() => setViewState("POST_MATCH")}
             selectedCardIndices={selectedCardIndices}
             setSelectedCardIndices={setSelectedCardIndices}
           />

@@ -15,6 +15,8 @@ interface ActionConsoleProps {
   gameState: any; 
   onAction: (action: string, payload?: any) => void;
   disabled?: boolean;
+  isMatchEnded?: boolean;
+  onViewReport?: () => void;
   selectedCardIndices?: number[];
   setSelectedCardIndices?: (indices: number[]) => void;
 }
@@ -78,7 +80,7 @@ const ACTION_DESCRIPTIONS: Record<string, { label: string; text: string; sound: 
 import { useLanguage } from "@/lib/context/language-context";
 
 export default function ActionConsole({ 
-  gameType, gameState, onAction, disabled, selectedCardIndices, setSelectedCardIndices 
+  gameType, gameState, onAction, disabled, isMatchEnded, onViewReport, selectedCardIndices, setSelectedCardIndices 
 }: ActionConsoleProps) {
   const { play } = useSfx();
   const { language } = useLanguage();
@@ -116,17 +118,37 @@ export default function ActionConsole({
     <div className="w-full flex flex-col items-center">
       {disabled && (
         <div className="w-full flex items-center justify-between px-3 py-1 bg-black/80 border-b border-white/10 text-[9px] font-mono text-[#FFB6CC]">
-          <span className="flex items-center gap-1.5 animate-pulse">
-            <span className="w-2 h-2 rounded-full bg-yellow-400" />
-            <span>WAITING FOR TURN RESOLUTION...</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => onAction("AGENT_AUTO_RESOLVE")}
-            className="text-[8px] uppercase tracking-wider text-neutral-400 hover:text-white underline cursor-pointer"
-          >
-            Sync Turn ⚡
-          </button>
+          {isMatchEnded ? (
+            <>
+              <span className="flex items-center gap-1.5 text-emerald-400 font-bold animate-pulse">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                <span>ROUND / MATCH FINISHED</span>
+              </span>
+              {onViewReport && (
+                <button
+                  type="button"
+                  onClick={onViewReport}
+                  className="px-2.5 py-1 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-black font-black text-[9px] uppercase tracking-wider rounded-none cursor-pointer transition-transform active:scale-95"
+                >
+                  View Post-Match Report ➔
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <span className="flex items-center gap-1.5 animate-pulse">
+                <span className="w-2 h-2 rounded-full bg-yellow-400" />
+                <span>WAITING FOR TURN RESOLUTION...</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => onAction("AGENT_AUTO_RESOLVE")}
+                className="text-[8px] uppercase tracking-wider text-neutral-400 hover:text-white underline cursor-pointer"
+              >
+                Sync Turn ⚡
+              </button>
+            </>
+          )}
         </div>
       )}
       <div className={cn(
