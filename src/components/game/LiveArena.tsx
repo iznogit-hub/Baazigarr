@@ -27,10 +27,15 @@ export function LiveArena() {
   const store = useGameStore((state: any) => state) as any;
   const { currentMatch, executeAction, setViewState } = store;
   const { isVIP, recordDeploymentWin } = useAuth() as any;
+  const { play } = useSfx();
+
   const processedWinRef = React.useRef(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
   const [showProvablyFairModal, setShowProvablyFairModal] = useState(false);
   const [tableTheme, setTableTheme] = useState<"emerald" | "crimson" | "cobalt" | "obsidian">("emerald");
+  const [lastPlayerAction, setLastPlayerAction] = useState<string | null>(null);
+  const [activeEmote, setActiveEmote] = useState<string | null>(null);
+  const [selectedCardIndices, setSelectedCardIndices] = useState<number[]>([]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -53,7 +58,6 @@ export function LiveArena() {
     processedWinRef.current = false;
   }, [currentMatch?.id]);
 
-  const { play } = useSfx();
   const isPvP = Boolean(currentMatch?.isPvP);
   const isHost = Boolean(store.isHost);
 
@@ -92,11 +96,6 @@ export function LiveArena() {
   const myState = isPvP && !isHost ? (agentState || playerState) : playerState;
   const oppState = isPvP && !isHost ? playerState : agentState;
 
-  // 🤖 NOTE: Bot turn auto-resolve is handled exclusively by gameStore.executeAction
-  // (see AUTOMATIC BOT TURN AUTO-RESOLVE LOOP in gameStore.tsx).
-  // Triggering it here as well caused AGENT_AUTO_RESOLVE to fire TWICE per agent turn,
-  // leading to double-betting, stale-state evaluations, and incorrect showdown results.
-
   // ⚡ RESET PROCESSED WIN REF ON ACTIVE GAME STATE
   useEffect(() => {
     if (status === "ACTIVE") {
@@ -134,8 +133,7 @@ export function LiveArena() {
         toast.error("DEFEAT!", {
           description: `${currentMatch?.opponentName || 'Opponent'} won the round.`,
         });
-      }
- else {
+      } else {
         play("click");
         triggerHaptic("tap");
         toast.info("PUSH / DRAW", {
@@ -149,13 +147,9 @@ export function LiveArena() {
       }, 3500); 
       return () => clearTimeout(timer);
     }
-  }, [status, setViewState, play, currentMatch]);
-
-  if (!currentMatch) return null;
+  }, [status, setViewState, play, currentMatch, potTotal, recordDeploymentWin]);
 
   const isMatchEnded = status === "PLAYER_WIN" || status === "AGENT_WIN" || status === "PLAYER_BUST" || status === "AGENT_BUST";
-
-  const [lastPlayerAction, setLastPlayerAction] = useState<string | null>(null);
 
   // Unified action dispatcher sent to the ActionConsole
   const handleAction = (action: string, payload?: any) => {
@@ -166,9 +160,6 @@ export function LiveArena() {
 
   const playerCards = myState?.cards || myState?.hand || (isPvP && !isHost ? (gameState?.agentCards || gameState?.opponentCards || gameState?.playerCards) : (gameState?.playerCards)) || [];
   const agentCards = oppState?.cards || oppState?.hand || (isPvP && !isHost ? (gameState?.playerCards) : (gameState?.agentCards || gameState?.opponentCards)) || [];
-
-  const [activeEmote, setActiveEmote] = useState<string | null>(null);
-  const [selectedCardIndices, setSelectedCardIndices] = useState<number[]>([]);
 
   const toggleCardSelection = (index: number) => {
     if (gameType === "RUMMY" && selectedCardIndices.length === 1 && !selectedCardIndices.includes(index)) {
@@ -210,7 +201,7 @@ export function LiveArena() {
       if (e.code === "Space") {
         e.preventDefault();
         if (gameType === "TEEN_PATTI") {
-          handleAction(playerState?.isBlind ? "BLIND" : "CHAAL");
+          handleAction(myState?.isBlind ? "BLIND" : "CHAAL");
         } else if (gameType === "BLACKJACK") {
           handleAction("HIT");
         } else if (gameType === "POKER") {
@@ -224,7 +215,7 @@ export function LiveArena() {
         } else if (gameType === "WAR") {
           handleAction(gameState?.isInWar ? "GO_TO_WAR" : "PLAY_CARD");
         } else if (gameType === "RUMMY") {
-          if (!playerState?.hasDrawnThisTurn) handleAction("DRAW_DECK");
+          if (!myState?.hasDrawnThisTurn) handleAction("DRAW_DECK");
           else handleAction("DISCARD", { cardIndex: selectedCardIndices?.[0] ?? 0 });
         } else {
           handleAction("PLAY_CARD", { cardIndex: selectedCardIndices?.[0] ?? 0 });
@@ -236,7 +227,7 @@ export function LiveArena() {
         else if (gameType === "BLUFF") handleAction("CALL_BLUFF");
       } else if (e.key === "s" || e.key === "S") {
         if (gameType === "TEEN_PATTI") {
-          if (playerState?.isBlind) handleAction("SEE_CARDS");
+          if (myState?.isBlind) handleAction("SEE_CARDS");
           else handleAction("SHOW");
         } else if (gameType === "BLACKJACK") {
           handleAction("STAND");
@@ -250,7 +241,20 @@ export function LiveArena() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [gameType, playerState, isMatchEnded, isAgentTurn, status, selectedCardIndices, gameState?.isInWar]);
+  }, [gameType, myState, isMatchEnded, isAgentTurn, status, selectedCardIndices, gameState?.isInWar]);
+
+  if (!currentMatch) {
+    return (
+      <div className="relative w-full h-[100dvh] flex items-center justify-center bg-[#080508] text-white">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-[#FFB6CC] border-t-transparent rounded-full animate-spin" />
+          <span className="font-mono text-xs uppercase tracking-widest text-[#FFB6CC]">
+            INITIALIZING LIVE ARENA...
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-full h-[100dvh] max-h-[100dvh] flex flex-col justify-between overflow-hidden font-sans select-none pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(0.25rem,env(safe-area-inset-bottom))] px-2 sm:px-4">

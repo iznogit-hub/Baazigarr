@@ -120,7 +120,19 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   createPvPRoom: async (gameType = "TEEN_PATTI", tier = "beach") => {
     const state = get();
-    const user = state.user || { uid: "HOST_OPERATIVE", username: "HOST_OPERATIVE", avatar: "/avatars/tourist.jpg" };
+    const guestUid = typeof window !== "undefined" 
+      ? (localStorage.getItem("baazi_ghost_uid") || `guest_${Math.random().toString(36).substr(2, 6)}`) 
+      : `guest_${Date.now()}`;
+    const guestName = typeof window !== "undefined" 
+      ? (localStorage.getItem("baazi_ghost_name") || "Guest Operative") 
+      : "Guest Operative";
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem("baazi_ghost_uid", guestUid);
+      localStorage.setItem("baazi_ghost_name", guestName);
+    }
+
+    const user = state.user || { uid: guestUid, username: guestName, avatar: "/avatars/tourist.jpg" };
     
     const GameEngine = getEngine(gameType);
     const initialGS: any = GameEngine ? GameEngine.generateInitialState(user.uid || "HOST", tier) : {};
@@ -187,7 +199,19 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   joinPvPRoom: async (code: string) => {
     const state = get();
-    const user = state.user || { uid: "GUEST_RIVAL", username: "RIVAL_OPERATIVE", avatar: "/agents/agent (1).jpg" };
+    const guestUid = typeof window !== "undefined" 
+      ? (localStorage.getItem("baazi_ghost_uid") || `guest_${Math.random().toString(36).substr(2, 6)}`) 
+      : `guest_${Date.now()}`;
+    const guestName = typeof window !== "undefined" 
+      ? (localStorage.getItem("baazi_ghost_name") || "Guest Rival") 
+      : "Guest Rival";
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem("baazi_ghost_uid", guestUid);
+      localStorage.setItem("baazi_ghost_name", guestName);
+    }
+
+    const user = state.user || { uid: guestUid, username: guestName, avatar: "/agents/agent (1).jpg" };
 
     const room = await RoomService.joinRoom(code, {
       uid: user.uid,
