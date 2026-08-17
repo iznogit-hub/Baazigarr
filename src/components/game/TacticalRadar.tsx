@@ -16,6 +16,7 @@ interface TacticalRadarProps {
   status?: string;
   isBlind?: boolean;
   className?: string;
+  onOpenHint?: () => void;
 }
 
 export default function TacticalRadar({
@@ -24,7 +25,8 @@ export default function TacticalRadar({
   communityCards = [],
   status = "ACTIVE",
   isBlind = false,
-  className
+  className,
+  onOpenHint
 }: TacticalRadarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -187,10 +189,23 @@ export default function TacticalRadar({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="mt-1.5 pt-1.5 border-t border-white/10 text-[9px] text-neutral-300 flex justify-between items-center"
+              className="mt-1.5 pt-1.5 border-t border-white/10 text-[9px] text-neutral-300 flex justify-between items-center gap-2"
             >
-              <span>{evaluation.subtext}</span>
-              <span className="text-[8px] uppercase tracking-widest text-[#FFB6CC]/70">TACTICAL HUD</span>
+              <span className="truncate">{evaluation.subtext}</span>
+              {onOpenHint ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenHint();
+                  }}
+                  className="px-2 py-0.5 bg-[#FFB6CC]/20 hover:bg-[#FFB6CC] hover:text-black text-[#FFB6CC] text-[8px] font-bold uppercase rounded transition-all cursor-pointer shrink-0"
+                >
+                  💡 ADVISOR HINT
+                </button>
+              ) : (
+                <span className="text-[8px] uppercase tracking-widest text-[#FFB6CC]/70 shrink-0">TACTICAL HUD</span>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

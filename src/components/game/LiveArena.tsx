@@ -17,7 +17,8 @@ import { StoryDialogueModal } from "@/components/game/StoryDialogueModal";
 import ProvablyFairModal from "@/components/game/ProvablyFairModal";
 import TacticalRadar from "@/components/game/TacticalRadar";
 import LiveArenaHandChartModal from "@/components/game/LiveArenaHandChartModal";
-import { ShieldCheck, Keyboard, Trophy } from "lucide-react";
+import TacticalAdvisorModal from "@/components/game/TacticalAdvisorModal";
+import { ShieldCheck, Keyboard, Trophy, Lightbulb } from "lucide-react";
 
 import AIEmoteEngine from "@/components/game/AIEmoteEngine";
 import BossVocalizer from "@/components/game/BossVocalizer";
@@ -34,6 +35,7 @@ export function LiveArena() {
   const [showStoryModal, setShowStoryModal] = useState(false);
   const [showProvablyFairModal, setShowProvablyFairModal] = useState(false);
   const [showHandChartModal, setShowHandChartModal] = useState(false);
+  const [showHintModal, setShowHintModal] = useState(false);
   const [tableTheme, setTableTheme] = useState<"emerald" | "crimson" | "cobalt" | "obsidian">("emerald");
   const [lastPlayerAction, setLastPlayerAction] = useState<string | null>(null);
   const [activeEmote, setActiveEmote] = useState<string | null>(null);
@@ -311,6 +313,11 @@ export function LiveArena() {
         return;
       }
 
+      if (e.key === "i" || e.key === "I" || e.key === "?") {
+        setShowHintModal(prev => !prev);
+        return;
+      }
+
       if (e.code === "Space") {
         e.preventDefault();
         if (gameType === "TEEN_PATTI") {
@@ -486,6 +493,16 @@ export function LiveArena() {
           </span>
 
           <div className="flex items-center gap-2">
+            {/* TACTICAL HINT & EXPERT ADVISOR BUTTON */}
+            <button
+              onClick={() => { play("click"); triggerHaptic("tap"); setShowHintModal(true); }}
+              title="Get Tactical Expert Suggestion & Probability (Press I or ?)"
+              className="flex items-center gap-1 bg-[#FFB6CC]/15 hover:bg-[#FFB6CC]/30 border border-[#FFB6CC]/45 text-[#FFB6CC] px-2 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_10px_rgba(255,182,204,0.25)]"
+            >
+              <Lightbulb size={11} className="text-amber-400 animate-pulse" />
+              <span className="hidden sm:inline">HINT</span>
+            </button>
+
             {/* HAND RANKINGS & SUIT CHART BUTTON */}
             <button
               onClick={() => { play("click"); triggerHaptic("tap"); setShowHandChartModal(true); }}
@@ -817,6 +834,7 @@ export function LiveArena() {
             isBlind={playerState.isBlind && status === "ACTIVE"}
             status={status}
             className="mb-1.5"
+            onOpenHint={() => setShowHintModal(true)}
           />
 
           {/* Player Status / Blind indicator */}
@@ -920,6 +938,17 @@ export function LiveArena() {
         isOpen={showHandChartModal}
         onClose={() => setShowHandChartModal(false)}
         gameType={gameType}
+      />
+
+      <TacticalAdvisorModal
+        isOpen={showHintModal}
+        onClose={() => setShowHintModal(false)}
+        gameType={gameType}
+        playerCards={playerCards}
+        communityCards={communityCards}
+        gameState={gameState}
+        isBlind={myState?.isBlind}
+        onOpenHandChart={() => setShowHandChartModal(true)}
       />
     </div>
   );
