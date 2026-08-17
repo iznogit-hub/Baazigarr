@@ -110,7 +110,7 @@ export default function MasterLandingPage() {
   }, [currentMatch, startBotMatch, setViewState]);
 
   return (
-    <main className="relative w-full h-[100dvh] bg-neutral-950 overflow-hidden font-sans select-none text-white overscroll-none">
+    <main className="relative w-full h-[100dvh] bg-background text-foreground overflow-hidden font-sans select-none overscroll-none transition-colors duration-300">
       
       <AtmosphereLoop />
       

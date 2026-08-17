@@ -286,9 +286,33 @@ export function LiveArena() {
   const handleThrowEmote = (emoji: string) => {
     triggerHaptic("tap");
     setActiveEmote(emoji);
+    if (store.sendEmote) {
+      store.sendEmote(emoji);
+    }
     toast.success("EMOTE SENT", { description: `You threw ${emoji} on the table!` });
     setTimeout(() => setActiveEmote(null), 2200);
   };
+
+  // 📡 REAL-TIME REMOTE OPPONENT EMOTE LISTENER
+  useEffect(() => {
+    const handleRemoteEmote = (e: any) => {
+      const detail = e.detail;
+      if (detail?.emoji) {
+        triggerHaptic("heavy");
+        setActiveEmote(detail.emoji);
+        if (!detail.isSelf) {
+          toast.info("RIVAL EMOTE", {
+            description: `${detail.senderName || "Rival Operative"} threw ${detail.emoji}!`,
+            duration: 2500,
+          });
+        }
+        setTimeout(() => setActiveEmote(null), 2500);
+      }
+    };
+
+    window.addEventListener("baazi-remote-emote", handleRemoteEmote);
+    return () => window.removeEventListener("baazi-remote-emote", handleRemoteEmote);
+  }, []);
 
   // ⌨️ DESKTOP PRO KEYBOARD SHORTCUTS
   useEffect(() => {
@@ -631,7 +655,23 @@ export function LiveArena() {
         </div>
 
         {/* 🎯 MIDDLE SECTOR: The Pot & Community */}
-        <div className="flex-1 flex flex-col items-center justify-center my-1 shrink-0">
+        <div className="flex-1 flex flex-col items-center justify-center my-1 shrink-0 relative">
+          
+          {/* FLOATING TABLE EMOTE ANIMATION */}
+          <AnimatePresence>
+            {activeEmote && (
+              <motion.div
+                initial={{ scale: 0, y: 30, opacity: 0 }}
+                animate={{ scale: [1, 1.4, 1.2], y: -20, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
+                transition={{ duration: 0.5, type: "spring" }}
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none flex flex-col items-center justify-center drop-shadow-[0_0_35px_rgba(255,182,204,0.9)]"
+              >
+                <span className="text-7xl sm:text-8xl select-none animate-bounce">{activeEmote}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <AnimatePresence>
             {lastPlayerAction && (
               <motion.div

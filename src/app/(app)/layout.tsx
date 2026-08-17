@@ -17,6 +17,7 @@ import { SystemContextMenu } from "@/components/ui/system-context-menu";
 import { DailyBonusModal } from "@/components/game/DailyBonusModal";
 import { FriendsModal } from "@/components/game/FriendsModal";
 import { LanguageToggle } from "@/components/language-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 import { getRankFromMmr } from "@/lib/mmr-system";
@@ -95,7 +96,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const visibleNavItems = NAV_ITEMS.filter(item => !item.vip || isVIP || isAdmin);
 
   return (
-    <div className="min-h-[100dvh] bg-[#080508] text-[#faf0f4] font-sans flex selection:bg-[#FFB6CC]/20 relative overflow-x-hidden">
+    <div className="min-h-[100dvh] bg-background text-foreground font-sans flex selection:bg-[#FFB6CC]/20 relative overflow-x-hidden transition-colors duration-300">
       
       <SystemContextMenu />
 
@@ -307,6 +308,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
 
 
+              {/* THEME TOGGLE (DARK / LIGHT) */}
+              <ThemeToggle />
+
               {/* LANGUAGE TOGGLE (ENGLISH / HINGLISH) */}
               <LanguageToggle className="hidden sm:flex" />
 
@@ -371,12 +375,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     <p className="text-[10px] font-mono text-[#8a7076]">ALL APP ROUTES & CONTROLS</p>
                   </div>
                 </div>
-                <button
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-2 rounded-xl bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-colors"
-                >
-                  <X size={20} />
-                </button>
+                <div className="flex items-center gap-2">
+                  <ThemeToggle />
+                  <LanguageToggle />
+                  <button
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="p-2 rounded-xl bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-colors"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
               </div>
 
               {/* MEMBER XP STATUS CARD */}

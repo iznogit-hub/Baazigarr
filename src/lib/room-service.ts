@@ -20,6 +20,12 @@ export interface PvPRoomData {
     avatar: string;
   };
   gameState: any;
+  lastEmote?: {
+    senderUid: string;
+    senderName?: string;
+    emoji: string;
+    timestamp: number;
+  };
   createdAt: number;
   updatedAt: number;
 }
@@ -137,6 +143,22 @@ export const RoomService = {
       });
     } catch (e) {
       console.warn("Error updating room state in Firestore:", e);
+    }
+  },
+
+  sendRoomEmote: async (roomId: string, senderUid: string, emoji: string, senderName: string = "Operative"): Promise<void> => {
+    try {
+      await updateDoc(doc(db, "rooms", roomId), {
+        lastEmote: {
+          senderUid,
+          senderName,
+          emoji,
+          timestamp: Date.now()
+        },
+        updatedAt: Date.now()
+      });
+    } catch (e) {
+      console.warn("Error transmitting room emote to Firestore:", e);
     }
   },
 

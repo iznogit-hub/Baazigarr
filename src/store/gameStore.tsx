@@ -90,10 +90,9 @@ interface GameState {
   createPvPRoom: (gameType?: string, tier?: string) => Promise<{ code: string } | null>;
   joinPvPRoom: (code: string) => Promise<boolean>;
   reconnectRoom: (roomIdOrCode: string, asHost?: boolean) => Promise<boolean>;
-  leaveRoom: () => void;
-
   startBotMatch: (agentId?: number, protocolId?: string) => void;
   executeAction: (action: string, payload?: any) => void;
+  sendEmote: (emoji: string) => void;
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
@@ -153,8 +152,26 @@ export const useGameStore = create<GameState>((set, get) => ({
     });
 
     // Subscribe to Firestore room updates
+    let lastHostEmoteTs = 0;
     RoomService.subscribeToRoom(room.id, (updatedRoom) => {
       const current = get().currentMatch;
+      
+      // Real-time emote sync from guest
+      if (updatedRoom.lastEmote && updatedRoom.lastEmote.timestamp > lastHostEmoteTs) {
+        lastHostEmoteTs = updatedRoom.lastEmote.timestamp;
+        const currentUid = get().user?.uid;
+        if (updatedRoom.lastEmote.senderUid !== currentUid && typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("baazi-remote-emote", {
+            detail: {
+              emoji: updatedRoom.lastEmote.emoji,
+              senderName: updatedRoom.lastEmote.senderName || updatedRoom.guest?.username || "Rival Operative",
+              isSelf: false,
+              timestamp: updatedRoom.lastEmote.timestamp
+            }
+          }));
+        }
+      }
+
       if (updatedRoom.status === "ACTIVE") {
         const pvpMatch = {
           id: updatedRoom.id,
@@ -248,8 +265,26 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
 
     // Subscribe to live room updates
+    let lastGuestEmoteTs = 0;
     RoomService.subscribeToRoom(room.id, (updatedRoom) => {
       const current = get().currentMatch;
+
+      // Real-time emote sync from host
+      if (updatedRoom.lastEmote && updatedRoom.lastEmote.timestamp > lastGuestEmoteTs) {
+        lastGuestEmoteTs = updatedRoom.lastEmote.timestamp;
+        const currentUid = get().user?.uid;
+        if (updatedRoom.lastEmote.senderUid !== currentUid && typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("baazi-remote-emote", {
+            detail: {
+              emoji: updatedRoom.lastEmote.emoji,
+              senderName: updatedRoom.lastEmote.senderName || updatedRoom.host?.username || "Host Operative",
+              isSelf: false,
+              timestamp: updatedRoom.lastEmote.timestamp
+            }
+          }));
+        }
+      }
+
       if (current && updatedRoom.gameState) {
         set({
           currentMatch: {
@@ -318,8 +353,23 @@ export const useGameStore = create<GameState>((set, get) => ({
     set({
       activeRoomId: null,
       roomCode: null,
-      isHost: false
+      isHost: false,
+      currentMatch: null,
+      viewState: "ENTRY"
     });
+  },
+
+  sendEmote: (emoji: string) => {
+    const state = get();
+    const user = state.user || { uid: "GHOST_OPERATIVE", username: "Operative" };
+    if (state.activeRoomId) {
+      RoomService.sendRoomEmote(
+        state.activeRoomId,
+        user.uid || "GHOST_OPERATIVE",
+        emoji,
+        user.username || "Operative"
+      );
+    }
   },
 
   createTournament: (

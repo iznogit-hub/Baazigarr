@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/context/auth-context";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useSfx } from "@/hooks/use-sfx";
 import { cn } from "@/lib/utils";
 
@@ -55,8 +56,8 @@ export function Navbar() {
         </Link>
 
         {/* RIGHT: CONTROLS */}
-        <div className="flex items-center gap-4">
-
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
 
           {!loading && (
              userData ? (
