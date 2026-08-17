@@ -7,7 +7,7 @@ import {
   Swords, Play, Zap, Coins, Spade,
   ArrowUpRight, SplitSquareHorizontal, Layers, ShieldAlert,
   Shuffle, EyeOff, ListOrdered, Grid, Sparkles, Target, Trophy, Flame,
-  Instagram, Check, Edit3, Gamepad2, Users
+  Instagram, Check, Edit3, Gamepad2, Users, BookOpen
 } from "lucide-react";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -17,6 +17,7 @@ import { useGameStore } from "@/store/gameStore";
 import { DailyBonusModal } from "@/components/game/DailyBonusModal";
 import { WatchAdWidget } from "@/components/game/WatchAdWidget";
 import RoomLobbyModal from "@/components/game/RoomLobbyModal";
+import { HowToPlayModal } from "@/components/game/HowToPlayModal";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { useLanguage } from "@/lib/context/language-context";
@@ -61,6 +62,7 @@ export function DashboardHero() {
   const joinPvPRoom = useGameStore((state: any) => state.joinPvPRoom);
   const [showBonusModal, setShowBonusModal] = useState(false);
   const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
+  const [howToPlayGameId, setHowToPlayGameId] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
 
   const filteredProtocols = activeCategory === "ALL"
@@ -214,7 +216,7 @@ export function DashboardHero() {
                 CASINO GAME PROTOCOLS <span className="text-[#FFB6CC]">(23 GAMES)</span>
               </h3>
               <p className="text-[10px] font-mono text-[#8a7076]">
-                Instant 1-Tap Play • AI Bot Arena & PvP Rooms • Best of 3 Series
+                Instant 1-Tap Play • Live Arena & PvP Rooms • Best of 3 Series
               </p>
             </div>
           </div>
@@ -274,28 +276,47 @@ export function DashboardHero() {
                   </span>
                 </div>
 
-                {/* Bottom Game Title & Dual Action Buttons */}
-                <div className="relative z-10 w-full mt-auto pt-2 space-y-2">
+                {/* Bottom Game Title & Action Buttons */}
+                <div className="relative z-10 w-full mt-auto pt-1.5 space-y-1.5">
                   <h4 className="text-xs sm:text-sm font-black text-white group-hover:text-[#FFB6CC] transition-colors font-orbitron truncate tracking-wide leading-tight">
                     {p.name}
                   </h4>
+                  
+                  {/* Primary 1-Tap Play Action */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      play("bet");
+                      triggerHaptic("heavy");
+                      startBotMatch(level, p.id);
+                      router.push(`/arena?protocol=${p.id}`);
+                    }}
+                    className="w-full py-1.5 px-2 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-[0_0_10px_rgba(255,182,204,0.6)] active:scale-95 font-orbitron cursor-pointer rounded-lg"
+                  >
+                    <Play size={11} className="fill-[#080508]" /> PLAY
+                  </button>
+
+                  {/* Dual Secondary Actions: How to Play & Invite */}
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
-                      onClick={() => {
-                        play("bet");
-                        triggerHaptic("heavy");
-                        startBotMatch(level, p.id);
-                        router.push(`/arena?protocol=${p.id}`);
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        play("click");
+                        triggerHaptic("tap");
+                        setHowToPlayGameId(p.id);
                       }}
-                      className="py-1.5 px-1 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[9px] uppercase tracking-wider flex items-center justify-center gap-1 transition-all shadow-[0_0_8px_rgba(255,182,204,0.6)] active:scale-95 font-orbitron cursor-pointer rounded-lg"
+                      className="py-1 px-1 bg-[#1a1214]/90 hover:bg-[#251a1e] text-[#FFB6CC] border border-[#FFB6CC]/40 hover:border-[#FFB6CC] font-black text-[8px] sm:text-[9px] uppercase tracking-wider flex items-center justify-center gap-1 transition-all active:scale-95 font-orbitron cursor-pointer rounded-lg backdrop-blur-md"
                     >
-                      <Play size={10} className="fill-[#080508]" /> PLAY AI
+                      <BookOpen size={10} /> HOW TO
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleInviteFriend(p.id)}
-                      className="py-1.5 px-1 bg-[#080508]/90 hover:bg-[#1a1214] text-[#FFB6CC] border border-[#FFB6CC]/40 hover:border-[#FFB6CC] font-black text-[9px] uppercase tracking-wider flex items-center justify-center gap-1 transition-all active:scale-95 font-orbitron cursor-pointer rounded-lg backdrop-blur-md"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleInviteFriend(p.id);
+                      }}
+                      className="py-1 px-1 bg-[#080508]/90 hover:bg-[#1a1214] text-[#8a7076] hover:text-white border border-white/15 hover:border-[#FFB6CC]/40 font-black text-[8px] sm:text-[9px] uppercase tracking-wider flex items-center justify-center gap-1 transition-all active:scale-95 font-orbitron cursor-pointer rounded-lg backdrop-blur-md"
                     >
                       <Users size={10} /> INVITE
                     </button>
@@ -589,6 +610,7 @@ export function DashboardHero() {
 
       <DailyBonusModal isOpen={showBonusModal} onClose={() => setShowBonusModal(false)} />
       <RoomLobbyModal isOpen={isRoomModalOpen} onClose={() => setIsRoomModalOpen(false)} onCreateRoom={createPvPRoom} onJoinRoom={joinPvPRoom} />
+      <HowToPlayModal isOpen={Boolean(howToPlayGameId)} onClose={() => setHowToPlayGameId(null)} initialProtocol={howToPlayGameId || "TEEN_PATTI"} />
     </div>
   );
 }

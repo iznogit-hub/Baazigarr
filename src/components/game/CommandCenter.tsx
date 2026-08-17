@@ -374,7 +374,7 @@ export default function CommandCenter() {
               onClick={() => handleSmartMatchmaking("TEEN_PATTI")}
               className="w-full sm:w-auto shrink-0 h-10 px-5 text-xs bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] cursor-pointer"
             >
-              <Swords size={16} className="mr-2 animate-pulse text-[#080508]" /> {isEn ? "FIND MATCH (HUMAN / AI)" : "MATCH DHOONDO (HUMAN / AI)"}
+              <Swords size={16} className="mr-2 animate-pulse text-[#080508]" /> {isEn ? "PLAY (FIND MATCH)" : "PLAY (MATCH DHOONDO)"}
             </Button>
           </div>
         </div>

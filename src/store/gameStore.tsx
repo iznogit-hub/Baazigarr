@@ -348,7 +348,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       includeBots,
       maxPlayers,
       botOpponents,
-      opponentName: includeBots ? `Agent 01 (AI Bot)` : "Awaiting PvP Rivals...",
+      opponentName: includeBots ? `Agent 01` : "Awaiting PvP Rivals...",
       opponentAvatar: includeBots ? `/agents/agent (1).jpg` : "/avatars/tourist.jpg",
       potTotal: entryFee * maxPlayers,
       gameState: {

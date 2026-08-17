@@ -16,7 +16,8 @@ import ActionConsole from "@/components/game/ActionConsole";
 import { StoryDialogueModal } from "@/components/game/StoryDialogueModal";
 import ProvablyFairModal from "@/components/game/ProvablyFairModal";
 import TacticalRadar from "@/components/game/TacticalRadar";
-import { ShieldCheck, Keyboard } from "lucide-react";
+import LiveArenaHandChartModal from "@/components/game/LiveArenaHandChartModal";
+import { ShieldCheck, Keyboard, Trophy } from "lucide-react";
 
 import AIEmoteEngine from "@/components/game/AIEmoteEngine";
 import BossVocalizer from "@/components/game/BossVocalizer";
@@ -32,6 +33,7 @@ export function LiveArena() {
   const processedWinRef = React.useRef(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
   const [showProvablyFairModal, setShowProvablyFairModal] = useState(false);
+  const [showHandChartModal, setShowHandChartModal] = useState(false);
   const [tableTheme, setTableTheme] = useState<"emerald" | "crimson" | "cobalt" | "obsidian">("emerald");
   const [lastPlayerAction, setLastPlayerAction] = useState<string | null>(null);
   const [activeEmote, setActiveEmote] = useState<string | null>(null);
@@ -304,6 +306,11 @@ export function LiveArena() {
         return;
       }
 
+      if (e.key === "h" || e.key === "H") {
+        setShowHandChartModal(prev => !prev);
+        return;
+      }
+
       if (e.code === "Space") {
         e.preventDefault();
         if (gameType === "TEEN_PATTI") {
@@ -479,6 +486,16 @@ export function LiveArena() {
           </span>
 
           <div className="flex items-center gap-2">
+            {/* HAND RANKINGS & SUIT CHART BUTTON */}
+            <button
+              onClick={() => { play("click"); triggerHaptic("tap"); setShowHandChartModal(true); }}
+              title="Inspect Suit Hierarchy & Hand Rankings (Press H)"
+              className="flex items-center gap-1 bg-[#FFB6CC]/15 hover:bg-[#FFB6CC]/30 border border-[#FFB6CC]/45 text-[#FFB6CC] px-2 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_10px_rgba(255,182,204,0.25)]"
+            >
+              <Trophy size={11} className="text-[#FFB6CC]" />
+              <span className="hidden sm:inline">HAND RANKINGS</span>
+            </button>
+
             {/* PROVABLY FAIR BUTTON */}
             <button
               onClick={() => { play("click"); setShowProvablyFairModal(true); }}
@@ -897,6 +914,12 @@ export function LiveArena() {
         serverSeedHash={gameState.serverSeedHash || gameState.provablyFair?.serverSeedHash}
         clientSeed={gameState.provablyFair?.clientSeed || "baazi_client_seed_live"}
         nonce={gameState.provablyFair?.nonce || 1}
+      />
+
+      <LiveArenaHandChartModal
+        isOpen={showHandChartModal}
+        onClose={() => setShowHandChartModal(false)}
+        gameType={gameType}
       />
     </div>
   );
