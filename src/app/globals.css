@@ -95,65 +95,134 @@
   --header-bg: rgba(255, 240, 245, 0.95);
 }
 
-/* Light Mode Overrides for seamless full-page theme transition */
-.light body {
+/* ==========================================================================
+   COMPLETE LIGHT MODE OVERRIDES: TRUE BRIGHT PORCELAIN THEME
+   ========================================================================== */
+.light body,
+.light main,
+.light #__next {
   background-color: #fdf6f9 !important;
   color: #140d12 !important;
   background-image:
-    radial-gradient(ellipse 70% 35% at 50% -5%, rgba(255,182,204,0.25) 0%, transparent 65%),
-    radial-gradient(ellipse 50% 25% at 90% 100%, rgba(255,182,204,0.15) 0%, transparent 60%) !important;
+    radial-gradient(ellipse 70% 35% at 50% -5%, rgba(255,182,204,0.28) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 25% at 90% 100%, rgba(255,182,204,0.18) 0%, transparent 60%) !important;
 }
 
-.light .bg-\[\#080508\] {
-  background-color: #fdf6f9 !important;
+/* Deep Dark & Black Background Overrides */
+.light .bg-black,
+.light .bg-neutral-950,
+.light .bg-neutral-900,
+.light .bg-slate-950,
+.light .bg-slate-900,
+.light .bg-zinc-950,
+.light .bg-zinc-900,
+.light .bg-\[\#080508\],
+.light .bg-\[\#0d0b0e\],
+.light .bg-\[\#0a0709\],
+.light .bg-\[\#0e0a0d\] {
+  background-color: #ffffff !important;
+  color: #140d12 !important;
 }
 
+.light .bg-black\/95,
+.light .bg-black\/90,
+.light .bg-black\/85,
+.light .bg-black\/80,
+.light .bg-black\/75,
+.light .bg-black\/70,
+.light .bg-black\/60,
+.light .bg-black\/50,
+.light .bg-black\/40,
 .light .bg-\[\#080508\]\/97,
 .light .bg-\[\#080508\]\/95,
-.light .bg-\[\#080508\]\/90 {
-  background-color: rgba(253, 246, 249, 0.97) !important;
-}
-
-.light .bg-\[\#0d0b0e\],
-.light .bg-\[\#0a0709\] {
-  background-color: #ffffff !important;
-}
-
+.light .bg-\[\#080508\]\/90,
 .light .bg-\[\#0d0b0e\]\/95,
 .light .bg-\[\#0d0b0e\]\/98 {
-  background-color: rgba(255, 255, 255, 0.97) !important;
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  color: #140d12 !important;
 }
 
+/* Secondary Panels & Container Pills */
 .light .bg-\[\#1a1214\],
-.light .bg-\[\#140e11\] {
+.light .bg-\[\#140e11\],
+.light .bg-\[\#1f171b\],
+.light .bg-\[\#251a1e\],
+.light .bg-neutral-800,
+.light .bg-slate-800,
+.light .bg-zinc-800 {
   background-color: #fff0f5 !important;
   color: #140d12 !important;
 }
 
-.light .bg-\[\#1a1214\]\/50,
-.light .bg-\[\#1a1214\]\/70 {
-  background-color: rgba(255, 240, 245, 0.75) !important;
-}
-
-.light .text-\[\#faf0f4\],
-.light .text-white {
+.light .bg-\[\#1a1214\]\/90,
+.light .bg-\[\#1a1214\]\/80,
+.light .bg-\[\#1a1214\]\/70,
+.light .bg-\[\#1a1214\]\/50 {
+  background-color: rgba(255, 240, 245, 0.88) !important;
   color: #140d12 !important;
 }
 
+/* Typography Inversion in Light Mode (Crisp Black / Espresso fonts) */
+.light .text-white,
+.light .text-neutral-100,
+.light .text-neutral-200,
+.light .text-neutral-300,
+.light .text-zinc-100,
+.light .text-zinc-200,
+.light .text-zinc-300,
+.light .text-slate-100,
+.light .text-slate-200,
+.light .text-slate-300,
+.light .text-\[\#faf0f4\] {
+  color: #140d12 !important;
+}
+
+.light .text-neutral-400,
+.light .text-zinc-400,
+.light .text-slate-400,
 .light .text-\[\#8a7076\] {
   color: #664752 !important;
 }
 
-.light .border-white\/10,
-.light .border-white\/15,
-.light .border-white\/20 {
-  border-color: rgba(255, 182, 204, 0.35) !important;
+.light .text-neutral-500,
+.light .text-zinc-500,
+.light .text-slate-500 {
+  color: #8c6874 !important;
 }
 
+/* Borders in Light Mode */
+.light .border-white\/5,
+.light .border-white\/10,
+.light .border-white\/15,
+.light .border-white\/20,
+.light .border-white\/25,
+.light .border-white\/30,
+.light .border-neutral-800,
+.light .border-zinc-800,
+.light .border-slate-800 {
+  border-color: rgba(255, 182, 204, 0.45) !important;
+}
+
+/* Glass Panels & Modals */
 .light .glass-panel {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(255, 182, 204, 0.35);
-  box-shadow: 0 8px 32px rgba(255, 182, 204, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(255, 182, 204, 0.45) !important;
+  box-shadow: 0 8px 32px rgba(255, 182, 204, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  color: #140d12 !important;
+}
+
+/* Forms & Inputs */
+.light input,
+.light textarea,
+.light select {
+  background-color: #ffffff !important;
+  color: #140d12 !important;
+  border-color: rgba(255, 182, 204, 0.5) !important;
+}
+
+.light input::placeholder,
+.light textarea::placeholder {
+  color: #8c6874 !important;
 }
 
 /* ==========================================================================

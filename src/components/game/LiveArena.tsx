@@ -661,10 +661,10 @@ export function LiveArena() {
           <AnimatePresence>
             {activeEmote && (
               <motion.div
-                initial={{ scale: 0, y: 30, opacity: 0 }}
-                animate={{ scale: [1, 1.4, 1.2], y: -20, opacity: 1 }}
-                exit={{ scale: 0, opacity: 0 }}
-                transition={{ duration: 0.5, type: "spring" }}
+                initial={{ scale: 0.2, y: 30, opacity: 0 }}
+                animate={{ scale: 1.25, y: -20, opacity: 1 }}
+                exit={{ scale: 0.2, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 380, damping: 16 }}
                 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none flex flex-col items-center justify-center drop-shadow-[0_0_35px_rgba(255,182,204,0.9)]"
               >
                 <span className="text-7xl sm:text-8xl select-none animate-bounce">{activeEmote}</span>
