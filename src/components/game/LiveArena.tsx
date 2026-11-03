@@ -28,7 +28,7 @@ export function LiveArena() {
   // Syncing with the global game store
   const store = useGameStore((state: any) => state) as any;
   const { currentMatch, executeAction, setViewState } = store;
-  const { isVIP, recordDeploymentWin } = useAuth() as any;
+  const { isVIP, recordDeploymentWin, userData } = useAuth() as any;
   const { play } = useSfx();
 
   const processedWinRef = React.useRef(false);
@@ -665,9 +665,19 @@ export function LiveArena() {
                 animate={{ scale: 1.25, y: -20, opacity: 1 }}
                 exit={{ scale: 0.2, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 380, damping: 16 }}
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none flex flex-col items-center justify-center drop-shadow-[0_0_35px_rgba(255,182,204,0.9)]"
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none flex flex-col items-center justify-center drop-shadow-[0_0_35px_rgba(252,238,10,0.9)]"
               >
-                <span className="text-7xl sm:text-8xl select-none animate-bounce">{activeEmote}</span>
+                {activeEmote === "🃏" ? (
+                  <div className="w-24 h-24 border-2 border-black bg-black overflow-hidden shadow-[4px_4px_0px_#000]">
+                    <img src="/kaigif/kai_attack.gif" alt="Kai Card Strike" className="w-full h-full object-cover" />
+                  </div>
+                ) : activeEmote === "🛡️" ? (
+                  <div className="w-24 h-24 border-2 border-black bg-black overflow-hidden shadow-[4px_4px_0px_#000]">
+                    <img src="/kaigif/kai_dodge.gif" alt="Kai Evasive Dodge" className="w-full h-full object-cover" />
+                  </div>
+                ) : (
+                  <span className="text-7xl sm:text-8xl select-none animate-bounce">{activeEmote}</span>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -877,13 +887,33 @@ export function LiveArena() {
             onOpenHint={() => setShowHintModal(true)}
           />
 
-          {/* Player Status / Blind indicator */}
-          <div className="flex items-center gap-3 mb-1">
-            <span className="text-[9px] sm:text-[10px] font-black uppercase text-[#FFB6CC]/60 tracking-widest">
-              Stake: {myState?.currentStake || 0} PTS
+          {/* Player Status & Companion / Blind indicator */}
+          <div className="flex items-center gap-2.5 mb-1">
+            {/* Active Companion / Kai Avatar Badge */}
+            <div className="flex items-center gap-1.5 bg-[#101216] border border-black px-2 py-0.5 shadow-[1px_1px_0px_#000]">
+              <div className="w-4 h-4 border border-black bg-black overflow-hidden shrink-0">
+                <img 
+                  src={
+                    status === "PLAYER_WIN" 
+                      ? "/kaigif/kai_victory.gif" 
+                      : (myState?.hasFolded || myState?.hasPacked) 
+                        ? "/kaigif/kai_defeat.gif" 
+                        : (userData?.avatar?.includes("kai") ? userData.avatar : "/kaigif/kai_idle.gif")
+                  } 
+                  alt="Kai Companion" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <span className="text-[8px] font-mono font-black text-[#FCEE0A] uppercase tracking-wider">
+                {userData?.username || "OPERATIVE"}
+              </span>
+            </div>
+
+            <span className="text-[9px] sm:text-[10px] font-black uppercase text-neutral-300 tracking-widest font-mono">
+              STAKE: <span className="text-[#FCEE0A]">{myState?.currentStake || 0} PTS</span>
             </span>
             {myState?.isBlind && status === "ACTIVE" && (
-              <span className="bg-yellow-500 text-black text-[8px] font-black uppercase px-2 py-0.5 border border-yellow-200 shadow-[0_0_10px_rgba(234,179,8,0.8)] [clip-path:polygon(0_0,calc(100%-4px)_0,100%_4px,100%_100%,4px_100%,0_calc(100%-4px))]">
+              <span className="bg-[#FCEE0A] text-black text-[8px] font-black uppercase px-2 py-0.5 border border-black shadow-[2px_2px_0px_#000]">
                 PLAYING BLIND
               </span>
             )}
@@ -931,17 +961,45 @@ export function LiveArena() {
       <div className="relative z-20 w-full max-w-2xl mx-auto shrink-0">
         <div className="bg-[#080508]/97 backdrop-blur-2xl border-t-2 border-x-2 border-[#FFB6CC]/20 p-1 sm:p-2 shadow-[0_-20px_60px_rgba(0,0,0,0.9)] [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
           
-          {/* LIVE EMOTE BAR */}
-          <div className="flex justify-center gap-2 mb-1 py-1 border-b border-white/10 bg-black/60">
-            {["🔥", "💰", "👑", "🍾", "🚀", "💥"].map((emoji) => (
+          {/* LIVE EMOTE & KAI REACTION BAR */}
+          <div className="flex items-center justify-between px-2 mb-1 py-1 border-b border-black bg-[#101216]">
+            <div className="flex items-center gap-1">
+              <span className="text-[8px] font-mono font-black text-[#FCEE0A] uppercase tracking-wider hidden sm:inline">
+                EMOTES:
+              </span>
+              {["🔥", "💰", "👑", "🍾", "🚀", "💥"].map((emoji) => (
+                <button
+                  key={emoji}
+                  onClick={() => handleThrowEmote(emoji)}
+                  className="hover:scale-125 transition-transform text-sm sm:text-base px-1.5 py-0.5 rounded hover:bg-white/10 active:scale-95"
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+
+            {/* Kai Quick Tactical Stance Triggers */}
+            <div className="flex items-center gap-1">
+              <span className="text-[8px] font-mono font-black text-[#00F0FF] uppercase tracking-wider hidden sm:inline">
+                KAI:
+              </span>
               <button
-                key={emoji}
-                onClick={() => handleThrowEmote(emoji)}
-                className="hover:scale-125 transition-transform text-base sm:text-lg px-2 py-0.5 rounded hover:bg-white/10"
+                type="button"
+                onClick={() => handleThrowEmote("🃏")}
+                title="Kai Card Strike"
+                className="px-1.5 py-0.5 bg-[#0C0D12] hover:bg-[#FCEE0A] hover:text-black text-[#FCEE0A] text-[8px] font-mono font-black uppercase border border-black shadow-[1px_1px_0px_#000] cursor-pointer"
               >
-                {emoji}
+                STRIKE 🎴
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => handleThrowEmote("🛡️")}
+                title="Kai Evasive Dodge"
+                className="px-1.5 py-0.5 bg-[#0C0D12] hover:bg-[#00F0FF] hover:text-black text-[#00F0FF] text-[8px] font-mono font-black uppercase border border-black shadow-[1px_1px_0px_#000] cursor-pointer"
+              >
+                DODGE ⚡
+              </button>
+            </div>
           </div>
 
           {/* ACTION CONSOLE: Inject Protocol-Specific Game Actions */}
@@ -995,4 +1053,3 @@ export function LiveArena() {
 }
 
 export default LiveArena;
-

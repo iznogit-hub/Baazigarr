@@ -1,5 +1,35 @@
 import { GameType } from "@/lib/engine-types";
 
+export type CharacterAnimationState = 
+  | "idle" 
+  | "attack" 
+  | "dodge" 
+  | "hit" 
+  | "heavyHit" 
+  | "exhausted" 
+  | "victory" 
+  | "defeat" 
+  | "sprint" 
+  | "walk" 
+  | "pickup";
+
+/**
+ * Full emotional & kinetic animation dictionary for Character Kai (The Wildcard)
+ */
+export const KAI_ANIMATIONS: Record<CharacterAnimationState, string> = {
+  idle: "/kaigif/kai_idle.gif",
+  attack: "/kaigif/kai_attack.gif",           // Card throwing strike
+  dodge: "/kaigif/kai_dodge.gif",             // Evasion roll / sidestep
+  hit: "/kaigif/kai_hit.gif",                 // Flinch damage reaction
+  heavyHit: "/kaigif/kai_heavy_hit.gif",       // Stagger heavy damage
+  exhausted: "/kaigif/kai_exhausted.gif",     // Low HP breathing heavily
+  victory: "/kaigif/kai_victory.gif",         // Celebrating win pose
+  defeat: "/kaigif/kai_defeat.gif",           // Kneeling in defeat (0 HP)
+  sprint: "/kaigif/kai_sprint.gif",           // Tactical rush / sprint
+  walk: "/kaigif/kai_walk.gif",               // Grid traversal walk
+  pickup: "/kaigif/kai_pickup.gif"            // Card draw / Soul Slag harvest
+};
+
 export interface SagaBoySpriteSet {
   id: string;
   name: string;
@@ -9,6 +39,7 @@ export interface SagaBoySpriteSet {
   sprite240pHit: string;       // 240p WebP/GIF stagger / flinch loop
   avatarThumb: string;         // High-fashion portrait for UI
   signatureColor: string;
+  animations?: Record<CharacterAnimationState, string>;
 }
 
 export interface SakugaVideoSet {
@@ -37,13 +68,14 @@ export interface IdolWardrobeSkin {
 export const SAGA_BOY_SPRITES: Record<string, SagaBoySpriteSet> = {
   "SB-00": {
     id: "SB-00",
-    name: "The Fool",
+    name: "Kai (The Fool)",
     arcanaNo: 0,
-    sprite240pUpright: "/sprites/saga-boys/sb00_fool_upright_240p.webp",
-    sprite240pReversed: "/sprites/saga-boys/sb00_fool_reversed_240p.webp",
-    sprite240pHit: "/sprites/saga-boys/sb00_fool_hit_240p.webp",
-    avatarThumb: "/images/avatars/fool_thumb.png",
-    signatureColor: "#FFB6CC"
+    sprite240pUpright: "/kaigif/kai_idle.gif",
+    sprite240pReversed: "/kaigif/kai_attack.gif",
+    sprite240pHit: "/kaigif/kai_hit.gif",
+    avatarThumb: "/kaigif/kai_idle.gif",
+    signatureColor: "#FCEE0A",
+    animations: KAI_ANIMATIONS
   },
   "SB-01": {
     id: "SB-01",

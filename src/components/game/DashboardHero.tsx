@@ -143,12 +143,23 @@ export function DashboardHero() {
         
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 relative z-10">
           <div className="flex items-center gap-3.5">
+            {/* Female Idol Commander */}
             <div className="relative shrink-0">
               <div className="w-13 h-13 sm:w-15 sm:h-15 border-2 border-black bg-black overflow-hidden shadow-[2px_2px_0px_#000]">
                 <img src="/avatars/assassin_1.jpg" alt="Idol Commander" className="w-full h-full object-cover" />
               </div>
               <div className="absolute -bottom-1 -right-1 bg-[#FCEE0A] text-black font-mono font-black text-[8px] px-1.5 py-0.5 border border-black shadow">
                 STAGE 1
+              </div>
+            </div>
+
+            {/* Vanguard Shikigami: Kai (The Fool - Major Arcana 0) */}
+            <div className="relative shrink-0 hidden sm:block">
+              <div className="w-13 h-13 sm:w-15 sm:h-15 border-2 border-black bg-black overflow-hidden shadow-[2px_2px_0px_#000]">
+                <img src="/kaigif/kai_idle.gif" alt="Kai Shikigami Vanguard" className="w-full h-full object-cover" />
+              </div>
+              <div className="absolute -bottom-1 -right-1 bg-[#00F0FF] text-black font-mono font-black text-[8px] px-1 py-0.5 border border-black shadow font-bold">
+                KAI (0)
               </div>
             </div>
 

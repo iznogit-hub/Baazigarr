@@ -4,7 +4,7 @@ export const SAGA_BOYS_DATABASE: SagaBoy[] = [
   {
     id: "SB-00",
     arcanaNo: 0,
-    name: "The Fool",
+    name: "Kai (The Fool)",
     avatarTitle: "The Wildcard",
     fashionAesthetic: "Deconstructed Tech-wear & Holographic Visor",
     stance: "UPRIGHT",

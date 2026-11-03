@@ -21,6 +21,16 @@ import { logAnalyticsEvent } from "@/lib/analytics";
 // ─── 1. 30 AUTHENTIC INDIAN AGENT AVATARS (5X EXPANDED) ─────────────────────
 
 const SECTOR_AVATARS = [
+  // Major Arcana Shikigami Operative (Demon Idol Spec v5.0)
+  { 
+    id: "avatar_kai_the_fool", 
+    name: "Kai (The Fool – Arcana 0)", 
+    sector: "Underworld Vanguard", 
+    desc: "11 kinetic emotion rigs, card throwing strikes, tactical dodge sidesteps, and victory swagger. Major Arcana 0 Wildcard.", 
+    price: 0, 
+    avatar: "/kaigif/kai_idle.gif" 
+  },
+
   // Mumbai Sector
   { id: "avatar_don_vikrant", name: "Don Vikrant", sector: "Mumbai Marine Drive", desc: "Marine Drive high-stakes tables ka underworld kingpin.", price: 25000, avatar: "/agents/agent (1).jpg" },
   { id: "avatar_dharavi_bheema", name: "Bheema the Heavy", sector: "Mumbai Dharavi Slums", desc: "Raw muscle and intimidation on high-roller tables.", price: 12000, avatar: "/agents/agent (2).jpg" },

@@ -5,8 +5,10 @@ import { GameType } from "@/lib/engine-types";
 import { RPGCombatEngine } from "@/lib/rpg/rpg-combat-engine";
 import { RPGBattleState, SagaBoy, SakugaOverlayState } from "@/lib/rpg/rpg-combat-types";
 import { OCCULT_DOMAINS_MAP } from "@/lib/rpg/occult-domains-data";
+import { CharacterAnimationState } from "@/lib/rpg/assets-manifest";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
+import { cn } from "@/lib/utils";
 
 // Modular K-Pop Demon Hunter Components
 import { FemaleIdolCommanderHUD } from "@/components/rpg/FemaleIdolCommanderHUD";
@@ -16,13 +18,14 @@ import { HolographicDomainDeck } from "@/components/rpg/HolographicDomainDeck";
 
 import { 
   ShieldAlert, Skull, RotateCw, Swords, Shield, Heart, Eye, 
-  ArrowUp, ArrowDown, Zap, Film, Flame
+  ArrowUp, ArrowDown, Zap, Film, Flame, Sparkles
 } from "lucide-react";
 
 export function RPGDemonBattleArena() {
   const { play } = useSfx();
   const [selectedDomain, setSelectedDomain] = useState<GameType>("POKER");
   const [selectedCommandment, setSelectedCommandment] = useState<"TRUTH" | "PIETY" | "PACIFISM" | "REPOSE" | undefined>("TRUTH");
+  const [kaiActionState, setKaiActionState] = useState<CharacterAnimationState | undefined>(undefined);
   const [battleState, setBattleState] = useState<RPGBattleState>(() => 
     RPGCombatEngine.initializeBattle("POKER", undefined, "TRUTH")
   );
@@ -32,12 +35,30 @@ export function RPGDemonBattleArena() {
     play("card_deal");
     setSelectedDomain(domain);
     setSelectedCommandment(commandment);
+    setKaiActionState("walk");
+    setTimeout(() => setKaiActionState(undefined), 1200);
     setBattleState(RPGCombatEngine.initializeBattle(domain, undefined, commandment));
   };
 
   const handleAction = (action: string, payload?: any) => {
     triggerHaptic("tap");
     play("click");
+
+    // Dynamic animation feedback for Kai
+    if (action.includes("DRAW") || action.includes("PICKUP") || action.includes("HIT")) {
+      setKaiActionState("pickup");
+      setTimeout(() => setKaiActionState(undefined), 1600);
+    } else if (action.includes("FOLD") || action.includes("PACK") || action.includes("SURRENDER")) {
+      setKaiActionState("defeat");
+      setTimeout(() => setKaiActionState(undefined), 2000);
+    } else if (action.includes("CHAAL") || action.includes("BET") || action.includes("RAISE") || action.includes("PLAY_CARD")) {
+      setKaiActionState("attack");
+      setTimeout(() => setKaiActionState(undefined), 1800);
+    } else if (action.includes("CHECK") || action.includes("STAND")) {
+      setKaiActionState("dodge");
+      setTimeout(() => setKaiActionState(undefined), 1400);
+    }
+
     const updated = RPGCombatEngine.processTurn(battleState, action, payload);
     setBattleState(updated);
   };
@@ -45,6 +66,8 @@ export function RPGDemonBattleArena() {
   const handleShadowGamble = (index: number) => {
     triggerHaptic("heavy");
     play("bet");
+    setKaiActionState("attack");
+    setTimeout(() => setKaiActionState(undefined), 1600);
     const updated = RPGCombatEngine.triggerShadowGamble(battleState, index);
     setBattleState(updated);
   };
@@ -117,9 +140,56 @@ export function RPGDemonBattleArena() {
               <ShikigamiSprite240p
                 key={boy.id}
                 boy={boy}
+                actionState={idx === 0 ? kaiActionState : undefined}
+                isVictory={battleState.status === "VICTORY"}
                 onGambleToggle={() => handleShadowGamble(idx)}
               />
             ))}
+          </div>
+
+          {/* KAI EMOTIONS LIVE RIG TESTER (11 POSES) */}
+          <div className="bg-[#101216] border-2 border-black p-2.5 shadow-[3px_3px_0px_#000] space-y-1.5 [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
+            <div className="flex items-center justify-between text-[9px] font-mono">
+              <span className="text-[#FCEE0A] font-black uppercase flex items-center gap-1 font-orbitron">
+                <Sparkles size={11} className="animate-spin text-[#FCEE0A]" /> KAI EMOTION MATRIX (11 POSES)
+              </span>
+              <span className="text-neutral-400">TAP TO TRIGGER POSE</span>
+            </div>
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+              {(
+                [
+                  { id: "idle", label: "Idle" },
+                  { id: "attack", label: "Card Strike" },
+                  { id: "dodge", label: "Dodge" },
+                  { id: "hit", label: "Damage" },
+                  { id: "heavyHit", label: "Stagger" },
+                  { id: "exhausted", label: "Exhausted" },
+                  { id: "victory", label: "Victory" },
+                  { id: "defeat", label: "Defeat" },
+                  { id: "sprint", label: "Sprint" },
+                  { id: "walk", label: "Walk" },
+                  { id: "pickup", label: "Pickup" },
+                ] as const
+              ).map(pose => (
+                <button
+                  key={pose.id}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic("tap");
+                    play("click");
+                    setKaiActionState(pose.id);
+                  }}
+                  className={cn(
+                    "px-2 py-1 text-[8px] font-mono font-black uppercase border-2 border-black shadow-[1px_1px_0px_#000] cursor-pointer whitespace-nowrap active:translate-x-[1px] active:translate-y-[1px] transition-transform",
+                    kaiActionState === pose.id 
+                      ? "bg-[#FCEE0A] text-black" 
+                      : "bg-[#0C0D12] text-neutral-300 hover:text-white hover:border-[#FCEE0A]"
+                  )}
+                >
+                  {pose.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
