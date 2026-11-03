@@ -33,26 +33,23 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       type="button"
       onClick={handleToggle}
       className={cn(
-        "w-9 h-9 rounded-full border border-[#FFB6CC]/30 hover:border-[#FFB6CC] bg-[#1a1214] flex items-center justify-center text-[#FFB6CC] hover:bg-[#FFB6CC]/15 transition-all shadow-[0_0_10px_rgba(255,182,204,0.15)] cursor-pointer shrink-0 relative overflow-hidden",
+        "h-9 px-3 border-2 border-black dark:border-[#FCEE0A] bg-[#14161F] text-[#FCEE0A] light:bg-[#FAF6EB] light:text-[#101216] flex items-center gap-1.5 font-mono text-[10px] font-black uppercase tracking-wider shadow-[2px_2px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all cursor-pointer shrink-0 select-none",
         className
       )}
-      title={isDark ? "Switch to Light Mode (Pink Porcelain)" : "Switch to Dark Mode (Obsidian Cyber)"}
+      title={isDark ? "Switch to Pandora Outpost (Light Theme)" : "Switch to Vault Hunter Ops (Dark Theme)"}
       aria-label="Toggle theme"
     >
-      <Sun
-        size={16}
-        className={cn(
-          "text-[#FFB6CC] transition-all duration-300",
-          isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0 absolute"
-        )}
-      />
-      <Moon
-        size={16}
-        className={cn(
-          "text-[#FFB6CC] transition-all duration-300",
-          isDark ? "rotate-90 scale-0 opacity-0 absolute" : "rotate-0 scale-100 opacity-100"
-        )}
-      />
+      {isDark ? (
+        <>
+          <Sun size={14} className="text-[#FCEE0A] animate-pulse" />
+          <span className="hidden sm:inline">OPS_DARK</span>
+        </>
+      ) : (
+        <>
+          <Moon size={14} className="text-[#D91438]" />
+          <span className="hidden sm:inline">OUTPOST_LIGHT</span>
+        </>
+      )}
     </button>
   );
 }

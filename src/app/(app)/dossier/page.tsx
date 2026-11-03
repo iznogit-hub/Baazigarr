@@ -71,19 +71,19 @@ export default function ProfilePage() {
   return (
     <div className="w-full flex-1 flex flex-col px-4 md:px-6 max-w-4xl mx-auto min-h-0 text-white select-none py-6 space-y-6">
       
-      {/* 📡 HEADER / PROFILE BAR (HINGLISH) */}
-      <div className="flex items-center justify-between pb-4 border-b border-[#FFB6CC]/15">
+      {/* 📡 HEADER / PROFILE BAR (BORDERLANDS 3 ECHO DEVICE DOSSIER) */}
+      <div className="flex items-center justify-between pb-4 border-b-2 border-black/40">
         <div className="flex items-center gap-3">
           <button
             onClick={() => router.back()}
-            className="w-10 h-10 flex items-center justify-center bg-[#0d0b0e] border border-[#FFB6CC]/30 hover:border-[#FFB6CC] text-[#8a7076] hover:text-white transition-all [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center bg-[#0C0D12] border-2 border-black hover:border-[#FCEE0A] text-neutral-400 hover:text-white transition-all shadow-[2px_2px_0px_#000] cursor-pointer"
           >
             <ArrowLeft size={18} />
           </button>
           <div>
-            <div className="text-[9px] font-mono text-[#FFB6CC] tracking-[0.3em] uppercase">OPERATIVE DOSSIER</div>
+            <div className="text-[9px] font-mono text-[#00F0FF] tracking-[0.25em] uppercase font-bold">ECHO DEVICE // HUNTER DOSSIER</div>
             <h1 className="text-2xl font-black uppercase text-white tracking-widest font-orbitron">
-              PROFILE FILE
+              COMMANDER PROFILE
             </h1>
           </div>
         </div>
@@ -91,55 +91,54 @@ export default function ProfilePage() {
         {user ? (
           <Button
             onClick={() => { triggerHaptic("heavy"); logout(); }}
-            variant="destructive"
-            className="h-10 text-xs font-black uppercase tracking-widest cursor-pointer"
+            className="h-10 text-xs font-black uppercase tracking-widest cursor-pointer bg-[#FF2A4D] hover:bg-[#ff4d6a] text-white border-2 border-black shadow-[2px_2px_0px_#000] font-orbitron"
           >
             <LogOut size={14} className="mr-1.5" /> Sign Out
           </Button>
         ) : (
           <Button
             onClick={() => router.push("/")}
-            className="h-10 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest shadow-[0_0_15px_rgba(255,182,204,0.3)] cursor-pointer"
+            className="h-10 bg-[#FCEE0A] hover:bg-[#FFE600] text-black font-black text-xs uppercase tracking-widest border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer font-orbitron"
           >
             <LogIn size={14} className="mr-1.5" /> Sign In
           </Button>
         )}
       </div>
 
-      {/* 🔑 UNAUTHENTICATED GUEST ALERT BANNER (HINGLISH) */}
+      {/* 🔑 UNAUTHENTICATED GUEST ALERT BANNER */}
       {!user && (
-        <div className="bg-[#0d0b0e]/95 border-2 border-[#FFB6CC]/40 p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_0_30px_rgba(255,182,204,0.12)] [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
+        <div className="bg-[#101216] border-2 border-black p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[4px_4px_0px_#000] [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC] shrink-0">
+            <div className="w-12 h-12 bg-[#0C0D12] border-2 border-black flex items-center justify-center text-[#FCEE0A] shrink-0 shadow-[2px_2px_0px_#000]">
               <ShieldAlert size={24} />
             </div>
             <div>
-              <span className="text-[9px] font-mono text-[#FFB6CC] uppercase tracking-widest block">UNAUTHENTICATED GUEST SESSION</span>
+              <span className="text-[9px] font-mono text-[#00F0FF] uppercase tracking-widest block font-bold">UNAUTHENTICATED GUEST SESSION</span>
               <h3 className="text-base font-black text-white font-orbitron uppercase">GOOGLE SIGN IN KARO AUR +50,000 POPS CLAIM KARO</h3>
             </div>
           </div>
           <Button
             onClick={() => router.push("/")}
-            className="w-full sm:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-11 px-6 shadow-[0_0_20px_rgba(255,182,204,0.3)] cursor-pointer"
+            className="w-full sm:w-auto bg-[#FCEE0A] hover:bg-[#FFE600] text-black font-black text-xs uppercase tracking-widest h-11 px-6 border-2 border-black shadow-[3px_3px_0px_#000] cursor-pointer font-orbitron transition-transform active:translate-x-[1px] active:translate-y-[1px]"
           >
             <LogIn size={16} className="mr-2" /> GOOGLE SIGN IN
           </Button>
         </div>
       )}
 
-      {/* 👤 OPERATIVE PROFILE HERO CARD (MONO-PINK & DARK GREY) */}
-      <ParallaxHero imageSrc="/images/casino (40).jpg" height="h-auto" className="p-6 md:p-8 space-y-6">
+      {/* 👤 OPERATIVE PROFILE HERO CARD (CEL-SHADED BORDERLANDS 3) */}
+      <ParallaxHero imageSrc="/images/casino (40).jpg" height="h-auto" className="p-6 md:p-8 space-y-6 border-2 border-black shadow-[4px_4px_0px_#000]">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-20 w-full">
           
           {/* Avatar Display */}
           <div className="relative shrink-0">
             <div className={cn(
-              "w-28 h-28 sm:w-32 sm:h-32 border-2 bg-black overflow-hidden relative shadow-2xl [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]",
-              isVIP ? "border-[#FFB6CC]" : "border-[#FFB6CC]/50"
+              "w-28 h-28 sm:w-32 sm:h-32 border-2 border-black bg-black overflow-hidden relative shadow-[4px_4px_0px_#000] [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]",
+              isVIP ? "ring-2 ring-[#FCEE0A]" : ""
             )}>
               <img src={currentAvatar} alt="Operative Avatar" className="w-full h-full object-cover contrast-125" />
             </div>
-            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-[#080508]/90 border border-[#FFB6CC]/30 text-[8px] font-mono text-[#FFB6CC] px-2 py-0.5 whitespace-nowrap backdrop-blur-md">
+            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-black border-2 border-black text-[8px] font-mono font-black text-[#FCEE0A] px-2 py-0.5 whitespace-nowrap shadow-[1px_1px_0px_#000]">
               UID: {userData?.uid?.slice(0, 8) || "GHOST"}
             </div>
           </div>
@@ -147,17 +146,17 @@ export default function ProfilePage() {
           {/* Operative Specs */}
           <div className="flex-1 text-center sm:text-left space-y-3 w-full">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <Badge variant="default" className="bg-[#1a1214]/90 border border-[#FFB6CC]/35 text-[#FFB6CC] text-[9px] font-orbitron backdrop-blur-md">
-                {isVIP ? <Crown size={12} className="text-[#FFB6CC] mr-1" /> : <ShieldCheck size={12} className="mr-1" />}
+              <Badge variant="default" className="bg-[#FCEE0A] text-black border-2 border-black shadow-[1px_1px_0px_#000] text-[9px] font-orbitron font-black">
+                {isVIP ? <Crown size={12} className="text-black mr-1" /> : <ShieldCheck size={12} className="mr-1" />}
                 {tierLabel}
               </Badge>
-              <Badge variant="outline" className="border-[#FFB6CC]/30 bg-[#080508]/80 text-[#8a7076] text-[9px] backdrop-blur-md">
-                <MapPin size={10} className="mr-1 text-[#FFB6CC]" /> {locationSector}
+              <Badge variant="outline" className="border-2 border-black bg-[#0C0D12] text-neutral-300 text-[9px] font-mono shadow-[1px_1px_0px_#000]">
+                <MapPin size={10} className="mr-1 text-[#FCEE0A]" /> {locationSector}
               </Badge>
             </div>
 
             <div>
-              <div className="text-[9px] font-mono text-[#FFB6CC] uppercase tracking-widest mb-1 drop-shadow-sm">Codename</div>
+              <div className="text-[9px] font-mono text-[#00F0FF] uppercase tracking-widest mb-1 drop-shadow-sm font-bold">Codename</div>
               <h2 className="text-3xl sm:text-4xl font-black text-white font-orbitron tracking-tight drop-shadow-md">
                 <HackerText text={`@${username}`} speed={20} />
               </h2>
@@ -165,7 +164,7 @@ export default function ProfilePage() {
 
             {/* INSTAGRAM BINDING */}
             <div className="pt-2 flex items-center justify-center sm:justify-start gap-2 text-xs font-mono">
-              <Instagram size={16} className="text-[#FFB6CC]" />
+              <Instagram size={16} className="text-[#FCEE0A]" />
               {isEditingIG ? (
                 <div className="flex items-center gap-2">
                   <input
@@ -173,18 +172,18 @@ export default function ProfilePage() {
                     value={igInput}
                     onChange={(e) => setIgInput(e.target.value)}
                     placeholder="@yourhandle"
-                    className="bg-[#080508] border border-[#FFB6CC]/40 px-2 py-1 text-xs text-white"
+                    className="bg-[#0C0D12] border-2 border-black px-2 py-1 text-xs text-white shadow-[2px_2px_0px_#000] outline-none"
                   />
-                  <button onClick={handleSaveIG} disabled={isSavingIG} className="bg-[#FFB6CC] text-[#080508] px-2 py-1 text-[10px] font-black uppercase cursor-pointer font-orbitron">
+                  <button onClick={handleSaveIG} disabled={isSavingIG} className="bg-[#FCEE0A] text-black border-2 border-black px-2 py-1 text-[10px] font-black uppercase cursor-pointer font-orbitron shadow-[2px_2px_0px_#000]">
                     Save
                   </button>
-                  <button onClick={() => setIsEditingIG(false)} className="text-[#8a7076] text-[10px] cursor-pointer">Cancel</button>
+                  <button onClick={() => setIsEditingIG(false)} className="text-neutral-400 text-[10px] cursor-pointer">Cancel</button>
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <span className="text-[#8a7076]">{igHandle ? `@${igHandle}` : "No Instagram Bound"}</span>
+                  <span className="text-neutral-300">{igHandle ? `@${igHandle}` : "No Instagram Bound"}</span>
                   {user && (
-                    <button onClick={() => setIsEditingIG(true)} className="text-[#FFB6CC] hover:underline text-[10px] uppercase flex items-center gap-1 cursor-pointer font-orbitron">
+                    <button onClick={() => setIsEditingIG(true)} className="text-[#FCEE0A] hover:underline text-[10px] uppercase flex items-center gap-1 cursor-pointer font-orbitron font-bold">
                       <Edit3 size={12} /> Edit
                     </button>
                   )}
@@ -195,46 +194,76 @@ export default function ProfilePage() {
         </div>
       </ParallaxHero>
 
-        {/* COMBAT TELEMETRY STATS GRID */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-3.5 text-center rounded-xl shadow-md">
-            <span className="text-[9px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">PopCoins</span>
-            <span className="text-xl font-black text-[#FFB6CC] font-mono font-orbitron">{tokens.toLocaleString()}</span>
+      {/* ⚔️ SHIKIGAMI & FEMALE IDOL COMMANDER STATUS (DEMON IDOL SPEC V5.0) */}
+      <div className="bg-[#101216] border-2 border-black p-4.5 shadow-[4px_4px_0px_#000] [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]">
+        <div className="flex items-center justify-between border-b-2 border-black/40 pb-2.5 mb-3">
+          <span className="text-[10px] font-mono text-[#FCEE0A] uppercase tracking-widest font-black">
+            // IDOL COMMANDER & SHIKIGAMI TELEMETRY
+          </span>
+          <span className="text-[9px] font-mono text-[#39FF14] font-bold">
+            STAGE 1: CYBER HANBOK
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div className="bg-[#0C0D12] border-2 border-black p-2.5 shadow-[2px_2px_0px_#000]">
+            <span className="text-[8px] font-mono text-neutral-400 uppercase block">Intimacy Shield</span>
+            <span className="text-sm font-black text-[#00F0FF] font-orbitron">LV. 4 (+10%)</span>
           </div>
-
-          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-3.5 text-center rounded-xl shadow-md">
-            <span className="text-[9px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">Win Rate</span>
-            <span className="text-xl font-black text-[#FFB6CC] font-mono font-orbitron">{winRate}%</span>
+          <div className="bg-[#0C0D12] border-2 border-black p-2.5 shadow-[2px_2px_0px_#000]">
+            <span className="text-[8px] font-mono text-neutral-400 uppercase block">Idle Slag Rate</span>
+            <span className="text-sm font-black text-[#39FF14] font-orbitron">+140 / MIN</span>
           </div>
-
-          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-3.5 text-center rounded-xl shadow-md">
-            <span className="text-[9px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">Deployments</span>
-            <span className="text-xl font-black text-[#FFB6CC] font-mono font-orbitron">{deployments}</span>
+          <div className="bg-[#0C0D12] border-2 border-black p-2.5 shadow-[2px_2px_0px_#000]">
+            <span className="text-[8px] font-mono text-neutral-400 uppercase block">Major Arcana</span>
+            <span className="text-sm font-black text-[#FCEE0A] font-orbitron">22 / 22 PACTS</span>
           </div>
-
-          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-3.5 text-center rounded-xl shadow-md">
-            <span className="text-[9px] font-mono text-[#8a7076] uppercase tracking-widest block mb-1">Guild Bank</span>
-            <span className="text-xl font-black text-[#FFB6CC] font-mono font-orbitron">{(userData?.guildBankContribution || 0).toLocaleString()}</span>
+          <div className="bg-[#0C0D12] border-2 border-black p-2.5 shadow-[2px_2px_0px_#000]">
+            <span className="text-[8px] font-mono text-neutral-400 uppercase block">Shadow Gamble</span>
+            <span className="text-sm font-black text-[#FF2A4D] font-orbitron">READY (7/7)</span>
           </div>
         </div>
+      </div>
 
-        {/* GUILD & MISSION INFORMATION */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-4.5 rounded-2xl shadow-md">
-            <span className="text-[9px] font-mono text-[#FFB6CC] uppercase tracking-widest block mb-1 font-bold">GUILD AFFILIATION</span>
-            <h4 className="text-sm font-black text-white uppercase font-orbitron">{userData?.guildName || "SHADOW_SYNDICATE"}</h4>
-            <p className="text-[10px] font-mono text-[#8a7076] mt-1">Status: Active Operative</p>
-          </div>
-
-          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/20 p-4.5 rounded-2xl shadow-md">
-            <span className="text-[9px] font-mono text-[#FFB6CC] uppercase tracking-widest block mb-1 font-bold">LOCATION SECTOR</span>
-            <h4 className="text-sm font-black text-white uppercase font-orbitron">{locationSector}</h4>
-            <p className="text-[10px] font-mono text-[#8a7076] mt-1">Assigned via Google Auth Region</p>
-          </div>
+      {/* COMBAT TELEMETRY STATS GRID */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+        <div className="bg-[#101216] border-2 border-black p-3.5 text-center shadow-[3px_3px_0px_#000]">
+          <span className="text-[9px] font-mono text-neutral-400 uppercase tracking-widest block mb-1 font-bold">PopCoins</span>
+          <span className="text-xl font-black text-[#FCEE0A] font-mono font-orbitron">{tokens.toLocaleString()}</span>
         </div>
 
-        {/* SPONSORED AD BANNER */}
-        <AdSenseBanner adSlot="dossier_profile_slot" className="mt-6" />
+        <div className="bg-[#101216] border-2 border-black p-3.5 text-center shadow-[3px_3px_0px_#000]">
+          <span className="text-[9px] font-mono text-neutral-400 uppercase tracking-widest block mb-1 font-bold">Win Rate</span>
+          <span className="text-xl font-black text-[#39FF14] font-mono font-orbitron">{winRate}%</span>
+        </div>
+
+        <div className="bg-[#101216] border-2 border-black p-3.5 text-center shadow-[3px_3px_0px_#000]">
+          <span className="text-[9px] font-mono text-neutral-400 uppercase tracking-widest block mb-1 font-bold">Deployments</span>
+          <span className="text-xl font-black text-[#00F0FF] font-mono font-orbitron">{deployments}</span>
+        </div>
+
+        <div className="bg-[#101216] border-2 border-black p-3.5 text-center shadow-[3px_3px_0px_#000]">
+          <span className="text-[9px] font-mono text-neutral-400 uppercase tracking-widest block mb-1 font-bold">Guild Bank</span>
+          <span className="text-xl font-black text-[#FF2A4D] font-mono font-orbitron">{(userData?.guildBankContribution || 0).toLocaleString()}</span>
+        </div>
+      </div>
+
+      {/* GUILD & MISSION INFORMATION */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="bg-[#101216] border-2 border-black p-4.5 shadow-[4px_4px_0px_#000] [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]">
+          <span className="text-[9px] font-mono text-[#FCEE0A] uppercase tracking-widest block mb-1 font-black">GUILD AFFILIATION</span>
+          <h4 className="text-sm font-black text-white uppercase font-orbitron">{userData?.guildName || "SHADOW_SYNDICATE"}</h4>
+          <p className="text-[10px] font-mono text-neutral-400 mt-1">Status: Active Operative</p>
+        </div>
+
+        <div className="bg-[#101216] border-2 border-black p-4.5 shadow-[4px_4px_0px_#000] [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]">
+          <span className="text-[9px] font-mono text-[#00F0FF] uppercase tracking-widest block mb-1 font-black">LOCATION SECTOR</span>
+          <h4 className="text-sm font-black text-white uppercase font-orbitron">{locationSector}</h4>
+          <p className="text-[10px] font-mono text-neutral-400 mt-1">Assigned via Google Auth Region</p>
+        </div>
+      </div>
+
+      {/* SPONSORED AD BANNER */}
+      <AdSenseBanner adSlot="dossier_profile_slot" className="mt-6" />
 
     </div>
   );

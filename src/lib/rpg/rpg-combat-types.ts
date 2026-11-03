@@ -50,7 +50,7 @@ export interface EnemyUnit {
   isPetrified?: boolean;
 }
 
-export type CommandmentId = "TRUTH" | "PIETY" | "PACIFISM" | "AVARICE" | "SILENCE";
+export type CommandmentId = "TRUTH" | "PIETY" | "PACIFISM" | "REPOSE" | "AVARICE" | "SILENCE";
 
 export interface Commandment {
   id: CommandmentId;
@@ -61,6 +61,25 @@ export interface Commandment {
   penalty: "INSTANT_EXECUTION" | "PERMANENT_PETRIFICATION" | "STAT_ROT";
 }
 
+export interface FemaleIdolCommander {
+  id: string;
+  name: string;
+  title: string;
+  wardrobeSkin: string; // e.g. "Abyssal Velvet", "Cyberpunk Neon", "Gothic Regalia"
+  auraEffect: "OBSIDIAN_VOID" | "ROSE_GOLD_LIGHTNING" | "CYBER_PINK_HALO";
+  intimacyBondLevel: number; // 1-10 (Grants 1 Commandment resistance per match at high level)
+  hasUsedCommandmentResistThisMatch: boolean;
+  voiceLine: string;
+}
+
+export interface SakugaOverlayState {
+  isActive: boolean;
+  title: string;
+  subtitle: string;
+  videoType: "water_deluge" | "limit_break_21" | "black_flash" | "strangulation_recoil" | "energy_beam";
+  durationMs: number;
+}
+
 export interface RPGBattleState {
   battleId: string;
   round: number;
@@ -68,10 +87,12 @@ export interface RPGBattleState {
   domainRule: GameType;
   cardGameState: UniversalGameState;
   activeCommandment: Commandment | null;
-  playerParty: SagaBoy[];
-  enemyParty: EnemyUnit[];
+  femaleCommander: FemaleIdolCommander;
+  playerParty: SagaBoy[]; // 3 Shikigami Fighters
+  enemyParty: EnemyUnit[]; // 3 Syndicate Monsters
   commanderDebtGauge: number; // 0 to 100%
   soulSlagAccumulated: number;
+  activeSakuga: SakugaOverlayState | null;
   combatLog: Array<{
     turn: number;
     message: string;

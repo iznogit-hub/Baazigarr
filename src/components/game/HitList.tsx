@@ -240,37 +240,37 @@ export default function HitList() {
   return (
     <div className="relative flex flex-col w-full h-full min-h-[calc(100dvh-160px)] animate-in fade-in duration-500 text-white select-none">
       
-      {/* TOP CALLOUT TICKER */}
-      <div className="w-full max-w-6xl mx-auto mb-4 shrink-0 bg-[#0d0b0e]/90 backdrop-blur-xl border border-[#FFB6CC]/20 p-2.5 flex items-center gap-3 overflow-hidden shadow-[0_0_20px_rgba(255,182,204,0.06)] [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]">
-        <div className="bg-[#FFB6CC] text-[#080508] text-[10px] font-black uppercase tracking-widest px-3 py-1 flex items-center gap-2 shrink-0 [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)] shadow-[0_0_10px_rgba(255,182,204,0.4)]">
-          <Crosshair size={14} className="animate-spin text-[#080508]" /> HIT LIST ACTIVE
+      {/* TOP CALLOUT TICKER (BORDERLANDS 3 WANTED MARQUEE) */}
+      <div className="w-full max-w-6xl mx-auto mb-4 shrink-0 bg-[#101216] border-2 border-black p-2.5 flex items-center gap-3 overflow-hidden shadow-[4px_4px_0px_#000] [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]">
+        <div className="bg-[#FF2A4D] text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 flex items-center gap-2 shrink-0 border border-black shadow-[1px_1px_0px_#000] font-orbitron">
+          <Crosshair size={14} className="animate-spin text-white" /> WANTED // HIT LIST
         </div>
-        <div className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest whitespace-nowrap animate-[marquee_20s_linear_infinite]">
-          <HackerText text="FAMOUS SOCIETY HIT LIST OPEN // LIVE FIRESTORE OPERATIVES & UNDERWORLD BOSSES // NO PLACEHOLDERS..." />
+        <div className="text-[10px] font-mono text-[#FCEE0A] uppercase tracking-widest whitespace-nowrap animate-[marquee_20s_linear_infinite] font-bold">
+          <HackerText text="SYNDICATE HIT LIST &bull; LIVE UNDERWORLD WARLORDS & PSYCHO BOUNTIES &bull; INSTANT EXECUTION DEPLOYMENT..." />
         </div>
       </div>
 
       {/* HEADER HERO */}
-      <ParallaxHero imageSrc="/images/casino (6).jpg" height="h-auto" className="mb-6 p-6">
+      <ParallaxHero imageSrc="/images/casino (6).jpg" height="h-auto" className="mb-6 p-6 border-2 border-black shadow-[4px_4px_0px_#000]">
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-20 w-full">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-[#1a1214]/90 border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC] shadow-[0_0_30px_rgba(255,182,204,0.15)] [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
+            <div className="w-14 h-14 bg-[#0C0D12] border-2 border-black flex items-center justify-center text-[#FCEE0A] shadow-[2px_2px_0px_#000]">
               <Crosshair size={28} />
             </div>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-mono text-[#FFB6CC] tracking-[0.3em] uppercase">
+                <span className="text-[10px] font-mono text-[#00F0FF] tracking-[0.25em] uppercase font-bold">
                   TACTICAL BOUNTY CENTER
                 </span>
-                <Badge variant="outline" className="border-[#FFB6CC]/30 bg-[#080508]/80 text-[#FFB6CC] text-[9px] font-mono backdrop-blur-md">
+                <Badge variant="outline" className="border-2 border-black bg-[#FCEE0A] text-black text-[9px] font-mono font-black">
                   LIVE FIRESTORE
                 </Badge>
               </div>
               <h1 className="text-2xl md:text-3xl font-black uppercase tracking-wider text-white font-orbitron drop-shadow-md">
-                FAMOUS SOCIETY <span className="text-[#FFB6CC]">HIT LIST</span>
+                HUNTER <span className="text-[#FCEE0A]">HIT LIST</span>
               </h1>
-              <p className="text-xs text-[#8a7076] font-mono mt-1 drop-shadow-sm">
+              <p className="text-xs text-neutral-300 font-mono mt-1 drop-shadow-sm">
                 {isEn
                   ? "Challenge authentic members and Underworld Bosses, or dispatch custom Instagram warrants."
                   : "Real authenticated members aur Underworld Bosses ko challenge karo, ya custom Instagram warrants dispatch karo."}
@@ -278,11 +278,11 @@ export default function HitList() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 bg-[#1a1214]/80 border border-[#FFB6CC]/30 p-4 rounded-none w-full md:w-auto justify-between md:justify-end backdrop-blur-md">
+          <div className="flex items-center gap-4 bg-[#0C0D12] border-2 border-black p-4 shadow-[3px_3px_0px_#000] w-full md:w-auto justify-between md:justify-end">
             <div>
-              <div className="text-[9px] font-mono uppercase tracking-widest text-[#8a7076]">{isEn ? "YOUR POPCOIN BALANCE" : "AAPKA POPCOIN BALANCE"}</div>
+              <div className="text-[9px] font-mono uppercase tracking-widest text-neutral-400 font-bold">{isEn ? "YOUR POPCOIN BALANCE" : "AAPKA POPCOIN BALANCE"}</div>
 
-                <div className="text-xl font-black font-mono text-[#FFB6CC] flex items-center gap-1.5 font-orbitron">
+                <div className="text-xl font-black font-mono text-[#FCEE0A] flex items-center gap-1.5 font-orbitron">
                   <Coins size={18} /> {tokens.toLocaleString()}
                 </div>
               </div>
@@ -290,20 +290,18 @@ export default function HitList() {
         </div>
       </ParallaxHero>
 
-
-
         {/* TABS & SEARCH BAR */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 my-4">
           
           {/* TAB BUTTONS */}
-          <div className="flex items-center gap-2 bg-[#0d0b0e]/95 border border-[#FFB6CC]/20 p-1.5 rounded-xl w-full sm:w-auto overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-2 bg-[#101216] border-2 border-black p-1.5 shadow-[2px_2px_0px_#000] w-full sm:w-auto overflow-x-auto no-scrollbar">
             <button
               onClick={() => setActiveTab("ALL")}
               className={cn(
-                "px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer font-orbitron rounded-lg shrink-0",
+                "px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer font-orbitron shrink-0 border-2 border-black shadow-[2px_2px_0px_#000]",
                 activeTab === "ALL" 
-                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.4)]" 
-                  : "text-[#8a7076] hover:text-white hover:bg-white/5"
+                  ? "bg-[#FCEE0A] text-black active:translate-x-[1px] active:translate-y-[1px]" 
+                  : "bg-[#0C0D12] text-neutral-400 hover:text-white"
               )}
             >
               <Target size={14} /> All ({filteredTargets.length})
@@ -311,10 +309,10 @@ export default function HitList() {
             <button
               onClick={() => setActiveTab("KINGPIN")}
               className={cn(
-                "px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer font-orbitron rounded-lg shrink-0",
+                "px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer font-orbitron shrink-0 border-2 border-black shadow-[2px_2px_0px_#000]",
                 activeTab === "KINGPIN" 
-                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.4)]" 
-                  : "text-[#8a7076] hover:text-white hover:bg-white/5"
+                  ? "bg-[#FCEE0A] text-black active:translate-x-[1px] active:translate-y-[1px]" 
+                  : "bg-[#0C0D12] text-neutral-400 hover:text-white"
               )}
             >
               <Crown size={14} /> Kingpins
@@ -322,10 +320,10 @@ export default function HitList() {
             <button
               onClick={() => setActiveTab("GRUDGE")}
               className={cn(
-                "px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer font-orbitron rounded-lg shrink-0",
+                "px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer font-orbitron shrink-0 border-2 border-black shadow-[2px_2px_0px_#000]",
                 activeTab === "GRUDGE" 
-                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.4)]" 
-                  : "text-[#8a7076] hover:text-white hover:bg-white/5"
+                  ? "bg-[#FCEE0A] text-black active:translate-x-[1px] active:translate-y-[1px]" 
+                  : "bg-[#0C0D12] text-neutral-400 hover:text-white"
               )}
             >
               <Instagram size={14} /> IG Grudges
@@ -462,22 +460,22 @@ export default function HitList() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  className="group relative bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 hover:border-[#FFB6CC]/60 p-4.5 rounded-2xl flex flex-col justify-between transition-all duration-300 shadow-xl hover:shadow-[0_0_25px_rgba(255,182,204,0.2)]"
+                  className="group relative bg-[#101216] border-2 border-black p-4.5 shadow-[4px_4px_0px_#000] hover:shadow-[6px_6px_0px_#FCEE0A] flex flex-col justify-between transition-all duration-200 [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]"
                 >
                   {/* CARD HEADER BADGES */}
                   <div className="flex items-center justify-between mb-3.5">
-                    <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#FFB6CC]/15 text-[#FFB6CC] border border-[#FFB6CC]/30 font-mono">
+                    <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 bg-[#FCEE0A] text-black border border-black shadow-[1px_1px_0px_#000] font-mono">
                       {target.tier}
                     </span>
 
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-[#FFB6CC] flex items-center gap-1 font-bold">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-[#FF2A4D] flex items-center gap-1 font-black">
                       <Flame size={10} /> {target.status}
                     </span>
                   </div>
 
                   {/* TARGET AVATAR & NAME */}
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-11 h-11 rounded-xl border border-[#FFB6CC]/40 bg-[#1a1214] flex items-center justify-center text-[#FFB6CC] font-black text-base shrink-0 shadow-inner font-orbitron">
+                    <div className="w-11 h-11 border-2 border-black bg-[#0C0D12] flex items-center justify-center text-[#FCEE0A] font-black text-base shrink-0 shadow-[2px_2px_0px_#000] font-orbitron">
                       {target.name.replace('@', '')[0]?.toUpperCase() || 'O'}
                     </div>
                     <div className="overflow-hidden">
@@ -486,32 +484,32 @@ export default function HitList() {
                           {target.name}
                         </h3>
                         {target.isRealUser && (
-                          <span className="text-[8px] font-mono text-emerald-400 bg-emerald-950 border border-emerald-500/40 px-1 rounded font-bold">LIVE</span>
+                          <span className="text-[8px] font-mono text-black bg-[#39FF14] border border-black px-1 font-bold">LIVE</span>
                         )}
                       </div>
-                      <p className="text-[10px] text-[#8a7076] font-mono truncate">
+                      <p className="text-[10px] text-neutral-400 font-mono truncate">
                         {target.codename}
                       </p>
                     </div>
                   </div>
 
                   {/* STATS & REWARD INFO */}
-                  <div className="space-y-2 mb-4 bg-[#1a1214]/90 p-3 rounded-xl border border-[#FFB6CC]/15">
+                  <div className="space-y-2 mb-4 bg-[#0C0D12] p-3 border-2 border-black shadow-[2px_2px_0px_#000]">
                     <div className="flex justify-between items-center text-[10px] font-mono">
-                      <span className="text-[#8a7076]">BOUNTY STAKE:</span>
-                      <span className="text-[#FFB6CC] font-bold flex items-center gap-1">
+                      <span className="text-neutral-400 font-bold">BOUNTY STAKE:</span>
+                      <span className="text-[#FCEE0A] font-black flex items-center gap-1">
                         <Coins size={11} /> {target.bounty.toLocaleString()}
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center text-[10px] font-mono">
-                      <span className="text-[#8a7076]">PROTOCOL:</span>
-                      <span className="text-white font-bold">{target.protocolName}</span>
+                      <span className="text-neutral-400 font-bold">PROTOCOL:</span>
+                      <span className="text-[#00F0FF] font-bold">{target.protocolName}</span>
                     </div>
 
                     <div className="flex justify-between items-center text-[10px] font-mono">
-                      <span className="text-[#8a7076]">WIN RATE:</span>
-                      <span className="text-[#FFB6CC] font-bold">{target.winRate}</span>
+                      <span className="text-neutral-400 font-bold">WIN RATE:</span>
+                      <span className="text-white font-bold">{target.winRate}</span>
                     </div>
                   </div>
 
@@ -519,7 +517,7 @@ export default function HitList() {
                   <MagneticWrapper>
                     <button
                       onClick={() => handleEngageTarget(target)}
-                      className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider h-10 rounded-xl shadow-[0_0_15px_rgba(255,182,204,0.35)] flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer font-orbitron"
+                      className="w-full bg-[#FCEE0A] hover:bg-[#FFE600] text-black font-black text-xs uppercase tracking-wider h-10 border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-2 transition-transform cursor-pointer font-orbitron"
                     >
                       <Crosshair size={14} /> {isEn ? "ENGAGE TARGET" : "TARGET SE KHELO (ENGAGE)"}
                     </button>

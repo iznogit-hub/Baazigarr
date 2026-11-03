@@ -100,22 +100,25 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
           </div>
 
           <h2 className="text-xl sm:text-2xl font-black text-white text-center tracking-widest uppercase mb-2 font-orbitron">
-            <HackerText text={isEn ? "ARE YOU INVITED?" : "ARE YOU INVITED?"} />
+            <HackerText text={isEn ? "SUMMON COMMANDER" : "COMMANDER ENTRY"} />
           </h2>
 
           <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/20 px-4 py-2 mb-5 flex items-center justify-between [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
             <div className="flex items-center gap-2">
               <Coins size={14} className="text-[#FFB6CC]" />
               <span className="text-xs font-mono font-bold text-[#FFB6CC]">
-                CLAIM <HackerText text="+50,000 POPCOINS" />
+                CLAIM <HackerText text="+50,000 BLOOD DIAMONDS" />
               </span>
             </div>
+            <span className="text-[9px] font-mono text-rose-300 font-bold uppercase tracking-widest">
+              V5.0 SPEC
+            </span>
           </div>
 
           <p className="text-[#8a7076] text-[11px] font-mono leading-relaxed mb-6 text-center uppercase tracking-wider">
             {isEn
-              ? "Famous Society arena active. Choose Free Guest Entry to play instantly or Sign In with Google to save your PopCoins and progress."
-              : "Famous Society arena active. Instant match khelne ke liye Free Ghost Entry chuney ya progress aur PopCoins save karne ke liye Google sign in karein."}
+              ? "The Concord is shattered. Summon your 22 Shikigami across 23 Occult Combat Domains. Choose Guest Commander to duel instantly or Bind with Google to secure your Agency."
+              : "Concord toot chuka hai. 23 Occult Domains me apne 22 Shikigami summon karein. Instant duel ke liye Guest Commander chuney ya Google se apni Agency bind karein."}
           </p>
 
           <div className="w-full space-y-3 font-orbitron">
@@ -129,7 +132,7 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
                 <Loader2 className="animate-spin" size={18} />
               ) : (
                 <>
-                  <LogIn size={18} /> {isEn ? "SIGN IN WITH GOOGLE (+50K POPS)" : "GOOGLE SE SIGN IN KARO (+50K POPS)"}
+                  <LogIn size={18} /> {isEn ? "BIND AGENCY WITH GOOGLE (+50K)" : "AGENCY BIND KARO (+50K)"}
                 </>
               )}
             </Button>
@@ -145,7 +148,7 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
                 <Loader2 className="animate-spin" size={16} />
               ) : (
                 <>
-                  <Swords size={16} /> {isEn ? "ENTER ARENA (FREE GUEST)" : "ARENA ME ENTER KARO (FREE GHOST)"}
+                  <Swords size={16} /> {isEn ? "GUEST OVERWATCH (INSTANT DUEL)" : "GUEST OVERWATCH (INSTANT DUEL)"}
                 </>
               )}
             </Button>

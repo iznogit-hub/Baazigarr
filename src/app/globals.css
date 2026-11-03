@@ -2,97 +2,210 @@
 @import "tw-animate-css";
 
 /* ==========================================================================
-   1. UNIFIED COLOR PALETTE & CSS VARIABLES — FAMOUS SOCIETY MONO PINK
+   1. UNIFIED COLOR PALETTE & CSS VARIABLES — BORDERLANDS 3 x DEMON IDOL
+   Customizable token architecture: Easy theme and accent reconfiguration.
    ========================================================================== */
 :root {
   color-scheme: dark;
   --radius: 0.25rem;
 
-  --background: #080508;
-  --foreground: #faf0f4;
+  /* ⚡ BORDERLANDS 3 ICONIC COLOR TOKENS */
+  --bl-yellow: #FCEE0A;       /* Vault Hunter Yellow / Legendary Drop Gold */
+  --bl-cyan: #00F0FF;         /* Maliwan / ECHO Wireframe Cyan */
+  --bl-crimson: #FF2A4D;      /* Psycho Crimson / Critical Red */
+  --bl-acid: #39FF14;         /* Corrosive Acid Green */
+  --bl-orange: #FF7700;       /* Torgue Explosive Orange */
+  --bl-purple: #B026FF;       /* Eridium Cursed Violet */
+  --bl-dark: #0C0D12;         /* Deep Matte Gunmetal */
+  --bl-panel: #14161F;        /* ECHO Device Charcoal Panel */
+  --bl-ink: #000000;          /* Graphic Cel-Shaded Outline */
 
-  --card: #0d0b0e;
-  --card-foreground: #faf0f4;
-  --popover: #0d0b0e;
-  --popover-foreground: #faf0f4;
+  /* BASE SURFACES (DARK MODE: VAULT HUNTER OPS) */
+  --background: #0C0D12;
+  --foreground: #F5F6FA;
 
-  /* Primary = Baby Pink */
-  --primary: #FFB6CC;
-  --primary-foreground: #080508;
+  --card: #14161F;
+  --card-foreground: #F5F6FA;
+  --popover: #14161F;
+  --popover-foreground: #F5F6FA;
 
-  /* Secondary = Dimmed Pink */
-  --secondary: #c9839a;
-  --secondary-foreground: #080508;
+  /* PRIMARY = BORDERLANDS 3 ELECTRIC YELLOW */
+  --primary: #FCEE0A;
+  --primary-foreground: #0C0D12;
 
-  /* Muted */
-  --muted: #170f13;
-  --muted-foreground: #8a7076;
+  /* SECONDARY = MALIWAN ECHO CYAN */
+  --secondary: #00F0FF;
+  --secondary-foreground: #0C0D12;
 
-  /* Accent = Pink Blush */
-  --accent: #FFB6CC;
-  --accent-foreground: #080508;
+  /* MUTED = INDUSTRIAL GRAPHITE */
+  --muted: #1B1E2B;
+  --muted-foreground: #8E95A5;
 
-  /* Destructive = Deep Crimson */
-  --destructive: #d1485a;
-  --destructive-foreground: #faf0f4;
+  /* ACCENT & DESTRUCTIVE = PSYCHO CRIMSON */
+  --accent: #FF2A4D;
+  --accent-foreground: #FFFFFF;
+  --destructive: #FF2A4D;
+  --destructive-foreground: #FFFFFF;
 
-  --border: rgba(255,182,204,0.18);
-  --input: rgba(255,182,204,0.10);
-  --ring: #FFB6CC;
+  --border: rgba(252, 238, 10, 0.35);
+  --input: rgba(252, 238, 10, 0.12);
+  --ring: #FCEE0A;
 
-  /* Sidebar/Header specific dark areas */
-  --sidebar-bg: #0d0b0e;
-  --header-bg: rgba(13, 11, 14, 0.92);
+  --sidebar-bg: #10121A;
+  --header-bg: rgba(16, 18, 26, 0.95);
 }
 
 .dark {
   color-scheme: dark;
   --radius: 0.25rem;
-  --background: #080508;
-  --foreground: #faf0f4;
-  --card: #0d0b0e;
-  --card-foreground: #faf0f4;
-  --popover: #0d0b0e;
-  --popover-foreground: #faf0f4;
-  --primary: #FFB6CC;
-  --primary-foreground: #080508;
-  --secondary: #c9839a;
-  --secondary-foreground: #080508;
-  --muted: #170f13;
-  --muted-foreground: #8a7076;
-  --accent: #FFB6CC;
-  --accent-foreground: #080508;
-  --destructive: #d1485a;
-  --destructive-foreground: #faf0f4;
-  --border: rgba(255,182,204,0.18);
-  --input: rgba(255,182,204,0.10);
-  --ring: #FFB6CC;
+  --background: #0C0D12;
+  --foreground: #F5F6FA;
+  --card: #14161F;
+  --card-foreground: #F5F6FA;
+  --popover: #14161F;
+  --popover-foreground: #F5F6FA;
+
+  --primary: #FCEE0A;
+  --primary-foreground: #0C0D12;
+  --secondary: #00F0FF;
+  --secondary-foreground: #0C0D12;
+  --muted: #1B1E2B;
+  --muted-foreground: #8E95A5;
+  --accent: #FF2A4D;
+  --accent-foreground: #FFFFFF;
+  --destructive: #FF2A4D;
+  --destructive-foreground: #FFFFFF;
+
+  --border: rgba(252, 238, 10, 0.35);
+  --input: rgba(252, 238, 10, 0.12);
+  --ring: #FCEE0A;
+  --sidebar-bg: #10121A;
+  --header-bg: rgba(16, 18, 26, 0.95);
 }
 
 .light {
   color-scheme: light;
   --radius: 0.25rem;
-  --background: #fdf6f9;
-  --foreground: #140d12;
-  --card: #ffffff;
-  --card-foreground: #140d12;
-  --popover: #ffffff;
-  --popover-foreground: #140d12;
-  --primary: #FFB6CC;
-  --primary-foreground: #140d12;
-  --secondary: #d97d98;
-  --secondary-foreground: #140d12;
-  --muted: #fae6ed;
-  --muted-foreground: #664752;
-  --accent: #FFB6CC;
-  --accent-foreground: #140d12;
-  --destructive: #d1485a;
-  --destructive-foreground: #ffffff;
-  --border: rgba(255,182,204,0.45);
-  --input: rgba(255,182,204,0.25);
-  --ring: #FFB6CC;
-  --sidebar-bg: #fff0f5;
-  --header-bg: rgba(255, 240, 245, 0.95);
+
+  /* 🏜️ LIGHT MODE: PANDORA OUTPOST / WEATHERED DESERT STONE */
+  --background: #F4EEDD;
+  --foreground: #101216;
+  --card: #FAF6EB;
+  --card-foreground: #101216;
+  --popover: #FAF6EB;
+  --popover-foreground: #101216;
+
+  --primary: #E5B700;
+  --primary-foreground: #101216;
+  --secondary: #008E9B;
+  --secondary-foreground: #FFFFFF;
+  --muted: #E8DFCA;
+  --muted-foreground: #5C5648;
+  --accent: #D91438;
+  --accent-foreground: #FFFFFF;
+  --destructive: #D91438;
+  --destructive-foreground: #FFFFFF;
+
+  --border: #101216;
+  --input: rgba(16, 18, 22, 0.15);
+  --ring: #E5B700;
+  --sidebar-bg: #EFE8D6;
+  --header-bg: rgba(244, 238, 221, 0.96);
+}
+
+/* ==========================================================================
+   BORDERLANDS 3 CEL-SHADED COMIC INKING & UI ACCENTS
+   ========================================================================== */
+.bl3-panel {
+  border: 2px solid var(--border);
+  box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.8);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+.bl3-btn {
+  border: 2px solid #000000;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  box-shadow: 3px 3px 0px #000000;
+  transition: all 0.12s ease-in-out;
+}
+.bl3-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #000000;
+}
+
+.bl3-badge-yellow {
+  background-color: #FCEE0A;
+  color: #0C0D12;
+  font-weight: 900;
+  border: 1.5px solid #000000;
+  box-shadow: 2px 2px 0px #000000;
+}
+
+.bl3-badge-cyan {
+  background-color: #00F0FF;
+  color: #0C0D12;
+  font-weight: 900;
+  border: 1.5px solid #000000;
+  box-shadow: 2px 2px 0px #000000;
+}
+
+.bl3-badge-crimson {
+  background-color: #FF2A4D;
+  color: #FFFFFF;
+  font-weight: 900;
+  border: 1.5px solid #000000;
+  box-shadow: 2px 2px 0px #000000;
+}
+
+.bl3-badge-acid {
+  background-color: #39FF14;
+  color: #0C0D12;
+  font-weight: 900;
+  border: 1.5px solid #000000;
+  box-shadow: 2px 2px 0px #000000;
+}
+
+/* ==========================================================================
+   LEGACY TOKEN BRIDGES (Converts pink classes to Borderlands 3 across all pages)
+   ========================================================================== */
+.text-\[\#FFB6CC\] {
+  color: var(--primary) !important;
+}
+.bg-\[\#FFB6CC\] {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+.border-\[\#FFB6CC\] {
+  border-color: var(--primary) !important;
+}
+.border-\[\#FFB6CC\]\/10,
+.border-\[\#FFB6CC\]\/15,
+.border-\[\#FFB6CC\]\/20,
+.border-\[\#FFB6CC\]\/30,
+.border-\[\#FFB6CC\]\/40,
+.border-\[\#FFB6CC\]\/50 {
+  border-color: rgba(252, 238, 10, 0.35) !important;
+}
+.bg-\[\#FFB6CC\]\/10,
+.bg-\[\#FFB6CC\]\/15,
+.bg-\[\#FFB6CC\]\/20,
+.bg-\[\#FFB6CC\]\/25,
+.bg-\[\#FFB6CC\]\/30 {
+  background-color: rgba(252, 238, 10, 0.14) !important;
+}
+.shadow-\[0_0_10px_rgba\(255\,182\,204\,0\.15\)\],
+.shadow-\[0_0_15px_rgba\(255\,182\,204\,0\.15\)\],
+.shadow-\[0_0_18px_rgba\(255\,182\,204\,0\.5\)\],
+.shadow-\[0_0_20px_rgba\(255\,182\,204\,0\.3\)\],
+.shadow-\[0_0_25px_rgba\(255\,182\,204\,0\.15\)\],
+.shadow-\[0_0_30px_rgba\(255\,182\,204\,0\.12\)\],
+.shadow-\[0_0_50px_rgba\(255\,182\,204\,0\.12\)\],
+.shadow-\[0_0_80px_rgba\(255\,182\,204\,0\.4\)\] {
+  box-shadow: 0 0 20px rgba(252, 238, 10, 0.35) !important;
 }
 
 /* ==========================================================================

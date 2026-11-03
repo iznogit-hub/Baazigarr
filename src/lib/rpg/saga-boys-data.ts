@@ -11,14 +11,14 @@ export const SAGA_BOYS_DATABASE: SagaBoy[] = [
     stats: { maxHp: 1800, currentHp: 1800, attack: 280, defense: 90, speed: 135, critRate: 0.25 },
     uprightSkill: {
       name: "Erratic Teleport",
-      description: "Ignores target defense and strikes 3 times with high evasion.",
+      description: "Teleports erratically, ignoring hazard grids; high evasion, chaotic burst strikes.",
       apCost: 1,
       multiplier: 1.8,
       effectType: "DAMAGE"
     },
     reversedSkill: {
       name: "Blind Shadow Leap",
-      description: "Triples damage output. If attack misses, drains 25% of Commander Debt Gauge.",
+      description: "Triples damage but walks blindly. If he misses, he drains the Commander's Debt Gauge.",
       apCost: 2,
       multiplier: 3.5,
       effectType: "DAMAGE",
@@ -34,55 +34,27 @@ export const SAGA_BOYS_DATABASE: SagaBoy[] = [
     arcanaNo: 1,
     name: "The Magician",
     avatarTitle: "The Alchemist",
-    fashionAesthetic: "Gold-Embroidered High-Collar Trenchcoat",
+    fashionAesthetic: "Bespoke Tailored Three-Piece Suit & Gold Lapel Pins",
     stance: "UPRIGHT",
-    stats: { maxHp: 1600, currentHp: 1600, attack: 320, defense: 80, speed: 120, critRate: 0.20 },
+    stats: { maxHp: 1650, currentHp: 1650, attack: 330, defense: 85, speed: 125, critRate: 0.20 },
     uprightSkill: {
-      name: "Arcane Transmutation",
-      description: "Converts lowest suit cards into Trump value and blasts front enemies.",
+      name: "Alchemical Slag Burst",
+      description: "Converts soft currency (Soul Slag) directly into elemental blasts based on enemy weakness.",
       apCost: 1,
-      multiplier: 2.0,
+      multiplier: 2.2,
       effectType: "DAMAGE"
     },
     reversedSkill: {
-      name: "Forbidden Hex",
-      description: "Doubles team attack for 2 turns, but curses own HP by 20% each tick.",
+      name: "Debt Siphon Hex",
+      description: "Drains enemy HP to heal the Idol's debt, but costs double Soul Slag per second on the board.",
       apCost: 2,
-      multiplier: 2.8,
+      multiplier: 3.0,
       effectType: "BUFF",
-      riskPenalty: "HP_DECAY"
+      riskPenalty: "DOUBLE_SLAG_DRAIN"
     },
     cardAffinity: {
       favoredGames: ["CALL_BREAK", "TWENTY_EIGHT", "BRIDGE", "TEEN_DO_PAANCH"],
-      domainBonus: "Increases Trump card power and trick capture point multipliers."
-    }
-  },
-  {
-    id: "SB-02",
-    arcanaNo: 2,
-    name: "The High Priestess",
-    avatarTitle: "The Veiled Oracle",
-    fashionAesthetic: "Obsidian Silk Kimono & Silver Veil",
-    stance: "UPRIGHT",
-    stats: { maxHp: 2100, currentHp: 2100, attack: 190, defense: 140, speed: 110, critRate: 0.15 },
-    uprightSkill: {
-      name: "Sanctuary Ward",
-      description: "Creates an esoteric barrier shielding the entire front line for 2 turns.",
-      apCost: 1,
-      multiplier: 1.5,
-      effectType: "SHIELD"
-    },
-    reversedSkill: {
-      name: "Unveiled Secrets",
-      description: "Forces opponent to reveal all face-down cards, but stuns self for 1 turn.",
-      apCost: 2,
-      multiplier: 1.2,
-      effectType: "DEBUFF",
-      riskPenalty: "SELF_STUN"
-    },
-    cardAffinity: {
-      favoredGames: ["BLUFF", "ANDAR_BAHAR", "HI_LO", "BACCARAT"],
-      domainBonus: "Accurately predicts hidden dealer cards and detects opponent bluffs."
+      domainBonus: "Multiplies Trump card damage and trick-capture points."
     }
   },
   {
@@ -90,19 +62,19 @@ export const SAGA_BOYS_DATABASE: SagaBoy[] = [
     arcanaNo: 6,
     name: "The Lovers",
     avatarTitle: "The Devoted",
-    fashionAesthetic: "Mirrored Two-Tone Monochrome Tuxedo",
+    fashionAesthetic: "Mirrored Two-Tone Tuxedo & Rose-Gold Chains",
     stance: "UPRIGHT",
     stats: { maxHp: 2000, currentHp: 2000, attack: 240, defense: 110, speed: 125, critRate: 0.30 },
     uprightSkill: {
       name: "Perfect Devotion",
-      description: "Charms strongest enemy unit into attacking their own team for 1 round.",
+      description: "Charms enemies into attacking their own team for 5 seconds.",
       apCost: 2,
       multiplier: 1.0,
       effectType: "STUN"
     },
     reversedSkill: {
       name: "Martyr's Shield",
-      description: "Grants absolute invulnerability to Commander, but drains own HP until shatter.",
+      description: "Shields the Commander totally, but rapidly drains his own HP until he shatters.",
       apCost: 2,
       multiplier: 0.0,
       effectType: "SHIELD",
@@ -114,23 +86,51 @@ export const SAGA_BOYS_DATABASE: SagaBoy[] = [
     }
   },
   {
+    id: "SB-07",
+    arcanaNo: 7,
+    name: "The Chariot",
+    avatarTitle: "The Juggernaut",
+    fashionAesthetic: "Studded Armored Moto-Jacket & Carbon Greaves",
+    stance: "UPRIGHT",
+    stats: { maxHp: 2500, currentHp: 2500, attack: 300, defense: 150, speed: 140, critRate: 0.15 },
+    uprightSkill: {
+      name: "Momentum Freight",
+      description: "Cannot be knocked back. Gains +50% damage for every tile he moves before striking.",
+      apCost: 1,
+      multiplier: 2.0,
+      effectType: "DAMAGE"
+    },
+    reversedSkill: {
+      name: "Unstoppable Rampage",
+      description: "Smashes through all terrain obstacles, but cannot stop moving until hitting a hazard or wall.",
+      apCost: 2,
+      multiplier: 3.8,
+      effectType: "DAMAGE",
+      riskPenalty: "UNCONTROLLABLE_RAMPAGE"
+    },
+    cardAffinity: {
+      favoredGames: ["BIG_TWO", "WAR", "SIXTY_SIX", "CRIBBAGE"],
+      domainBonus: "Breaks defensive stagger locks and bypasses damage mitigation."
+    }
+  },
+  {
     id: "SB-13",
     arcanaNo: 13,
     name: "Death",
     avatarTitle: "The Ending",
-    fashionAesthetic: "Mourning Tailcoat & Jagged Iron Crown",
+    fashionAesthetic: "Mourning Tuxedo & Jagged Iron Crown",
     stance: "UPRIGHT",
     stats: { maxHp: 2400, currentHp: 2400, attack: 360, defense: 100, speed: 75, critRate: 0.15 },
     uprightSkill: {
       name: "The Inevitable Close",
-      description: "Strikes target; target's max HP is capped down to 50% permanently.",
+      description: "Walks slowly. Any unit touched has its max HP permanently reduced to 1.",
       apCost: 2,
       multiplier: 2.2,
       effectType: "DEBUFF"
     },
     reversedSkill: {
-      name: "Instant Guillotine",
-      description: "Instantly executes the highest HP enemy unit, but locks Commander abilities for 10s.",
+      name: "Sacrificial Guillotine",
+      description: "Sacrifices himself to instantly execute the strongest enemy, locking Commander abilities for 10s.",
       apCost: 3,
       multiplier: 10.0,
       effectType: "EXECUTE",
@@ -150,15 +150,15 @@ export const SAGA_BOYS_DATABASE: SagaBoy[] = [
     stance: "UPRIGHT",
     stats: { maxHp: 2600, currentHp: 2600, attack: 340, defense: 120, speed: 95, critRate: 0.35 },
     uprightSkill: {
-      name: "Sulfur Drag",
-      description: "Pins target enemy with chains, dragging them into environmental hazard tiles.",
+      name: "Sulfur Chain Pin",
+      description: "Pins enemies with iron chains, dragging them slowly into Acid or Sea hazards.",
       apCost: 1,
       multiplier: 2.1,
       effectType: "DAMAGE"
     },
     reversedSkill: {
       name: "Berserk Usury",
-      description: "Deals 3.5x brutal damage, but siphons offline soft currency bank; attacks allies if balance hits zero.",
+      description: "Berserk triple-damage; actively drains offline plant biomass. Attacks allies if bank hits zero.",
       apCost: 2,
       multiplier: 3.5,
       effectType: "DAMAGE",
@@ -168,6 +168,34 @@ export const SAGA_BOYS_DATABASE: SagaBoy[] = [
       favoredGames: ["BLACKJACK", "BACCARAT", "POKER", "CRIBBAGE"],
       domainBonus: "Steals 20% of pot stakes and multiplies Double Down payouts."
     }
+  },
+  {
+    id: "SB-16",
+    arcanaNo: 16,
+    name: "The Tower",
+    avatarTitle: "The Cataclysm",
+    fashionAesthetic: "Torn Asymmetrical Blazer & Lightning-Scorched Silks",
+    stance: "UPRIGHT",
+    stats: { maxHp: 2200, currentHp: 2200, attack: 310, defense: 95, speed: 105, critRate: 0.28 },
+    uprightSkill: {
+      name: "Pressure Spire",
+      description: "Builds pressure stacks on enemies. At 5 stacks, triggers a localized AoE stun blast.",
+      apCost: 1,
+      multiplier: 1.9,
+      effectType: "STUN"
+    },
+    reversedSkill: {
+      name: "Total Board Demolition",
+      description: "Destroys the board itself. Shatters all safe zones, turning the arena into a hazard pit for both sides.",
+      apCost: 3,
+      multiplier: 4.2,
+      effectType: "DAMAGE",
+      riskPenalty: "GLOBAL_HAZARD_ARENA"
+    },
+    cardAffinity: {
+      favoredGames: ["SPITE_AND_MALICE", "CANASTA", "BLUFF", "ANDAR_BAHAR"],
+      domainBonus: "Adds destructive blast damage when breaking or blocking enemy combinations."
+    }
   }
 ];
 
@@ -176,7 +204,7 @@ export const COMMANDMENTS_DATABASE = [
     id: "TRUTH" as const,
     name: "Commandment of Truth",
     projectorName: "Apex General Mahoraga",
-    ruleDescription: "No bluffs, deceptive claims, or loaded cards permitted.",
+    ruleDescription: "No bluffs or loaded dice. Using cheat tokens triggers instant petrification.",
     violationTrigger: "PLAYING_BLUFF_OR_INVALID_CLAIM",
     penalty: "PERMANENT_PETRIFICATION" as const
   },
@@ -184,7 +212,7 @@ export const COMMANDMENTS_DATABASE = [
     id: "PIETY" as const,
     name: "Commandment of Piety",
     projectorName: "Sovereign Yatagarasu",
-    ruleDescription: "No retreating, folding early, or switching cards away from the frontline.",
+    ruleDescription: "No retreating. The Slow-Mo Tag-Out mechanic is disabled. You must endure the blow.",
     violationTrigger: "FOLD_OR_RETREAT",
     penalty: "INSTANT_EXECUTION" as const
   },
@@ -192,8 +220,16 @@ export const COMMANDMENTS_DATABASE = [
     id: "PACIFISM" as const,
     name: "Commandment of Pacifism",
     projectorName: "Ascetic Karyobinga",
-    ruleDescription: "No direct physical lethal blows allowed. Enemies must perish to hazard pushes.",
+    ruleDescription: "No direct killing blows. Lethal physical damage ages the attacker to dust. Enemies must be pushed into environmental hazards to die.",
     violationTrigger: "DIRECT_LETHAL_PHYSICAL_DAMAGE",
+    penalty: "STAT_ROT" as const
+  },
+  {
+    id: "REPOSE" as const,
+    name: "Commandment of Repose",
+    projectorName: "Guardian Vajrapani",
+    ruleDescription: "No artificial haste. Disables all portal speed-ups. The battle slows to a brutal crawl.",
+    violationTrigger: "HASTE_OR_SPEED_BUFF",
     penalty: "STAT_ROT" as const
   }
 ];

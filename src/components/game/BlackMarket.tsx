@@ -181,12 +181,49 @@ const LIFETIME_SERVER_PASS: PaymentPack = {
   coins: 2500000,
 };
 
+// ─── ABSOLUTION & IDLE WARDROBE (DEMON IDOL SPEC V5.0) ───────────────────────
+
+const ABSOLUTION_ITEMS = [
+  {
+    id: "tonic_commandment_purge",
+    name: "Commandment Purge Tonic",
+    desc: "Cleanses Mahoraga / Yatagarasu Stat Rot and Petrification. Restores Shikigami to 100% combat potency.",
+    price: 15000,
+    tag: "CLEANSE",
+    img: "/images/casino (12).jpg",
+  },
+  {
+    id: "wardrobe_cyber_hanbok",
+    name: "Idol Wardrobe: Cyber Hanbok (Stage 1)",
+    desc: "Standard tactical combat attire with holographic trim. Intimacy Shield +10%.",
+    price: 0,
+    tag: "DEFAULT",
+    img: "/avatars/assassin_1.jpg",
+  },
+  {
+    id: "wardrobe_gothic_lolita",
+    name: "Idol Wardrobe: Obsidian Gothic (Stage 2)",
+    desc: "Midnight lace with anti-arcana shielding. Intimacy Shield +25%, +10% Soul Slag generation.",
+    price: 50000,
+    tag: "STAGE 2",
+    img: "/avatars/tourist.jpg",
+  },
+  {
+    id: "wardrobe_military_haori",
+    name: "Idol Wardrobe: Military Haori (Stage 3)",
+    desc: "Imperial commander haori with absolute law deflection. Intimacy Shield +50%, 1x Commandment Immunity.",
+    price: 125000,
+    tag: "STAGE 3",
+    img: "/avatars/agent_1.jpg",
+  }
+];
+
 // ─── COMPONENT ───────────────────────────────────────────────────────────────
 
 export default function BlackMarket() {
   const { play } = useSfx();
   const { userData, purchaseItem } = useAuth() as any;
-  const [activeTab, setActiveTab] = useState<"decks" | "avatars" | "felts" | "titles" | "vault" | "pass">("decks");
+  const [activeTab, setActiveTab] = useState<"decks" | "avatars" | "felts" | "titles" | "absolution" | "vault" | "pass">("decks");
   const [selectedPack, setSelectedPack] = useState<PaymentPack | null>(null);
   const [showUPIModal, setShowUPIModal] = useState(false);
   const [loadingItem, setLoadingItem] = useState<string | null>(null);
@@ -238,34 +275,35 @@ export default function BlackMarket() {
   return (
     <div className="w-full flex-1 flex flex-col px-2 sm:px-4 md:px-6 max-w-6xl mx-auto min-h-0 text-white select-none py-6">
 
-      {/* HEADER HERO */}
-      <ParallaxHero imageSrc="/images/casino (22).jpg" height="h-auto" className="mb-8 p-6">
+      {/* HEADER HERO (BORDERLANDS 3 MARCUS MUNITIONS / ABSOLUTION COUNTER) */}
+      <ParallaxHero imageSrc="/images/casino (22).jpg" height="h-auto" className="mb-8 p-6 border-2 border-black shadow-[4px_4px_0px_#000]">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-20 w-full">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-[#1a1214]/90 border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC] shadow-[0_0_25px_rgba(255,182,204,0.15)] backdrop-blur-md [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
+            <div className="w-12 h-12 bg-[#0C0D12] border-2 border-black flex items-center justify-center text-[#FCEE0A] shadow-[2px_2px_0px_#000]">
               <ShoppingCart size={24} />
             </div>
             <div>
-              <div className="text-[10px] font-mono text-[#FFB6CC] tracking-[0.3em] uppercase drop-shadow-sm">5X POPULATED REPOSITORY</div>
-              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-widest text-white font-orbitron drop-shadow-md">
-                <HackerText text="BLACK_MARKET" />
+              <div className="text-[10px] font-mono text-[#00F0FF] tracking-[0.25em] uppercase font-bold">MARCUS MUNITIONS // ABSOLUTION VAULT</div>
+              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-white font-orbitron drop-shadow-md">
+                <HackerText text="ABSOLUTION_MARKET" />
               </h1>
             </div>
           </div>
 
           {/* PopCoins Balance */}
-          <div className="flex items-center gap-2 bg-[#0d0b0e]/90 border border-[#FFB6CC]/30 px-4 py-2 backdrop-blur-md [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
-            <Coins size={14} className="text-[#FFB6CC]" />
-            <span className="text-[#FFB6CC] font-mono font-black text-sm">{tokens.toLocaleString()} POPS</span>
+          <div className="flex items-center gap-2 bg-[#FCEE0A] text-black border-2 border-black px-4 py-2 shadow-[3px_3px_0px_#000]">
+            <Coins size={16} className="text-black" />
+            <span className="font-mono font-black text-sm">{tokens.toLocaleString()} POPS</span>
           </div>
         </div>
 
-        {/* TAB FILTER (5X CATEGORIES) */}
-        <div className="flex bg-[#0d0b0e]/90 border border-[#FFB6CC]/30 p-1 flex-wrap gap-1 backdrop-blur-md [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)] mt-4 relative z-20">
+        {/* TAB FILTER (7X CATEGORIES IN BORDERLANDS 3 CEL-SHADED TABS) */}
+        <div className="flex bg-[#0C0D12]/95 border-2 border-black p-1.5 flex-wrap gap-1.5 shadow-[2px_2px_0px_#000] mt-4 relative z-20">
           {(
             [
               { id: "decks", label: "🃏 Card Decks (20)" },
               { id: "avatars", label: "🎭 Operatives (30)" },
+              { id: "absolution", label: "🩸 Absolution & Wardrobe" },
               { id: "felts", label: "🏟️ Table Felts (8)" },
               { id: "titles", label: "🎖️ Titles & Badges (10)" },
               { id: "vault", label: "💰 PopCoin Vault (INR)" },
@@ -276,10 +314,10 @@ export default function BlackMarket() {
               key={tab.id}
               onClick={() => { play("click"); triggerHaptic("tap"); setActiveTab(tab.id); }}
               className={cn(
-                "px-3 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all font-mono cursor-pointer font-orbitron",
+                "px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all font-orbitron cursor-pointer border-2 border-black shadow-[2px_2px_0px_#000]",
                 activeTab === tab.id
-                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]"
-                  : "text-[#8a7076] hover:text-white"
+                  ? "bg-[#FCEE0A] text-black active:translate-x-[1px] active:translate-y-[1px]"
+                  : "bg-[#101216] text-neutral-400 hover:text-white hover:border-[#FCEE0A]"
               )}
             >
               {tab.label}
@@ -394,6 +432,59 @@ export default function BlackMarket() {
                   )}
                 >
                   {owned ? (isEquipped ? <><PackageCheck size={14} /> ACTIVE IDENTITY</> : <><Zap size={14} /> SET AS ACTIVE</>) : <><Coins size={14} /> {avatar.price.toLocaleString()} POPS – UNLOCK</>}
+                </Button>
+              </div>
+            );
+          })}
+        </motion.div>
+      )}
+
+      {/* ── 2B. ABSOLUTION & IDLE WARDROBE (COMMANDMENT ROT PURGE & SKINS) ── */}
+      {activeTab === "absolution" && (
+        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-12">
+          {ABSOLUTION_ITEMS.map((item) => {
+            const owned = item.price === 0 || inventory.includes(item.id);
+            const isEquipped = (userData?.wardrobeSkin === item.id) || (item.price === 0 && !userData?.wardrobeSkin);
+            return (
+              <div
+                key={item.id}
+                className={cn(
+                  "flex flex-col bg-[#101216] border-2 border-black p-5 shadow-[4px_4px_0px_#000] hover:shadow-[6px_6px_0px_#FCEE0A] transition-all group relative [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)]",
+                  isEquipped ? "border-[#FCEE0A]" : "border-black"
+                )}
+              >
+                {isEquipped && (
+                  <div className="absolute top-0 right-3 bg-[#FCEE0A] text-black font-mono font-black text-[7px] uppercase px-2 py-0.5 tracking-widest flex items-center gap-1 border border-black shadow">
+                    <Zap size={8} /> ACTIVE
+                  </div>
+                )}
+                <div className="relative">
+                  <Badge className={cn("font-mono font-black text-[8px] uppercase tracking-widest mb-3 w-fit border-2 border-black shadow-[1px_1px_0px_#000]", owned ? "bg-[#39FF14] text-black" : "bg-[#FCEE0A] text-black")}>
+                    {owned ? "✓ ACQUIRED" : item.tag}
+                  </Badge>
+                </div>
+
+                <div className="w-full h-32 overflow-hidden border-2 border-black flex flex-col items-center justify-center mb-4 group-hover:scale-105 transition-transform bg-black [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
+                  <img src={item.img} alt={item.name} className="w-full h-full object-cover contrast-125" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/80" />
+                </div>
+
+                <h3 className="text-white font-black uppercase tracking-wider text-sm mb-1 font-orbitron">{item.name}</h3>
+                <p className="text-neutral-400 font-mono text-[10px] leading-relaxed mb-4 flex-1">{item.desc}</p>
+
+                <Button
+                  onClick={() => handleBuyItem(item, "wardrobeSkin", "ABSOLUTION ACQUIRED & EQUIPPED 🩸")}
+                  disabled={loadingItem === item.id}
+                  className={cn(
+                    "w-full font-black text-xs uppercase tracking-widest h-11 border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer flex items-center justify-center gap-1 font-orbitron transition-transform active:translate-x-[1px] active:translate-y-[1px]",
+                    owned
+                      ? isEquipped
+                        ? "bg-[#00F0FF] text-black hover:bg-cyan-300"
+                        : "bg-[#FCEE0A] text-black hover:bg-[#FFE600]"
+                      : "bg-[#FF2A4D] text-white hover:bg-[#ff4d6a]"
+                  )}
+                >
+                  {owned ? (isEquipped ? <><PackageCheck size={14} /> EQUIPPED</> : <><Zap size={14} /> EQUIP NOW</>) : <><Coins size={14} /> {item.price.toLocaleString()} POPS</>}
                 </Button>
               </div>
             );

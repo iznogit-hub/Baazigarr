@@ -1,6 +1,7 @@
 import { GameType, UniversalGameState } from "@/lib/engine-types";
-import { RPGBattleState, SagaBoy, EnemyUnit, Commandment } from "./rpg-combat-types";
+import { RPGBattleState, SagaBoy, EnemyUnit, Commandment, FemaleIdolCommander, SakugaOverlayState } from "./rpg-combat-types";
 import { SAGA_BOYS_DATABASE, COMMANDMENTS_DATABASE } from "./saga-boys-data";
+import { OCCULT_DOMAINS_MAP } from "./occult-domains-data";
 
 // Import all 23 Baazigarr card engines
 import { TeenPattiEngine } from "@/lib/teen-patti-engine";
@@ -58,23 +59,24 @@ export const getCardEngine = (protocol: GameType) => {
 
 export class RPGCombatEngine {
   /**
-   * Initializes a 3v3 RPG Battle governed by one of the 23 card game rules
+   * Initializes a 3v3 RPG Battle governed by one of the 23 card game rules (Occult Domains)
    */
   static initializeBattle(
     domainRule: GameType,
     customParty?: SagaBoy[],
-    commandmentId?: "TRUTH" | "PIETY" | "PACIFISM"
+    commandmentId?: "TRUTH" | "PIETY" | "PACIFISM" | "REPOSE"
   ): RPGBattleState {
     const engine = getCardEngine(domainRule);
     const initialCardState = (engine as any).generateInitialState("COMMANDER_ID", "cabana");
+    const domainMeta = OCCULT_DOMAINS_MAP[domainRule];
 
     // Assign party: defaults to The Fool, The Lovers, and Death if not specified
     const playerParty: SagaBoy[] = (customParty && customParty.length > 0)
       ? JSON.parse(JSON.stringify(customParty))
       : JSON.parse(JSON.stringify([
-          SAGA_BOYS_DATABASE[0], // The Fool
-          SAGA_BOYS_DATABASE[3], // The Lovers
-          SAGA_BOYS_DATABASE[4]  // Death
+          SAGA_BOYS_DATABASE[0], // The Fool (The Wildcard)
+          SAGA_BOYS_DATABASE[2], // The Lovers (The Devoted)
+          SAGA_BOYS_DATABASE[4]  // Death (The Ending)
         ]));
 
     const enemyParty: EnemyUnit[] = [
@@ -87,6 +89,17 @@ export class RPGCombatEngine {
       ? COMMANDMENTS_DATABASE.find(c => c.id === commandmentId) || null
       : null;
 
+    const femaleCommander: FemaleIdolCommander = {
+      id: "IDOL-01",
+      name: "Seraphina 'Vesper' Vance",
+      title: "Shadow Sovereign of the Drowned District",
+      wardrobeSkin: "Abyssal Velvet Cutout & Cursed Pearl Choker",
+      auraEffect: "ROSE_GOLD_LIGHTNING",
+      intimacyBondLevel: 8,
+      hasUsedCommandmentResistThisMatch: false,
+      voiceLine: "Dance on the edge of the blade, my Shikigami."
+    };
+
     return {
       battleId: `BATTLE-${Date.now()}`,
       round: 1,
@@ -94,15 +107,17 @@ export class RPGCombatEngine {
       domainRule,
       cardGameState: initialCardState,
       activeCommandment,
+      femaleCommander,
       playerParty,
       enemyParty,
       commanderDebtGauge: 0,
       soulSlagAccumulated: 0,
+      activeSakuga: null,
       combatLog: [
         {
           turn: 1,
           type: "ACTION",
-          message: `⚔️ Combat initiated under the domain of [${domainRule}]! ${activeCommandment ? `⚠️ Active Commandment: ${activeCommandment.name}` : ''}`
+          message: `⚔️ Combat initiated under [${domainMeta?.occultName || domainRule}]! ${activeCommandment ? `⚠️ Active Commandment: ${activeCommandment.name}` : ''}`
         }
       ],
       status: "ACTIVE"
@@ -134,6 +149,15 @@ export class RPGCombatEngine {
   }
 
   /**
+   * Dismisses the active Sakuga cinematic overlay
+   */
+  static dismissSakuga(state: RPGBattleState): RPGBattleState {
+    const nextState: RPGBattleState = JSON.parse(JSON.stringify(state));
+    nextState.activeSakuga = null;
+    return nextState;
+  }
+
+  /**
    * Processes a turn action through the active card engine and applies RPG battle consequences
    */
   static processTurn(
@@ -143,6 +167,9 @@ export class RPGCombatEngine {
   ): RPGBattleState {
     let nextState: RPGBattleState = JSON.parse(JSON.stringify(state));
     if (nextState.status !== "ACTIVE") return nextState;
+
+    // Reset old sakuga on turn advance
+    nextState.activeSakuga = null;
 
     // 1. Commandment Verification
     if (nextState.activeCommandment) {
@@ -157,7 +184,7 @@ export class RPGCombatEngine {
     const updatedCardState = (engine as any).processAction(nextState.cardGameState, action, payload);
     nextState.cardGameState = updatedCardState;
 
-    // 3. Translate Card Mechanics into RPG Combat Resolution
+    // 3. Translate Card Mechanics into RPG Combat Resolution & Sakuga Video Overlays
     nextState = this.resolveCardOutcomeToCombat(nextState, action, payload);
 
     // 4. Resolve Enemy / Bot Response if round continues
@@ -206,17 +233,31 @@ export class RPGCombatEngine {
     if (commandment.id === "PIETY" && (action === "PACK" || action === "FOLD" || action === "PASS")) {
       return true;
     }
+    if (commandment.id === "REPOSE" && (action === "HASTE" || payload?.speedUp)) {
+      return true;
+    }
     return false;
   }
 
   /**
-   * Executes Commandment Petrification or Execution
+   * Executes Commandment Petrification or Execution, with Idol Intimacy Bond Shielding
    */
   private static applyCommandmentExecution(
     state: RPGBattleState,
     commandment: Commandment,
     action: string
   ): RPGBattleState {
+    // Check if Idol Commander Intimacy Bond resists the penalty once per match
+    if (!state.femaleCommander.hasUsedCommandmentResistThisMatch && state.femaleCommander.intimacyBondLevel >= 7) {
+      state.femaleCommander.hasUsedCommandmentResistThisMatch = true;
+      state.combatLog.push({
+        turn: state.turn,
+        type: "COMMANDMENT",
+        message: `✨ IDOL INTIMACY BOND RESISTANCE: [${state.femaleCommander.name}] exerts sovereign willpower! The penalty for breaking [${commandment.name}] is completely absorbed!`
+      });
+      return state;
+    }
+
     const violator = state.playerParty.find(u => u.stats.currentHp > 0 && !u.isPetrified);
     if (violator) {
       violator.isPetrified = true;
@@ -238,7 +279,7 @@ export class RPGCombatEngine {
   }
 
   /**
-   * Maps the specific Card Game events to RPG damage, shields, and burst impacts
+   * Maps the specific Card Game events to RPG damage, shields, and Sakuga MP4/WebM video overlays
    */
   private static resolveCardOutcomeToCombat(
     state: RPGBattleState,
@@ -256,12 +297,22 @@ export class RPGCombatEngine {
 
     let computedDamage = 0;
 
-    // --- GAME SPECIFIC DAMAGE TRANSLATIONS ---
+    // --- GAME SPECIFIC DAMAGE TRANSLATIONS & SAKUGA TRIGGERS ---
     switch (domain) {
       case "TEEN_PATTI":
       case "POKER": {
         if (state.cardGameState.status === "PLAYER_WIN") {
           computedDamage = Math.floor(baseAtk * stanceMultiplier * 3.5);
+          
+          // Trigger Sakuga Deluge / Black Flash
+          state.activeSakuga = {
+            isActive: true,
+            title: "THE ABYSSAL DELUGE",
+            subtitle: "3.5x Critical Showdown Burst • Screen Inversion",
+            videoType: domain === "POKER" ? "water_deluge" : "black_flash",
+            durationMs: 3000
+          };
+
           state.combatLog.push({
             turn: state.turn,
             type: "DAMAGE",
@@ -282,6 +333,15 @@ export class RPGCombatEngine {
         const playerScore = state.cardGameState.playerState?.score || 0;
         if (playerScore === 21) {
           computedDamage = Math.floor(baseAtk * stanceMultiplier * 5.0); // Natural 21 Limit Break
+          
+          state.activeSakuga = {
+            isActive: true,
+            title: "NATURAL 21 LIMIT BREAK",
+            subtitle: "5.0x Unblockable Studio Sakuga Execution",
+            videoType: "limit_break_21",
+            durationMs: 3500
+          };
+
           state.combatLog.push({
             turn: state.turn,
             type: "DAMAGE",
@@ -290,6 +350,15 @@ export class RPGCombatEngine {
         } else if (state.cardGameState.status === "PLAYER_BUST") {
           const recoil = Math.floor(activeLead.stats.maxHp * 0.25);
           activeLead.stats.currentHp = Math.max(0, activeLead.stats.currentHp - recoil);
+          
+          state.activeSakuga = {
+            isActive: true,
+            title: "CURSED CHAIN STRANGULATION",
+            subtitle: "25% Max HP Overheat Recoil Penalty",
+            videoType: "strangulation_recoil",
+            durationMs: 2500
+          };
+
           state.combatLog.push({
             turn: state.turn,
             type: "DAMAGE",
@@ -324,7 +393,16 @@ export class RPGCombatEngine {
       case "GIN_RUMMY":
       case "CANASTA": {
         if (action === "DECLARE" && state.cardGameState.status === "PLAYER_WIN") {
-          computedDamage = 9999; // Clean 13-Card Indian Rummy meld executes team wipe
+          computedDamage = 9999; // Clean 13-Card Indian Rummy declaration executes team wipe
+          
+          state.activeSakuga = {
+            isActive: true,
+            title: "13-CARD SYNCHRONIZATION OBLITERATION",
+            subtitle: "9999 Lethal Team Wipe • Black Flash Execution",
+            videoType: "black_flash",
+            durationMs: 4000
+          };
+
           state.combatLog.push({
             turn: state.turn,
             type: "DAMAGE",
@@ -351,6 +429,17 @@ export class RPGCombatEngine {
       case "HI_LO": {
         const streak = state.cardGameState.streak || 1;
         computedDamage = Math.floor(baseAtk * (1 + streak * 0.75));
+        
+        if (streak >= 4) {
+          state.activeSakuga = {
+            isActive: true,
+            title: "CELESTIAL OVERCLOCK STRIKE",
+            subtitle: `${streak}x Exponential Streak Velocity`,
+            videoType: "energy_beam",
+            durationMs: 2500
+          };
+        }
+
         state.combatLog.push({
           turn: state.turn,
           type: "DAMAGE",

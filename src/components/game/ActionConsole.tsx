@@ -21,11 +21,11 @@ interface ActionConsoleProps {
   setSelectedCardIndices?: (indices: number[]) => void;
 }
 
-// Mono Pink primary, destructive fold/loss, outline secondary
-const PK = "flex-1 h-10 sm:h-11 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)] cursor-pointer active:scale-95 transition-transform flex items-center justify-center";
-const PK2 = "flex-[2] h-10 sm:h-11 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded-none shadow-[0_0_14px_rgba(255,182,204,0.3)] cursor-pointer active:scale-95 transition-transform flex items-center justify-center";
-const SEC = "flex-1 h-10 sm:h-11 border border-[#FFB6CC]/30 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none hover:bg-[#FFB6CC]/10 backdrop-blur-sm cursor-pointer active:scale-95 transition-transform flex items-center justify-center";
-const FOLD = "flex-1 h-10 sm:h-11 bg-[#d1485a] hover:bg-[#b83a4a] text-white font-black text-xs uppercase tracking-wider rounded-none cursor-pointer active:scale-95 transition-transform flex items-center justify-center";
+// Borderlands 3 Cel-Shaded Action Button Styles: High Voltage Yellow, Cyan, Crimson & Corrosive Green
+const PK = "flex-1 h-10 sm:h-11 bg-[#FCEE0A] hover:bg-[#FFE600] text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] cursor-pointer active:translate-x-[1px] active:translate-y-[1px] transition-transform flex items-center justify-center font-orbitron";
+const PK2 = "flex-[2] h-10 sm:h-11 bg-[#FCEE0A] hover:bg-[#FFE600] text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] cursor-pointer active:translate-x-[1px] active:translate-y-[1px] transition-transform flex items-center justify-center font-orbitron";
+const SEC = "flex-1 h-10 sm:h-11 border-2 border-black bg-[#101216] hover:bg-[#1a1f29] text-[#00F0FF] font-mono text-xs uppercase tracking-wider shadow-[3px_3px_0px_#000] cursor-pointer active:translate-x-[1px] active:translate-y-[1px] transition-transform flex items-center justify-center font-orbitron";
+const FOLD = "flex-1 h-10 sm:h-11 bg-[#FF2A4D] hover:bg-[#ff4d6a] text-white font-black text-xs uppercase tracking-wider border-2 border-black shadow-[3px_3px_0px_#000] cursor-pointer active:translate-x-[1px] active:translate-y-[1px] transition-transform flex items-center justify-center font-orbitron";
 
 const ACTION_DESCRIPTIONS: Record<string, { label: string; text: string; sound: string }> = {
   // Teen Patti
@@ -117,18 +117,18 @@ export default function ActionConsole({
   const Wrapper = ({ children }: { children: React.ReactNode }) => (
     <div className="w-full flex flex-col items-center">
       {disabled && (
-        <div className="w-full flex items-center justify-between px-3 py-1 bg-black/80 border-b border-white/10 text-[9px] font-mono text-[#FFB6CC]">
+        <div className="w-full flex items-center justify-between px-3 py-1 bg-black/90 border-b-2 border-black text-[9px] font-mono text-[#FCEE0A]">
           {isMatchEnded ? (
             <>
-              <span className="flex items-center gap-1.5 text-emerald-400 font-bold animate-pulse">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className="flex items-center gap-1.5 text-[#39FF14] font-black animate-pulse font-orbitron">
+                <span className="w-2 h-2 bg-[#39FF14] border border-black" />
                 <span>ROUND / MATCH FINISHED</span>
               </span>
               {onViewReport && (
                 <button
                   type="button"
                   onClick={onViewReport}
-                  className="px-2.5 py-1 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-black font-black text-[9px] uppercase tracking-wider rounded-none cursor-pointer transition-transform active:scale-95"
+                  className="px-2.5 py-1 bg-[#FCEE0A] hover:bg-[#FFE600] text-black font-black text-[9px] uppercase tracking-wider border border-black shadow-[1px_1px_0px_#000] cursor-pointer transition-transform active:translate-x-[1px] active:translate-y-[1px] font-orbitron"
                 >
                   View Post-Match Report ➔
                 </button>
@@ -136,14 +136,14 @@ export default function ActionConsole({
             </>
           ) : (
             <>
-              <span className="flex items-center gap-1.5 animate-pulse">
-                <span className="w-2 h-2 rounded-full bg-yellow-400" />
+              <span className="flex items-center gap-1.5 animate-pulse font-bold">
+                <span className="w-2 h-2 bg-[#FCEE0A] border border-black" />
                 <span>WAITING FOR TURN RESOLUTION...</span>
               </span>
               <button
                 type="button"
                 onClick={() => onAction("AGENT_AUTO_RESOLVE")}
-                className="text-[8px] uppercase tracking-wider text-neutral-400 hover:text-white underline cursor-pointer"
+                className="text-[8px] uppercase tracking-wider text-[#00F0FF] hover:underline cursor-pointer font-bold"
               >
                 Sync Turn ⚡
               </button>
@@ -152,7 +152,7 @@ export default function ActionConsole({
         </div>
       )}
       <div className={cn(
-        "w-full bg-[#080508]/97 border-t-2 border-[#FFB6CC]/25 p-1.5 sm:p-2 flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 items-center justify-center backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.9)] [clip-path:polygon(0_12px,12px_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]",
+        "w-full bg-[#0C0D12]/98 border-t-2 border-black p-1.5 sm:p-2 flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 items-center justify-center backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.9)] [clip-path:polygon(0_10px,10px_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]",
         disabled && "opacity-50 pointer-events-none transition-opacity"
       )}>
         {children}
@@ -354,7 +354,7 @@ export default function ActionConsole({
                     <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">throw 1 card to pile</span>
                   </div>
                 </button>
-                <button className="flex-1 h-10 sm:h-11 text-xs font-black uppercase tracking-widest rounded-none bg-[#FFB6CC]/10 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all cursor-pointer flex items-center justify-center" onClick={() => handleAction("DECLARE")}>
+                <button className="flex-1 h-10 sm:h-11 text-xs font-black uppercase tracking-widest border-2 border-black bg-[#FCEE0A] text-black hover:bg-[#FFE600] shadow-[2px_2px_0px_#000] transition-all cursor-pointer flex items-center justify-center font-orbitron" onClick={() => handleAction("DECLARE")}>
                   <div className="flex flex-col items-center">
                     <span className="text-xs font-black">Declare Win</span>
                     <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">submit valid sets</span>
@@ -362,7 +362,7 @@ export default function ActionConsole({
                 </button>
               </>
             )}
-            <button className="h-10 sm:h-11 border border-[#FFB6CC]/25 text-[#FFB6CC] font-mono text-xs uppercase tracking-wider rounded-none px-3 hover:bg-[#FFB6CC]/10 transition-all cursor-pointer flex items-center justify-center" onClick={() => handleAction("SORT_HAND")}>
+            <button className="h-10 sm:h-11 border-2 border-black bg-[#101216] text-[#00F0FF] font-mono text-xs uppercase tracking-wider px-3 hover:bg-[#1a1f29] shadow-[2px_2px_0px_#000] transition-all cursor-pointer flex items-center justify-center font-orbitron" onClick={() => handleAction("SORT_HAND")}>
               <div className="flex flex-col items-center">
                 <span className="text-xs font-black">Sort</span>
                 <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">group suits</span>
@@ -428,13 +428,13 @@ export default function ActionConsole({
         <Wrapper>
           {gameState.phase === "BIDDING" ? (
             <div className="w-full flex flex-col items-center gap-1.5">
-              <span className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest">Select Tricks Bid (1 - 5):</span>
+              <span className="text-[10px] font-mono text-[#FCEE0A] uppercase tracking-widest font-black">Select Tricks Bid (1 - 5):</span>
               <div className="flex w-full gap-1">
                 {[1, 2, 3, 4, 5].map((bid) => (
                   <button
                     key={`bid-${bid}`}
                     onClick={() => handleAction("PLACE_BID", bid)}
-                    className="flex-1 h-9 bg-[#FFB6CC]/15 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC] hover:text-black font-black text-xs transition-all cursor-pointer"
+                    className="flex-1 h-9 bg-[#101216] border-2 border-black text-[#FCEE0A] hover:bg-[#FCEE0A] hover:text-black font-black text-xs transition-all cursor-pointer shadow-[2px_2px_0px_#000] font-orbitron"
                   >
                     Bid {bid}
                   </button>
@@ -469,13 +469,13 @@ export default function ActionConsole({
         <Wrapper>
           {!gameState.trumpSuit ? (
             <div className="w-full flex flex-col items-center gap-1.5">
-              <span className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest">Select Trump Suit:</span>
+              <span className="text-[10px] font-mono text-[#FCEE0A] uppercase tracking-widest font-black">Select Trump Suit:</span>
               <div className="flex w-full gap-1">
                 {["hearts", "spades", "diamonds", "clubs"].map((s) => (
                   <button
                     key={`trump-${s}`}
                     onClick={() => handleAction("SET_TRUMP", { suit: s })}
-                    className="flex-1 h-9 bg-[#FFB6CC]/15 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC] hover:text-black font-black text-xs uppercase transition-all cursor-pointer"
+                    className="flex-1 h-9 bg-[#101216] border-2 border-black text-[#FCEE0A] hover:bg-[#FCEE0A] hover:text-black font-black text-xs uppercase transition-all cursor-pointer shadow-[2px_2px_0px_#000] font-orbitron"
                   >
                     {s}
                   </button>
@@ -495,20 +495,20 @@ export default function ActionConsole({
         <Wrapper>
           {gameState.phase === "BIDDING" || gameState.phase === "AUCTION" ? (
             <div className="w-full flex flex-col items-center gap-1.5">
-              <span className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest">Set Contract Bid:</span>
+              <span className="text-[10px] font-mono text-[#FCEE0A] uppercase tracking-widest font-black">Set Contract Bid:</span>
               <div className="flex w-full gap-1">
                 {[{ level: 1, suit: "spades" }, { level: 2, suit: "hearts" }, { level: 3, suit: "NT" }].map((b) => (
                   <button
                     key={`bridge-${b.level}-${b.suit}`}
                     onClick={() => handleAction("BID", b)}
-                    className="flex-1 h-9 bg-[#FFB6CC]/15 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC] hover:text-black font-black text-xs uppercase transition-all cursor-pointer"
+                    className="flex-1 h-9 bg-[#101216] border-2 border-black text-[#FCEE0A] hover:bg-[#FCEE0A] hover:text-black font-black text-xs uppercase transition-all cursor-pointer shadow-[2px_2px_0px_#000] font-orbitron"
                   >
                     {b.level} {b.suit}
                   </button>
                 ))}
                 <button
                   onClick={() => handleAction("BID", { type: "PASS" })}
-                  className="flex-1 h-9 bg-[#d1485a]/20 border border-[#d1485a]/40 text-white font-black text-xs uppercase transition-all cursor-pointer"
+                  className="flex-1 h-9 bg-[#FF2A4D] hover:bg-[#ff4d6a] border-2 border-black text-white font-black text-xs uppercase transition-all cursor-pointer shadow-[2px_2px_0px_#000] font-orbitron"
                 >
                   Pass
                 </button>
@@ -527,13 +527,13 @@ export default function ActionConsole({
         <Wrapper>
           {gameState.phase === "BIDDING" ? (
             <div className="w-full flex flex-col items-center gap-1.5">
-              <span className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest">Bid 14 - 28 Points:</span>
+              <span className="text-[10px] font-mono text-[#FCEE0A] uppercase tracking-widest font-black">Bid 14 - 28 Points:</span>
               <div className="flex w-full gap-1">
                 {[14, 16, 18, 20].map((b) => (
                   <button
                     key={`bid28-${b}`}
                     onClick={() => handleAction("BID", b)}
-                    className="flex-1 h-9 bg-[#FFB6CC]/15 border border-[#FFB6CC]/35 text-[#FFB6CC] hover:bg-[#FFB6CC] hover:text-black font-black text-xs transition-all cursor-pointer"
+                    className="flex-1 h-9 bg-[#101216] border-2 border-black text-[#FCEE0A] hover:bg-[#FCEE0A] hover:text-black font-black text-xs transition-all cursor-pointer shadow-[2px_2px_0px_#000] font-orbitron"
                   >
                     {b} Pts
                   </button>
