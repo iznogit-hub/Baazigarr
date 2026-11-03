@@ -69,6 +69,11 @@ export function Navbar() {
                           </Button>
                        </Link>
                    )}
+                   <Link href="/demon-idol">
+                      <Button variant="outline" size="sm" className="hidden sm:flex h-10 border-[#FFB6CC]/40 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 text-xs font-bold uppercase tracking-wider">
+                         <Gamepad2 size={14} className="mr-2" /> DEMON IDOL
+                      </Button>
+                   </Link>
                    <Link href="/dashboard">
                       <Button className="h-10 px-6 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest rounded-full transition-all flex items-center gap-2 shadow-[0_0_20px_rgba(255,182,204,0.3)]">
                          Access_Lobby <ChevronRight size={14} />
@@ -76,7 +81,12 @@ export function Navbar() {
                    </Link>
                 </div>
              ) : (
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
+                   <Link href="/demon-idol">
+                      <Button variant="outline" size="sm" className="hidden sm:flex h-10 border-[#FFB6CC]/40 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 text-xs font-bold uppercase tracking-wider">
+                         <Gamepad2 size={14} className="mr-2" /> DEMON IDOL
+                      </Button>
+                   </Link>
                    <Link href="/">
                       <Button className="h-10 px-6 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest transition-all flex items-center gap-2 group shadow-[0_0_20px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
                          <Gamepad2 size={16} className="group-hover:animate-pulse text-[#080508]" />
