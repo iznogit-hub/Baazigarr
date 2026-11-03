@@ -37,7 +37,7 @@ export function RPGDemonBattleArena() {
   );
 
   const startNewBattle = (domain: GameType, commandment?: "TRUTH" | "PIETY" | "PACIFISM") => {
-    triggerHaptic("medium");
+    triggerHaptic("deal");
     play("card_deal");
     setSelectedDomain(domain);
     setSelectedCommandment(commandment);
