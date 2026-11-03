@@ -9,7 +9,7 @@ import { auth } from "@/lib/firebase";
 import { triggerHaptic } from "@/lib/haptics";
 import { 
   LogOut, User, ShieldAlert, Gamepad2, Crosshair, Sparkles, Network, Gift, ShoppingCart, Trophy, Zap, 
-  Dices, Layers, ChevronDown, Volume2, VolumeX, Ticket, Crown, Sun, Moon, Menu, X, FileText, MapPin, Users
+  Dices, Layers, ChevronDown, Volume2, VolumeX, Ticket, Crown, Sun, Moon, Menu, X, FileText, MapPin, Users, Swords
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
