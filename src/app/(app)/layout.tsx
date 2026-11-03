@@ -255,14 +255,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 })}
               </div>
             </div>
-                          {item.badge}
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
 
           </div>
 
