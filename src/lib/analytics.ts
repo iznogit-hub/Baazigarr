@@ -98,7 +98,7 @@ export async function logGameEnd(
 export async function logCheckoutInitiated(
   item: string,
   amountInr: number,
-  pricingType: "monthly" | "subscription" | "lifetime" | "coins" = "coins"
+  pricingType: "monthly" | "subscription" | "lifetime" | "coins" | "pack" | string = "coins"
 ) {
   return logAnalyticsEvent("begin_checkout", {
     item_name: item,
@@ -115,7 +115,7 @@ export async function logCheckoutCompleted(
   item: string,
   amountInr: number,
   coinsCredited: number,
-  pricingType: "monthly" | "subscription" | "lifetime" | "coins" = "coins"
+  pricingType: "monthly" | "subscription" | "lifetime" | "coins" | "pack" | string = "coins"
 ) {
   return logAnalyticsEvent("purchase", {
     item_name: item,
