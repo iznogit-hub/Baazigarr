@@ -88,7 +88,6 @@ export default function PostMatchReport({
     }
   }, [isPotato, status]);
 
-  const isWin = status === "WIN";
   const { play } = useSfx();
 
   const [displayTokens, setDisplayTokens] = useState(0);
