@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useGameStore } from "@/store/gameStore";
 import { LiveArena } from "@/components/game/LiveArena";
+import { CinematicShowdownArena } from "@/components/game/CinematicShowdownArena";
 import PostMatchReport from "@/components/game/PostMatchReport";
 import MatchupSplash from "@/components/game/MatchupSplash";
 import RadarSweep from "@/components/game/RadarSweep";
@@ -121,8 +122,14 @@ export default function ArenaPage() {
   }
 
   return (
-    <div className="w-full flex-1 flex flex-col min-h-0">
-      <LiveArena />
+    <div className="w-full flex-1 flex flex-col items-center justify-center min-h-0 pt-6 pb-6 px-2 sm:px-4">
+      <CinematicShowdownArena
+        bossName={currentMatch?.opponentName || "Min-Jun (Gangnam Trainee)"}
+        bossAvatar={currentMatch?.opponentAvatar || "/agents/agent (1).jpg"}
+        bossMaxHp={4500}
+        onVictory={() => setViewState("POST_MATCH")}
+        onDefeat={() => setViewState("POST_MATCH")}
+      />
     </div>
   );
 }

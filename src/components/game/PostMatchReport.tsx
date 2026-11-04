@@ -206,14 +206,14 @@ export default function PostMatchReport({
             : "bg-[#0d0b0e]/97 border-red-500/50 shadow-[0_0_80px_rgba(239,68,68,0.25)]"
         )}
       >
-        {/* ARTWORK FRAME */}
-        <div className="relative w-full h-36 sm:h-44 mb-3 overflow-hidden border border-[#FFB6CC]/30 rounded-none [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] group">
+        {/* ARTWORK FRAME (KAI VICTORY / DEFEAT ANIMATION MATRIX) */}
+        <div className="relative w-full h-40 sm:h-48 mb-3 overflow-hidden border border-[#FFB6CC]/30 rounded-none [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] group bg-black flex items-center justify-center">
           <img
-            src={randomImageSrc}
-            alt={isWin ? "Victory Artwork" : "Defeat Artwork"}
-            className="w-full h-full object-cover contrast-125 brightness-90 group-hover:scale-105 transition-all duration-700"
+            src={isWin ? "/kaigif/kai_victory.gif" : "/kaigif/kai_defeat.gif"}
+            alt={isWin ? "Kai Victory Pose" : "Kai Defeat Pose"}
+            className="w-full h-full object-cover contrast-125 brightness-95 group-hover:scale-105 transition-all duration-700 pointer-events-none select-none"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0d0b0e] via-[#0d0b0e]/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0d0b0e] via-transparent to-transparent pointer-events-none" />
         </div>
 
         {/* ICON BADGE */}

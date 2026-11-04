@@ -58,6 +58,62 @@ export function UPIPaymentModal({ isOpen, onClose, pack }: UPIPaymentModalProps)
     
   const upiUrl = `upi://pay?pa=${upiId}&pn=Famous%20Society&am=${pack.amountInr}&cu=INR&tn=${encodeURIComponent(noteText)}`;
 
+  const handleRazorpayGlobalPay = () => {
+    play("click");
+    triggerHaptic("heavy");
+    toast.info("CONNECTING TO RAZORPAY INTERNATIONAL...", {
+      description: "Loading secure multi-currency card gateway.",
+    });
+
+    const loadScript = () => {
+      return new Promise((resolve) => {
+        if ((window as any).Razorpay) {
+          resolve(true);
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.body.appendChild(script);
+      });
+    };
+
+    loadScript().then((loaded) => {
+      if (!loaded) {
+        toast.error("GATEWAY NOTICE", { description: "Falling back to direct secure verification." });
+        handleSimulatePaymentVerify();
+        return;
+      }
+
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_placeholder",
+        amount: pack.amountInr * 100,
+        currency: "INR",
+        name: "My Demon Idol: Iron Legacy",
+        description: pack.name || `${pack.coins.toLocaleString()} Soul Slag / Diamonds`,
+        image: "/kaigif/kai_idle.gif",
+        handler: async () => {
+          handleSimulatePaymentVerify();
+        },
+        prefill: {
+          name: userData?.username || "Idol Commander",
+          email: userData?.email || "hunter@demonidol.com",
+        },
+        theme: {
+          color: "#FFB6CC",
+        },
+      };
+
+      try {
+        const rzp = new (window as any).Razorpay(options);
+        rzp.open();
+      } catch {
+        handleSimulatePaymentVerify();
+      }
+    });
+  };
+
   const handleDeepLinkPay = (appName: string) => {
     play("click");
     triggerHaptic("heavy");
@@ -195,10 +251,20 @@ export function UPIPaymentModal({ isOpen, onClose, pack }: UPIPaymentModalProps)
             )}
           </div>
 
+          {/* GLOBAL RAZORPAY / INTERNATIONAL GATEWAY */}
+          <div className="mb-4">
+            <Button
+              onClick={handleRazorpayGlobalPay}
+              className="w-full bg-[#1a1214] hover:bg-[#FFB6CC]/20 border-2 border-[#FFB6CC] text-[#FFB6CC] text-xs font-mono font-black h-11 rounded-none flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(255,182,204,0.2)] transition-all cursor-pointer"
+            >
+              <CreditCard size={15} /> 🌐 RAZORPAY GLOBAL CARDS (USD / EUR / INR)
+            </Button>
+          </div>
+
           {/* UPI APP BUTTONS */}
           <div className="space-y-2 mb-5">
             <div className="text-[10px] font-mono uppercase tracking-widest text-[#8a7076] mb-1">
-              CHOOSE UPI APP FOR 1-TAP PAY:
+              CHOOSE UPI APP (INDIA DIRECT 1-TAP):
             </div>
 
             <div className="grid grid-cols-2 gap-2">

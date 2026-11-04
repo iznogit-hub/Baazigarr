@@ -23,7 +23,7 @@ import BankruptModal from "@/components/game/BankruptModal";
 // The <any> cast prevents TypeScript from throwing IntrinsicAttributes errors on props.
 const RadarSweep = dynamic<any>(() => import("@/components/game/RadarSweep").then((mod: any) => mod.default || mod.RadarSweep), { ssr: false });
 const MatchupSplash = dynamic<any>(() => import("@/components/game/MatchupSplash").then((mod: any) => mod.default || mod.MatchupSplash), { ssr: false });
-const LiveArena = dynamic<any>(() => import("@/components/game/LiveArena").then((mod: any) => mod.default || mod.LiveArena), { ssr: false });
+const CinematicShowdownArena = dynamic<any>(() => import("@/components/game/CinematicShowdownArena").then((mod: any) => mod.CinematicShowdownArena), { ssr: false });
 const PostMatchReport = dynamic<any>(() => import("@/components/game/PostMatchReport").then((mod: any) => mod.default || mod.PostMatchReport), { ssr: false });
 const CommandCenter = dynamic<any>(() => import("@/components/game/CommandCenter").then((mod: any) => mod.default || mod.CommandCenter), { 
   ssr: false,
@@ -156,8 +156,14 @@ export default function MasterLandingPage() {
           )}
 
           {hasPassedGate && viewState === "ARENA" && (
-            <motion.div key="live-arena" {...pageTransition} className="absolute inset-0">
-              <LiveArena />
+            <motion.div key="cinematic-arena" {...pageTransition} className="absolute inset-0 flex items-center justify-center pt-10 pb-6 px-2 sm:px-4">
+              <CinematicShowdownArena 
+                bossName={currentMatch?.opponentName || "Min-Jun (Gangnam Trainee)"}
+                bossAvatar={currentMatch?.opponentAvatar || "/agents/agent (1).jpg"}
+                bossMaxHp={4500}
+                onVictory={() => setViewState("POST_MATCH")}
+                onDefeat={() => setViewState("POST_MATCH")}
+              />
             </motion.div>
           )}
 
