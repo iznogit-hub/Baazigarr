@@ -17,6 +17,7 @@ import { useSfx } from "@/hooks/use-sfx";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { AdSenseBanner } from "@/components/ui/adsense-banner";
+import { CampaignSectorMapScreen } from "@/components/panels/CampaignSectorMapScreen";
 
 const SECTORS = [
   {
@@ -106,6 +107,7 @@ export default function SectorMapPage() {
   const startBotMatch = useGameStore((state) => state.startBotMatch);
 
   const [selectedSector, setSelectedSector] = useState(SECTORS[0]);
+  const [isDistrictViewOpen, setIsDistrictViewOpen] = useState(false);
 
   const handleLaunchAssault = (sector: typeof SECTORS[0]) => {
     play("click");
@@ -136,6 +138,17 @@ export default function SectorMapPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                play("click");
+                triggerHaptic("heavy");
+                setIsDistrictViewOpen(true);
+              }}
+              className="px-3 py-1.5 bg-[#00F0FF] hover:bg-cyan-300 text-black text-[10px] font-mono font-black border-2 border-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
+            >
+              <Zap size={13} className="text-black" />
+              <span>DISTRICT STAGE NODES (CH. 1)</span>
+            </button>
             <Badge variant="outline" className="border-2 border-black bg-[#FCEE0A] text-black text-[9px] font-mono font-black px-3 py-1 uppercase tracking-wider shadow-[2px_2px_0px_#000]">
               {isVIP ? "👑 VIP UNLIMITED CLEARANCE" : "🕹️ RECRUIT CAMPAIGN"}
             </Badge>
@@ -165,7 +178,7 @@ export default function SectorMapPage() {
               <MapPin size={14} className={isSelected ? "text-black" : "text-[#FCEE0A]"} />
               <span>{sec.city}</span>
               <span className="text-[8px] font-mono bg-black/40 text-neutral-200 px-1.5 py-0.5 border border-black/30">
-                {sec.protocol}
+                {PROTOCOL_NAMES[sec.protocol] ? PROTOCOL_NAMES[sec.protocol].split(" ")[0] : "CLASH"}
               </span>
             </button>
           );
@@ -259,7 +272,7 @@ export default function SectorMapPage() {
                 <div className="text-sm font-black text-white font-orbitron">{selectedSector.bossName}</div>
                 <div className="text-[10px] font-mono text-[#FCEE0A] mt-0.5 flex items-center gap-1 font-bold">
                   <span>Protocol:</span>
-                  <span className="bg-[#FCEE0A] text-black px-1.5 py-0.5 border border-black font-black">{selectedSector.protocol}</span>
+                  <span className="bg-[#FCEE0A] text-black px-1.5 py-0.5 border border-black font-black">{PROTOCOL_NAMES[selectedSector.protocol] || selectedSector.protocol}</span>
                 </div>
               </div>
             </div>
@@ -286,7 +299,7 @@ export default function SectorMapPage() {
               onClick={() => handleLaunchAssault(selectedSector)}
               className="w-full h-11 bg-[#FCEE0A] hover:bg-[#FFE600] text-black font-black text-xs uppercase tracking-wider font-orbitron border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-2 cursor-pointer transition-transform"
             >
-              <Swords size={15} /> TABLE DUEL
+              <Swords size={15} /> BLADE DUEL
             </Button>
             <Button
               onClick={() => {
@@ -306,6 +319,16 @@ export default function SectorMapPage() {
 
       {/* SPONSORED AD BANNER */}
       <AdSenseBanner adSlot="sectormap_page_slot" className="mt-6 max-w-6xl mx-auto" />
+
+      {/* CHAPTER 1 DISTRICT STAGE NODES (SCREENSHOT ACAE2A75) */}
+      <CampaignSectorMapScreen
+        isOpen={isDistrictViewOpen}
+        onClose={() => setIsDistrictViewOpen(false)}
+        onDeployClash={() => {
+          setIsDistrictViewOpen(false);
+          handleLaunchAssault(selectedSector);
+        }}
+      />
 
     </div>
   );

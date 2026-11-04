@@ -10,6 +10,8 @@ import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { ParallaxHero } from "@/components/ui/parallax-hero";
 import { AdSenseBanner } from "@/components/ui/adsense-banner";
+import { ArcadeRankingScreen } from "@/components/panels/ArcadeRankingScreen";
+import { useSfx } from "@/hooks/use-sfx";
 
 const DEFAULT_OPERATIVES = [
   { rank: 1, handle: "Viper_09", title: "Special Grade Hunter", bounty: 485000, streak: 14, avatar: "/avatars/assassin_1.jpg", tier: "SPECIAL GRADE" },
@@ -21,9 +23,11 @@ const DEFAULT_OPERATIVES = [
 
 export default function LeaderboardPage() {
   const { userData } = useAuth() as any;
+  const { play } = useSfx();
   const [activeTab, setActiveTab] = useState<"global" | "weekly" | "grudge">("global");
   const [liveOperatives, setLiveOperatives] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isArcadeModalOpen, setIsArcadeModalOpen] = useState(false);
 
   // === REAL-TIME FIRESTORE LEADERBOARD LISTENER ===
   useEffect(() => {
@@ -102,22 +106,36 @@ export default function LeaderboardPage() {
             </div>
           </div>
 
-          {/* TAB FILTER */}
-          <div className="flex bg-[#0C1017]/90 border border-[#00F0FF]/30 p-1 backdrop-blur-md [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
-            {(["global", "weekly", "grudge"] as const).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => handleTabChange(tab)}
-                className={cn(
-                  "px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all font-orbitron cursor-pointer",
-                  activeTab === tab
-                    ? "bg-[#00F0FF] text-[#070A10] shadow-[0_0_15px_rgba(0,240,255,0.3)] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]"
-                    : "text-[#94a3b8] hover:text-white"
-                )}
-              >
-                {tab === "global" ? "Sabhi-Time Rank" : tab === "weekly" ? "Hafte Ka Bounty" : "Grudge Arena"}
-              </button>
-            ))}
+          {/* TAB FILTER & ARCADE TIERS BUTTON */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={() => {
+                play("click");
+                triggerHaptic("heavy");
+                setIsArcadeModalOpen(true);
+              }}
+              className="px-3.5 py-2 bg-[#FCEE0A] hover:bg-yellow-300 text-black text-[10px] font-mono font-black border-2 border-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer uppercase font-orbitron"
+            >
+              <Trophy size={13} className="text-black" />
+              <span>ARCADE TIERS (238EB2C2)</span>
+            </button>
+
+            <div className="flex bg-[#0C1017]/90 border border-[#00F0FF]/30 p-1 backdrop-blur-md [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
+              {(["global", "weekly", "grudge"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => handleTabChange(tab)}
+                  className={cn(
+                    "px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all font-orbitron cursor-pointer",
+                    activeTab === tab
+                      ? "bg-[#00F0FF] text-[#070A10] shadow-[0_0_15px_rgba(0,240,255,0.3)] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]"
+                      : "text-[#94a3b8] hover:text-white"
+                  )}
+                >
+                  {tab === "global" ? "Sabhi-Time Rank" : tab === "weekly" ? "Hafte Ka Bounty" : "Grudge Arena"}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </ParallaxHero>
@@ -200,6 +218,12 @@ export default function LeaderboardPage() {
         {/* SPONSORED AD BANNER */}
         <AdSenseBanner adSlot="leaderboard_page_slot" className="mt-6" />
       </div>
+
+      {/* ARCADE RANKING SCREEN MODAL (SCREENSHOT 238EB2C2) */}
+      <ArcadeRankingScreen
+        isOpen={isArcadeModalOpen}
+        onClose={() => setIsArcadeModalOpen(false)}
+      />
     </div>
   );
 }

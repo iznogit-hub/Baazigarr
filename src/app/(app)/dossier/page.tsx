@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { MediaDirector } from "@/lib/media/MediaDirector";
 import { usePerformance } from "@/lib/performance/PerformanceContext";
+import { SurvivorsRosterScreen } from "@/components/panels/SurvivorsRosterScreen";
 
 // 5-TIER OCCULT ROSTER
 const DEFAULT_SQUAD_TIERS = [
@@ -40,6 +41,7 @@ export default function ProfilePage() {
   const [squadTiers, setSquadTiers] = useState(DEFAULT_SQUAD_TIERS);
   const [kaiLevel, setKaiLevel] = useState(14);
   const [isUpgrading, setIsUpgrading] = useState(false);
+  const [isRosterModalOpen, setIsRosterModalOpen] = useState(false);
 
   const kaiVideoRef = React.useRef<HTMLVideoElement | null>(null);
 
@@ -123,17 +125,32 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {user && (
+        <div className="flex items-center gap-2">
           <button
             onClick={() => {
+              play("click");
               triggerHaptic("heavy");
-              logout();
+              setIsRosterModalOpen(true);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FF2A4D] hover:bg-red-600 text-white font-mono font-black text-xs uppercase border-2 border-black shadow-[2px_2px_0px_#000]"
+            className="px-3 py-1.5 bg-[#00F0FF] hover:bg-cyan-300 text-black font-mono font-black text-xs uppercase border-2 border-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5 cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
           >
-            <LogOut size={13} /> DISCONNECT
+            <User size={14} className="text-black" />
+            <span className="hidden sm:inline">OPERATIVE ROSTER</span>
+            <span className="sm:hidden">ROSTER</span>
           </button>
-        )}
+
+          {user && (
+            <button
+              onClick={() => {
+                triggerHaptic("heavy");
+                logout();
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FF2A4D] hover:bg-red-600 text-white font-mono font-black text-xs uppercase border-2 border-black shadow-[2px_2px_0px_#000]"
+            >
+              <LogOut size={13} /> DISCONNECT
+            </button>
+          )}
+        </div>
       </div>
 
       {/* =========================================================================
@@ -319,6 +336,12 @@ export default function ProfilePage() {
           ))}
         </div>
       </div>
+
+      {/* FULL OPERATIVE ROSTER SCREEN (SCREENSHOT 975D2FB4) */}
+      <SurvivorsRosterScreen
+        isOpen={isRosterModalOpen}
+        onClose={() => setIsRosterModalOpen(false)}
+      />
 
     </div>
   );

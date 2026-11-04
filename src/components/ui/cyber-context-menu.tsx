@@ -142,7 +142,7 @@ export function CyberContextMenu() {
             className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs text-white hover:bg-cyan-950/60 hover:text-cyan-300 transition-colors font-orbitron font-bold group [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]"
           >
             <span className="flex items-center gap-2">
-              <Swords size={14} className="text-orange-400 group-hover:scale-110 transition-transform" /> Teen Patti Quick Match
+              <Swords size={14} className="text-orange-400 group-hover:scale-110 transition-transform" /> 3-Strike Blade Duel
             </span>
             <Zap size={10} className="text-cyan-400 opacity-60 group-hover:opacity-100" />
           </button>
@@ -152,7 +152,7 @@ export function CyberContextMenu() {
             className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs text-white hover:bg-cyan-950/60 hover:text-cyan-300 transition-colors font-orbitron font-bold group [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]"
           >
             <span className="flex items-center gap-2">
-              <Flame size={14} className="text-indigo-400 group-hover:scale-110 transition-transform" /> Blackjack Quick Match
+              <Flame size={14} className="text-indigo-400 group-hover:scale-110 transition-transform" /> 128 BPM Rhythm Clash
             </span>
             <Zap size={10} className="text-cyan-400 opacity-60 group-hover:opacity-100" />
           </button>

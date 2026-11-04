@@ -532,121 +532,91 @@ export default function CommandCenter() {
       </div>
 
       {/* =========================================================================
-          7. SINGLE GLASS DOCK BAR (9 TACTICAL TABS)
+          7. TACTICAL QUICK ACTION PILLS (IN-GAME HUD CHIPS)
           ========================================================================= */}
-      <div className="relative z-30 w-full max-w-3xl mx-auto p-1.5 rounded-2xl bg-[#090A10]/95 border-2 border-white/15 backdrop-blur-xl flex items-center justify-around shadow-[0_10px_30px_rgba(0,0,0,0.9)] overflow-x-auto gap-1">
-        
-        {/* TAB 1: CLASH ARENA */}
-        <button
-          onClick={handleDeployShowdown}
-          className="flex flex-col items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-t from-rose-600 to-red-500 text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase shadow-[0_0_15px_rgba(255,0,85,0.6)] active:scale-95 transition-all shrink-0"
-        >
-          <Swords className="w-4 h-4" />
-          <span>CLASH</span>
-        </button>
-
-        {/* TAB 2: MAP / CAMPAIGN (acae2a75) */}
-        <button
-          onClick={() => {
-            play("click");
-            triggerHaptic("tap");
-            setIsCampaignMapOpen(true);
-          }}
-          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
-        >
-          <MapPin className="w-4 h-4 text-[#FCEE0A]" />
-          <span>MAP</span>
-        </button>
-
-        {/* TAB 3: OPERATIVE ROSTER (975d2fb4) */}
-        <button
-          onClick={() => {
-            play("click");
-            triggerHaptic("tap");
-            setIsRosterPanelOpen(true);
-          }}
-          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
-        >
-          <Users className="w-4 h-4 text-[#00F0FF]" />
-          <span>ROSTER</span>
-        </button>
-
-        {/* TAB 4: ARMORY & EQUIPMENT (f2b44454) */}
-        <button
-          onClick={() => {
-            play("click");
-            triggerHaptic("tap");
-            setIsArmoryOpen(true);
-          }}
-          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
-        >
-          <Shield className="w-4 h-4 text-emerald-400" />
-          <span>ARMORY</span>
-        </button>
-
-        {/* TAB 5: MISSIONS & QUESTS (27fa30aa) */}
+      <div className="relative z-30 flex items-center justify-center gap-1.5 sm:gap-2 px-2 flex-wrap mb-1">
         <button
           onClick={() => {
             play("click");
             triggerHaptic("tap");
             setIsMissionsOpen(true);
           }}
-          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
+          className="px-2.5 py-1 rounded-lg bg-black/75 hover:bg-black/95 border border-amber-400/40 hover:border-amber-400 text-amber-300 font-mono font-bold text-[9px] sm:text-[10px] tracking-wider uppercase backdrop-blur-md transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer"
         >
-          <Award className="w-4 h-4 text-amber-400" />
+          <Award className="w-3 h-3 text-amber-400" />
           <span>MISSIONS</span>
         </button>
 
-        {/* TAB 6: ARCADE RANKING (238eb2c2) */}
+        <button
+          onClick={() => {
+            play("click");
+            triggerHaptic("tap");
+            setIsBountyPanelOpen(true);
+          }}
+          className="px-2.5 py-1 rounded-lg bg-black/75 hover:bg-black/95 border border-rose-500/40 hover:border-rose-500 text-rose-300 font-mono font-bold text-[9px] sm:text-[10px] tracking-wider uppercase backdrop-blur-md transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer"
+        >
+          <Crosshair className="w-3 h-3 text-rose-400" />
+          <span>BOUNTIES</span>
+        </button>
+
         <button
           onClick={() => {
             play("click");
             triggerHaptic("tap");
             setIsArcadeRankingOpen(true);
           }}
-          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
+          className="px-2.5 py-1 rounded-lg bg-black/75 hover:bg-black/95 border border-[#FCEE0A]/40 hover:border-[#FCEE0A] text-[#FCEE0A] font-mono font-bold text-[9px] sm:text-[10px] tracking-wider uppercase backdrop-blur-md transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer"
         >
-          <Trophy className="w-4 h-4 text-[#FCEE0A]" />
+          <Trophy className="w-3 h-3 text-[#FCEE0A]" />
           <span>RANKING</span>
         </button>
 
-        {/* TAB 7: AUDITION / GACHA (5e911273) */}
-        <button
-          onClick={() => {
-            play("click");
-            triggerHaptic("tap");
-            setIsAuditionGachaOpen(true);
-          }}
-          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
-        >
-          <Sparkles className="w-4 h-4 text-[#B026FF]" />
-          <span>RECRUIT</span>
-        </button>
-
-        {/* TAB 8: BLACK MARKET (8b72a8bc) */}
-        <button
-          onClick={() => {
-            play("click");
-            triggerHaptic("tap");
-            setIsMarketPanelOpen(true);
-          }}
-          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
-        >
-          <ShoppingBag className="w-4 h-4 text-[#39FF14]" />
-          <span>STORE</span>
-        </button>
-
-        {/* TAB 9: CLAN PVP / INSTAGRAM */}
         <button
           onClick={() => {
             play("click");
             triggerHaptic("tap");
             setIsClanPanelOpen(true);
           }}
-          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
+          className="px-2.5 py-1 rounded-lg bg-black/75 hover:bg-black/95 border border-purple-400/40 hover:border-purple-400 text-purple-300 font-mono font-bold text-[9px] sm:text-[10px] tracking-wider uppercase backdrop-blur-md transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer"
         >
-          <Radio className="w-4 h-4 text-purple-400" />
+          <Radio className="w-3 h-3 text-purple-400" />
           <span>CLAN</span>
+        </button>
+
+        <button
+          onClick={() => {
+            play("click");
+            triggerHaptic("tap");
+            setIsArmoryOpen(true);
+          }}
+          className="px-2.5 py-1 rounded-lg bg-black/75 hover:bg-black/95 border border-emerald-400/40 hover:border-emerald-400 text-emerald-300 font-mono font-bold text-[9px] sm:text-[10px] tracking-wider uppercase backdrop-blur-md transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer"
+        >
+          <Shield className="w-3 h-3 text-emerald-400" />
+          <span>ARMORY</span>
+        </button>
+
+        <button
+          onClick={() => {
+            play("click");
+            triggerHaptic("tap");
+            setIsMarketPanelOpen(true);
+          }}
+          className="px-2.5 py-1 rounded-lg bg-black/75 hover:bg-black/95 border border-[#39FF14]/40 hover:border-[#39FF14] text-[#39FF14] font-mono font-bold text-[9px] sm:text-[10px] tracking-wider uppercase backdrop-blur-md transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer"
+        >
+          <ShoppingBag className="w-3 h-3 text-[#39FF14]" />
+          <span>STORE</span>
+        </button>
+
+        <button
+          onClick={() => {
+            play("click");
+            triggerHaptic("tap");
+            setIsRosterPanelOpen(true);
+          }}
+          className="px-2.5 py-1 rounded-lg bg-black/75 hover:bg-black/95 border border-cyan-400/40 hover:border-cyan-400 text-cyan-300 font-mono font-bold text-[9px] sm:text-[10px] tracking-wider uppercase backdrop-blur-md transition-all flex items-center gap-1 shadow-sm active:scale-95 cursor-pointer"
+        >
+          <Users className="w-3 h-3 text-cyan-400" />
+          <span>ROSTER</span>
         </button>
       </div>
 

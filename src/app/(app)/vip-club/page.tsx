@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { UPIPaymentModal, PaymentPack } from "@/components/game/UPIPaymentModal";
 import { MediaDirector } from "@/lib/media/MediaDirector";
 import { usePerformance } from "@/lib/performance/PerformanceContext";
+import { AuditionGachaScreen } from "@/components/panels/AuditionGachaScreen";
 
 // 🌟 GACHA POOL ROSTER
 const GACHA_POOL = [
@@ -43,6 +44,7 @@ export default function VIPClubPage() {
   const [pityCounter, setPityCounter] = useState(34);
   const [isPulling, setIsPulling] = useState(false);
   const [pulledCards, setPulledCards] = useState<any[] | null>(null);
+  const [isGachaModalOpen, setIsGachaModalOpen] = useState(false);
 
   const bannerVideoRef = React.useRef<HTMLVideoElement | null>(null);
 
@@ -136,6 +138,19 @@ export default function VIPClubPage() {
 
         {/* Pity Counter & Diamond Vault */}
         <div className="flex items-center gap-3">
+          <button
+            onClick={() => {
+              play("click");
+              triggerHaptic("heavy");
+              setIsGachaModalOpen(true);
+            }}
+            className="px-3 py-1.5 bg-[#FCEE0A] hover:bg-yellow-300 text-black border-2 border-black font-mono font-black text-xs uppercase shadow-[2px_2px_0px_#000] flex items-center gap-1 cursor-pointer"
+          >
+            <Sparkles size={13} className="text-black" />
+            <span className="hidden sm:inline">3D AUDITION STAGE</span>
+            <span className="sm:hidden">STAGE</span>
+          </button>
+
           <div className="flex flex-col text-right">
             <span className="text-[8px] font-mono text-zinc-400 uppercase">SSR GUARANTEED AT 80</span>
             <span className="text-xs font-mono font-black text-[#FCEE0A]">
@@ -382,6 +397,12 @@ export default function VIPClubPage() {
           badge: "RECOMMENDED",
           color: "border-[#00F0FF] text-[#00F0FF]"
         }}
+      />
+
+      {/* FULL AUDITION GACHA SCREEN (SCREENSHOT 5E911273) */}
+      <AuditionGachaScreen
+        isOpen={isGachaModalOpen}
+        onClose={() => setIsGachaModalOpen(false)}
       />
 
     </div>

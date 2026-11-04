@@ -7,10 +7,11 @@ import { useAuth } from "@/lib/context/auth-context";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { triggerHaptic } from "@/lib/haptics";
+import { useSfx } from "@/hooks/use-sfx";
 import { 
   LogOut, User, ShieldAlert, Gamepad2, Crosshair, Sparkles, Network, Gift, 
   ShoppingCart, Trophy, Zap, ChevronDown, Volume2, VolumeX, Ticket, Crown, 
-  Menu, X, MapPin, Swords, Flame, Radio, Activity, Settings
+  Menu, X, MapPin, Swords, Flame, Radio, Activity, Settings, Users
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SystemContextMenu } from "@/components/ui/system-context-menu";
@@ -18,14 +19,15 @@ import { DailyBonusModal } from "@/components/game/DailyBonusModal";
 import { FriendsModal } from "@/components/game/FriendsModal";
 import { PWAInstallPrompt } from "@/components/ui/pwa-install-prompt";
 
-// 🎮 NATIVE GAME DOCK NAVIGATION (6 CORE HUBS)
+// 🎮 CONSOLIDATED AAA GAME DOCK NAVIGATION (HERO CLASH CENTERED)
 const GAME_DOCK_ITEMS = [
-  { label: "CLASH", sublabel: "ARENA", href: "/demon-idol", icon: Swords, badge: "LIVE" },
-  { label: "BRIDGE", sublabel: "HQ", href: "/dashboard", icon: Gamepad2, badge: null },
-  { label: "CAMPAIGN", sublabel: "MAP", href: "/map", icon: MapPin, badge: "5 CITIES" },
-  { label: "SQUAD", sublabel: "OCCULT", href: "/dossier", icon: User, badge: null },
-  { label: "AUDITION", sublabel: "GACHA", href: "/vip-club", icon: Crown, badge: "SSR" },
-  { label: "ARMORY", sublabel: "VAULT", href: "/store", icon: ShoppingCart, badge: null },
+  { label: "HQ", sublabel: "BRIDGE", href: "/dashboard", icon: Gamepad2, badge: null, isHero: false, isDrawer: false },
+  { label: "MAP", sublabel: "5 CITIES", href: "/map", icon: MapPin, badge: "CH.1", isHero: false, isDrawer: false },
+  { label: "SQUAD", sublabel: "OCCULT", href: "/dossier", icon: Users, badge: "5-TIER", isHero: false, isDrawer: false },
+  { label: "CLASH", sublabel: "128 BPM", href: "/demon-idol", icon: Swords, badge: "LIVE", isHero: true, isDrawer: false },
+  { label: "AUDITION", sublabel: "GACHA", href: "/vip-club", icon: Crown, badge: "SSR", isHero: false, isDrawer: false },
+  { label: "ARMORY", sublabel: "VAULT", href: "/store", icon: ShoppingCart, badge: null, isHero: false, isDrawer: false },
+  { label: "OPS", sublabel: "DRAWER", href: "#tactical-menu", icon: Crosshair, badge: "MENU", isHero: false, isDrawer: true },
 ];
 
 // ⚡ SECONDARY TACTICAL OVERLAY LINKS (Menu Dropdown)
@@ -41,6 +43,7 @@ const TACTICAL_SUB_ITEMS = [
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { play } = useSfx();
   const { userData, isVIP, isAdmin, loading, logout } = useAuth() as any;
   const [showDailyBonus, setShowDailyBonus] = useState(false);
   const [showFriendsModal, setShowFriendsModal] = useState(false);
@@ -306,22 +309,94 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </main>
 
       {/* =========================================================================
-          4. BOTTOM NATIVE GAME DOCK (ARCADE CONTROLLER NAV)
+          4. CONSOLIDATED AAA NATIVE GAME DOCK (ARCADE CONTROLLER NAV)
           ========================================================================= */}
-      <nav className="h-14 sm:h-16 shrink-0 bg-[#0d0b0e]/98 border-t-2 border-black backdrop-blur-lg z-40 px-2 sm:px-6 flex items-center justify-around shadow-[0_-4px_25px_rgba(0,0,0,0.85)] relative">
+      <nav className="h-16 shrink-0 bg-[#090A10]/98 border-t-2 border-[#1E2333] backdrop-blur-xl z-40 px-1 sm:px-4 flex items-center justify-around shadow-[0_-8px_30px_rgba(0,0,0,0.95)] relative pb-[max(0.4rem,env(safe-area-inset-bottom))]">
         {GAME_DOCK_ITEMS.map((item) => {
           const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname?.startsWith(`${item.href}`));
           const Icon = item.icon;
-          
+
+          // HERO CENTER BUTTON: "CLASH" 128 BPM COMBAT ARENA
+          if (item.isHero) {
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => {
+                  play("win");
+                  triggerHaptic("heavy");
+                }}
+                className={cn(
+                  "relative -translate-y-3 sm:-translate-y-3.5 z-50 flex flex-col items-center justify-center transition-all group select-none shrink-0 mx-1",
+                  "w-13 h-13 sm:w-15 sm:h-15 rounded-2xl bg-gradient-to-t from-[#FF2A4D] via-[#FF0055] to-[#FF7700] text-white border-2 border-white/60 shadow-[0_0_22px_rgba(255,42,77,0.75)] hover:shadow-[0_0_32px_rgba(255,42,77,0.95)] hover:scale-105 active:scale-95"
+                )}
+                style={{
+                  clipPath: "polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%)"
+                }}
+                title="Enter 128 BPM Combat Clash"
+              >
+                <div className="absolute -top-2 px-1.5 py-0.2 bg-[#FCEE0A] text-black text-[7px] font-mono font-black border border-black shadow-[1px_1px_0px_#000] tracking-wider animate-pulse">
+                  {item.badge}
+                </div>
+                <Icon size={22} className="text-white drop-shadow-md group-hover:rotate-12 transition-transform" />
+                <span className="font-mono font-black text-[8px] sm:text-[9px] tracking-wider uppercase text-white mt-0.5">
+                  {item.label}
+                </span>
+              </Link>
+            );
+          }
+
+          // TACTICAL DRAWER TRIGGER: "OPS" MENU
+          if (item.isDrawer) {
+            const isDrawerActive = isTacticalMenuOpen;
+            return (
+              <button
+                key={item.label}
+                onClick={() => {
+                  play("click");
+                  triggerHaptic("tap");
+                  setIsTacticalMenuOpen(!isTacticalMenuOpen);
+                }}
+                className={cn(
+                  "relative flex-1 max-w-[52px] sm:max-w-[85px] h-11 sm:h-12 flex flex-col items-center justify-center transition-all group select-none cursor-pointer",
+                  isDrawerActive
+                    ? "bg-[#FF2A4D] text-white border-2 border-black shadow-[2px_2px_0px_#000] -translate-y-0.5"
+                    : "text-zinc-400 hover:text-white hover:bg-[#1B1E2B]/80 border border-transparent"
+                )}
+                style={{
+                  clipPath: "polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))"
+                }}
+                title="Tactical Operations Drawer"
+              >
+                <Icon size={16} className={cn("transition-transform group-hover:scale-110", isDrawerActive && "text-white")} />
+                <div className="flex flex-col items-center leading-none mt-0.5">
+                  <span className={cn(
+                    "font-mono font-black text-[8px] sm:text-[9px] tracking-tight uppercase",
+                    isDrawerActive ? "text-white" : "text-zinc-300"
+                  )}>
+                    {item.label}
+                  </span>
+                  <span className="text-[6px] sm:text-[7px] font-mono uppercase tracking-widest hidden sm:block text-zinc-500">
+                    {item.sublabel}
+                  </span>
+                </div>
+              </button>
+            );
+          }
+
+          // STANDARD DOCK LINKS (HQ, MAP, SQUAD, AUDITION, ARMORY)
           return (
             <Link
               key={item.href}
               href={item.href}
-              onClick={() => triggerHaptic(isActive ? "tap" : "heavy")}
+              onClick={() => {
+                play("click");
+                triggerHaptic(isActive ? "tap" : "heavy");
+              }}
               className={cn(
-                "relative flex-1 max-w-[110px] h-11 sm:h-12 flex flex-col items-center justify-center transition-all group select-none",
+                "relative flex-1 max-w-[52px] sm:max-w-[85px] h-11 sm:h-12 flex flex-col items-center justify-center transition-all group select-none",
                 isActive 
-                  ? "bg-[#FCEE0A] text-black border-2 border-black shadow-[3px_3px_0px_#000] -translate-y-1" 
+                  ? "bg-[#FCEE0A] text-black border-2 border-black shadow-[2px_2px_0px_#000] -translate-y-0.5" 
                   : "text-zinc-400 hover:text-white hover:bg-[#1B1E2B]/80 border border-transparent"
               )}
               style={{
@@ -335,22 +410,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </span>
               )}
 
-              {/* Active glow indicator */}
+              {/* Active indicator */}
               {isActive && (
                 <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-1 bg-black rounded-full" />
               )}
 
-              <Icon size={isActive ? 18 : 17} className={cn("transition-transform group-hover:scale-110", isActive && "text-black")} />
+              <Icon size={16} className={cn("transition-transform group-hover:scale-110", isActive && "text-black")} />
               
               <div className="flex flex-col items-center leading-none mt-0.5">
                 <span className={cn(
-                  "font-mono font-black text-[9px] sm:text-[10px] tracking-tight uppercase",
+                  "font-mono font-black text-[8px] sm:text-[9px] tracking-tight uppercase",
                   isActive ? "text-black" : "text-zinc-300"
                 )}>
                   {item.label}
                 </span>
                 <span className={cn(
-                  "text-[7px] font-mono uppercase tracking-widest hidden sm:block",
+                  "text-[6px] sm:text-[7px] font-mono uppercase tracking-widest hidden sm:block",
                   isActive ? "text-black/70" : "text-zinc-500"
                 )}>
                   {item.sublabel}
