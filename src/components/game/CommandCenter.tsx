@@ -22,6 +22,8 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { GtaMugshotOnboardingModal } from "@/components/onboarding/GtaMugshotOnboardingModal";
 import { BountyPanel } from "@/components/panels/BountyPanel";
 import { RosterPanel } from "@/components/panels/RosterPanel";
+import { BlackMarketPanel } from "@/components/panels/BlackMarketPanel";
+import { ClanPvpPanel } from "@/components/panels/ClanPvpPanel";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { usePerformance } from "@/lib/performance/PerformanceContext";
 import { MediaDirector } from "@/lib/media/MediaDirector";
@@ -136,7 +138,8 @@ export default function CommandCenter() {
   // Docked Panel Drawers State
   const [isBountyPanelOpen, setIsBountyPanelOpen] = useState(false);
   const [isRosterPanelOpen, setIsRosterPanelOpen] = useState(false);
-  const [isPvPModalOpen, setIsPvPModalOpen] = useState(false);
+  const [isMarketPanelOpen, setIsMarketPanelOpen] = useState(false);
+  const [isClanPanelOpen, setIsClanPanelOpen] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [hasHarvestedAfk, setHasHarvestedAfk] = useState(false);
 
@@ -449,7 +452,7 @@ export default function CommandCenter() {
           onClick={() => {
             play("click");
             triggerHaptic("tap");
-            router.push("/store");
+            setIsMarketPanelOpen(true);
           }}
           className="flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[10px] tracking-wider uppercase active:scale-95 transition-all"
         >
@@ -457,22 +460,22 @@ export default function CommandCenter() {
           <span>STORE</span>
         </button>
 
-        {/* TAB 5: PVP ROOM / ONBOARDING DOSSIER */}
+        {/* TAB 5: CLAN PVP / INSTAGRAM */}
         <button
           onClick={() => {
             play("click");
             triggerHaptic("tap");
-            setIsOnboardingOpen(true);
+            setIsClanPanelOpen(true);
           }}
           className="flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[10px] tracking-wider uppercase active:scale-95 transition-all"
         >
           <Radio className="w-4 h-4 text-purple-400" />
-          <span>DOSSIER</span>
+          <span>CLAN</span>
         </button>
       </div>
 
       {/* =========================================================================
-          8. DOCKED SLIDE-IN PANELS (ROSTER, BOUNTIES, GTA ONBOARDING)
+          8. DOCKED SLIDE-IN PANELS (ROSTER, BOUNTIES, MARKET, CLAN, GTA ONBOARDING)
           ========================================================================= */}
       <BountyPanel
         isOpen={isBountyPanelOpen}
@@ -488,6 +491,20 @@ export default function CommandCenter() {
         activeAvatar={selectedAvatar}
         onClose={() => setIsRosterPanelOpen(false)}
         onSelectAvatar={handleSelectAvatar}
+      />
+
+      <BlackMarketPanel
+        isOpen={isMarketPanelOpen}
+        onClose={() => setIsMarketPanelOpen(false)}
+      />
+
+      <ClanPvpPanel
+        isOpen={isClanPanelOpen}
+        onClose={() => setIsClanPanelOpen(false)}
+        onLaunchPvp={(roomCode) => {
+          setIsClanPanelOpen(false);
+          handleDeployShowdown();
+        }}
       />
 
       <GtaMugshotOnboardingModal

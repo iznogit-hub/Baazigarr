@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CinematicShowdownArena } from "@/components/game/CinematicShowdownArena";
+import { CanvasFightingArena } from "@/components/fighter/CanvasFightingArena";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -28,7 +28,7 @@ export default function DemonIdolPage() {
 
   return (
     <div className="w-full h-full flex flex-col items-center justify-center p-2 sm:p-4 overflow-hidden">
-      <CinematicShowdownArena
+      <CanvasFightingArena
         bossName="Min-Jun (Seoul Gangnam Trainee)"
         bossAvatar="/agents/agent (1).jpg"
         bossMaxHp={4500}
