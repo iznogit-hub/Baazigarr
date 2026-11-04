@@ -13,7 +13,7 @@ import {
   Swords, ShieldAlert, Users, Flame, Crosshair, Zap, Skull, 
   Sparkles, CheckCircle2, ArrowRight, Trophy, Play, MapPin, 
   Layers, Volume2, VolumeX, Crown, RefreshCw, Activity, Target,
-  Gift, ShoppingBag, Settings, Radio, Calendar, Shield
+  Gift, ShoppingBag, Settings, Radio, Calendar, Shield, Mail, Award
 } from "lucide-react";
 
 import RoomLobbyModal from "@/components/game/RoomLobbyModal";
@@ -28,6 +28,14 @@ import { CampaignSectorMapScreen, MapDistrictNode } from "@/components/panels/Ca
 import { DailyLoginBonusModal } from "@/components/panels/DailyLoginBonusModal";
 import { AuditionGachaScreen } from "@/components/panels/AuditionGachaScreen";
 import { EquipmentArmoryScreen } from "@/components/panels/EquipmentArmoryScreen";
+import { MissionsScreen } from "@/components/panels/MissionsScreen";
+import { ArcadeRankingScreen } from "@/components/panels/ArcadeRankingScreen";
+import { DailyRouletteModal } from "@/components/panels/DailyRouletteModal";
+import { MysteryChestModal } from "@/components/panels/MysteryChestModal";
+import { AgencyTransportUpgradeModal } from "@/components/panels/AgencyTransportUpgradeModal";
+import { InboxModal } from "@/components/panels/InboxModal";
+import { GameSettingsModal } from "@/components/panels/GameSettingsModal";
+import { SystemDialogsModal, SystemDialogType } from "@/components/panels/SystemDialogsModal";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { usePerformance } from "@/lib/performance/PerformanceContext";
 import { MediaDirector } from "@/lib/media/MediaDirector";
@@ -148,6 +156,14 @@ export default function CommandCenter() {
   const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
   const [isAuditionGachaOpen, setIsAuditionGachaOpen] = useState(false);
   const [isArmoryOpen, setIsArmoryOpen] = useState(false);
+  const [isMissionsOpen, setIsMissionsOpen] = useState(false);
+  const [isArcadeRankingOpen, setIsArcadeRankingOpen] = useState(false);
+  const [isRouletteOpen, setIsRouletteOpen] = useState(false);
+  const [isMysteryChestOpen, setIsMysteryChestOpen] = useState(false);
+  const [isCarUpgradeOpen, setIsCarUpgradeOpen] = useState(false);
+  const [isInboxOpen, setIsInboxOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [systemDialog, setSystemDialog] = useState<SystemDialogType | null>(null);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [hasHarvestedAfk, setHasHarvestedAfk] = useState(false);
 
@@ -318,7 +334,7 @@ export default function CommandCenter() {
           </span>
         </div>
 
-        {/* Right: Currency Vault + Fidelity Switch */}
+        {/* Right: Currency Vault + Inbox + Settings + Fidelity Switch */}
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-1 text-[11px] font-black text-[#FCEE0A]">
             <span>2,500</span>
@@ -328,6 +344,31 @@ export default function CommandCenter() {
             <span>1,250</span>
             <span className="text-[9px]">💎</span>
           </div>
+
+          {/* Inbox Dispatch Button with Notification Pip */}
+          <button
+            onClick={() => {
+              play("click");
+              triggerHaptic("tap");
+              setIsInboxOpen(true);
+            }}
+            className="relative p-1.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 hover:text-white transition-colors"
+          >
+            <Mail className="w-3.5 h-3.5" />
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+          </button>
+
+          {/* System Settings Button */}
+          <button
+            onClick={() => {
+              play("click");
+              triggerHaptic("tap");
+              setIsSettingsOpen(true);
+            }}
+            className="p-1.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 hover:text-white transition-colors"
+          >
+            <Settings className="w-3.5 h-3.5" />
+          </button>
           
           {/* POTATO 2D vs SAKUGA HD SWITCH */}
           <ThemeToggle />
@@ -337,7 +378,7 @@ export default function CommandCenter() {
       {/* =========================================================================
           3. FLOATING TOP-LEFT IDOL COMMANDER CAPSULE (CORNER ANCHORED)
           ========================================================================= */}
-      <div className="relative z-30 flex items-center gap-2.5 self-start mt-2">
+      <div className="relative z-30 flex items-center gap-2 self-start mt-2 flex-wrap max-w-[90vw]">
         {/* Miniature Commander Headshot */}
         <div 
           onClick={() => {
@@ -378,11 +419,47 @@ export default function CommandCenter() {
             triggerHaptic("tap");
             setIsAttendanceModalOpen(true);
           }}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/80 border border-[#00F0FF]/50 text-[#00F0FF] font-black text-[10px] shadow-[0_0_12px_rgba(0,240,255,0.2)] hover:border-[#00F0FF] cursor-pointer active:scale-95 transition-all"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 border border-[#00F0FF]/50 text-[#00F0FF] font-black text-[10px] shadow-[0_0_12px_rgba(0,240,255,0.2)] hover:border-[#00F0FF] cursor-pointer active:scale-95 transition-all"
         >
           <Calendar className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">DAY 4</span>
           <span>🎁</span>
+        </button>
+
+        {/* Daily Free Roulette Button (f722996e) */}
+        <button
+          onClick={() => {
+            play("click");
+            triggerHaptic("tap");
+            setIsRouletteOpen(true);
+          }}
+          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 border border-amber-400/50 text-amber-300 font-black text-[10px] shadow hover:border-amber-400 cursor-pointer active:scale-95 transition-all"
+        >
+          <span>🎡 SPIN</span>
+        </button>
+
+        {/* Mystery Chest Minigame Button (27f6bc34) */}
+        <button
+          onClick={() => {
+            play("click");
+            triggerHaptic("tap");
+            setIsMysteryChestOpen(true);
+          }}
+          className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 border border-purple-400/50 text-purple-300 font-black text-[10px] shadow hover:border-purple-400 cursor-pointer active:scale-95 transition-all"
+        >
+          <span>📦 CRATE</span>
+        </button>
+
+        {/* Agency Armored Car Upgrade Button (e0251fba) */}
+        <button
+          onClick={() => {
+            play("click");
+            triggerHaptic("tap");
+            setIsCarUpgradeOpen(true);
+          }}
+          className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 border border-emerald-400/50 text-emerald-300 font-black text-[10px] shadow hover:border-emerald-400 cursor-pointer active:scale-95 transition-all"
+        >
+          <span>🚗 SUV</span>
         </button>
       </div>
 
@@ -454,9 +531,9 @@ export default function CommandCenter() {
       </div>
 
       {/* =========================================================================
-          7. SINGLE GLASS DOCK BAR (7 TACTICAL TABS)
+          7. SINGLE GLASS DOCK BAR (9 TACTICAL TABS)
           ========================================================================= */}
-      <div className="relative z-30 w-full max-w-2xl mx-auto p-1.5 rounded-2xl bg-[#090A10]/92 border-2 border-white/15 backdrop-blur-xl flex items-center justify-around shadow-[0_10px_30px_rgba(0,0,0,0.9)] overflow-x-auto">
+      <div className="relative z-30 w-full max-w-3xl mx-auto p-1.5 rounded-2xl bg-[#090A10]/95 border-2 border-white/15 backdrop-blur-xl flex items-center justify-around shadow-[0_10px_30px_rgba(0,0,0,0.9)] overflow-x-auto gap-1">
         
         {/* TAB 1: CLASH ARENA */}
         <button
@@ -467,79 +544,105 @@ export default function CommandCenter() {
           <span>CLASH</span>
         </button>
 
-        {/* TAB 2: MAP / CAMPAIGN */}
+        {/* TAB 2: MAP / CAMPAIGN (acae2a75) */}
         <button
           onClick={() => {
             play("click");
             triggerHaptic("tap");
             setIsCampaignMapOpen(true);
           }}
-          className="flex flex-col items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
+          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
         >
           <MapPin className="w-4 h-4 text-[#FCEE0A]" />
           <span>MAP</span>
         </button>
 
-        {/* TAB 3: OPERATIVE ROSTER (SURVIVORS SCREEN) */}
+        {/* TAB 3: OPERATIVE ROSTER (975d2fb4) */}
         <button
           onClick={() => {
             play("click");
             triggerHaptic("tap");
             setIsRosterPanelOpen(true);
           }}
-          className="flex flex-col items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
+          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
         >
           <Users className="w-4 h-4 text-[#00F0FF]" />
           <span>ROSTER</span>
         </button>
 
-        {/* TAB 4: ARMORY & EQUIPMENT */}
+        {/* TAB 4: ARMORY & EQUIPMENT (f2b44454) */}
         <button
           onClick={() => {
             play("click");
             triggerHaptic("tap");
             setIsArmoryOpen(true);
           }}
-          className="flex flex-col items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
+          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
         >
           <Shield className="w-4 h-4 text-emerald-400" />
           <span>ARMORY</span>
         </button>
 
-        {/* TAB 5: AUDITION / GACHA */}
+        {/* TAB 5: MISSIONS & QUESTS (27fa30aa) */}
+        <button
+          onClick={() => {
+            play("click");
+            triggerHaptic("tap");
+            setIsMissionsOpen(true);
+          }}
+          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
+        >
+          <Award className="w-4 h-4 text-amber-400" />
+          <span>MISSIONS</span>
+        </button>
+
+        {/* TAB 6: ARCADE RANKING (238eb2c2) */}
+        <button
+          onClick={() => {
+            play("click");
+            triggerHaptic("tap");
+            setIsArcadeRankingOpen(true);
+          }}
+          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
+        >
+          <Trophy className="w-4 h-4 text-[#FCEE0A]" />
+          <span>RANKING</span>
+        </button>
+
+        {/* TAB 7: AUDITION / GACHA (5e911273) */}
         <button
           onClick={() => {
             play("click");
             triggerHaptic("tap");
             setIsAuditionGachaOpen(true);
           }}
-          className="flex flex-col items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
+          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
         >
           <Sparkles className="w-4 h-4 text-[#B026FF]" />
           <span>RECRUIT</span>
         </button>
 
-        {/* TAB 6: BLACK MARKET */}
+        {/* TAB 8: BLACK MARKET (8b72a8bc) */}
         <button
           onClick={() => {
             play("click");
             triggerHaptic("tap");
             setIsMarketPanelOpen(true);
           }}
-          className="flex flex-col items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
+          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
         >
           <ShoppingBag className="w-4 h-4 text-[#39FF14]" />
           <span>STORE</span>
         </button>
 
-        {/* TAB 7: CLAN PVP / INSTAGRAM */}
+        {/* TAB 9: CLAN PVP / INSTAGRAM */}
         <button
           onClick={() => {
             play("click");
             triggerHaptic("tap");
             setIsClanPanelOpen(true);
           }}
-          className="flex flex-col items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
+          className="flex flex-col items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-zinc-400 hover:text-white font-black text-[9px] sm:text-[10px] tracking-wider uppercase active:scale-95 transition-all shrink-0"
         >
           <Radio className="w-4 h-4 text-purple-400" />
           <span>CLAN</span>
@@ -547,7 +650,7 @@ export default function CommandCenter() {
       </div>
 
       {/* =========================================================================
-          8. DOCKED SLIDE-IN PANELS (ROSTER, MAP, ARMORY, RECRUIT, ATTENDANCE, STORE, CLAN)
+          8. ALL DOCKED SCREENS & MODALS (MATCHING 100% OF UI-REF SPECIFICATIONS)
           ========================================================================= */}
       <CampaignSectorMapScreen
         isOpen={isCampaignMapOpen}
@@ -569,6 +672,20 @@ export default function CommandCenter() {
         onClose={() => setIsArmoryOpen(false)}
       />
 
+      <MissionsScreen
+        isOpen={isMissionsOpen}
+        onClose={() => setIsMissionsOpen(false)}
+      />
+
+      <ArcadeRankingScreen
+        isOpen={isArcadeRankingOpen}
+        onClose={() => setIsArcadeRankingOpen(false)}
+        onLaunchArcadeMatch={() => {
+          setIsArcadeRankingOpen(false);
+          handleDeployShowdown();
+        }}
+      />
+
       <AuditionGachaScreen
         isOpen={isAuditionGachaOpen}
         onClose={() => setIsAuditionGachaOpen(false)}
@@ -577,6 +694,36 @@ export default function CommandCenter() {
       <DailyLoginBonusModal
         isOpen={isAttendanceModalOpen}
         onClose={() => setIsAttendanceModalOpen(false)}
+      />
+
+      <DailyRouletteModal
+        isOpen={isRouletteOpen}
+        onClose={() => setIsRouletteOpen(false)}
+      />
+
+      <MysteryChestModal
+        isOpen={isMysteryChestOpen}
+        onClose={() => setIsMysteryChestOpen(false)}
+      />
+
+      <AgencyTransportUpgradeModal
+        isOpen={isCarUpgradeOpen}
+        onClose={() => setIsCarUpgradeOpen(false)}
+      />
+
+      <InboxModal
+        isOpen={isInboxOpen}
+        onClose={() => setIsInboxOpen(false)}
+      />
+
+      <GameSettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+      />
+
+      <SystemDialogsModal
+        dialogType={systemDialog}
+        onClose={() => setSystemDialog(null)}
       />
 
       <BountyPanel

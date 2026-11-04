@@ -9,9 +9,13 @@ import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { 
   Swords, Shield, Zap, Sparkles, ChevronLeft, ChevronRight, 
-  ChevronUp, Crown, Flame, RotateCw, Volume2 
+  ChevronUp, Crown, Flame, RotateCw, Volume2, Pause 
 } from "lucide-react";
 import { toast } from "sonner";
+import { CombatPauseModal } from "@/components/panels/CombatPauseModal";
+import { StageClearEvaluationModal } from "@/components/panels/StageClearEvaluationModal";
+import { InfectionDefeatModal } from "@/components/panels/InfectionDefeatModal";
+import { KillNotificationBadge, KillTier } from "@/components/panels/KillNotificationBadge";
 
 interface CanvasFightingArenaProps {
   bossName?: string;
@@ -49,6 +53,8 @@ export function CanvasFightingArena({
 
   const [comboCount, setComboCount] = useState(0);
   const [matchResult, setMatchResult] = useState<"WIN" | "DEFEAT" | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const [killBadge, setKillBadge] = useState<KillTier | null>(null);
 
   // Input State Ref (Continuous polling for 60Hz simulation)
   const inputStateRef = useRef<FighterInputState>({
@@ -345,10 +351,22 @@ export function CanvasFightingArena({
           </div>
         </div>
 
-        {/* CENTER MATCH TIMER & ROUND */}
+        {/* CENTER MATCH TIMER & ROUND + PAUSE */}
         <div className="flex flex-col items-center justify-center shrink-0 px-3">
-          <div className="text-xl sm:text-2xl font-black font-orbitron text-[#FCEE0A] drop-shadow-[0_0_10px_rgba(252,238,10,0.8)]">
-            {timerSec}
+          <div className="flex items-center gap-1.5">
+            <div className="text-xl sm:text-2xl font-black font-orbitron text-[#FCEE0A] drop-shadow-[0_0_10px_rgba(252,238,10,0.8)]">
+              {timerSec}
+            </div>
+            <button
+              onClick={() => {
+                triggerHaptic("tap");
+                play("click");
+                setIsPaused(true);
+              }}
+              className="p-1 rounded-md bg-white/10 hover:bg-white/20 text-slate-300 transition-colors cursor-pointer"
+            >
+              <Pause className="w-3.5 h-3.5" />
+            </button>
           </div>
           <div className="text-[8px] font-black text-white/60 uppercase tracking-widest">
             ROUND 1
@@ -488,6 +506,73 @@ export function CanvasFightingArena({
           />
         </div>
       </div>
+
+      {/* ========================================================
+          4. OVERLAY PANELS MATCHING REFERENCE SCREENSHOTS
+         ======================================================== */}
+      <KillNotificationBadge
+        tier={killBadge}
+        onDismiss={() => setKillBadge(null)}
+      />
+
+      <CombatPauseModal
+        isOpen={isPaused}
+        stageName={`Chapter 2-3 // ${bossName}`}
+        onResume={() => setIsPaused(false)}
+        onRestart={() => {
+          setIsPaused(false);
+          setMatchResult(null);
+          setP1Hp(3600);
+          setP1TrailingHp(3600);
+          setP2Hp(bossMaxHp);
+          setP2TrailingHp(bossMaxHp);
+          setTimerSec(99);
+        }}
+        onOpenSettings={() => {
+          setIsPaused(false);
+          toast.info("SYSTEM SETTINGS AVAILABLE IN LOBBY MENU");
+        }}
+        onGiveUp={() => {
+          setIsPaused(false);
+          if (onDefeat) onDefeat();
+        }}
+      />
+
+      <StageClearEvaluationModal
+        isOpen={matchResult === "WIN"}
+        stageName={`Chapter 2-3 // ${bossName}`}
+        starsAchieved={3}
+        onConfirm={() => {
+          setMatchResult(null);
+          if (onVictory) onVictory();
+        }}
+      />
+
+      <InfectionDefeatModal
+        isOpen={matchResult === "DEFEAT"}
+        onReviveWithSyringe={() => {
+          setMatchResult(null);
+          setP1Hp(1800);
+          setP1TrailingHp(1800);
+          toast.success("REVIVED: +50% HEALTH RESTORED! 💉");
+        }}
+        onReviveWithDiamonds={() => {
+          setMatchResult(null);
+          setP1Hp(3600);
+          setP1TrailingHp(3600);
+          toast.success("REVIVED: FULL HEALTH OVERCHARGED! 💎");
+        }}
+        onReviveWithAd={() => {
+          setMatchResult(null);
+          setP1Hp(1800);
+          setP1TrailingHp(1800);
+          toast.success("REVIVED: SECOND CHANCE DEPLOYED! 🎬");
+        }}
+        onGiveUp={() => {
+          setMatchResult(null);
+          if (onDefeat) onDefeat();
+        }}
+      />
     </div>
   );
 }
