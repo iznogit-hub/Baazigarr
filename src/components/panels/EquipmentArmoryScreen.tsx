@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   ChevronLeft, Swords, Shield, Zap, Sparkles, Heart, 
-  Crosshair, Gem, Coins, Plus, Check, ArrowUp, RefreshCw, X
+  Crosshair, Gem, Coins, Plus, Check, ArrowUp, RefreshCw, X, Flame
 } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
