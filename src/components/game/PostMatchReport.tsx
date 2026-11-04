@@ -110,8 +110,8 @@ export default function PostMatchReport({
     play("click");
     triggerHaptic("tap");
     const text = isWin
-      ? `⚔️ *Direct Victory!* I just defeated @${opponentHandle} and claimed ${tokensExchanged.toLocaleString()} PopCoins on Famous Society! Challenge me now:\n👉 ${originUrl}/arena?protocol=${gameType}`
-      : `⚔️ High-stakes battle against @${opponentHandle} on Famous Society! Challenge the syndicate:\n👉 ${originUrl}/arena?protocol=${gameType}`;
+      ? `⚔️ Direct Exorcism! I just defeated @${opponentHandle} and claimed ${tokensExchanged.toLocaleString()} Soul Slag on My Demon Idol: Iron Legacy! Challenge the showdown:\n👉 ${originUrl}/demon-idol`
+      : `⚔️ High-stakes Beat-Drop clash against @${opponentHandle} on My Demon Idol! Join the arena:\n👉 ${originUrl}/demon-idol`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");
   };
 
@@ -119,8 +119,8 @@ export default function PostMatchReport({
     play("click");
     triggerHaptic("tap");
     const text = isWin
-      ? `🔥 Direct Victory over @${opponentHandle}! Claimed ${tokensExchanged.toLocaleString()} PopCoins on Famous Society ♠️ Play: ${originUrl}/arena?protocol=${gameType}`
-      : `⚔️ High-stakes match against @${opponentHandle} on Famous Society! Play: ${originUrl}/arena?protocol=${gameType}`;
+      ? `🔥 Direct Exorcism over @${opponentHandle}! Claimed ${tokensExchanged.toLocaleString()} Soul Slag on My Demon Idol: Iron Legacy ⚔️ Play: ${originUrl}/demon-idol`
+      : `⚔️ 128 BPM Beat-Drop match against @${opponentHandle} on My Demon Idol! Play: ${originUrl}/demon-idol`;
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
   };
 
@@ -128,16 +128,15 @@ export default function PostMatchReport({
     play("click");
     triggerHaptic("tap");
     const text = isWin
-      ? `🔥 Direct Victory over @${opponentHandle}! Won ${tokensExchanged.toLocaleString()} PopCoins on Famous Society: ${originUrl}/arena?protocol=${gameType}`
-      : `⚔️ High-stakes card match on Famous Society: ${originUrl}/arena?protocol=${gameType}`;
+      ? `🔥 Direct Exorcism over @${opponentHandle}! Won ${tokensExchanged.toLocaleString()} Soul Slag on My Demon Idol: ${originUrl}/demon-idol`
+      : `⚔️ 128 BPM Occult Showdown on My Demon Idol: ${originUrl}/demon-idol`;
     window.open(`https://t.me/share/url?url=${encodeURIComponent(originUrl)}&text=${encodeURIComponent(text)}`, "_blank");
   };
 
   const shareToInstagram = async () => {
     const message = isWin
-      ? (isEn
-          ? `🔥 Direct Victory! Defeated @${opponentHandle} for ${tokensExchanged.toLocaleString()} PopCoins on Famous Society!`
-          : `🔥 Direct Jeet! @${opponentHandle} ko ${tokensExchanged.toLocaleString()} PopCoins se haraya on Famous Society!`)
+      ? `🔥 Direct Exorcism! Defeated @${opponentHandle} for ${tokensExchanged.toLocaleString()} Soul Slag on My Demon Idol!`
+      : `⚔️ High-stakes Beat-Drop duel with @${opponentHandle} on My Demon Idol!`;
       : (isEn
           ? `⚔️ Intense match against @${opponentHandle} on Famous Society! Rematch coming soon!`
           : `⚔️ @${opponentHandle} ke saath intense match hua Famous Society me. Revenge match jaldi hoga!`);

@@ -5,265 +5,292 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/context/auth-context";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
-import { HackerText } from "@/components/ui/hacker-text";
-import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { doc, updateDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import {
-  ArrowLeft, LogOut, ShieldCheck, Instagram, Crown, Coins,
-  Edit3, LogIn, MapPin, ShieldAlert
+  ArrowLeft, LogOut, ShieldCheck, Crown, 
+  Swords, Zap, Flame, User, Activity, Layers, 
+  Sliders, Plus, Check
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ParallaxHero } from "@/components/ui/parallax-hero";
-import { AdSenseBanner } from "@/components/ui/adsense-banner";
+import { cn } from "@/lib/utils";
+
+// 5-TIER OCCULT ROSTER
+const DEFAULT_SQUAD_TIERS = [
+  { id: "tier_1", name: "Fanatics", role: "Swarm Cannon Fodder", count: 480, max: 1000, color: "text-zinc-300", bg: "bg-zinc-800", icon: "💀" },
+  { id: "tier_2", name: "Trainees", role: "Speed Infiltrators", count: 120, max: 300, color: "text-[#00F0FF]", bg: "bg-cyan-950", icon: "⚡" },
+  { id: "tier_3", name: "Ciphers", role: "Techwear Hype Conduits", count: 45, max: 100, color: "text-[#FCEE0A]", bg: "bg-yellow-950", icon: "🔮" },
+  { id: "tier_4", name: "Titans", role: "Frontline Bruisers", count: 12, max: 30, color: "text-[#FF7700]", bg: "bg-orange-950", icon: "🛡️" },
+  { id: "tier_5", name: "Apex", role: "Contract-Bound Beast", count: 1, max: 3, color: "text-[#FF2A4D]", bg: "bg-red-950", icon: "👹" },
+];
+
+// TAROT MEMORY CARDS
+const TAROT_MEMORIES = [
+  { id: "chariot", name: "The Chariot (Foil)", effect: "+25% Squad Fortitude, +15% Overdrive Gain", tier: "SSR", icon: "⚔️" },
+  { id: "hermit", name: "The Hermit (Glitch)", effect: "+200ms Beat-Drop Rhythm Window", tier: "SR", icon: "⏱️" },
+  { id: "tower", name: "The Tower (Cursed)", effect: "+50% Crit Strike Damage on Perfect Beats", tier: "SSR", icon: "⚡" },
+];
 
 export default function ProfilePage() {
   const { play } = useSfx();
-  const { userData, user, loading, logout } = useAuth() as any;
+  const { userData, user, loading, logout, addPoints } = useAuth() as any;
   const router = useRouter();
 
-  const [isEditingIG, setIsEditingIG] = useState(false);
-  const [igInput, setIgInput] = useState(userData?.instagramHandle || "");
-  const [isSavingIG, setIsSavingIG] = useState(false);
+  const [squadTiers, setSquadTiers] = useState(DEFAULT_SQUAD_TIERS);
+  const [kaiLevel, setKaiLevel] = useState(14);
+  const [isUpgrading, setIsUpgrading] = useState(false);
 
-  const isVIP = userData?.membership?.isVIP === true || userData?.membership?.tier === "partner" || userData?.membership?.tier === "sovereign";
-  const tierLabel = userData?.membership?.tier ? userData.membership.tier.toUpperCase() : "RECRUIT";
-  const tokens = userData?.wallet?.popCoins ?? 2500;
-  const username = userData?.username || "GHOST_OPERATIVE";
-  const currentAvatar = userData?.avatar || "/avatars/tourist.jpg";
-  const igHandle = userData?.instagramHandle;
-  const locationSector = userData?.brandData?.name || "Mumbai Marine Drive Underworld";
-  const deployments = userData?.reputation?.successfulDeployments || 0;
-  const winRate = deployments > 0 ? Math.min(92, 65 + (deployments % 20)) : 75;
+  const soulSlag = userData?.wallet?.popCoins ?? 245500;
+  const bloodDiamonds = userData?.wallet?.diamonds ?? 1250;
+  const username = userData?.username || "GHOST_HUNTER";
+  const hunterLevel = Math.max(1, Math.min(50, ((userData?.defeatedAgents?.length || 0) + 1)));
 
-  const handleSaveIG = async () => {
-    triggerHaptic("tap");
-    if (!igInput.trim()) return;
-    setIsSavingIG(true);
-    const cleanHandle = igInput.replace("@", "").trim();
-
-    try {
-      if (user?.uid) {
-        const userRef = doc(db, "users", user.uid);
-        await updateDoc(userRef, { instagramHandle: cleanHandle });
-      }
-      toast.success("INSTAGRAM BOUND", { description: `@${cleanHandle} linked to your Syndicate dossier.` });
-      setIsEditingIG(false);
-    } catch {
-      toast.error("BINDING ERROR", { description: "Failed to update Instagram handle." });
-    } finally {
-      setIsSavingIG(false);
+  // Upgrade Kai
+  const handleUpgradeKai = async () => {
+    const cost = kaiLevel * 2500;
+    if (soulSlag < cost) {
+      toast.error("INSUFFICIENT SOUL SLAG", { description: `Need ${cost.toLocaleString()} 🪙 to level up Kai.` });
+      return;
     }
+    triggerHaptic("win");
+    play("win");
+    setIsUpgrading(true);
+
+    if (addPoints) {
+      await addPoints(-cost);
+    }
+
+    setTimeout(() => {
+      setKaiLevel(k => k + 1);
+      setIsUpgrading(false);
+      toast.success("VANGUARD KAI ASCENDED!", {
+        description: `Level ${kaiLevel + 1} unlocked! +320 Base ATK, +650 Squad HP.`,
+      });
+    }, 400);
   };
 
-  if (loading) {
-    return (
-      <div className="h-[80dvh] flex flex-col items-center justify-center font-mono">
-        <div className="text-[#FFB6CC] text-xs font-black tracking-[0.35em] uppercase animate-pulse">
-          Decrypting Operative Profile...
-        </div>
-      </div>
-    );
-  }
+  // Recruit more units for a tier
+  const handleRecruitUnits = (tierId: string) => {
+    triggerHaptic("heavy");
+    play("click");
+    setSquadTiers(prev => prev.map(t => {
+      if (t.id === tierId && t.count < t.max) {
+        return { ...t, count: Math.min(t.max, t.count + 20) };
+      }
+      return t;
+    }));
+    toast.success("REINFORCEMENTS RECRUITED", { description: "+20 units added to vanguard squad." });
+  };
 
   return (
-    <div className="w-full flex-1 flex flex-col px-4 md:px-6 max-w-4xl mx-auto min-h-0 text-white select-none py-6 space-y-6">
+    <div className="w-full flex-1 flex flex-col p-3 sm:p-6 max-w-5xl mx-auto min-h-full text-foreground select-none">
       
-      {/* 📡 HEADER / PROFILE BAR (BORDERLANDS 3 ECHO DEVICE DOSSIER) */}
-      <div className="flex items-center justify-between pb-4 border-b-2 border-black/40">
+      {/* =========================================================================
+          TOP COMMANDER HEADER
+          ========================================================================= */}
+      <div className="flex items-center justify-between pb-3 mb-4 border-b-2 border-black">
         <div className="flex items-center gap-3">
           <button
-            onClick={() => router.back()}
-            className="w-10 h-10 flex items-center justify-center bg-[#0C0D12] border-2 border-black hover:border-[#FCEE0A] text-neutral-400 hover:text-white transition-all shadow-[2px_2px_0px_#000] cursor-pointer"
+            onClick={() => {
+              triggerHaptic("tap");
+              router.back();
+            }}
+            className="w-9 h-9 flex items-center justify-center bg-[#14161F] border-2 border-black hover:bg-[#1B1E2B] text-zinc-300 shadow-[2px_2px_0px_#000]"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={16} />
           </button>
           <div>
-            <div className="text-[9px] font-mono text-[#00F0FF] tracking-[0.25em] uppercase font-bold">ECHO DEVICE // HUNTER DOSSIER</div>
-            <h1 className="text-2xl font-black uppercase text-white tracking-widest font-orbitron">
-              COMMANDER PROFILE
+            <div className="text-[8px] font-mono text-[#00F0FF] uppercase tracking-widest font-black">
+              ECHO SYSTEM // HUNTER DOSSIER
+            </div>
+            <h1 className="text-xl sm:text-2xl font-mono font-black uppercase text-white tracking-tight">
+              SQUAD FORMATION & VANGUARD
             </h1>
           </div>
         </div>
 
-        {user ? (
-          <Button
-            onClick={() => { triggerHaptic("heavy"); logout(); }}
-            className="h-10 text-xs font-black uppercase tracking-widest cursor-pointer bg-[#FF2A4D] hover:bg-[#ff4d6a] text-white border-2 border-black shadow-[2px_2px_0px_#000] font-orbitron"
+        {user && (
+          <button
+            onClick={() => {
+              triggerHaptic("heavy");
+              logout();
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FF2A4D] hover:bg-red-600 text-white font-mono font-black text-xs uppercase border-2 border-black shadow-[2px_2px_0px_#000]"
           >
-            <LogOut size={14} className="mr-1.5" /> Sign Out
-          </Button>
-        ) : (
-          <Button
-            onClick={() => router.push("/")}
-            className="h-10 bg-[#FCEE0A] hover:bg-[#FFE600] text-black font-black text-xs uppercase tracking-widest border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer font-orbitron"
-          >
-            <LogIn size={14} className="mr-1.5" /> Sign In
-          </Button>
+            <LogOut size={13} /> DISCONNECT
+          </button>
         )}
       </div>
 
-      {/* 🔑 UNAUTHENTICATED GUEST ALERT BANNER */}
-      {!user && (
-        <div className="bg-[#101216] border-2 border-black p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[4px_4px_0px_#000] [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-[#0C0D12] border-2 border-black flex items-center justify-center text-[#FCEE0A] shrink-0 shadow-[2px_2px_0px_#000]">
-              <ShieldAlert size={24} />
-            </div>
-            <div>
-              <span className="text-[9px] font-mono text-[#00F0FF] uppercase tracking-widest block font-bold">UNAUTHENTICATED GUEST SESSION</span>
-              <h3 className="text-base font-black text-white font-orbitron uppercase">GOOGLE SIGN IN KARO AUR +50,000 POPS CLAIM KARO</h3>
-            </div>
-          </div>
-          <Button
-            onClick={() => router.push("/")}
-            className="w-full sm:w-auto bg-[#FCEE0A] hover:bg-[#FFE600] text-black font-black text-xs uppercase tracking-widest h-11 px-6 border-2 border-black shadow-[3px_3px_0px_#000] cursor-pointer font-orbitron transition-transform active:translate-x-[1px] active:translate-y-[1px]"
-          >
-            <LogIn size={16} className="mr-2" /> GOOGLE SIGN IN
-          </Button>
-        </div>
-      )}
-
-      {/* 👤 OPERATIVE PROFILE HERO CARD (CEL-SHADED BORDERLANDS 3) */}
-      <ParallaxHero imageSrc="/images/casino (40).jpg" height="h-auto" className="p-6 md:p-8 space-y-6 border-2 border-black shadow-[4px_4px_0px_#000]">
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-20 w-full">
+      {/* =========================================================================
+          SECTION 1: HERO VANGUARD (KAI: THE FOOL)
+          ========================================================================= */}
+      <div 
+        className="w-full bg-[#10121A] border-2 border-black p-4 sm:p-5 shadow-[4px_4px_0px_#000] mb-5 relative overflow-hidden"
+        style={{ clipPath: "polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))" }}
+      >
+        <div className="flex flex-col md:flex-row items-center justify-between gap-5 relative z-10">
           
-          {/* Avatar Display */}
-          <div className="relative shrink-0">
-            <div className={cn(
-              "w-28 h-28 sm:w-32 sm:h-32 border-2 border-black bg-black overflow-hidden relative shadow-[4px_4px_0px_#000] [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]",
-              isVIP ? "ring-2 ring-[#FCEE0A]" : ""
-            )}>
-              <img src={currentAvatar} alt="Operative Avatar" className="w-full h-full object-cover contrast-125" />
-            </div>
-            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-black border-2 border-black text-[8px] font-mono font-black text-[#FCEE0A] px-2 py-0.5 whitespace-nowrap shadow-[1px_1px_0px_#000]">
-              UID: {userData?.uid?.slice(0, 8) || "GHOST"}
-            </div>
-          </div>
-
-          {/* Operative Specs */}
-          <div className="flex-1 text-center sm:text-left space-y-3 w-full">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <Badge variant="default" className="bg-[#FCEE0A] text-black border-2 border-black shadow-[1px_1px_0px_#000] text-[9px] font-orbitron font-black">
-                {isVIP ? <Crown size={12} className="text-black mr-1" /> : <ShieldCheck size={12} className="mr-1" />}
-                {tierLabel}
-              </Badge>
-              <Badge variant="outline" className="border-2 border-black bg-[#0C0D12] text-neutral-300 text-[9px] font-mono shadow-[1px_1px_0px_#000]">
-                <MapPin size={10} className="mr-1 text-[#FCEE0A]" /> {locationSector}
-              </Badge>
+          <div className="flex items-center gap-4">
+            {/* Animated Kai Sprite Node */}
+            <div className="w-24 h-24 sm:w-28 sm:h-28 border-2 border-black bg-black shrink-0 relative overflow-hidden shadow-[2px_2px_0px_#000]">
+              <img 
+                src="/kaigif/kai_idle.gif" 
+                alt="Kai The Fool" 
+                className="w-full h-full object-contain" 
+              />
+              <div className="absolute top-1 left-1 px-1 py-0.2 bg-[#FCEE0A] text-black font-mono font-black text-[7px] border border-black">
+                ARCANA 0
+              </div>
             </div>
 
             <div>
-              <div className="text-[9px] font-mono text-[#00F0FF] uppercase tracking-widest mb-1 drop-shadow-sm font-bold">Codename</div>
-              <h2 className="text-3xl sm:text-4xl font-black text-white font-orbitron tracking-tight drop-shadow-md">
-                <HackerText text={`@${username}`} speed={20} />
-              </h2>
-            </div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="font-mono font-black text-lg text-white uppercase">
+                  KAI // THE FOOL
+                </span>
+                <span className="text-[8px] font-mono px-2 py-0.2 bg-[#00F0FF] text-black font-black border border-black">
+                  LV.{kaiLevel} VANGUARD
+                </span>
+              </div>
+              
+              <p className="text-[10px] sm:text-xs font-mono text-zinc-400 mb-2">
+                Wildcard shikigami with 11-emotion combat matrix and 1080p Domain Expansion finisher.
+              </p>
 
-            {/* INSTAGRAM BINDING */}
-            <div className="pt-2 flex items-center justify-center sm:justify-start gap-2 text-xs font-mono">
-              <Instagram size={16} className="text-[#FCEE0A]" />
-              {isEditingIG ? (
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={igInput}
-                    onChange={(e) => setIgInput(e.target.value)}
-                    placeholder="@yourhandle"
-                    className="bg-[#0C0D12] border-2 border-black px-2 py-1 text-xs text-white shadow-[2px_2px_0px_#000] outline-none"
-                  />
-                  <button onClick={handleSaveIG} disabled={isSavingIG} className="bg-[#FCEE0A] text-black border-2 border-black px-2 py-1 text-[10px] font-black uppercase cursor-pointer font-orbitron shadow-[2px_2px_0px_#000]">
-                    Save
-                  </button>
-                  <button onClick={() => setIsEditingIG(false)} className="text-neutral-400 text-[10px] cursor-pointer">Cancel</button>
+              {/* Stats Bar */}
+              <div className="flex items-center gap-4 text-[9px] font-mono">
+                <div>
+                  <span className="text-zinc-500 block">BASE ATK</span>
+                  <span className="font-black text-[#FCEE0A] text-xs">{(kaiLevel * 140).toLocaleString()}</span>
                 </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <span className="text-neutral-300">{igHandle ? `@${igHandle}` : "No Instagram Bound"}</span>
-                  {user && (
-                    <button onClick={() => setIsEditingIG(true)} className="text-[#FCEE0A] hover:underline text-[10px] uppercase flex items-center gap-1 cursor-pointer font-orbitron font-bold">
-                      <Edit3 size={12} /> Edit
-                    </button>
-                  )}
+                <div>
+                  <span className="text-zinc-500 block">SQUAD HP</span>
+                  <span className="font-black text-[#00F0FF] text-xs">{(kaiLevel * 650).toLocaleString()}</span>
                 </div>
-              )}
+                <div>
+                  <span className="text-zinc-500 block">BEAT SYNC</span>
+                  <span className="font-black text-[#39FF14] text-xs">128 BPM</span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </ParallaxHero>
 
-      {/* ⚔️ SHIKIGAMI & FEMALE IDOL COMMANDER STATUS (DEMON IDOL SPEC V5.0) */}
-      <div className="bg-[#101216] border-2 border-black p-4.5 shadow-[4px_4px_0px_#000] [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]">
-        <div className="flex items-center justify-between border-b-2 border-black/40 pb-2.5 mb-3">
-          <span className="text-[10px] font-mono text-[#FCEE0A] uppercase tracking-widest font-black">
-            // IDOL COMMANDER & SHIKIGAMI TELEMETRY
+          {/* Level Up Button */}
+          <button
+            onClick={handleUpgradeKai}
+            disabled={isUpgrading}
+            className="w-full md:w-auto px-5 py-3 bg-[#FCEE0A] hover:bg-yellow-300 text-black border-2 border-black font-mono font-black text-xs uppercase shadow-[3px_3px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all flex items-center justify-center gap-2"
+          >
+            <Zap size={16} className="text-black" />
+            <div className="flex flex-col text-left leading-none">
+              <span className="text-[8px] text-black/70 font-mono">ASCEND VANGUARD</span>
+              <span className="text-xs font-black">LEVEL UP ({(kaiLevel * 2500).toLocaleString()} 🪙)</span>
+            </div>
+          </button>
+
+        </div>
+      </div>
+
+      {/* =========================================================================
+          SECTION 2: 5-TIER OCCULT SQUAD ALLOCATION
+          ========================================================================= */}
+      <div className="mb-5">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 bg-[#00F0FF] border border-black" />
+            <h2 className="font-mono font-black text-sm uppercase text-white">
+              5-TIER OCCULT SQUAD FORMATION
+            </h2>
+          </div>
+          <span className="text-[9px] font-mono text-zinc-400">
+            TOTAL UNITS: {squadTiers.reduce((acc, t) => acc + t.count, 0)} TROOPS
           </span>
-          <span className="text-[9px] font-mono text-[#39FF14] font-bold">
-            STAGE 1: CYBER HANBOK
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          {squadTiers.map((tier) => (
+            <div 
+              key={tier.id}
+              className="bg-[#10121A] border-2 border-black p-3 shadow-[2px_2px_0px_#000] flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-base">{tier.icon}</span>
+                  <span className="text-[8px] font-mono px-1 py-0.2 bg-black text-zinc-400 border border-zinc-700">
+                    {tier.count}/{tier.max}
+                  </span>
+                </div>
+                <div className={`font-mono font-black text-xs ${tier.color}`}>
+                  {tier.name}
+                </div>
+                <div className="text-[8px] font-mono text-zinc-400 mb-2 line-clamp-1">
+                  {tier.role}
+                </div>
+              </div>
+
+              {/* Recruitment progress bar */}
+              <div className="w-full bg-black h-1.5 border border-black overflow-hidden mb-2">
+                <div 
+                  className={`h-full ${tier.bg}`} 
+                  style={{ width: `${(tier.count / tier.max) * 100}%` }}
+                />
+              </div>
+
+              <button
+                onClick={() => handleRecruitUnits(tier.id)}
+                className="w-full py-1 bg-[#14161F] hover:bg-[#1B1E2B] text-zinc-200 border border-black text-[8px] font-mono font-bold uppercase transition-colors"
+              >
+                + RECRUIT (+20)
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* =========================================================================
+          SECTION 3: TAROT MEMORY LOADOUTS (3 SLOTS)
+          ========================================================================= */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 bg-[#FF2A4D] border border-black" />
+            <h2 className="font-mono font-black text-sm uppercase text-white">
+              TAROT MEMORY LOADOUTS (3 SLOTS EQUIPPED)
+            </h2>
+          </div>
+          <span className="text-[9px] font-mono text-[#FCEE0A]">
+            ACTIVE COMBAT BUFFS: 3
           </span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="bg-[#0C0D12] border-2 border-black p-2.5 shadow-[2px_2px_0px_#000]">
-            <span className="text-[8px] font-mono text-neutral-400 uppercase block">Intimacy Shield</span>
-            <span className="text-sm font-black text-[#00F0FF] font-orbitron">LV. 4 (+10%)</span>
-          </div>
-          <div className="bg-[#0C0D12] border-2 border-black p-2.5 shadow-[2px_2px_0px_#000]">
-            <span className="text-[8px] font-mono text-neutral-400 uppercase block">Idle Slag Rate</span>
-            <span className="text-sm font-black text-[#39FF14] font-orbitron">+140 / MIN</span>
-          </div>
-          <div className="bg-[#0C0D12] border-2 border-black p-2.5 shadow-[2px_2px_0px_#000]">
-            <span className="text-[8px] font-mono text-neutral-400 uppercase block">Major Arcana</span>
-            <span className="text-sm font-black text-[#FCEE0A] font-orbitron">22 / 22 PACTS</span>
-          </div>
-          <div className="bg-[#0C0D12] border-2 border-black p-2.5 shadow-[2px_2px_0px_#000]">
-            <span className="text-[8px] font-mono text-neutral-400 uppercase block">Shadow Gamble</span>
-            <span className="text-sm font-black text-[#FF2A4D] font-orbitron">READY (7/7)</span>
-          </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {TAROT_MEMORIES.map((card, idx) => (
+            <div 
+              key={card.id}
+              className="bg-[#10121A] border-2 border-black p-3.5 shadow-[3px_3px_0px_#000] flex items-start gap-3"
+            >
+              <div className="w-10 h-10 bg-black border-2 border-black flex items-center justify-center text-lg shrink-0 shadow-[1px_1px_0px_#000]">
+                {card.icon}
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-between mb-0.5">
+                  <span className="text-[8px] font-mono text-[#00F0FF] uppercase">
+                    SLOT 0{idx + 1}
+                  </span>
+                  <span className="text-[7px] font-mono px-1 py-0.2 bg-[#FCEE0A] text-black font-black">
+                    {card.tier}
+                  </span>
+                </div>
+                <div className="font-mono font-black text-xs text-white">
+                  {card.name}
+                </div>
+                <p className="text-[9px] font-mono text-zinc-400 mt-1">
+                  {card.effect}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-
-      {/* COMBAT TELEMETRY STATS GRID */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-        <div className="bg-[#101216] border-2 border-black p-3.5 text-center shadow-[3px_3px_0px_#000]">
-          <span className="text-[9px] font-mono text-neutral-400 uppercase tracking-widest block mb-1 font-bold">PopCoins</span>
-          <span className="text-xl font-black text-[#FCEE0A] font-mono font-orbitron">{tokens.toLocaleString()}</span>
-        </div>
-
-        <div className="bg-[#101216] border-2 border-black p-3.5 text-center shadow-[3px_3px_0px_#000]">
-          <span className="text-[9px] font-mono text-neutral-400 uppercase tracking-widest block mb-1 font-bold">Win Rate</span>
-          <span className="text-xl font-black text-[#39FF14] font-mono font-orbitron">{winRate}%</span>
-        </div>
-
-        <div className="bg-[#101216] border-2 border-black p-3.5 text-center shadow-[3px_3px_0px_#000]">
-          <span className="text-[9px] font-mono text-neutral-400 uppercase tracking-widest block mb-1 font-bold">Deployments</span>
-          <span className="text-xl font-black text-[#00F0FF] font-mono font-orbitron">{deployments}</span>
-        </div>
-
-        <div className="bg-[#101216] border-2 border-black p-3.5 text-center shadow-[3px_3px_0px_#000]">
-          <span className="text-[9px] font-mono text-neutral-400 uppercase tracking-widest block mb-1 font-bold">Guild Bank</span>
-          <span className="text-xl font-black text-[#FF2A4D] font-mono font-orbitron">{(userData?.guildBankContribution || 0).toLocaleString()}</span>
-        </div>
-      </div>
-
-      {/* GUILD & MISSION INFORMATION */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-[#101216] border-2 border-black p-4.5 shadow-[4px_4px_0px_#000] [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]">
-          <span className="text-[9px] font-mono text-[#FCEE0A] uppercase tracking-widest block mb-1 font-black">GUILD AFFILIATION</span>
-          <h4 className="text-sm font-black text-white uppercase font-orbitron">{userData?.guildName || "SHADOW_SYNDICATE"}</h4>
-          <p className="text-[10px] font-mono text-neutral-400 mt-1">Status: Active Operative</p>
-        </div>
-
-        <div className="bg-[#101216] border-2 border-black p-4.5 shadow-[4px_4px_0px_#000] [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,12px_100%,0_calc(100%-12px))]">
-          <span className="text-[9px] font-mono text-[#00F0FF] uppercase tracking-widest block mb-1 font-black">LOCATION SECTOR</span>
-          <h4 className="text-sm font-black text-white uppercase font-orbitron">{locationSector}</h4>
-          <p className="text-[10px] font-mono text-neutral-400 mt-1">Assigned via Google Auth Region</p>
-        </div>
-      </div>
-
-      {/* SPONSORED AD BANNER */}
-      <AdSenseBanner adSlot="dossier_profile_slot" className="mt-6" />
 
     </div>
   );

@@ -27,7 +27,7 @@ export default function DemonIdolPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07080B] text-foreground pt-14 pb-8 px-2 sm:px-4 flex flex-col items-center justify-center">
+    <div className="w-full h-full flex flex-col items-center justify-center p-2 sm:p-4 overflow-hidden">
       <CinematicShowdownArena
         bossName="Min-Jun (Seoul Gangnam Trainee)"
         bossAvatar="/agents/agent (1).jpg"

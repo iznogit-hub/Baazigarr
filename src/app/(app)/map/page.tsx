@@ -106,7 +106,7 @@ export default function SectorMapPage() {
     toast.success(`SECTOR ASSAULT INITIATED!`, {
       description: `Infiltrating ${sector.name} against ${sector.bossName}...`,
     });
-    router.push("/arena");
+    router.push("/demon-idol");
   };
 
   return (

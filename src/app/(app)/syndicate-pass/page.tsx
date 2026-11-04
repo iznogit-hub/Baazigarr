@@ -48,12 +48,12 @@ export default function SyndicatePassPage() {
     return {
       level,
       freeReward: {
-        title: isMilestone ? `${(level * 5000).toLocaleString()} PopCoins` : `${(level * 1000).toLocaleString()} PopCoins`,
+        title: isMilestone ? `${(level * 5000).toLocaleString()} Soul Slag` : `${(level * 1000).toLocaleString()} Soul Slag`,
         amount: isMilestone ? level * 5000 : level * 1000,
         type: "COINS"
       },
       sovereignReward: {
-        title: level === 50 ? "SOVEREIGN OVERSEER DECK" : isMilestone ? `Boss Avatar Tier #${level}` : `${(level * 15000).toLocaleString()} PopCoins`,
+        title: level === 50 ? "SSR KAI VOID BLADES SKIN" : isMilestone ? `Blood Diamonds +${level * 20} 💎` : `${(level * 15000).toLocaleString()} Soul Slag`,
         amount: isMilestone ? level * 15000 : level * 3000,
         type: level === 50 ? "DECK" : isMilestone ? "AVATAR" : "COINS"
       },
@@ -68,24 +68,30 @@ export default function SyndicatePassPage() {
     triggerHaptic("heavy");
     if (tierType === "monthly") {
       setSelectedPack({
-        name: "HUSTLER PASS",
-        tag: "MONTHLY SUBSCRIPTION",
-        price: "₹49",
-        amountInr: 49,
-        interval: "/ month",
+        name: "HUNTER SYNDICATE PASS",
+        tag: "SEASON 1 BATTLE PASS",
+        price: "$4.99 / ₹399",
+        amountInr: 399,
+        interval: "/ season",
         type: "subscription",
-        coins: 50000,
-      });
+        chips: 250000,
+        bonus: "+1,200 Blood Diamonds",
+        badge: "SEASON 1",
+        color: "border-[#FCEE0A] text-[#FCEE0A]",
+      } as any);
     } else {
       setSelectedPack({
-        name: "SOVEREIGN LIFETIME LICENSE",
-        tag: "PERMANENT LIFETIME PASS",
-        price: "₹1,499",
+        name: "SOVEREIGN APEX LICENSE",
+        tag: "PERMANENT ALL-SEASONS PASS",
+        price: "$19.99 / ₹1,499",
         amountInr: 1499,
-        interval: "One-Time",
+        interval: "Lifetime",
         type: "lifetime",
-        coins: 2500000,
-      });
+        chips: 2500000,
+        bonus: "+10,000 Blood Diamonds",
+        badge: "VIP SOVEREIGN",
+        color: "border-[#00F0FF] text-[#00F0FF]",
+      } as any);
     }
     setShowPaymentModal(true);
   };

@@ -1,16 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useAuth } from "@/lib/context/auth-context";
-import { HackerText } from "@/components/ui/hacker-text";
-import { Loader2, Coins, Swords, ShieldAlert, HelpCircle, LogIn } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Loader2, Swords, ShieldAlert, LogIn, Sparkles, Volume2 } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
-import SyndicateOnboardingModal from "@/components/game/SyndicateOnboardingModal";
-import { LanguageToggle } from "@/components/language-toggle";
-import { useLanguage } from "@/lib/context/language-context";
-
 
 interface TrojanAuthModalProps {
   onBypassComplete: () => void;
@@ -19,19 +13,8 @@ interface TrojanAuthModalProps {
 export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
   const { play } = useSfx();
   const { upgradeToSyndicate } = useAuth() as any;
-  const { language } = useLanguage();
   const [isDecrypting, setIsDecrypting] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [showBriefing, setShowBriefing] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const isOnboarded = localStorage.getItem("syndicate_onboarded");
-      if (!isOnboarded) {
-        setShowBriefing(true);
-      }
-    }
-  }, []);
 
   const handleGhostEntry = () => {
     play("click");
@@ -39,11 +22,11 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
     setIsDecrypting(true);
     setTimeout(() => {
       onBypassComplete();
-    }, 400);
+    }, 350);
   };
 
   const handleGoogleAuth = async () => {
-    play("click");
+    play("win");
     triggerHaptic("win");
     setIsAuthenticating(true);
     try {
@@ -60,110 +43,102 @@ export const TrojanAuthModal = ({ onBypassComplete }: TrojanAuthModalProps) => {
     }
   };
 
-  const isEn = language === "en";
-
   return (
-    <>
-      {showBriefing && (
-        <SyndicateOnboardingModal onComplete={() => setShowBriefing(false)} />
-      )}
+    <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center p-4 text-white select-none">
+      
+      {/* 🌌 CINEMATIC BACKDROP */}
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        <div className="absolute inset-0 bg-[#0C0D12]" />
+        <div className="absolute top-[-10%] left-[20%] w-[650px] h-[650px] bg-[#FCEE0A]/10 rounded-full blur-[140px]" />
+        <div className="absolute bottom-[-10%] right-[20%] w-[650px] h-[650px] bg-[#FF2A4D]/10 rounded-full blur-[140px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
+      </div>
 
-      <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center p-4 text-white">
-        {/* ⚡ BACKDROP WITH LIGHTNING FLASH ANIMATION */}
-        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-          <img
-            src="/images/casino (25).jpg"
-            alt="Backdrop"
-            className="w-full h-full object-cover contrast-125 saturate-125 brightness-105 scale-105"
-          />
-          <div className="absolute inset-0 bg-white/30 mix-blend-overlay animate-lightning pointer-events-none" />
-          <div className="absolute inset-0 bg-[#FFB6CC]/25 mix-blend-color-dodge animate-lightning pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#080508]/85 via-[#080508]/70 to-[#080508]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,#080508_90%)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(255,182,204,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,182,204,0.03)_1px,transparent_1px)] bg-[size:30px_30px]" />
+      {/* ARCADE TITLE & AUTH CARD */}
+      <div 
+        className="relative z-10 w-full max-w-sm sm:max-w-md bg-[#10121A] border-2 border-black p-6 sm:p-7 shadow-[8px_8px_0px_#000] flex flex-col items-center text-center"
+        style={{
+          clipPath: "polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px))"
+        }}
+      >
+        {/* Title Badges */}
+        <div className="flex items-center gap-2 mb-2">
+          <span className="px-2 py-0.5 bg-[#FF2A4D] text-white font-mono font-black text-[8px] uppercase border border-black shadow-[1px_1px_0px_#000]">
+            K-POP DEMON HUNTERS
+          </span>
+          <span className="px-2 py-0.5 bg-[#00F0FF] text-black font-mono font-black text-[8px] uppercase border border-black shadow-[1px_1px_0px_#000]">
+            128 BPM
+          </span>
         </div>
 
-        <div className="relative z-10 w-full max-w-sm bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-6 sm:p-8 shadow-[0_0_50px_rgba(255,182,204,0.12)] backdrop-blur-xl [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))] overflow-hidden group">
+        {/* Game Title */}
+        <h1 className="text-2xl sm:text-3xl font-mono font-black uppercase tracking-tight text-white leading-none mb-1">
+          MY DEMON IDOL
+        </h1>
+        <div className="text-[10px] font-mono font-black text-[#FCEE0A] tracking-widest uppercase mb-4">
+          IRON LEGACY // V11.0
+        </div>
 
-          {/* LANGUAGE TOGGLE BUTTON IN TOP RIGHT */}
-          <div className="absolute top-4 right-4 z-20">
-            <LanguageToggle />
+        {/* Kai Mascot Sprite Preview */}
+        <div className="relative my-1">
+          <div className="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
+            <img 
+              src="/kaigif/kai_idle.gif" 
+              alt="Kai The Fool" 
+              className="w-full h-full object-contain filter drop-shadow-[0_4px_15px_rgba(252,238,10,0.3)]" 
+            />
           </div>
-
-          {/* Terminal Scanline */}
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#FFB6CC]/08 to-transparent h-[200%] -translate-y-full group-hover:animate-[scan_2.5s_linear_infinite] pointer-events-none" />
-
-          <div className="flex justify-center mb-5 mt-2">
-            <div className="w-14 h-14 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC] shadow-[0_0_20px_rgba(255,182,204,0.2)] [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]">
-              <ShieldAlert size={28} />
-            </div>
+          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.2 bg-black border border-black text-[#00F0FF] text-[8px] font-mono font-bold whitespace-nowrap">
+            VANGUARD KAI (ARCANA 0)
           </div>
+        </div>
 
-          <h2 className="text-xl sm:text-2xl font-black text-white text-center tracking-widest uppercase mb-2 font-orbitron">
-            <HackerText text={isEn ? "SUMMON COMMANDER" : "COMMANDER ENTRY"} />
-          </h2>
+        {/* Bonus Pill */}
+        <div className="w-full bg-[#14161F] border border-black py-1.5 px-3 mb-5 mt-3 flex items-center justify-between text-[10px] font-mono">
+          <span className="text-zinc-400">RECRUIT BONUS:</span>
+          <span className="font-black text-[#FCEE0A]">+50,000 SOUL SLAG</span>
+        </div>
 
-          <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/20 px-4 py-2 mb-5 flex items-center justify-between [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
-            <div className="flex items-center gap-2">
-              <Coins size={14} className="text-[#FFB6CC]" />
-              <span className="text-xs font-mono font-bold text-[#FFB6CC]">
-                CLAIM <HackerText text="+50,000 BLOOD DIAMONDS" />
-              </span>
-            </div>
-            <span className="text-[9px] font-mono text-rose-300 font-bold uppercase tracking-widest">
-              V5.0 SPEC
-            </span>
-          </div>
+        {/* Action Buttons */}
+        <div className="w-full space-y-2.5">
+          {/* Instant Guest Overwatch Button */}
+          <button
+            onClick={handleGhostEntry}
+            disabled={isAuthenticating || isDecrypting}
+            className="w-full py-3 bg-[#FCEE0A] hover:bg-yellow-300 text-black border-2 border-black font-mono font-black text-xs uppercase tracking-wider shadow-[3px_3px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all flex items-center justify-center gap-2"
+          >
+            {isDecrypting ? (
+              <Loader2 className="animate-spin" size={16} />
+            ) : (
+              <>
+                <Swords size={16} />
+                <span>INSTANT CLASH (GUEST ENTRY)</span>
+              </>
+            )}
+          </button>
 
-          <p className="text-[#8a7076] text-[11px] font-mono leading-relaxed mb-6 text-center uppercase tracking-wider">
-            {isEn
-              ? "The Concord is shattered. Summon your 22 Shikigami across 23 Occult Combat Domains. Choose Guest Commander to duel instantly or Bind with Google to secure your Agency."
-              : "Concord toot chuka hai. 23 Occult Domains me apne 22 Shikigami summon karein. Instant duel ke liye Guest Commander chuney ya Google se apni Agency bind karein."}
-          </p>
+          {/* Google Account Bind */}
+          <button
+            onClick={handleGoogleAuth}
+            disabled={isAuthenticating || isDecrypting}
+            className="w-full py-2.5 bg-[#14161F] hover:bg-[#1B1E2B] text-white border-2 border-black font-mono font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all flex items-center justify-center gap-2"
+          >
+            {isAuthenticating ? (
+              <Loader2 className="animate-spin" size={16} />
+            ) : (
+              <>
+                <LogIn size={15} className="text-[#00F0FF]" />
+                <span>BIND HUNTER ID WITH GOOGLE</span>
+              </>
+            )}
+          </button>
+        </div>
 
-          <div className="w-full space-y-3 font-orbitron">
-            {/* Primary Google Auth Button */}
-            <Button
-              onClick={handleGoogleAuth}
-              disabled={isAuthenticating || isDecrypting}
-              className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none shadow-[0_0_20px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2 cursor-pointer"
-            >
-              {isAuthenticating ? (
-                <Loader2 className="animate-spin" size={18} />
-              ) : (
-                <>
-                  <LogIn size={18} /> {isEn ? "BIND AGENCY WITH GOOGLE (+50K)" : "AGENCY BIND KARO (+50K)"}
-                </>
-              )}
-            </Button>
-
-            {/* Free Ghost Entry Button */}
-            <Button
-              variant="outline"
-              onClick={handleGhostEntry}
-              disabled={isAuthenticating || isDecrypting}
-              className="w-full border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 font-mono text-xs uppercase tracking-widest h-11 rounded-none flex items-center justify-center gap-2 cursor-pointer"
-            >
-              {isDecrypting ? (
-                <Loader2 className="animate-spin" size={16} />
-              ) : (
-                <>
-                  <Swords size={16} /> {isEn ? "GUEST OVERWATCH (INSTANT DUEL)" : "GUEST OVERWATCH (INSTANT DUEL)"}
-                </>
-              )}
-            </Button>
-
-            {/* Briefing Button */}
-            <Button
-              variant="ghost"
-              onClick={() => setShowBriefing(true)}
-              className="w-full text-[#8a7076] hover:text-white font-mono text-[10px] uppercase tracking-widest h-8 cursor-pointer"
-            >
-              <HelpCircle size={12} className="mr-1.5" /> {isEn ? "HOW TO PLAY? (INTEL BRIEFING)" : "KAISE KHELEIN? (INTEL BRIEFING)"}
-            </Button>
-          </div>
+        <div className="text-[8px] font-mono text-zinc-500 mt-4 tracking-wider">
+          ZERO-LATENCY 60 FPS PWA • 1080P DOMAIN EXPANSION ENGINE
         </div>
       </div>
-    </>
+
+    </div>
   );
 };

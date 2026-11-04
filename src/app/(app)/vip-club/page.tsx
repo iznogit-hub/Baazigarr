@@ -1,228 +1,351 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Crown, Sparkles, Shield, Zap, Coins, Check, 
-  Star, ArrowRight, Lock, Award, Flame, PhoneCall, Headphones, Clock
+  Crown, Sparkles, Shield, Zap, Check, 
+  Star, ArrowRight, Award, Flame, RefreshCw, X, Eye
 } from "lucide-react";
 import { useAuth } from "@/lib/context/auth-context";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { HackerText } from "@/components/ui/hacker-text";
-import { cn } from "@/lib/utils";
-import { ParallaxHero } from "@/components/ui/parallax-hero";
-import { AdSenseBanner } from "@/components/ui/adsense-banner";
 import { UPIPaymentModal, PaymentPack } from "@/components/game/UPIPaymentModal";
-import { logVipUpgrade } from "@/lib/analytics";
 
-const VIP_TIERS = [
-  {
-    id: "recruit",
-    name: "RECRUIT OPERATIVE",
-    levelReq: "LEVEL 1+",
-    perks: ["Standard Table Access", "Daily Spin Wheel", "Community Chat Access"],
-    badgeColor: "border-[#8a7076] text-[#8a7076]"
-  },
-  {
-    id: "enforcer",
-    name: "MUMBAI ENFORCER",
-    levelReq: "LEVEL 10+ (OR ₹49/MO)",
-    perks: ["+10% PopCoin Multiplier", "Exclusive Pink Deck Skin", "Custom Hit List Warrant Dispatch"],
-    badgeColor: "border-[#FFB6CC]/50 text-[#FFB6CC]"
-  },
-  {
-    id: "highroller",
-    name: "HIGH ROLLER",
-    levelReq: "LEVEL 25+ (OR ₹199/MO)",
-    perks: ["+25% PopCoin Multiplier", "0% UPI Cashout Fee", "High-Stakes VIP Tables", "24k Gold Deck Skin"],
-    badgeColor: "border-yellow-400 text-yellow-400"
-  },
-  {
-    id: "sovereign",
-    name: "SOVEREIGN KINGPIN",
-    levelReq: "LEVEL 45+ (OR ₹1,499 LIFETIME)",
-    perks: ["+50% PopCoin Multiplier", "Instant VIP Hotline Support", "All Deck & Avatar Skins Unlocked", "Permanent Cloud Server Hosting"],
-    badgeColor: "border-emerald-400 text-emerald-400 font-bold"
-  }
-];
-
-const VIP_PERKS_GRID = [
-  { title: "0% UPI Cashout Fee", desc: "No deduction charges on instant UPI wallet withdrawals.", icon: Coins },
-  { title: "Priority VIP Concierge", desc: "Dedicated 24/7 Telegram & WhatsApp support hotline.", icon: Headphones },
-  { title: "Exclusive Sovereign Decks", desc: "Holographic Baby Pink & 24k Gold dragon table card backs.", icon: Sparkles },
-  { title: "Weekly Cashback Vault", desc: "15% automatic cashback credited to your wallet every Monday.", icon: Zap },
-  { title: "Private High-Stakes Tables", desc: "Access 1,000,000+ PopCoin high stakes Teen Patti & Poker rooms.", icon: Crown },
-  { title: "Dedicated Cloud Node Routing", desc: "Ultra-low latency server connectivity across Indian zones.", icon: Shield }
+// 🌟 GACHA POOL ROSTER
+const GACHA_POOL = [
+  // SSR (2.5%)
+  { id: "kai_the_fool", name: "Kai: The Fool", title: "ARCANA 0", rarity: "SSR", avatar: "/kaigif/kai_idle.gif", role: "Dual Blade Vanguard", quote: "My blades answer to the beat.", cp: "+4,500 CP" },
+  { id: "high_priestess", name: "The High Priestess", title: "ARCANA II", rarity: "SSR", avatar: "/avatars/assassin_1.jpg", role: "Hype Conduit / Healer", quote: "Light purges all corrupted frequencies.", cp: "+4,200 CP" },
+  { id: "the_emperor", name: "The Emperor", title: "ARCANA IV", rarity: "SSR", avatar: "/agents/agent (10).jpg", role: "Titan Frontline Shield", quote: "None shall breach my domain.", cp: "+4,800 CP" },
+  
+  // SR (15%)
+  { id: "gangnam_trainee", name: "Cursed Trainee Vanguard", title: "TIER 2", rarity: "SR", avatar: "/agents/agent (1).jpg", role: "Speed Infiltrator", quote: "Too fast for mortal eyes.", cp: "+1,800 CP" },
+  { id: "cyber_samurai", name: "Akihabara Pulse Blader", title: "TIER 3", rarity: "SR", avatar: "/agents/agent (11).jpg", role: "Data Slicer", quote: "Cutting through encrypted flesh.", cp: "+2,100 CP" },
+  { id: "catacomb_witch", name: "Victorian Shade Weaver", title: "TIER 3", rarity: "SR", avatar: "/agents/agent (21).jpg", role: "Hex Disruptor", quote: "Listen to the screams below.", cp: "+1,950 CP" },
+  
+  // R (82.5%)
+  { id: "fanatic_scout", name: "Occult Fanatic Scout", title: "TIER 1", rarity: "R", avatar: "/agents/agent (2).jpg", role: "Swarm Cannon Fodder", quote: "For the Agency!", cp: "+450 CP" },
+  { id: "shadow_mule", name: "Slag Transporter", title: "TIER 1", rarity: "R", avatar: "/agents/agent (3).jpg", role: "Resource Runner", quote: "Slag secured.", cp: "+350 CP" },
+  { id: "cipher_grunt", name: "Cyber Techwear Grunt", title: "TIER 1", rarity: "R", avatar: "/agents/agent (4).jpg", role: "Frequency Jammer", quote: "Signal blocked.", cp: "+500 CP" },
 ];
 
 export default function VIPClubPage() {
   const { play } = useSfx();
-  const { userData, addPoints, isVIP, isAdmin } = useAuth() as any;
+  const { userData, addPoints } = useAuth() as any;
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedPack, setSelectedPack] = useState<PaymentPack | null>(null);
 
-  const userLevel = Math.max(1, Math.min(50, ((userData?.defeatedAgents?.length || 0) + 1)));
+  const [activeBanner, setActiveBanner] = useState<"KAI" | "PRIESTESS" | "APEX">("KAI");
+  const [pityCounter, setPityCounter] = useState(34);
+  const [isPulling, setIsPulling] = useState(false);
+  const [pulledCards, setPulledCards] = useState<any[] | null>(null);
 
-  const handleOpenCheckout = (pack: PaymentPack) => {
-    play("click");
-    triggerHaptic("heavy");
-    setSelectedPack(pack);
-    setShowPaymentModal(true);
-    logVipUpgrade(pack.name || pack.tag, pack.type === "lifetime");
+  const bloodDiamonds = userData?.wallet?.diamonds ?? 1250;
+
+  // Single or 10x Pull Logic
+  const handlePerformAudition = (count: 1 | 10) => {
+    const cost = count === 1 ? 160 : 1600;
+    
+    if (bloodDiamonds < cost) {
+      triggerHaptic("heavy");
+      toast.error("INSUFFICIENT BLOOD DIAMONDS", {
+        description: `You need ${cost} 💎 for this audition. Top up your diamond vault!`,
+      });
+      setShowPaymentModal(true);
+      return;
+    }
+
+    triggerHaptic("win");
+    play("deal");
+    setIsPulling(true);
+
+    // Roll Gacha
+    setTimeout(() => {
+      const results: any[] = [];
+      let newPity = pityCounter;
+
+      for (let i = 0; i < count; i++) {
+        newPity++;
+        const rand = Math.random() * 100;
+        
+        // Pity guarantee or SSR roll (2.5% or at 80 pity)
+        if (newPity >= 80 || rand <= 2.5) {
+          const ssrs = GACHA_POOL.filter(c => c.rarity === "SSR");
+          // If active banner is Kai, favor Kai
+          const pick = activeBanner === "KAI" 
+            ? ssrs[0] 
+            : activeBanner === "PRIESTESS" 
+              ? ssrs[1] 
+              : ssrs[Math.floor(Math.random() * ssrs.length)];
+          results.push(pick);
+          newPity = 0;
+        } else if (rand <= 17.5) {
+          const srs = GACHA_POOL.filter(c => c.rarity === "SR");
+          results.push(srs[Math.floor(Math.random() * srs.length)]);
+        } else {
+          const rs = GACHA_POOL.filter(c => c.rarity === "R");
+          results.push(rs[Math.floor(Math.random() * rs.length)]);
+        }
+      }
+
+      setPityCounter(newPity);
+      setPulledCards(results);
+      setIsPulling(false);
+      play("win");
+      triggerHaptic("win");
+    }, 1200);
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col px-2 sm:px-4 md:px-6 max-w-6xl mx-auto min-h-0 text-white select-none py-6">
+    <div className="w-full flex-1 flex flex-col p-3 sm:p-6 max-w-5xl mx-auto min-h-full text-foreground select-none">
       
-      {/* HERO BANNER */}
-      <ParallaxHero imageSrc="/images/casino (30).jpg" height="h-auto md:h-auto" className="mb-8 p-6 md:p-8">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-20">
-          <div className="flex items-center gap-5">
-            <div className="w-16 h-16 bg-[#1a1214]/90 border-2 border-[#FFB6CC]/40 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(255,182,204,0.2)] backdrop-blur-md [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
-              <Crown size={32} className="text-[#FFB6CC] animate-pulse" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Badge variant="outline" className="border-[#FFB6CC]/40 bg-[#080508]/80 text-[#FFB6CC] text-[9px] font-mono uppercase tracking-widest backdrop-blur-md">
-                  SOVEREIGN LOUNGE
-                </Badge>
-              </div>
-              <h1 className="text-2xl md:text-3xl font-black uppercase tracking-wider text-white font-orbitron drop-shadow-md">
-                FAMOUS SOCIETY <span className="text-[#FFB6CC]">VIP CLUB</span>
-              </h1>
-              <p className="text-xs text-[#8a7076] font-mono mt-1 drop-shadow-sm">
-                Exclusive high-roller benefits, monthly passes from ₹49/mo, aur Sovereign Lifetime Server Licenses.
-              </p>
-            </div>
+      {/* =========================================================================
+          TOP BANNER NAVIGATION & PITY COUNTER
+          ========================================================================= */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-[9px] font-mono font-black uppercase px-2 py-0.5 bg-[#FCEE0A] text-black border border-black shadow-[1px_1px_0px_#000]">
+              ARCANA AUDITIONS
+            </span>
+            <span className="text-[9px] font-mono text-[#00F0FF] uppercase tracking-wider">
+              SEASON 1: ZERO TO VOID
+            </span>
           </div>
+          <h1 className="text-xl sm:text-2xl font-mono font-black uppercase tracking-tight text-white">
+            VANGUARD RECRUITMENT BANNER
+          </h1>
+        </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-            <Button
-              onClick={() => handleOpenCheckout({
-                name: "HUSTLER PASS",
-                tag: "MONTHLY SUBSCRIPTION",
-                price: "₹49",
-                amountInr: 49,
-                interval: "/ month",
-                type: "subscription",
-                coins: 50000,
-              })}
-              className="bg-[#1a1214] hover:bg-[#2a1d22] border border-[#FFB6CC]/40 text-white font-black text-xs px-5 py-6 rounded-none cursor-pointer font-orbitron flex items-center justify-center gap-2 shrink-0"
-            >
-              <Clock size={14} className="text-[#FFB6CC]" /> MONTHLY PASS (₹49/mo)
-            </Button>
-
-            <Button
-              onClick={() => handleOpenCheckout({
-                name: "SOVEREIGN LIFETIME LICENSE",
-                tag: "PERMANENT LIFETIME PASS",
-                price: "₹1,499",
-                amountInr: 1499,
-                interval: "One-Time",
-                type: "lifetime",
-                coins: 2500000,
-              })}
-              className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs px-6 py-6 shadow-[0_0_25px_rgba(255,182,204,0.4)] rounded-none cursor-pointer font-orbitron flex items-center justify-center gap-2 shrink-0"
-            >
-              <Crown size={16} /> LIFETIME PASS (₹1,499)
-            </Button>
+        {/* Pity Counter & Diamond Vault */}
+        <div className="flex items-center gap-3">
+          <div className="flex flex-col text-right">
+            <span className="text-[8px] font-mono text-zinc-400 uppercase">SSR GUARANTEED AT 80</span>
+            <span className="text-xs font-mono font-black text-[#FCEE0A]">
+              PITY: {pityCounter} / 80
+            </span>
           </div>
-        </div>
-      </ParallaxHero>
-
-      {/* PERKS GRID */}
-      <div className="mb-8">
-        <div className="text-xs font-black uppercase tracking-widest text-[#8a7076] font-mono mb-4 px-1">
-          SOVEREIGN VIP MEMBER PERKS
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {VIP_PERKS_GRID.map((perk, i) => {
-            const Icon = perk.icon;
-            return (
-              <div
-                key={i}
-                className="bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 p-4.5 rounded-2xl flex flex-col justify-between shadow-xl hover:border-[#FFB6CC]/60 transition-all"
-              >
-                <div className="flex items-center gap-3 mb-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center text-[#FFB6CC] shrink-0">
-                    <Icon size={18} />
-                  </div>
-                  <h3 className="text-sm font-black uppercase tracking-wide text-white font-orbitron">
-                    {perk.title}
-                  </h3>
-                </div>
-                <p className="text-xs text-[#8a7076] font-mono leading-relaxed">
-                  {perk.desc}
-                </p>
-              </div>
-            );
-          })}
+          
+          <button
+            onClick={() => setShowPaymentModal(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#00F0FF] hover:bg-cyan-300 text-black border-2 border-black font-mono font-black text-xs uppercase shadow-[2px_2px_0px_#000]"
+          >
+            <span>💎 {bloodDiamonds.toLocaleString()}</span>
+            <span className="text-xs font-black">+</span>
+          </button>
         </div>
       </div>
 
-      {/* VIP TIERS LADDER */}
-      <div>
-        <div className="text-xs font-black uppercase tracking-widest text-[#8a7076] font-mono mb-4 px-1">
-          VIP TIER PROGRESSION LADDER
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {VIP_TIERS.map((tier) => (
-            <div
-              key={tier.id}
-              className="bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 p-4.5 rounded-2xl flex flex-col justify-between shadow-xl"
-            >
-              <div>
-                <div className="flex justify-between items-center mb-3">
-                  <Badge variant="outline" className={cn("text-[9px] font-mono uppercase tracking-widest rounded-lg", tier.badgeColor)}>
-                    {tier.levelReq}
-                  </Badge>
-                  <Crown size={14} className="text-[#FFB6CC]" />
-                </div>
-                <h3 className="text-sm font-black uppercase tracking-wide text-white font-orbitron mb-3">
-                  {tier.name}
-                </h3>
-                <ul className="space-y-2 mb-5">
-                  {tier.perks.map((p, idx) => (
-                    <li key={idx} className="text-xs font-mono text-[#8a7076] flex items-center gap-2">
-                      <Check size={12} className="text-[#FFB6CC] shrink-0" />
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <Button
-                onClick={() => handleOpenCheckout({
-                  name: tier.name,
-                  tag: tier.id === "sovereign" ? "LIFETIME PASS" : "MONTHLY PASS",
-                  price: tier.id === "sovereign" ? "₹1,499" : tier.id === "highroller" ? "₹199" : "₹49",
-                  amountInr: tier.id === "sovereign" ? 1499 : tier.id === "highroller" ? 199 : 49,
-                  interval: tier.id === "sovereign" ? "One-Time" : "/ month",
-                  type: tier.id === "sovereign" ? "lifetime" : "subscription",
-                  coins: tier.id === "sovereign" ? 2500000 : tier.id === "highroller" ? 250000 : 50000,
-                })}
-                variant="outline"
-                className="w-full border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 text-xs font-black uppercase tracking-wider rounded-xl font-orbitron cursor-pointer"
-              >
-                {tier.id === "sovereign" ? "UNLOCK LIFETIME" : tier.id === "recruit" ? "FREE TIER" : "SUBSCRIBE TIER"}
-              </Button>
-            </div>
-          ))}
-        </div>
+      {/* BANNER SELECTOR TABS */}
+      <div className="flex items-center gap-2 mb-4 overflow-x-auto no-scrollbar pb-1">
+        {[
+          { id: "KAI", label: "THE FOOL // KAI (SSR)", sub: "FEATURED RATE UP", color: "border-[#FCEE0A]" },
+          { id: "PRIESTESS", label: "HIGH PRIESTESS (SSR)", sub: "CONDUIT OF LIGHT", color: "border-[#00F0FF]" },
+          { id: "APEX", label: "APEX TALISMANS", sub: "CURSED RELICS", color: "border-[#FF2A4D]" },
+        ].map((banner) => (
+          <button
+            key={banner.id}
+            onClick={() => {
+              triggerHaptic("tap");
+              setActiveBanner(banner.id as any);
+            }}
+            className={`px-3 py-2 border-2 border-black font-mono text-left transition-all ${
+              activeBanner === banner.id 
+                ? "bg-[#14161F] text-white shadow-[3px_3px_0px_#000] border-l-4 border-l-[#FCEE0A]" 
+                : "bg-[#10121A] text-zinc-400 hover:text-white"
+            }`}
+          >
+            <div className="text-[10px] font-black uppercase">{banner.label}</div>
+            <div className="text-[7px] text-zinc-500 uppercase tracking-widest">{banner.sub}</div>
+          </button>
+        ))}
       </div>
 
-      {/* SPONSORED AD BANNER */}
-      <AdSenseBanner adSlot="vip_club_slot" className="mt-6" />
+      {/* =========================================================================
+          FEATURED GACHA SHOWCASE HERO BANNER
+          ========================================================================= */}
+      <div 
+        className="w-full bg-[#10121A] border-2 border-black p-4 sm:p-6 shadow-[5px_5px_0px_#000] relative overflow-hidden flex-1 flex flex-col justify-between"
+        style={{ clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))" }}
+      >
+        {/* Background art glow */}
+        <div className="absolute top-0 right-0 w-96 h-full bg-gradient-to-l from-[#FCEE0A]/15 via-[#00F0FF]/5 to-transparent pointer-events-none" />
 
-      <UPIPaymentModal
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10 my-auto">
+          
+          {/* LEFT: CHARACTER INTEL & STATS */}
+          <div className="max-w-md">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="px-2 py-0.5 bg-[#FF2A4D] text-white font-mono font-black text-[9px] border border-black shadow-[1px_1px_0px_#000]">
+                SSR ★★★★★
+              </span>
+              <span className="text-xs font-mono text-[#FCEE0A] font-bold">
+                MAJOR ARCANA 0
+              </span>
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl font-mono font-black text-white uppercase tracking-tight leading-none mb-2">
+              {activeBanner === "KAI" ? "KAI: THE FOOL" : activeBanner === "PRIESTESS" ? "THE HIGH PRIESTESS" : "LEVIATHAN APEX SEAL"}
+            </h2>
+
+            <p className="text-xs font-mono text-zinc-300 mb-4 leading-relaxed">
+              {activeBanner === "KAI" 
+                ? "The legendary wildcard demon hunter. Boasts 11 emotion animation matrices, dual kinetic void daggers, and the 1080p full-motion Domain Expansion finisher."
+                : "The divine stage hype anchor. Synchronizes the 128 BPM combat clock and instantly restores 35% squad fortitude upon beat drop."}
+            </p>
+
+            <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
+              <div className="p-2 bg-[#14161F] border border-black">
+                <span className="text-zinc-400 block text-[8px]">COMBAT POWER</span>
+                <span className="font-black text-[#FCEE0A] text-sm">+4,500 CP</span>
+              </div>
+              <div className="p-2 bg-[#14161F] border border-black">
+                <span className="text-zinc-400 block text-[8px]">UNIQUE FINISHER</span>
+                <span className="font-black text-[#00F0FF] text-sm">BLACK FLASH MP4</span>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: ANIMATED PREVIEW SPRITE */}
+          <div className="relative flex items-center justify-center">
+            <div className="w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+              <img 
+                src={activeBanner === "KAI" ? "/kaigif/kai_victory.gif" : "/avatars/assassin_1.jpg"} 
+                alt="Banner Vanguard"
+                className="w-full h-full object-contain filter drop-shadow-[0_10px_25px_rgba(252,238,10,0.3)]"
+              />
+            </div>
+          </div>
+
+        </div>
+
+        {/* BOTTOM: PULL BUTTONS */}
+        <div className="pt-4 border-t-2 border-black flex flex-col sm:flex-row items-center justify-between gap-3 relative z-10">
+          
+          <div className="text-[9px] font-mono text-zinc-400">
+            RATE: SSR 2.5% | SR 15% | R 82.5% • DUPLICATES CONVERTED TO SHIKIGAMI SHARDS
+          </div>
+
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            {/* 1x Audition */}
+            <button
+              onClick={() => handlePerformAudition(1)}
+              disabled={isPulling}
+              className="flex-1 sm:flex-none px-4 py-2.5 bg-[#14161F] hover:bg-[#1B1E2B] text-white border-2 border-black font-mono font-black text-xs uppercase shadow-[3px_3px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all flex items-center justify-center gap-2"
+            >
+              <span>1x AUDITION</span>
+              <span className="text-[#00F0FF]">160 💎</span>
+            </button>
+
+            {/* 10x Audition */}
+            <button
+              onClick={() => handlePerformAudition(10)}
+              disabled={isPulling}
+              className="flex-1 sm:flex-none px-5 py-2.5 bg-[#FCEE0A] hover:bg-yellow-300 text-black border-2 border-black font-mono font-black text-xs uppercase shadow-[4px_4px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all flex items-center justify-center gap-2"
+            >
+              <Sparkles size={14} className="text-black" />
+              <span>10x MULTI-RECRUIT</span>
+              <span className="font-black text-black">1,600 💎</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* =========================================================================
+          GACHA PULL RESULTS MODAL
+          ========================================================================= */}
+      <AnimatePresence>
+        {pulledCards && (
+          <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="w-full max-w-2xl bg-[#10121A] border-2 border-black p-5 shadow-[8px_8px_0px_#000] flex flex-col relative"
+              style={{ clipPath: "polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))" }}
+            >
+              <div className="flex items-center justify-between border-b-2 border-black pb-3 mb-4">
+                <div className="flex items-center gap-2">
+                  <Sparkles size={16} className="text-[#FCEE0A]" />
+                  <span className="font-mono font-black text-sm uppercase text-white">
+                    AUDITION CONTRACTS REVEALED
+                  </span>
+                </div>
+                <button 
+                  onClick={() => setPulledCards(null)}
+                  className="text-xs font-mono px-2 py-1 bg-black text-[#FF2A4D] border border-zinc-700"
+                >
+                  CLOSE [X]
+                </button>
+              </div>
+
+              {/* Grid of pulled cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-5 max-h-[60vh] overflow-y-auto no-scrollbar p-1">
+                {pulledCards.map((card, idx) => (
+                  <motion.div 
+                    key={idx}
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: idx * 0.08 }}
+                    className={`p-2 bg-[#14161F] border-2 flex flex-col items-center text-center shadow-[2px_2px_0px_#000] ${
+                      card.rarity === "SSR" 
+                        ? "border-[#FCEE0A] shadow-[0_0_15px_rgba(252,238,10,0.4)]" 
+                        : card.rarity === "SR"
+                          ? "border-[#00F0FF]"
+                          : "border-black"
+                    }`}
+                  >
+                    <span className={`text-[8px] font-mono font-black px-1 py-0.2 mb-1 border border-black ${
+                      card.rarity === "SSR" ? "bg-[#FCEE0A] text-black" : card.rarity === "SR" ? "bg-[#00F0FF] text-black" : "bg-zinc-700 text-white"
+                    }`}>
+                      {card.rarity}
+                    </span>
+
+                    <div className="w-16 h-16 bg-black border border-black overflow-hidden mb-1.5 flex items-center justify-center">
+                      <img src={card.avatar} alt={card.name} className="w-full h-full object-cover" />
+                    </div>
+
+                    <span className="font-mono font-bold text-[10px] text-white truncate w-full">
+                      {card.name}
+                    </span>
+                    <span className="text-[7px] font-mono text-zinc-400">
+                      {card.role}
+                    </span>
+                    <span className="text-[8px] font-mono font-black text-[#39FF14] mt-1">
+                      {card.cp}
+                    </span>
+                  </motion.div>
+                ))}
+              </div>
+
+              <button
+                onClick={() => setPulledCards(null)}
+                className="w-full py-2.5 bg-[#FCEE0A] text-black font-mono font-black text-xs uppercase border-2 border-black shadow-[3px_3px_0px_#000] hover:bg-yellow-300"
+              >
+                CONFIRM CONTRACTS & ASSIGN TO SQUAD
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* RAZORPAY PAYMENT MODAL FOR BLOOD DIAMONDS */}
+      <UPIPaymentModal 
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
-        pack={selectedPack}
+        pack={selectedPack || {
+          tag: "DIAMOND_VAULT",
+          name: "Blood Diamond Cache",
+          amount: 199,
+          type: "pack",
+          chips: 2500,
+          bonus: "+500 Bonus 💎",
+          badge: "RECOMMENDED",
+          color: "border-[#00F0FF] text-[#00F0FF]"
+        }}
       />
 
     </div>

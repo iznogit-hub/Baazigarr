@@ -6,249 +6,160 @@ import { useGameStore } from "@/store/gameStore";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { 
-  Bot, User, Swords, 
-  Spade, Crown, Flame, Gamepad2, Sparkles, Trophy, ShieldAlert 
+  Swords, Crown, Flame, Zap, Trophy, ShieldAlert, 
+  Users, MapPin, Sparkles, ArrowRight, Activity
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { HackerText } from "@/components/ui/hacker-text";
-import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { ParallaxHero } from "@/components/ui/parallax-hero";
-import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
-const PROTOCOLS = [
-  { id: "TEEN_PATTI", name: "Teen Patti", icon: Swords, color: "text-[#FFB6CC]" },
-  { id: "BLACKJACK", name: "Blackjack", icon: Spade, color: "text-[#FFB6CC]" },
-  { id: "POKER", name: "Texas Hold'em", icon: Crown, color: "text-[#FFB6CC]" },
-  { id: "HI_LO", name: "Hi-Lo Arcade", icon: Flame, color: "text-[#FFB6CC]" },
-  { id: "ANDAR_BAHAR", name: "Andar Bahar", icon: Gamepad2, color: "text-[#FFB6CC]" },
-  { id: "RUMMY", name: "Indian Rummy", icon: Sparkles, color: "text-[#FFB6CC]" },
-  { id: "BACCARAT", name: "Baccarat 9", icon: Sparkles, color: "text-[#FFB6CC]" },
-  { id: "WAR", name: "Casino War", icon: ShieldAlert, color: "text-[#FFB6CC]" },
-  { id: "CALL_BREAK", name: "Call Break", icon: Swords, color: "text-[#FFB6CC]" },
-  { id: "BLUFF", name: "Bluff Master", icon: Gamepad2, color: "text-[#FFB6CC]" },
-  { id: "SATTE_PE_SATTA", name: "Satte Pe Satta", icon: Trophy, color: "text-[#FFB6CC]" },
-  { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch", icon: Swords, color: "text-[#FFB6CC]" },
-  { id: "BRIDGE", name: "Contract Bridge", icon: Crown, color: "text-[#FFB6CC]" },
-  { id: "TWENTY_EIGHT", name: "28 Card Game", icon: Trophy, color: "text-[#FFB6CC]" },
-  { id: "HEARTS", name: "Hearts", icon: Flame, color: "text-[#FFB6CC]" },
-  { id: "CASINO", name: "Casino", icon: Gamepad2, color: "text-[#FFB6CC]" },
-  { id: "CRIBBAGE", name: "Cribbage", icon: Sparkles, color: "text-[#FFB6CC]" },
-  { id: "BIG_TWO", name: "Big Two", icon: Crown, color: "text-[#FFB6CC]" },
-  { id: "SIXTY_SIX", name: "Sixty-Six", icon: Trophy, color: "text-[#FFB6CC]" },
-  { id: "SPITE_AND_MALICE", name: "Spite & Malice", icon: Swords, color: "text-[#FFB6CC]" },
-  { id: "CANASTA", name: "Canasta", icon: Sparkles, color: "text-[#FFB6CC]" },
-  { id: "EUCHRE", name: "Euchre", icon: ShieldAlert, color: "text-[#FFB6CC]" },
-  { id: "GIN_RUMMY", name: "Gin Rummy", icon: Gamepad2, color: "text-[#FFB6CC]" },
+const GLOBAL_RAID_BOSSES = [
+  { id: "azazel", name: "Sultan Azazel", location: "Dubai Skyscraper Spire", hp: "1,000,000,000 HP", reward: "5,000,000 🪙 + Apex Title", img: "/agents/agent (41).jpg", threat: "WORLD BOSS", active: true },
+  { id: "vance", name: "Archon Vance", location: "New York Shadow District", hp: "500,000,000 HP", reward: "2,500,000 🪙 + Wall Street Relic", img: "/agents/agent (31).jpg", threat: "SPECIAL GRADE", active: true },
+  { id: "shogun", name: "Shogun Ryu", location: "Neo-Tokyo Akihabara Hub", hp: "250,000,000 HP", reward: "1,200,000 🪙 + Glitch Katana", img: "/agents/agent (11).jpg", threat: "ARCH-SHOGUN", active: true },
+  { id: "blackwood", name: "Lord Blackwood", location: "London Underground Arcana", hp: "150,000,000 HP", reward: "800,000 🪙 + Soulbound Seal", img: "/agents/agent (21).jpg", threat: "GRADE 1", active: false },
 ];
 
 export default function TournamentForge() {
   const router = useRouter();
   const { play } = useSfx();
-  const store = useGameStore((state: any) => state) as any;
-  const { createTournament, currentTier } = store;
+  const startBotMatch = useGameStore((state) => state.startBotMatch);
 
-  const [selectedProtocol, setSelectedProtocol] = useState<string>("TEEN_PATTI");
-  const [winCondition, setWinCondition] = useState<string>("LAST_MAN_STANDING");
-  const [entryFee, setEntryFee] = useState<number>(5000);
-  const [includeBots, setIncludeBots] = useState<boolean>(true);
-  const [maxPlayers, setMaxPlayers] = useState<number>(4);
+  const [selectedBoss, setSelectedBoss] = useState(GLOBAL_RAID_BOSSES[0]);
+  const [raidSquadSize, setRaidSquadSize] = useState<"SOLO" | "3v3" | "FANDOM_50">("3v3");
+  const [isDeploying, setIsDeploying] = useState(false);
 
-  const ruleDescriptions: Record<string, string> = {
-    LAST_MAN_STANDING: "Survival rules. Outlast all opponents until you consume the table's entire bankroll.",
-    BLITZ_10K: "High-speed format. First hand to clear a combined total of 10,000 PopCoins claims victory.",
-    TIMED_HEIST: "Strict 15-minute timer. Highest stack when the timeline clears steals the tournament vault.",
+  const handleLaunchRaid = () => {
+    triggerHaptic("win");
+    play("win");
+    setIsDeploying(true);
+
+    if (startBotMatch) {
+      startBotMatch(41, "SHOWDOWN");
+    }
+
+    setTimeout(() => {
+      router.push("/demon-idol");
+    }, 400);
   };
-
-  const handleLaunch = () => {
-    play("click");
-    triggerHaptic("heavy");
-
-    createTournament(
-      currentTier || "beach",
-      winCondition,
-      entryFee,
-      selectedProtocol,
-      includeBots,
-      maxPlayers
-    );
-
-    toast.success("TOURNAMENT FORGED", {
-      description: `${includeBots ? "Bot AI Bracket" : "PvP Bracket"} initialized for ${selectedProtocol}.`
-    });
-
-    router.push("/");
-  };
-
-  const totalPot = entryFee * maxPlayers;
 
   return (
-    <div className="w-full flex-1 flex flex-col items-center justify-center p-4 min-h-0 py-8 text-white">
-      <div className="relative z-10 w-full max-w-2xl bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-6 md:p-8 shadow-[0_0_60px_rgba(255,182,204,0.1)] [clip-path:polygon(0_0,calc(100%-24px)_0,100%_24px,100%_100%,24px_100%,0_calc(100%-24px))] flex flex-col">
-        
-        {/* HEADER */}
-        <ParallaxHero imageSrc="/images/casino (18).jpg" height="h-auto" className="mb-6 p-4">
-          <div className="flex items-center gap-3 relative z-20">
-            <div className="w-12 h-12 bg-[#1a1214]/90 border border-[#FFB6CC]/40 flex items-center justify-center shrink-0 backdrop-blur-md [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
-              <Trophy size={24} className="text-[#FFB6CC]" />
+    <div className="w-full flex-1 flex flex-col p-3 sm:p-6 max-w-5xl mx-auto min-h-full text-foreground select-none">
+      
+      {/* HEADER */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-5 border-b-2 border-black pb-3">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="px-2 py-0.5 bg-[#FF2A4D] text-white font-mono font-black text-[9px] uppercase border border-black shadow-[1px_1px_0px_#000]">
+              WORLD TOURS
+            </span>
+            <span className="text-[9px] font-mono text-[#FCEE0A] uppercase tracking-wider">
+              WEEKEND RAID EVENT // 1 TRILLION HP POOL
+            </span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-mono font-black uppercase text-white tracking-tight">
+            APEX WORLD TOURS & RAIDS
+          </h1>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-[9px] font-mono text-[#00F0FF] uppercase flex items-center gap-1.5 bg-[#14161F] border border-black px-3 py-1.5 shadow-[2px_2px_0px_#000]">
+            <Activity size={12} className="text-[#39FF14] animate-spin" />
+            GLOBAL FANDOM DAMAGE POOL: ACTIVE
+          </span>
+        </div>
+      </div>
+
+      {/* RAID BOSS SHOWCASE CARDS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        {GLOBAL_RAID_BOSSES.map((boss) => (
+          <div
+            key={boss.id}
+            onClick={() => {
+              triggerHaptic("tap");
+              setSelectedBoss(boss);
+            }}
+            className={`p-4 bg-[#10121A] border-2 cursor-pointer transition-all flex items-start gap-4 shadow-[3px_3px_0px_#000] ${
+              selectedBoss.id === boss.id 
+                ? "border-[#FCEE0A] shadow-[0_0_15px_rgba(252,238,10,0.3)] bg-[#14161F]" 
+                : "border-black hover:border-zinc-600"
+            }`}
+            style={{ clipPath: "polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))" }}
+          >
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-black border-2 border-black overflow-hidden shrink-0 shadow-[2px_2px_0px_#000]">
+              <img src={boss.img} alt={boss.name} className="w-full h-full object-cover" />
             </div>
-            <div>
-              <h2 className="text-2xl font-black uppercase text-white tracking-widest leading-none font-orbitron drop-shadow-md">
-                <HackerText text="TOURNAMENT FORGE" />
-              </h2>
-              <div className="text-[10px] text-[#FFB6CC] font-mono tracking-[0.2em] uppercase mt-1 drop-shadow-sm">
-                CONFIGURE CUSTOM BRACKET & BOT ENGINE
+
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[8px] font-mono px-1.5 py-0.2 bg-[#FF2A4D] text-white font-black">
+                  {boss.threat}
+                </span>
+                <span className="text-[8px] font-mono text-zinc-400">
+                  {boss.location}
+                </span>
+              </div>
+
+              <div className="font-mono font-black text-sm text-white">
+                {boss.name}
+              </div>
+              <div className="text-[10px] font-mono text-[#00F0FF] font-bold">
+                {boss.hp}
+              </div>
+
+              <div className="text-[9px] font-mono text-[#FCEE0A] mt-2 flex items-center gap-1">
+                <Trophy size={11} /> {boss.reward}
               </div>
             </div>
           </div>
-        </ParallaxHero>
+        ))}
+      </div>
 
-        {/* 1. PROTOCOL SELECTION */}
-        <div className="mb-6">
-          <label className="text-[10px] font-black uppercase tracking-widest text-[#8a7076] mb-2.5 block font-mono">
-            1. CHOOSE GAME PROTOCOL
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            {PROTOCOLS.map((p) => {
-              const Icon = p.icon;
-              const isSelected = selectedProtocol === p.id;
-              return (
-                <button
-                  key={p.id}
-                  onClick={() => setSelectedProtocol(p.id)}
-                  className={cn(
-                    "p-3 border flex items-center gap-2.5 transition-all text-left text-xs font-black uppercase tracking-wider",
-                    "[clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]",
-                    isSelected ? "bg-[#1a1214] border-[#FFB6CC] text-white shadow-[0_0_15px_rgba(255,182,204,0.3)]" : "bg-[#080508] border-[#FFB6CC]/15 text-[#8a7076] hover:border-[#FFB6CC]/40"
-                  )}
-                >
-                  <Icon size={16} className={isSelected ? "text-[#FFB6CC]" : "text-[#8a7076]"} />
-                  <span className="truncate">{p.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      {/* RAID FORMATION CONTROLS */}
+      <div 
+        className="w-full bg-[#10121A] border-2 border-black p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col md:flex-row items-center justify-between gap-4 mt-auto"
+        style={{ clipPath: "polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))" }}
+      >
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <span className="text-xs font-mono font-black text-zinc-300 uppercase">
+            DEPLOYMENT FORMATION:
+          </span>
 
-        {/* 2. BOT ENGINE & CAPACITY */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-          <div>
-            <label className="text-[10px] font-black uppercase tracking-widest text-[#8a7076] mb-2.5 block font-mono">
-              2. OPPONENT MODE
-            </label>
-            <div className="grid grid-cols-2 gap-2">
+          <div className="flex items-center gap-1.5 p-1 bg-black border border-zinc-700">
+            {[
+              { id: "SOLO", label: "SOLO STRIKE" },
+              { id: "3v3", label: "3v3 SQUAD PACT" },
+              { id: "FANDOM_50", label: "50-HUNTER RAID" },
+            ].map((fmt) => (
               <button
-                onClick={() => setIncludeBots(true)}
-                className={cn(
-                  "p-3 border flex items-center justify-center gap-2 font-mono text-xs font-bold uppercase transition-all",
-                  "[clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]",
-                  includeBots ? "bg-[#1a1214] border-[#FFB6CC] text-[#FFB6CC]" : "bg-[#080508] border-[#FFB6CC]/15 text-[#8a7076]"
-                )}
+                key={fmt.id}
+                onClick={() => {
+                  triggerHaptic("tap");
+                  setRaidSquadSize(fmt.id as any);
+                }}
+                className={`px-3 py-1 font-mono text-[9px] font-black uppercase transition-all ${
+                  raidSquadSize === fmt.id 
+                    ? "bg-[#FCEE0A] text-black shadow-[1px_1px_0px_#000]" 
+                    : "text-zinc-400 hover:text-white"
+                }`}
               >
-                <Bot size={16} /> WITH BOTS
+                {fmt.label}
               </button>
-              <button
-                onClick={() => setIncludeBots(false)}
-                className={cn(
-                  "p-3 border flex items-center justify-center gap-2 font-mono text-xs font-bold uppercase transition-all",
-                  "[clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]",
-                  !includeBots ? "bg-[#1a1214] border-[#FFB6CC] text-[#FFB6CC]" : "bg-[#080508] border-[#FFB6CC]/15 text-[#8a7076]"
-                )}
-              >
-                <User size={16} /> PVP ONLY
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label className="text-[10px] font-black uppercase tracking-widest text-[#8a7076] mb-2.5 block font-mono">
-              3. BRACKET CAPACITY
-            </label>
-            <div className="grid grid-cols-4 gap-2">
-              {[2, 4, 6, 8].map((count) => (
-                <button
-                  key={count}
-                  onClick={() => setMaxPlayers(count)}
-                  className={cn(
-                    "p-3 border text-center font-mono text-xs font-bold uppercase transition-all",
-                    "[clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]",
-                    maxPlayers === count ? "bg-[#FFB6CC] text-[#080508] border-[#FFB6CC] font-black" : "bg-[#080508] border-[#FFB6CC]/15 text-[#8a7076]"
-                  )}
-                >
-                  {count}P
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* 3. VICTORY CONDITION */}
-        <div className="mb-6">
-          <label className="text-[10px] font-black uppercase tracking-widest text-[#8a7076] mb-2.5 block font-mono">
-            4. VICTORY CONDITION
-          </label>
-          <div className="grid grid-cols-1 gap-2">
-            {Object.keys(ruleDescriptions).map((key) => (
-              <div 
-                key={key}
-                onClick={() => setWinCondition(key)}
-                className={cn(
-                  "p-3 border cursor-pointer transition-all [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]",
-                  winCondition === key 
-                    ? "bg-[#1a1214] border-[#FFB6CC] text-white" 
-                    : "bg-[#080508] border-[#FFB6CC]/15 text-[#8a7076] hover:border-[#FFB6CC]/30"
-                )}
-              >
-                <div className="font-black text-xs uppercase tracking-wider mb-1 flex items-center justify-between font-mono">
-                  {key.replace(/_/g, " ")}
-                  {winCondition === key && <Badge className="text-[8px] py-0 px-2 h-4 bg-[#FFB6CC] text-[#080508] font-black">SELECTED</Badge>}
-                </div>
-                <div className="font-mono text-[9px] opacity-70 leading-relaxed">{ruleDescriptions[key]}</div>
-              </div>
             ))}
           </div>
         </div>
 
-        {/* 4. STAKE & VAULT */}
-        <div className="mb-6 p-5 bg-[#080508] border border-[#FFB6CC]/20 [clip-path:polygon(0_0,100%_0,100%_calc(100%-12px),calc(100%-12px)_100%,0_100%)]">
-          <div className="flex justify-between items-end mb-3">
-            <div>
-              <label className="text-[#8a7076] text-[10px] font-black uppercase tracking-widest font-mono">Entry Fee Stake</label>
-              <div className="text-xs font-mono text-[#FFB6CC] font-bold">TOTAL VAULT: {totalPot.toLocaleString()} POPS</div>
-            </div>
-            <span className="text-[#FFB6CC] font-black text-xl tabular-nums tracking-tighter font-mono">
-              {entryFee.toLocaleString()} POPS
-            </span>
-          </div>
-          
-          <input
-            type="range"
-            min="1000"
-            max="100000"
-            step="1000"
-            value={entryFee}
-            onChange={(e) => setEntryFee(Number(e.target.value))}
-            className="w-full h-1.5 bg-[#1a1214] appearance-none cursor-pointer accent-[#FFB6CC] mb-2"
-          />
-          <div className="flex justify-between text-[9px] text-[#8a7076] font-mono uppercase">
-            <span>1,000 MIN</span>
-            <span>100,000 MAX</span>
-          </div>
-        </div>
-
-        <Button 
-          size="lg" 
-          onClick={handleLaunch} 
-          className="w-full h-14 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest rounded-none shadow-[0_0_25px_rgba(255,182,204,0.3)]"
+        {/* Deploy Raid Trigger */}
+        <button
+          onClick={handleLaunchRaid}
+          disabled={isDeploying}
+          className="w-full md:w-auto px-6 py-3 bg-[#FF2A4D] hover:bg-red-500 text-white border-2 border-black font-mono font-black text-xs uppercase shadow-[3px_3px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition-all flex items-center justify-center gap-2"
         >
-          <ShieldAlert size={18} className="mr-2" /> FORGE & LAUNCH TOURNAMENT
-        </Button>
-
-        {/* SPONSORED AD BANNER */}
-        <AdSenseBanner adSlot="tournaments_forge_slot" className="mt-6" />
-
+          <Swords size={16} />
+          <span>DEPLOY WORLD RAID // {selectedBoss.name}</span>
+          <ArrowRight size={16} />
+        </button>
       </div>
+
     </div>
   );
 }

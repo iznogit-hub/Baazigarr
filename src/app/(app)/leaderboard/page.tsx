@@ -12,11 +12,11 @@ import { ParallaxHero } from "@/components/ui/parallax-hero";
 import { AdSenseBanner } from "@/components/ui/adsense-banner";
 
 const DEFAULT_OPERATIVES = [
-  { rank: 1, handle: "Viper_09", title: "Cartel Sovereign", bounty: 485000, streak: 14, avatar: "/avatars/1.jpg", tier: "SOVEREIGN" },
-  { rank: 2, handle: "ZeroTrace", title: "Shadow High Roller", bounty: 342000, streak: 9, avatar: "/avatars/2.jpg", tier: "KINGPIN" },
-  { rank: 3, handle: "Scarface_IN", title: "Mumbai Kingpin", bounty: 298500, streak: 11, avatar: "/avatars/3.jpg", tier: "KINGPIN" },
-  { rank: 4, handle: "Ghost_Operative", title: "Cyber Syndicate", bounty: 215000, streak: 7, avatar: "/avatars/4.jpg", tier: "BOSS" },
-  { rank: 5, handle: "Neon_Assassin", title: "Underworld Enforcer", bounty: 189000, streak: 6, avatar: "/avatars/5.jpg", tier: "BOSS" },
+  { rank: 1, handle: "Viper_09", title: "Special Grade Hunter", bounty: 485000, streak: 14, avatar: "/avatars/assassin_1.jpg", tier: "SPECIAL GRADE" },
+  { rank: 2, handle: "ZeroTrace", title: "Apex Idol Commander", bounty: 342000, streak: 9, avatar: "/agents/agent (1).jpg", tier: "GRADE 1" },
+  { rank: 3, handle: "MinJun_Slayer", title: "Seoul District Exorcist", bounty: 298500, streak: 11, avatar: "/agents/agent (2).jpg", tier: "GRADE 1" },
+  { rank: 4, handle: "Ghost_Operative", title: "Void Blader Vanguard", bounty: 215000, streak: 7, avatar: "/kaigif/kai_idle.gif", tier: "GRADE 2" },
+  { rank: 5, handle: "Neon_Kitsune", title: "Akihabara Pulse Master", bounty: 189000, streak: 6, avatar: "/agents/agent (11).jpg", tier: "GRADE 2" },
 ];
 
 export default function LeaderboardPage() {

@@ -21,58 +21,64 @@ import { logAnalyticsEvent } from "@/lib/analytics";
 // ─── 1. 30 AUTHENTIC INDIAN AGENT AVATARS (5X EXPANDED) ─────────────────────
 
 const SECTOR_AVATARS = [
-  // Major Arcana Shikigami Operative (Demon Idol Spec v5.0)
+  // Major Arcana Shikigami Operative (Demon Idol Spec v11.0)
   { 
     id: "avatar_kai_the_fool", 
     name: "Kai (The Fool – Arcana 0)", 
-    sector: "Underworld Vanguard", 
-    desc: "11 kinetic emotion rigs, card throwing strikes, tactical dodge sidesteps, and victory swagger. Major Arcana 0 Wildcard.", 
+    sector: "Agency Vanguard", 
+    desc: "11 kinetic emotion rigs, dual void blade strikes, tactical dodge sidesteps, and victory swagger. Major Arcana 0 Wildcard.", 
     price: 0, 
     avatar: "/kaigif/kai_idle.gif" 
   },
-
-  // Mumbai Sector
-  { id: "avatar_don_vikrant", name: "Don Vikrant", sector: "Mumbai Marine Drive", desc: "Marine Drive high-stakes tables ka underworld kingpin.", price: 25000, avatar: "/agents/agent (1).jpg" },
-  { id: "avatar_dharavi_bheema", name: "Bheema the Heavy", sector: "Mumbai Dharavi Slums", desc: "Raw muscle and intimidation on high-roller tables.", price: 12000, avatar: "/agents/agent (2).jpg" },
-  { id: "avatar_bandra_reza", name: "Reza Khan", sector: "Mumbai Bandra West", desc: "Bandra luxury penthouse underground card shark.", price: 30000, avatar: "/agents/agent (3).jpg" },
-  
-  // Delhi Sector
-  { id: "avatar_enforcer_rawat", name: "Enforcer Rawat", sector: "Delhi Connaught Hub", desc: "Delhi cyber parlors ko control karne wala enforcer.", price: 35000, avatar: "/agents/agent (11).jpg" },
-  { id: "avatar_chandni_chawla", name: "Chawla The Broker", sector: "Delhi Chandni Chowk", desc: "Old Delhi silver bazaar debt collector and card master.", price: 18000, avatar: "/agents/agent (12).jpg" },
-  { id: "avatar_gurgaon_vikram", name: "Vikram Cyber King", sector: "Delhi Cyber City", desc: "Algorithmic high-pot probability specialist.", price: 40000, avatar: "/agents/agent (13).jpg" },
-
-  // Goa Sector
-  { id: "avatar_casino_king", name: "Casino King D'Souza", sector: "Goa Mandovi Offshore", desc: "Mandovi offshore poker cruises ka monopolizer.", price: 50000, avatar: "/agents/agent (21).jpg" },
-  { id: "avatar_silva_kingpin", name: "Silva Beach Enforcer", sector: "Goa Calangute Turf", desc: "Beachfront clandestine Teen Patti ring leader.", price: 28000, avatar: "/agents/agent (22).jpg" },
-  { id: "avatar_naina_singh", name: "Naina Singh (@nonaberrry)", sector: "Goa Casino Queen", desc: "Famous Society Brand Ambassador & Goa Casino Queen.", price: 120000, avatar: "/avatars/assassin_1.jpg" },
-
-  // Bangalore Sector
-  { id: "avatar_tech_lord", name: "Tech Lord Srinivas", sector: "Bangalore Electronic City", desc: "High-pot algorithmic bots ka architect.", price: 65000, avatar: "/agents/agent (31).jpg" },
-  { id: "avatar_indira_rhea", name: "Cyber Baroness Rhea", sector: "Bangalore Indiranagar", desc: "Midnight crypto stakes host and tech prodigy.", price: 45000, avatar: "/agents/agent (32).jpg" },
-
-  // Kolkata Sector
-  { id: "avatar_queen_supriya", name: "Queen Supriya", sector: "Kolkata Park Street", desc: "Park Street midnight underground games ki queen.", price: 80000, avatar: "/agents/agent (41).jpg" },
-  { id: "avatar_howrah_mukherjee", name: "Dada Mukherjee", sector: "Kolkata Howrah Docks", desc: "Ganga dockside clandestine card syndicate leader.", price: 32000, avatar: "/agents/agent (42).jpg" },
-
-  // Punjab Sector
-  { id: "avatar_sardar_zorawar", name: "Sardar Zorawar Singh", sector: "Punjab GT Road Cartel", desc: "High-stakes highway club owner with iron grip.", price: 55000, avatar: "/agents/agent (4).jpg" },
-  { id: "avatar_mohali_jaggi", name: "Jaggi Pehlwan", sector: "Punjab Mohali Ring", desc: "Undefeated wrestling ring boss turned poker tycoon.", price: 38000, avatar: "/agents/agent (5).jpg" },
-
-  // Hyderabad Sector
-  { id: "avatar_nawab_tariq", name: "Nawab Tariq Ali", sector: "Hyderabad Jubilee Hills", desc: "Royal heritage high-limit private saloon host.", price: 75000, avatar: "/agents/agent (6).jpg" },
-  { id: "avatar_charminar_qureshi", name: "Qureshi Vault Master", sector: "Hyderabad Charminar", desc: "Master locksmith and underground treasure keeper.", price: 26000, avatar: "/agents/agent (7).jpg" },
-
-  // Jaipur Sector
-  { id: "avatar_thakur_ranvijay", name: "Thakur Ranvijay", sector: "Jaipur Pink City Palace", desc: "Heritage haveli high-roller with royal deck mastery.", price: 85000, avatar: "/agents/agent (8).jpg" },
-  { id: "avatar_amber_devendra", name: "Kunwar Devendra", sector: "Jaipur Amber Fort", desc: "Aristocratic card hustler with photographic memory.", price: 42000, avatar: "/agents/agent (9).jpg" },
-
-  // Chennai Sector
-  { id: "avatar_master_annamalai", name: "Mastermind Annamalai", sector: "Chennai Marina Port", desc: "Shipping container logistics and underground casino baron.", price: 60000, avatar: "/agents/agent (10).jpg" },
-  { id: "avatar_tnagar_velu", name: "Inspector Velu (Stealth)", sector: "Chennai T. Nagar", desc: "Ex-detective running underground surveillance tables.", price: 48000, avatar: "/agents/agent (14).jpg" },
-
-  // Varanasi Sector
-  { id: "avatar_mahant_rudra", name: "Mahant Rudra", sector: "Varanasi Assi Ghat", desc: "Ancient Ghat night games and cosmic bluff master.", price: 90000, avatar: "/agents/agent (15).jpg" },
-  { id: "avatar_kashi_harish", name: "Pandit Harish", sector: "Varanasi Kashi Alleys", desc: "Sacred astrology reader predicting opponent showdowns.", price: 36000, avatar: "/agents/agent (16).jpg" },
+  { 
+    id: "avatar_idol_commander", 
+    name: "Idol Commander (Overwatch)", 
+    sector: "Agency Core HQ", 
+    desc: "Supreme coordinator of the 128 BPM combat frequency and stage hype synchronization.", 
+    price: 50000, 
+    avatar: "/avatars/assassin_1.jpg" 
+  },
+  { 
+    id: "avatar_seoul_minjun", 
+    name: "Min-Jun (Gangnam Trainee)", 
+    sector: "Seoul Gangnam Grid", 
+    desc: "High-speed cursed trainee infused with demonic autotune frequencies.", 
+    price: 25000, 
+    avatar: "/agents/agent (1).jpg" 
+  },
+  { 
+    id: "avatar_tokyo_ren", 
+    name: "Ren (The Glitch Samurai)", 
+    sector: "Neo-Tokyo Akihabara Hub", 
+    desc: "Data-slicing pulse blader wielding high-frequency eridium katana.", 
+    price: 45000, 
+    avatar: "/agents/agent (11).jpg" 
+  },
+  { 
+    id: "avatar_london_blackwood", 
+    name: "Lord Blackwood (Catacomb Revenant)", 
+    sector: "London Underground Arcana", 
+    desc: "Victorian necromancer who binds lost souls into Victorian stage automata.", 
+    price: 65000, 
+    avatar: "/agents/agent (21).jpg" 
+  },
+  { 
+    id: "avatar_nyc_vance", 
+    name: "Archon Vance (Manhattan Tycoon)", 
+    sector: "New York Shadow District", 
+    desc: "Wall Street curse broker financing high-pot illegal gladiatorial colosseums.", 
+    price: 85000, 
+    avatar: "/agents/agent (31).jpg" 
+  },
+  { 
+    id: "avatar_dubai_azazel", 
+    name: "Sultan Azazel (Spire Archdemon)", 
+    sector: "Dubai Skyscraper Spire", 
+    desc: "World Raid Boss. A colossal demon king seated upon cloud spires.", 
+    price: 150000, 
+    avatar: "/agents/agent (41).jpg" 
+  },
+];
 
   // Gujarat Sector
   { id: "avatar_ahmedabad_patel", name: "Patel Seth High Roller", sector: "Ahmedabad SG Highway", desc: "Textile magnate wagering crores on every Chaal.", price: 70000, avatar: "/agents/agent (17).jpg" },

@@ -47,43 +47,44 @@ interface TargetOperative {
 const INITIAL_CONTRACTS = [
   {
     id: "c1",
-    title: "SYNDICATE ELIMINATION",
-    description: "Take down 3 Bosses in High-Stakes Teen Patti",
+    title: "SPECIAL GRADE EXORCISM",
+    description: "Defeat 3 Rogue Trainees in Beat-Drop Showdown",
     progress: 2,
     target: 3,
-    reward: "50,000 PopCoins + Kingpin Warrant",
+    reward: "50,000 Soul Slag + Special Grade Seal",
     completed: false
   },
   {
     id: "c2",
-    title: "GRUDGE MASTER",
-    description: "Issue 2 Instagram Warrants and claim victory",
-    progress: 1,
-    target: 2,
-    reward: "25,000 PopCoins + Syndicate Title",
+    title: "BLACK FLASH RHYTHM",
+    description: "Hit 10 Perfect Beat-Drop strikes in combat",
+    progress: 7,
+    target: 10,
+    reward: "25,000 Soul Slag + Title: Void Blader",
     completed: false
   },
   {
     id: "c3",
-    title: "BLACKJACK SWEEP",
-    description: "Win 5 consecutive Blackjack hands against target operatives",
-    progress: 5,
-    target: 5,
-    reward: "100,000 PopCoins",
+    title: "DOMAIN EXPANSION FINISHER",
+    description: "Trigger 1080p full-motion Domain Expansion at 100% Overdrive",
+    progress: 1,
+    target: 1,
+    reward: "100,000 Soul Slag + 100 Blood Diamonds",
     completed: true
   }
 ];
 
 const PROTOCOL_MAP: Record<string, string> = {
-  TEEN_PATTI: "Teen Patti",
-  POKER: "Texas Hold'em",
-  BLACKJACK: "Blackjack",
-  HI_LO: "Hi-Lo Arcade",
-  ANDAR_BAHAR: "Andar Bahar",
-  RUMMY: "Indian Rummy",
-  CALL_BREAK: "Call Break",
-  BLUFF: "Bluff",
-  BACCARAT: "Baccarat",
+  SHOWDOWN: "Beat-Drop Showdown",
+  TEEN_PATTI: "Beat-Drop Showdown",
+  POKER: "Occult Army Duel",
+  BLACKJACK: "128 BPM Rhythm Clash",
+  HI_LO: "Rapid Exorcism",
+  ANDAR_BAHAR: "Domain Clash",
+  RUMMY: "Arcana Melds",
+  CALL_BREAK: "Void Strike",
+  BLUFF: "Shadow Mirage",
+  BACCARAT: "Apex Showdown",
 };
 
 const PROTOCOL_KEYS = Object.keys(PROTOCOL_MAP);
@@ -213,16 +214,16 @@ export default function HitList() {
     const targetAgentId = typeof target.id === "number" ? target.id : 1;
 
     if (startBotMatch) {
-      startBotMatch(targetAgentId, target.protocol);
+      startBotMatch(targetAgentId, "SHOWDOWN");
     } else if (setMatchup) {
       setMatchup({
         opponentId: `agent_${targetAgentId}`,
         opponentName: target.name,
-        protocol: target.protocol,
+        protocol: "SHOWDOWN",
       });
       setViewState("MATCHMAKING");
     }
-    router.push("/");
+    router.push("/demon-idol");
   };
 
   const handleDispatchIGWarrant = (e: React.FormEvent) => {
