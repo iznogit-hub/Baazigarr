@@ -137,7 +137,7 @@ export default function TacticalRadar({
   if (!evaluation) return null;
 
   const colorStyles = {
-    god: "border-[#FFB6CC] text-[#FFB6CC] shadow-[0_0_15px_rgba(255,182,204,0.4)] bg-[#FFB6CC]/10",
+    god: "border-[#00F0FF] text-[#00F0FF] shadow-[0_0_15px_rgba(0,240,255,0.4)] bg-[#00F0FF]/10",
     strong: "border-emerald-500 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.3)] bg-emerald-950/40",
     moderate: "border-amber-500 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.25)] bg-amber-950/40",
     weak: "border-red-500 text-red-400 shadow-[0_0_15px_rgba(239,68,68,0.25)] bg-red-950/40",
@@ -171,7 +171,7 @@ export default function TacticalRadar({
                 transition={{ duration: 0.6, ease: "easeOut" }}
                 className={cn(
                   "h-full",
-                  evaluation.tier === "god" ? "bg-[#FFB6CC]" :
+                  evaluation.tier === "god" ? "bg-[#00F0FF]" :
                   evaluation.tier === "strong" ? "bg-emerald-400" :
                   evaluation.tier === "moderate" ? "bg-amber-400" : "bg-red-400"
                 )}
@@ -199,12 +199,12 @@ export default function TacticalRadar({
                     e.stopPropagation();
                     onOpenHint();
                   }}
-                  className="px-2 py-0.5 bg-[#FFB6CC]/20 hover:bg-[#FFB6CC] hover:text-black text-[#FFB6CC] text-[8px] font-bold uppercase rounded transition-all cursor-pointer shrink-0"
+                  className="px-2 py-0.5 bg-[#00F0FF]/20 hover:bg-[#00F0FF] hover:text-black text-[#00F0FF] text-[8px] font-bold uppercase rounded transition-all cursor-pointer shrink-0"
                 >
                   💡 ADVISOR HINT
                 </button>
               ) : (
-                <span className="text-[8px] uppercase tracking-widest text-[#FFB6CC]/70 shrink-0">TACTICAL HUD</span>
+                <span className="text-[8px] uppercase tracking-widest text-[#00F0FF]/70 shrink-0">TACTICAL HUD</span>
               )}
             </motion.div>
           )}

@@ -334,8 +334,8 @@ export default function HitList() {
               className={cn(
                 "px-3.5 py-2 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer font-orbitron rounded-lg shrink-0",
                 activeTab === "CONTRACTS" 
-                  ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.4)]" 
-                  : "text-[#8a7076] hover:text-white hover:bg-white/5"
+                  ? "bg-[#00F0FF] text-[#070A10] shadow-[0_0_15px_rgba(0,240,255,0.4)]" 
+                  : "text-[#94a3b8] hover:text-white hover:bg-white/5"
               )}
             >
               <Zap size={14} /> Contracts
@@ -345,13 +345,13 @@ export default function HitList() {
           {/* SEARCH INPUT */}
           {activeTab !== "CONTRACTS" && activeTab !== "GRUDGE" && (
             <div className="relative w-full sm:w-72">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8a7076]" size={14} />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94a3b8]" size={14} />
               <Input
                 type="text"
                 placeholder="Search operative or handle..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 bg-[#0d0b0e]/95 border-[#FFB6CC]/20 text-xs font-mono placeholder:text-[#8a7076] focus:border-[#FFB6CC] rounded-xl"
+                className="pl-9 bg-[#0C1017]/95 border-[#00F0FF]/20 text-xs font-mono placeholder:text-[#94a3b8] focus:border-[#00F0FF] rounded-xl"
               />
             </div>
           )}
@@ -363,15 +363,15 @@ export default function HitList() {
           <motion.div 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-[#0d0b0e]/95 backdrop-blur-xl border border-[#FFB6CC]/25 p-6 md:p-8 relative shadow-[0_0_30px_rgba(255,182,204,0.08)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]"
+            className="bg-[#0C1017]/95 backdrop-blur-xl border border-[#00F0FF]/25 p-6 md:p-8 relative shadow-[0_0_30px_rgba(0,240,255,0.08)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]"
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-[#1a1214] border border-[#FFB6CC]/35 flex items-center justify-center">
-                <Instagram size={20} className="text-[#FFB6CC]" />
+              <div className="w-10 h-10 bg-[#131923] border border-[#00F0FF]/35 flex items-center justify-center">
+                <Instagram size={20} className="text-[#00F0FF]" />
               </div>
               <div>
                 <h2 className="text-lg font-black uppercase tracking-wider text-white font-orbitron">INSTAGRAM GRUDGE WARRANT DISPATCH</h2>
-                <p className="text-xs text-[#8a7076] font-mono">
+                <p className="text-xs text-[#94a3b8] font-mono">
                   {isEn
                     ? "Dispatch a direct match wager warrant to any Instagram handle. Winner claims the entire pot!"
                     : "Dushman ya dost ke Instagram handle par direct wager bhejo. Jo jeetega wo poora pot le jaayega!"}
@@ -382,28 +382,28 @@ export default function HitList() {
 
             <form onSubmit={handleDispatchIGWarrant} className="space-y-6 max-w-xl">
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-[#FFB6CC] mb-2 font-mono">
+                <label className="block text-[10px] font-black uppercase tracking-widest text-[#00F0FF] mb-2 font-mono">
                   TARGET INSTAGRAM HANDLE (@USERNAME)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#FFB6CC] font-mono font-bold">@</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#00F0FF] font-mono font-bold">@</span>
                   <Input
                     type="text"
                     required
                     placeholder="rival_handle"
                     value={targetIG}
                     onChange={(e) => setTargetIG(e.target.value.replace('@', ''))}
-                    className="pl-8 bg-[#0d0b0e] border-[#FFB6CC]/30 text-white font-mono text-sm focus:border-[#FFB6CC] rounded-none h-12"
+                    className="pl-8 bg-[#0C1017] border-[#00F0FF]/30 text-white font-mono text-sm focus:border-[#00F0FF] rounded-none h-12"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#FFB6CC] font-mono">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-[#00F0FF] font-mono">
                     WAGER STAKE AMOUNT
                   </label>
-                  <span className="text-sm font-mono font-black text-[#FFB6CC]">
+                  <span className="text-sm font-mono font-black text-[#00F0FF]">
                     {igWager.toLocaleString()} PopCoins
                   </span>
                 </div>
@@ -414,9 +414,9 @@ export default function HitList() {
                   step={5000}
                   value={igWager}
                   onChange={(e) => setIgWager(Number(e.target.value))}
-                  className="w-full accent-[#FFB6CC] bg-[#1a1214] cursor-pointer h-2 rounded-none"
+                  className="w-full accent-[#00F0FF] bg-[#131923] cursor-pointer h-2 rounded-none"
                 />
-                <div className="flex justify-between text-[9px] font-mono text-[#8a7076] mt-1">
+                <div className="flex justify-between text-[9px] font-mono text-[#94a3b8] mt-1">
                   <span>1,000 POPS</span>
                   <span>250,000 POPS</span>
                   <span>500,000 POPS</span>
@@ -425,7 +425,7 @@ export default function HitList() {
 
               <Button
                 type="submit"
-                className="w-full h-12 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest shadow-[0_0_20px_rgba(255,182,204,0.3)] rounded-none cursor-pointer font-orbitron"
+                className="w-full h-12 bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black uppercase tracking-widest shadow-[0_0_20px_rgba(0,240,255,0.3)] rounded-none cursor-pointer font-orbitron"
               >
                 <Instagram size={16} className="mr-2" /> {isEn ? "DISPATCH INSTAGRAM WARRANT" : "INSTAGRAM WARRANT DISPATCH KARO"}
               </Button>
@@ -436,15 +436,15 @@ export default function HitList() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-[#0d0b0e]/95 backdrop-blur-xl border border-[#FFB6CC]/25 p-6 md:p-8"
+            className="bg-[#0C1017]/95 backdrop-blur-xl border border-[#00F0FF]/25 p-6 md:p-8"
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-[#1a1214] border border-[#FFB6CC]/35 flex items-center justify-center">
-                <Zap size={20} className="text-[#FFB6CC]" />
+              <div className="w-10 h-10 bg-[#131923] border border-[#00F0FF]/35 flex items-center justify-center">
+                <Zap size={20} className="text-[#00F0FF]" />
               </div>
               <div>
                 <h2 className="text-lg font-black uppercase tracking-wider text-white font-orbitron">ACTIVE SYNDICATE CONTRACTS</h2>
-                <p className="text-xs text-[#8a7076] font-mono">Live matches me bounty objectives complete karke bade PopCoin rewards kamao.</p>
+                <p className="text-xs text-[#94a3b8] font-mono">Live matches me bounty objectives complete karke bade PopCoin rewards kamao.</p>
               </div>
             </div>
 

@@ -21,8 +21,8 @@ const Progress = React.forwardRef<
       className="h-full w-full flex-1 transition-all"
       style={{
         transform: `translateX(-${100 - (value || 0)}%)`,
-        background: "linear-gradient(to right, #c9839a, #FFB6CC)",
-        boxShadow: "0 0 15px rgba(255,182,204,0.6)"
+        background: "linear-gradient(to right, #0284c7, #00F0FF)",
+        boxShadow: "0 0 15px rgba(0,240,255,0.6)"
       }}
     />
   </ProgressPrimitive.Root>

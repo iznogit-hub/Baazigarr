@@ -389,10 +389,10 @@ export function LiveArena() {
 
   if (!currentMatch) {
     return (
-      <div className="relative w-full h-[100dvh] flex items-center justify-center bg-[#080508] text-white">
+      <div className="relative w-full h-[100dvh] flex items-center justify-center bg-[#070A10] text-white">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-[#FFB6CC] border-t-transparent rounded-full animate-spin" />
-          <span className="font-mono text-xs uppercase tracking-widest text-[#FFB6CC]">
+          <div className="w-8 h-8 border-2 border-[#00F0FF] border-t-transparent rounded-full animate-spin" />
+          <span className="font-mono text-xs uppercase tracking-widest text-[#00F0FF]">
             INITIALIZING LIVE ARENA...
           </span>
         </div>
@@ -427,18 +427,18 @@ export function LiveArena() {
             exit={{ opacity: 0, scale: 0.9 }}
             className="fixed inset-0 z-[250] bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center"
           >
-            <div className="w-16 h-16 rounded-full bg-[#FFB6CC]/10 border-2 border-[#FFB6CC]/60 flex items-center justify-center mb-4 animate-pulse">
-              <span className="text-2xl font-black text-[#FFB6CC] font-mono">VS</span>
+            <div className="w-16 h-16 rounded-full bg-[#00F0FF]/10 border-2 border-[#00F0FF]/60 flex items-center justify-center mb-4 animate-pulse">
+              <span className="text-2xl font-black text-[#00F0FF] font-mono">VS</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-widest text-[#FFB6CC] uppercase mb-2">
+            <h2 className="text-xl sm:text-2xl font-black tracking-widest text-[#00F0FF] uppercase mb-2">
               ROUND COMPLETE
             </h2>
             <p className="text-xs sm:text-sm font-mono text-neutral-300 max-w-md mb-6 leading-relaxed">
               {message}
             </p>
-            <div className="flex items-center gap-6 px-6 py-3 bg-[#080508] border border-[#FFB6CC]/30 font-mono text-sm tracking-widest">
-              <span className="text-[#FFB6CC] font-bold">OPERATIVE: {currentMatch?.seriesScore?.playerWins || 0}</span>
-              <span className="text-[#8a7076] font-bold">-</span>
+            <div className="flex items-center gap-6 px-6 py-3 bg-[#070A10] border border-[#00F0FF]/30 font-mono text-sm tracking-widest">
+              <span className="text-[#00F0FF] font-bold">OPERATIVE: {currentMatch?.seriesScore?.playerWins || 0}</span>
+              <span className="text-[#94a3b8] font-bold">-</span>
               <span className="text-red-500 font-bold">TARGET: {currentMatch?.seriesScore?.agentWins || 0}</span>
             </div>
           </motion.div>
@@ -475,7 +475,7 @@ export function LiveArena() {
                   repeat: Infinity,
                   repeatDelay: 0.5
                 }}
-                className="absolute w-3 h-3 bg-[#FFB6CC] shadow-[0_0_12px_rgba(255,182,204,0.9)] [clip-path:polygon(50%_0%,100%_50%,50%_100%,0%_50%)]"
+                className="absolute w-3 h-3 bg-[#00F0FF] shadow-[0_0_12px_rgba(0,240,255,0.9)] [clip-path:polygon(50%_0%,100%_50%,50%_100%,0%_50%)]"
               />
             ))}
           </motion.div>
@@ -485,13 +485,13 @@ export function LiveArena() {
       {/* 🌐 HOLOGRAPHIC FELT: Grid & Depth */}
       <div className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center">
         {/* Heavy Terminal Grid */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,182,204,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,182,204,0.025)_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(0,240,255,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(0,240,255,0.025)_1px,transparent_1px)] bg-[size:40px_40px]" />
         
         {/* Center Glow Focus */}
-        <div className="absolute w-[60vw] h-[60vw] max-w-[600px] max-h-[600px] rounded-full blur-[100px] pointer-events-none" style={{ background: "radial-gradient(circle, rgba(255,182,204,0.06) 0%, transparent 70%)" }} />
+        <div className="absolute w-[60vw] h-[60vw] max-w-[600px] max-h-[600px] rounded-full blur-[100px] pointer-events-none" style={{ background: "radial-gradient(circle, rgba(0,240,255,0.06) 0%, transparent 70%)" }} />
         
         {/* Table Edges (Vignette) */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_40%,#080508_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_40%,#070A10_100%)]" />
       </div>
 
       {/* 🎰 THE CASINO ARENA FELT TABLE */}
@@ -506,13 +506,13 @@ export function LiveArena() {
           tableTheme === "emerald" && "bg-[radial-gradient(ellipse_at_center,#0e4d31_0%,#062417_70%,#03140c_100%)] border-2 border-emerald-500/50 shadow-[inset_0_0_90px_rgba(14,77,49,0.8),0_0_50px_rgba(0,0,0,0.9)]",
           tableTheme === "crimson" && "bg-[radial-gradient(ellipse_at_center,#4a0e19_0%,#26050b_70%,#120205_100%)] border-2 border-red-500/50 shadow-[inset_0_0_90px_rgba(74,14,25,0.8),0_0_50px_rgba(0,0,0,0.9)]",
           tableTheme === "cobalt" && "bg-[radial-gradient(ellipse_at_center,#0e2c5e_0%,#051533_70%,#020919_100%)] border-2 border-cyan-400/50 shadow-[inset_0_0_90px_rgba(14,44,94,0.8),0_0_50px_rgba(0,0,0,0.9)]",
-          tableTheme === "obsidian" && "bg-[#0d0b0e]/95 border-2 border-[#FFB6CC]/30 shadow-[inset_0_0_60px_rgba(255,182,204,0.06),0_0_40px_rgba(0,0,0,0.9)]"
+          tableTheme === "obsidian" && "bg-[#0C1017]/95 border-2 border-[#00F0FF]/30 shadow-[inset_0_0_60px_rgba(0,240,255,0.06),0_0_40px_rgba(0,0,0,0.9)]"
         )}
       >
         
         {/* 🎮 SELECTED PROTOCOL TITLE HEADING, FAIR PLAY BADGE & FELT THEME SWITCHER */}
-        <div className="w-full flex items-center justify-between py-1 px-3 bg-black/90 border-b border-[#FFB6CC]/25 mb-1 text-xs sm:text-sm font-mono uppercase tracking-widest shadow-[0_0_15px_rgba(255,182,204,0.3)]">
-          <span className="text-[#FFB6CC] font-black tracking-[0.2em] flex items-center gap-1.5">
+        <div className="w-full flex items-center justify-between py-1 px-3 bg-black/90 border-b border-[#00F0FF]/25 mb-1 text-xs sm:text-sm font-mono uppercase tracking-widest shadow-[0_0_15px_rgba(0,240,255,0.3)]">
+          <span className="text-[#00F0FF] font-black tracking-[0.2em] flex items-center gap-1.5">
             <span>♠ {gameType.replace(/_/g, " ")}</span>
           </span>
 
@@ -521,7 +521,7 @@ export function LiveArena() {
             <button
               onClick={() => { play("click"); triggerHaptic("tap"); setShowHintModal(true); }}
               title="Get Tactical Expert Suggestion & Probability (Press I or ?)"
-              className="flex items-center gap-1 bg-[#FFB6CC]/15 hover:bg-[#FFB6CC]/30 border border-[#FFB6CC]/45 text-[#FFB6CC] px-2 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_10px_rgba(255,182,204,0.25)]"
+              className="flex items-center gap-1 bg-[#00F0FF]/15 hover:bg-[#00F0FF]/30 border border-[#00F0FF]/45 text-[#00F0FF] px-2 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_10px_rgba(0,240,255,0.25)]"
             >
               <Lightbulb size={11} className="text-amber-400 animate-pulse" />
               <span className="hidden sm:inline">HINT</span>
@@ -531,9 +531,9 @@ export function LiveArena() {
             <button
               onClick={() => { play("click"); triggerHaptic("tap"); setShowHandChartModal(true); }}
               title="Inspect Suit Hierarchy & Hand Rankings (Press H)"
-              className="flex items-center gap-1 bg-[#FFB6CC]/15 hover:bg-[#FFB6CC]/30 border border-[#FFB6CC]/45 text-[#FFB6CC] px-2 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_10px_rgba(255,182,204,0.25)]"
+              className="flex items-center gap-1 bg-[#00F0FF]/15 hover:bg-[#00F0FF]/30 border border-[#00F0FF]/45 text-[#00F0FF] px-2 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_10px_rgba(0,240,255,0.25)]"
             >
-              <Trophy size={11} className="text-[#FFB6CC]" />
+              <Trophy size={11} className="text-[#00F0FF]" />
               <span className="hidden sm:inline">HAND RANKINGS</span>
             </button>
 
@@ -541,7 +541,7 @@ export function LiveArena() {
             <button
               onClick={() => { play("click"); setShowProvablyFairModal(true); }}
               title="Inspect SHA-256 Provably Fair Proof"
-              className="flex items-center gap-1 bg-[#FFB6CC]/10 hover:bg-[#FFB6CC]/25 border border-[#FFB6CC]/40 text-[#FFB6CC] px-2 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_10px_rgba(255,182,204,0.2)]"
+              className="flex items-center gap-1 bg-[#00F0FF]/10 hover:bg-[#00F0FF]/25 border border-[#00F0FF]/40 text-[#00F0FF] px-2 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_10px_rgba(0,240,255,0.2)]"
             >
               <ShieldCheck size={11} className="text-emerald-400" />
               <span className="hidden sm:inline">FAIR PLAY</span>
@@ -567,30 +567,30 @@ export function LiveArena() {
               <button
                 onClick={() => handleThemeChange("obsidian")}
                 title="Obsidian Cyber Pink"
-                className={cn("w-4 h-4 rounded-full bg-[#FFB6CC] border transition-all cursor-pointer", tableTheme === "obsidian" ? "border-white scale-110 shadow-[0_0_8px_rgba(255,182,204,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
+                className={cn("w-4 h-4 rounded-full bg-[#00F0FF] border transition-all cursor-pointer", tableTheme === "obsidian" ? "border-white scale-110 shadow-[0_0_8px_rgba(0,240,255,0.9)]" : "border-transparent opacity-60 hover:opacity-100")}
               />
             </div>
           </div>
         </div>
 
         {/* 🏆 BEST OF 3 SERIES SCORE BANNER */}
-        <div className="w-full flex items-center justify-between px-3 py-1 bg-black/60 border-b border-[#FFB6CC]/12 mb-1 text-[9px] sm:text-xs font-mono uppercase tracking-widest text-[#8a7076]">
+        <div className="w-full flex items-center justify-between px-3 py-1 bg-black/60 border-b border-[#00F0FF]/12 mb-1 text-[9px] sm:text-xs font-mono uppercase tracking-widest text-[#94a3b8]">
           <div className="flex items-center gap-1.5">
-            <span className="text-[#FFB6CC] font-black">OPERATIVE:</span>
+            <span className="text-[#00F0FF] font-black">OPERATIVE:</span>
             <div className="flex gap-1">
               {Array.from({ length: 2 }).map((_, i) => (
                 <div 
                   key={`p-win-${i}`} 
                   className={cn(
-                    "w-3 h-3 rounded-full border border-[#FFB6CC]/40 transition-all duration-500",
-                    i < (currentMatch?.seriesScore?.playerWins || 0) ? "bg-[#FFB6CC] shadow-[0_0_10px_rgba(255,182,204,0.8)]" : "bg-black/80"
+                    "w-3 h-3 rounded-full border border-[#00F0FF]/40 transition-all duration-500",
+                    i < (currentMatch?.seriesScore?.playerWins || 0) ? "bg-[#00F0FF] shadow-[0_0_10px_rgba(0,240,255,0.8)]" : "bg-black/80"
                   )} 
                 />
               ))}
             </div>
           </div>
 
-          <div className="flex items-center gap-1 text-[#FFB6CC] font-black">
+          <div className="flex items-center gap-1 text-[#00F0FF] font-black">
             <span>BO3 SERIES</span>
             <span className="text-neutral-500">•</span>
             <span className="text-yellow-400">ROUND {currentMatch?.seriesScore?.currentRound || 1}</span>
@@ -688,7 +688,7 @@ export function LiveArena() {
                 initial={{ opacity: 0, y: -10, scale: 0.8 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.8 }}
-                className="mb-2 bg-[#FFB6CC] text-[#080508] font-mono font-black text-[10px] uppercase tracking-widest px-3 py-1 border border-[#FFB6CC] shadow-[0_0_15px_rgba(255,182,204,0.6)] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)] z-30"
+                className="mb-2 bg-[#00F0FF] text-[#070A10] font-mono font-black text-[10px] uppercase tracking-widest px-3 py-1 border border-[#00F0FF] shadow-[0_0_15px_rgba(0,240,255,0.6)] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)] z-30"
               >
                 ⚡ TURN PLAYED: {lastPlayerAction}
               </motion.div>
@@ -698,13 +698,13 @@ export function LiveArena() {
           <TablePot total={potTotal} pulse={status !== "ACTIVE"} />
           
           {/* 🎮 INTERACTIVE TURN DIRECTOR & SIMPLE ENGLISH GUIDANCE BANNER */}
-          <div className="mt-2 sm:mt-3 w-full max-w-lg mx-auto text-center px-3 py-1.5 bg-black/90 border border-[#FFB6CC]/20 backdrop-blur-md shadow-[0_0_25px_rgba(0,0,0,0.85)] [clip-path:polygon(8px_0,100%_0,calc(100%-8px)_100%,0_100%)]">
+          <div className="mt-2 sm:mt-3 w-full max-w-lg mx-auto text-center px-3 py-1.5 bg-black/90 border border-[#00F0FF]/20 backdrop-blur-md shadow-[0_0_25px_rgba(0,0,0,0.85)] [clip-path:polygon(8px_0,100%_0,calc(100%-8px)_100%,0_100%)]">
             <div className="flex items-center justify-between gap-2 mb-1 pb-1 border-b border-white/10 text-[9px] sm:text-[10px] font-mono">
               <span className={cn(
                 "flex items-center gap-1.5 font-black uppercase tracking-wider",
-                isMatchEnded ? "text-emerald-400" : isMyTurn ? "text-[#FFB6CC] animate-pulse" : "text-yellow-400"
+                isMatchEnded ? "text-emerald-400" : isMyTurn ? "text-[#00F0FF] animate-pulse" : "text-yellow-400"
               )}>
-                <span className={cn("w-2 h-2 rounded-full", isMatchEnded ? "bg-emerald-400" : isMyTurn ? "bg-[#FFB6CC]" : "bg-yellow-400")} />
+                <span className={cn("w-2 h-2 rounded-full", isMatchEnded ? "bg-emerald-400" : isMyTurn ? "bg-[#00F0FF]" : "bg-yellow-400")} />
                 <span>{isMatchEnded ? "SHOWDOWN RESOLUTION" : isMyTurn ? "YOUR TURN TO ACT" : "WAITING FOR OPPONENT"}</span>
               </span>
 
@@ -746,7 +746,7 @@ export function LiveArena() {
                     </div>
                  ))}
                </div>
-               <span className="text-[9px] font-mono text-[#FFB6CC]/60 uppercase mt-2 bg-black/60 px-2 py-0.5 border border-[#FFB6CC]/15">Center Pile: {gameState.centerPile.length}</span>
+               <span className="text-[9px] font-mono text-[#00F0FF]/60 uppercase mt-2 bg-black/60 px-2 py-0.5 border border-[#00F0FF]/15">Center Pile: {gameState.centerPile.length}</span>
              </div>
           )}
 
@@ -755,7 +755,7 @@ export function LiveArena() {
              <div className="mt-2 flex items-center gap-4 sm:gap-8">
                {gameState.wildJoker && (
                  <div className="flex flex-col items-center">
-                    <span className="text-[8px] font-black text-[#FFB6CC] uppercase tracking-widest mb-1 drop-shadow-md">
+                    <span className="text-[8px] font-black text-[#00F0FF] uppercase tracking-widest mb-1 drop-shadow-md">
                       Wild Joker
                     </span>
                     <PhysicsCard 
@@ -775,7 +775,7 @@ export function LiveArena() {
                      }
                    }}
                  >
-                    <span className="text-[8px] font-black text-[#FFB6CC] uppercase tracking-widest mb-1 group-hover:text-[#ffd4e2]">
+                    <span className="text-[8px] font-black text-[#00F0FF] uppercase tracking-widest mb-1 group-hover:text-[#ffd4e2]">
                       Discard Pile {!playerState?.hasDrawnThisTurn && "(Tap to Pick)"}
                     </span>
                     <PhysicsCard 
@@ -794,7 +794,7 @@ export function LiveArena() {
                    }
                  }}
                >
-                  <span className="text-[8px] font-black text-[#FFB6CC]/70 uppercase tracking-widest mb-1 group-hover:text-[#FFB6CC]">
+                  <span className="text-[8px] font-black text-[#00F0FF]/70 uppercase tracking-widest mb-1 group-hover:text-[#00F0FF]">
                     Main Deck {!playerState?.hasDrawnThisTurn && "(Tap to Pick)"}
                   </span>
                   <PhysicsCard suit="spades" value="A" isRevealed={false} position="center" />
@@ -806,12 +806,12 @@ export function LiveArena() {
           {gameType === "ANDAR_BAHAR" && gameState.jokerCard && (
              <div className="mt-2 flex flex-col items-center gap-2">
                 <div className="flex flex-col items-center">
-                   <span className="text-[8px] font-black text-[#FFB6CC]/60 uppercase tracking-widest mb-1 drop-shadow-md">Target Joker</span>
+                   <span className="text-[8px] font-black text-[#00F0FF]/60 uppercase tracking-widest mb-1 drop-shadow-md">Target Joker</span>
                    <PhysicsCard suit={gameState.jokerCard.suit} value={gameState.jokerCard.value} isRevealed={true} position="center" />
                 </div>
                 <div className="flex w-full justify-around gap-8 sm:gap-16 px-4 mt-2">
                   <div className="flex flex-col items-center">
-                     <span className="text-[10px] font-black text-[#FFB6CC] uppercase tracking-widest mb-1 drop-shadow-md">Andar</span>
+                     <span className="text-[10px] font-black text-[#00F0FF] uppercase tracking-widest mb-1 drop-shadow-md">Andar</span>
                      <div className="flex -space-x-6">
                        {gameState.andarCards?.map((c: any, i: number) => (
                          <div key={`andar-${i}`} style={{ zIndex: i }}>
@@ -837,7 +837,7 @@ export function LiveArena() {
           {/* Game-Specific Piles (Spite & Malice Center Stacks & Pay-Off Piles) */}
           {gameType === "SPITE_AND_MALICE" && (
             <div className="mt-2 flex flex-col items-center gap-2">
-              <span className="text-[9px] font-black text-[#FFB6CC] uppercase tracking-widest bg-black/60 px-3.5 py-0.5 border border-[#FFB6CC]/20 rounded-full shadow-[0_0_10px_rgba(255,182,204,0.2)]">
+              <span className="text-[9px] font-black text-[#00F0FF] uppercase tracking-widest bg-black/60 px-3.5 py-0.5 border border-[#00F0FF]/20 rounded-full shadow-[0_0_10px_rgba(0,240,255,0.2)]">
                 Spite & Malice 4 Center Stacks (Ace ➔ Queen)
               </span>
               <div className="flex gap-2 sm:gap-4 justify-center">
@@ -849,13 +849,13 @@ export function LiveArena() {
                       onClick={() => handleAction("PLAY_TO_CENTER", { cardIndex: selectedCardIndices?.[0] ?? 0, stackIndex: idx })}
                       className="flex flex-col items-center cursor-pointer hover:scale-105 transition-all group"
                     >
-                      <span className="text-[8px] font-mono font-bold text-[#8a7076] group-hover:text-[#FFB6CC] uppercase mb-1">
+                      <span className="text-[8px] font-mono font-bold text-[#94a3b8] group-hover:text-[#00F0FF] uppercase mb-1">
                         Stack #{idx + 1} ({stack.length}/12)
                       </span>
                       {topCard ? (
                         <PhysicsCard suit={topCard.suit} value={topCard.value} isRevealed={true} position="center" />
                       ) : (
-                        <div className="w-[58px] h-[86px] sm:w-[74px] sm:h-[108px] border-2 border-dashed border-[#FFB6CC]/30 rounded-xl flex items-center justify-center font-mono text-xs text-[#FFB6CC]/50 group-hover:border-[#FFB6CC]">
+                        <div className="w-[58px] h-[86px] sm:w-[74px] sm:h-[108px] border-2 border-dashed border-[#00F0FF]/30 rounded-xl flex items-center justify-center font-mono text-xs text-[#00F0FF]/50 group-hover:border-[#00F0FF]">
                           A
                         </div>
                       )}
@@ -865,7 +865,7 @@ export function LiveArena() {
               </div>
 
               {/* Pay-Off Piles Indicator */}
-              <div className="flex justify-between w-full px-6 mt-1 text-[10px] font-mono font-bold uppercase text-[#FFB6CC]">
+              <div className="flex justify-between w-full px-6 mt-1 text-[10px] font-mono font-bold uppercase text-[#00F0FF]">
                 <span>Pay-Off Pile: {playerState?.payOffPile?.length || 0} cards left</span>
                 <span>Agent Pay-Off: {agentState?.payOffPile?.length || 0} cards left</span>
               </div>
@@ -959,7 +959,7 @@ export function LiveArena() {
 
       {/* 🎮 BOTTOM HARDWARE TERMINAL CONSOLE & LIVE EMOTE BAR */}
       <div className="relative z-20 w-full max-w-2xl mx-auto shrink-0">
-        <div className="bg-[#080508]/97 backdrop-blur-2xl border-t-2 border-x-2 border-[#FFB6CC]/20 p-1 sm:p-2 shadow-[0_-20px_60px_rgba(0,0,0,0.9)] [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
+        <div className="bg-[#070A10]/97 backdrop-blur-2xl border-t-2 border-x-2 border-[#00F0FF]/20 p-1 sm:p-2 shadow-[0_-20px_60px_rgba(0,0,0,0.9)] [clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,0_100%)]">
           
           {/* LIVE EMOTE & KAI REACTION BAR */}
           <div className="flex items-center justify-between px-2 mb-1 py-1 border-b border-black bg-[#101216]">

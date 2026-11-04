@@ -61,12 +61,12 @@ export function AdSenseBanner({
   return (
     <div
       className={cn(
-        "my-4 w-full flex flex-col items-center justify-center overflow-hidden border border-[#FFB6CC]/15 bg-[#0a070a]/80 backdrop-blur-md p-3 relative rounded-xl shadow-lg select-none min-h-[110px]",
+        "my-4 w-full flex flex-col items-center justify-center overflow-hidden border border-[#00F0FF]/15 bg-[#0a070a]/80 backdrop-blur-md p-3 relative rounded-xl shadow-lg select-none min-h-[110px]",
         className
       )}
     >
       {/* Header Label */}
-      <div className="w-full flex items-center justify-between mb-2 text-[9px] font-mono uppercase tracking-widest text-[#FFB6CC]/60 border-b border-[#FFB6CC]/10 pb-1">
+      <div className="w-full flex items-center justify-between mb-2 text-[9px] font-mono uppercase tracking-widest text-[#00F0FF]/60 border-b border-[#00F0FF]/10 pb-1">
         <span>SPONSORED ARENA BANNER (ca-pub-3080380027324783)</span>
         <span className="text-yellow-400/80 font-bold">VIP = AD FREE</span>
       </div>

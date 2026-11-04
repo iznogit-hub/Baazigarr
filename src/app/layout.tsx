@@ -82,7 +82,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#080508",
+  themeColor: "#070A10",
 };
 
 export default function RootLayout({
@@ -93,7 +93,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <body
-        className={`${josefin.variable} ${josefinDisplay.variable} ${mono.variable} font-sans bg-background text-foreground antialiased selection:bg-[#FFB6CC]/20 selection:text-white overflow-hidden touch-none min-h-[100dvh] w-full transition-colors duration-300`}
+        className={`${josefin.variable} ${josefinDisplay.variable} ${mono.variable} font-sans bg-background text-foreground antialiased selection:bg-[#00F0FF]/20 selection:text-white overflow-hidden touch-none min-h-[100dvh] w-full transition-colors duration-300`}
       >
         <ThemeProvider
           attribute="class"
@@ -129,8 +129,8 @@ export default function RootLayout({
                   toastOptions={{
                     style: {
                       background: "rgba(8, 5, 8, 0.96)",
-                      border: "1px solid rgba(255,182,204,0.3)",
-                      boxShadow: "0 0 20px rgba(255,182,204,0.15)",
+                      border: "1px solid rgba(0,240,255,0.3)",
+                      boxShadow: "0 0 20px rgba(0,240,255,0.15)",
                       color: "#faf0f4",
                       fontFamily: "var(--font-sans)",
                       fontWeight: "700",

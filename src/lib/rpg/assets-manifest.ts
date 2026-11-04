@@ -191,7 +191,7 @@ export const LOBBY_AVATARS: LobbyAvatar[] = [
     hd1080p: "/kaivid/avatar_heart_1080p.mp4",
     fallback720p: "/kaivid/avatar_heart_1080p.mp4",
     voiceLine: "Harmonizing our frequencies! Let's drop the beat together!",
-    color: "#FFB6CC",
+    color: "#00F0FF",
   },
 ];
 

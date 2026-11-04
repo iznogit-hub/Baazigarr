@@ -40,10 +40,10 @@ export function HolographicDomainDeck({
     <div className={`space-y-4 ${className}`}>
       
       {/* HEADER */}
-      <div className="flex items-center justify-between border-b border-[#FFB6CC]/20 pb-2 font-mono">
+      <div className="flex items-center justify-between border-b border-[#00F0FF]/20 pb-2 font-mono">
         <div className="flex items-center gap-2">
-          <Film className="w-4 h-4 text-[#FFB6CC]" />
-          <h3 className="text-sm font-black uppercase text-[#FFB6CC] tracking-wider">
+          <Film className="w-4 h-4 text-[#00F0FF]" />
+          <h3 className="text-sm font-black uppercase text-[#00F0FF] tracking-wider">
             23 Occult Combat Domains (Baazigarr Core)
           </h3>
         </div>
@@ -63,8 +63,8 @@ export function HolographicDomainDeck({
               onClick={() => handleDomainClick(domain)}
               className={`p-2.5 rounded-lg border font-mono cursor-pointer transition-all ${
                 isSelected
-                  ? "border-[#FFB6CC] bg-[#FFB6CC]/15 shadow-[0_0_15px_rgba(255,182,204,0.3)] scale-[1.02]"
-                  : "border-white/10 bg-[#0c040d]/80 hover:border-[#FFB6CC]/40 hover:bg-[#FFB6CC]/5"
+                  ? "border-[#00F0FF] bg-[#00F0FF]/15 shadow-[0_0_15px_rgba(0,240,255,0.3)] scale-[1.02]"
+                  : "border-white/10 bg-[#0c040d]/80 hover:border-[#00F0FF]/40 hover:bg-[#00F0FF]/5"
               }`}
             >
               <div className="flex items-center justify-between text-[9px]">
@@ -77,7 +77,7 @@ export function HolographicDomainDeck({
                 }`}>
                   {domain.category}
                 </span>
-                {isSelected && <Zap className="w-3 h-3 text-[#FFB6CC] animate-bounce" />}
+                {isSelected && <Zap className="w-3 h-3 text-[#00F0FF] animate-bounce" />}
               </div>
 
               <div className="font-black text-xs text-white uppercase tracking-tight mt-1.5 truncate">
@@ -95,12 +95,12 @@ export function HolographicDomainDeck({
       {/* HOLOGRAPHIC INSPECTION POPUP MODAL */}
       {inspectedDomain && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 font-mono select-none">
-          <div className="w-full max-w-lg border border-[#FFB6CC] bg-[#0c040d] p-6 rounded-2xl space-y-4 shadow-[0_0_60px_rgba(255,182,204,0.3)]">
+          <div className="w-full max-w-lg border border-[#00F0FF] bg-[#0c040d] p-6 rounded-2xl space-y-4 shadow-[0_0_60px_rgba(0,240,255,0.3)]">
             
             {/* MODAL HEADER */}
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
-                <span className="text-[10px] text-[#FFB6CC] font-bold uppercase tracking-widest block">
+                <span className="text-[10px] text-[#00F0FF] font-bold uppercase tracking-widest block">
                   [{inspectedDomain.category}] • {inspectedDomain.gameType}
                 </span>
                 <h2 className="text-xl font-black text-white uppercase tracking-tight">
@@ -122,7 +122,7 @@ export function HolographicDomainDeck({
 
             {/* COMBAT IDLE MECHANICS */}
             <div className="p-3 bg-black/60 border border-white/10 rounded-xl space-y-1">
-              <span className="text-[11px] font-black text-[#FFB6CC] block uppercase tracking-wider">
+              <span className="text-[11px] font-black text-[#00F0FF] block uppercase tracking-wider">
                 Idle Ops Combat Translation:
               </span>
               <p className="text-xs text-white/70 leading-relaxed">
@@ -147,7 +147,7 @@ export function HolographicDomainDeck({
             {/* DEPLOY BUTTON */}
             <button
               onClick={() => handleConfirmDeploy(inspectedDomain)}
-              className="w-full py-3 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest rounded-xl transition-all shadow-[0_0_20px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2"
+              className="w-full py-3 bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-widest rounded-xl transition-all shadow-[0_0_20px_rgba(0,240,255,0.3)] flex items-center justify-center gap-2"
             >
               <span>Deploy Shikigami to this Domain</span>
               <ChevronRight className="w-4 h-4" />

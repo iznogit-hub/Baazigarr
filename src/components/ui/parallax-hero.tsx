@@ -36,7 +36,7 @@ export function ParallaxHero({
     <div
       ref={ref}
       className={cn(
-        "relative w-full overflow-hidden rounded-2xl border border-[#FFB6CC]/30 shadow-2xl [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))]",
+        "relative w-full overflow-hidden rounded-2xl border border-[#00F0FF]/30 shadow-2xl [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))]",
         height,
         className
       )}
@@ -57,7 +57,7 @@ export function ParallaxHero({
       {lightning && (
         <>
           <div className="absolute inset-0 z-[5] pointer-events-none bg-white/20 mix-blend-overlay animate-lightning" />
-          <div className="absolute inset-0 z-[5] pointer-events-none bg-[#FFB6CC]/20 mix-blend-color-dodge animate-lightning" style={{ animationDelay: '2.1s' }} />
+          <div className="absolute inset-0 z-[5] pointer-events-none bg-[#00F0FF]/20 mix-blend-color-dodge animate-lightning" style={{ animationDelay: '2.1s' }} />
         </>
       )}
 

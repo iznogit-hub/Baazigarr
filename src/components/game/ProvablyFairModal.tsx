@@ -99,16 +99,16 @@ export default function ProvablyFairModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.92, y: 20 }}
           transition={{ type: "spring", stiffness: 350, damping: 25 }}
-          className="relative w-full max-w-lg bg-[#080508]/98 border-2 border-[#FFB6CC]/40 p-5 sm:p-6 shadow-[0_0_80px_rgba(255,182,204,0.25)] text-white [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))]"
+          className="relative w-full max-w-lg bg-[#070A10]/98 border-2 border-[#00F0FF]/40 p-5 sm:p-6 shadow-[0_0_80px_rgba(0,240,255,0.25)] text-white [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))]"
         >
           {/* Top Header */}
-          <div className="flex items-center justify-between border-b border-[#FFB6CC]/20 pb-3 mb-4">
+          <div className="flex items-center justify-between border-b border-[#00F0FF]/20 pb-3 mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-none bg-[#FFB6CC]/15 border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC]">
+              <div className="w-8 h-8 rounded-none bg-[#00F0FF]/15 border border-[#00F0FF]/40 flex items-center justify-center text-[#00F0FF]">
                 <ShieldCheck size={18} />
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-black font-orbitron tracking-wider text-[#FFB6CC] uppercase">
+                <h3 className="text-sm sm:text-base font-black font-orbitron tracking-wider text-[#00F0FF] uppercase">
                   Provably Fair Protocol
                 </h3>
                 <p className="text-[10px] font-mono text-neutral-400">
@@ -130,7 +130,7 @@ export default function ProvablyFairModal({
               onClick={() => setActiveTab("seeds")}
               className={cn(
                 "flex-1 py-1.5 text-center font-bold tracking-wider transition-all",
-                activeTab === "seeds" ? "bg-[#FFB6CC] text-black shadow-md" : "text-neutral-400 hover:text-white"
+                activeTab === "seeds" ? "bg-[#00F0FF] text-black shadow-md" : "text-neutral-400 hover:text-white"
               )}
             >
               ACTIVE SEEDS
@@ -139,7 +139,7 @@ export default function ProvablyFairModal({
               onClick={() => setActiveTab("verify")}
               className={cn(
                 "flex-1 py-1.5 text-center font-bold tracking-wider transition-all",
-                activeTab === "verify" ? "bg-[#FFB6CC] text-black shadow-md" : "text-neutral-400 hover:text-white"
+                activeTab === "verify" ? "bg-[#00F0FF] text-black shadow-md" : "text-neutral-400 hover:text-white"
               )}
             >
               VERIFY SHUFFLE
@@ -148,7 +148,7 @@ export default function ProvablyFairModal({
               onClick={() => setActiveTab("faq")}
               className={cn(
                 "flex-1 py-1.5 text-center font-bold tracking-wider transition-all",
-                activeTab === "faq" ? "bg-[#FFB6CC] text-black shadow-md" : "text-neutral-400 hover:text-white"
+                activeTab === "faq" ? "bg-[#00F0FF] text-black shadow-md" : "text-neutral-400 hover:text-white"
               )}
             >
               HOW IT WORKS
@@ -161,7 +161,7 @@ export default function ProvablyFairModal({
               {/* Server Seed Hash */}
               <div className="bg-black/70 border border-white/10 p-3 relative">
                 <div className="flex justify-between items-center mb-1 text-[11px] text-neutral-400">
-                  <span className="flex items-center gap-1 text-[#FFB6CC] font-bold">
+                  <span className="flex items-center gap-1 text-[#00F0FF] font-bold">
                     <Lock size={12} /> COMMITTED SERVER SEED HASH (SHA-256)
                   </span>
                   <button
@@ -183,10 +183,10 @@ export default function ProvablyFairModal({
               {/* Client Seed */}
               <div className="bg-black/70 border border-white/10 p-3">
                 <div className="flex justify-between items-center mb-1 text-[11px] text-neutral-400">
-                  <span className="text-[#FFB6CC] font-bold">CLIENT SEED (USER PROVIDED)</span>
+                  <span className="text-[#00F0FF] font-bold">CLIENT SEED (USER PROVIDED)</span>
                   <button
                     onClick={handleRandomizeClientSeed}
-                    className="hover:text-[#FFB6CC] text-neutral-400 flex items-center gap-1 text-[10px]"
+                    className="hover:text-[#00F0FF] text-neutral-400 flex items-center gap-1 text-[10px]"
                   >
                     <Shuffle size={12} /> RANDOMIZE
                   </button>
@@ -198,7 +198,7 @@ export default function ProvablyFairModal({
                     setCustomClientSeed(e.target.value);
                     if (onUpdateClientSeed) onUpdateClientSeed(e.target.value);
                   }}
-                  className="w-full bg-black/60 border border-white/15 px-2.5 py-1.5 text-xs text-neutral-200 font-mono focus:border-[#FFB6CC] focus:outline-none"
+                  className="w-full bg-black/60 border border-white/15 px-2.5 py-1.5 text-xs text-neutral-200 font-mono focus:border-[#00F0FF] focus:outline-none"
                   placeholder="Enter custom client seed..."
                 />
                 <span className="text-[9px] text-neutral-500 mt-1 block">
@@ -210,7 +210,7 @@ export default function ProvablyFairModal({
               <div className="flex gap-2">
                 <div className="flex-1 bg-black/70 border border-white/10 p-2.5">
                   <span className="text-[10px] text-neutral-400 block mb-0.5">CURRENT NONCE (ROUND ACTIONS)</span>
-                  <span className="text-sm font-bold text-[#FFB6CC] font-orbitron">{nonce}</span>
+                  <span className="text-sm font-bold text-[#00F0FF] font-orbitron">{nonce}</span>
                 </div>
                 <div className="flex-1 bg-black/70 border border-white/10 p-2.5">
                   <span className="text-[10px] text-neutral-400 block mb-0.5">ALGORITHM</span>
@@ -227,18 +227,18 @@ export default function ProvablyFairModal({
                 Paste the revealed Server Seed post-match to mathematically verify that the committed hash matched.
               </p>
               <div>
-                <label className="text-[10px] text-[#FFB6CC] font-bold block mb-1">REVEALED SERVER SEED (HEX)</label>
+                <label className="text-[10px] text-[#00F0FF] font-bold block mb-1">REVEALED SERVER SEED (HEX)</label>
                 <input
                   type="text"
                   value={verifyServerSeed}
                   onChange={(e) => setVerifyServerSeed(e.target.value)}
                   placeholder="Paste 64-char secret server seed here..."
-                  className="w-full bg-black/60 border border-white/15 px-2.5 py-1.5 text-xs text-neutral-200 font-mono focus:border-[#FFB6CC] focus:outline-none"
+                  className="w-full bg-black/60 border border-white/15 px-2.5 py-1.5 text-xs text-neutral-200 font-mono focus:border-[#00F0FF] focus:outline-none"
                 />
               </div>
               <button
                 onClick={runVerification}
-                className="w-full py-2.5 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-black font-black font-mono text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-[0_0_15px_rgba(255,182,204,0.4)]"
+                className="w-full py-2.5 bg-[#00F0FF] hover:bg-[#38bdf8] text-black font-black font-mono text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-[0_0_15px_rgba(0,240,255,0.4)]"
               >
                 TEST CRYPTOGRAPHIC INTEGRITY
               </button>
@@ -261,19 +261,19 @@ export default function ProvablyFairModal({
           {activeTab === "faq" && (
             <div className="space-y-2.5 text-[11px] font-mono text-neutral-300 max-h-56 overflow-y-auto pr-1">
               <div className="border-b border-white/10 pb-2">
-                <span className="font-bold text-[#FFB6CC] block mb-0.5">What is Provably Fair?</span>
+                <span className="font-bold text-[#00F0FF] block mb-0.5">What is Provably Fair?</span>
                 <p className="text-neutral-400">
                   Provably Fair is a cryptographic algorithm that guarantees neither the house nor the player can know or manipulate the outcome of a shuffle in advance.
                 </p>
               </div>
               <div className="border-b border-white/10 pb-2">
-                <span className="font-bold text-[#FFB6CC] block mb-0.5">How is the deck shuffled?</span>
+                <span className="font-bold text-[#00F0FF] block mb-0.5">How is the deck shuffled?</span>
                 <p className="text-neutral-400">
                   The deck order is generated using <code className="text-white">HMAC_SHA256(serverSeed, clientSeed + nonce)</code> feeding a deterministic Fisher-Yates shuffle algorithm.
                 </p>
               </div>
               <div>
-                <span className="font-bold text-[#FFB6CC] block mb-0.5">Can the house change cards mid-game?</span>
+                <span className="font-bold text-[#00F0FF] block mb-0.5">Can the house change cards mid-game?</span>
                 <p className="text-neutral-400">
                   No. The server commits to the SHA-256 hash of its seed before the match begins. Changing any card would invalidate the hash verification.
                 </p>
@@ -282,10 +282,10 @@ export default function ProvablyFairModal({
           )}
 
           {/* Close Button Footer */}
-          <div className="mt-5 pt-3 border-t border-[#FFB6CC]/20 flex justify-end">
+          <div className="mt-5 pt-3 border-t border-[#00F0FF]/20 flex justify-end">
             <button
               onClick={() => { play("click"); onClose(); }}
-              className="px-5 py-1.5 border border-[#FFB6CC]/30 hover:bg-[#FFB6CC]/15 text-[#FFB6CC] text-xs font-mono uppercase tracking-wider transition-colors"
+              className="px-5 py-1.5 border border-[#00F0FF]/30 hover:bg-[#00F0FF]/15 text-[#00F0FF] text-xs font-mono uppercase tracking-wider transition-colors"
             >
               CLOSE TERMINAL
             </button>

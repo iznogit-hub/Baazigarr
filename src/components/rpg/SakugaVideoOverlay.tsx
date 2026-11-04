@@ -63,7 +63,7 @@ export function SakugaVideoOverlay({ sakuga, onDismiss }: SakugaVideoOverlayProp
         }`}
       >
         {/* CINEMATIC LETTERBOX FRAME */}
-        <div className="relative w-full max-w-4xl aspect-video rounded-2xl overflow-hidden border-2 border-[#FFB6CC] shadow-[0_0_100px_rgba(255,182,204,0.45)] bg-[#0c040d] flex items-center justify-center">
+        <div className="relative w-full max-w-4xl aspect-video rounded-2xl overflow-hidden border-2 border-[#00F0FF] shadow-[0_0_100px_rgba(0,240,255,0.45)] bg-[#0c040d] flex items-center justify-center">
           
           {/* HARDWARE-ACCELERATED VIDEO LAYER */}
           {!videoFailed ? (
@@ -103,7 +103,7 @@ export function SakugaVideoOverlay({ sakuga, onDismiss }: SakugaVideoOverlayProp
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.1 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFB6CC]/20 border border-[#FFB6CC] text-[#FFB6CC] text-xs font-mono font-black tracking-widest uppercase"
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00F0FF]/20 border border-[#00F0FF] text-[#00F0FF] text-xs font-mono font-black tracking-widest uppercase"
             >
               <span>⚡ SAKUGA STUDIO EXECUTION</span>
             </motion.div>
@@ -112,7 +112,7 @@ export function SakugaVideoOverlay({ sakuga, onDismiss }: SakugaVideoOverlayProp
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.2, type: "spring" }}
-              className="text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-[#FFB6CC] to-rose-400 uppercase tracking-tighter drop-shadow-[0_0_35px_rgba(255,182,204,0.9)]"
+              className="text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-[#00F0FF] to-rose-400 uppercase tracking-tighter drop-shadow-[0_0_35px_rgba(0,240,255,0.9)]"
             >
               {sakuga.title}
             </motion.h1>

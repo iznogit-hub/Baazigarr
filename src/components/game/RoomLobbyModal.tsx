@@ -253,13 +253,13 @@ export default function RoomLobbyModal({
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          className="relative w-full max-w-lg bg-[#0d0a0f] border-2 border-[#FFB6CC]/30 rounded-2xl p-4 sm:p-6 shadow-[0_0_50px_rgba(255,182,204,0.15)] text-white max-h-[90dvh] overflow-y-auto"
+          className="relative w-full max-w-lg bg-[#0C1017] border-2 border-[#00F0FF]/30 rounded-2xl p-4 sm:p-6 shadow-[0_0_50px_rgba(0,240,255,0.15)] text-white max-h-[90dvh] overflow-y-auto"
         >
           {/* Header */}
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div className="flex items-center gap-2">
-              <Swords className="text-[#FFB6CC]" size={20} />
-              <h2 className="text-sm sm:text-base font-mono font-black uppercase tracking-widest text-[#FFB6CC]">
+              <Swords className="text-[#00F0FF]" size={20} />
+              <h2 className="text-sm sm:text-base font-mono font-black uppercase tracking-widest text-[#00F0FF]">
                 PvP Matchmaker & Private Room
               </h2>
             </div>
@@ -278,7 +278,7 @@ export default function RoomLobbyModal({
               className={cn(
                 "flex-1 py-2 font-mono font-black text-xs uppercase tracking-wider transition-all cursor-pointer",
                 activeTab === "CREATE" 
-                  ? "bg-[#FFB6CC] text-black shadow-[0_0_15px_rgba(255,182,204,0.4)]" 
+                  ? "bg-[#00F0FF] text-black shadow-[0_0_15px_rgba(0,240,255,0.4)]" 
                   : "text-neutral-400 hover:text-white"
               )}
             >
@@ -289,7 +289,7 @@ export default function RoomLobbyModal({
               className={cn(
                 "flex-1 py-2 font-mono font-black text-xs uppercase tracking-wider transition-all cursor-pointer",
                 activeTab === "JOIN" 
-                  ? "bg-[#FFB6CC] text-black shadow-[0_0_15px_rgba(255,182,204,0.4)]" 
+                  ? "bg-[#00F0FF] text-black shadow-[0_0_15px_rgba(0,240,255,0.4)]" 
                   : "text-neutral-400 hover:text-white"
               )}
             >
@@ -303,7 +303,7 @@ export default function RoomLobbyModal({
               {!createdCode ? (
                 <>
                   <div>
-                    <label className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest block mb-1.5">
+                    <label className="text-[10px] font-mono text-[#00F0FF] uppercase tracking-widest block mb-1.5">
                       Select Game Protocol (23 Available):
                     </label>
                     <div className="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-1">
@@ -315,7 +315,7 @@ export default function RoomLobbyModal({
                           className={cn(
                             "p-2 border text-left transition-all cursor-pointer",
                             selectedGame === g.id
-                              ? "bg-[#FFB6CC]/20 border-[#FFB6CC] text-[#FFB6CC]"
+                              ? "bg-[#00F0FF]/20 border-[#00F0FF] text-[#00F0FF]"
                               : "bg-black/40 border-white/10 text-neutral-400 hover:border-white/30"
                           )}
                         >
@@ -327,7 +327,7 @@ export default function RoomLobbyModal({
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest block mb-1.5">
+                    <label className="text-[10px] font-mono text-[#00F0FF] uppercase tracking-widest block mb-1.5">
                       Select Stake Tier:
                     </label>
                     <div className="flex gap-2">
@@ -343,7 +343,7 @@ export default function RoomLobbyModal({
                           className={cn(
                             "flex-1 p-2 border text-center font-mono transition-all cursor-pointer",
                             selectedTier === t.id
-                              ? "bg-[#FFB6CC] text-black font-black border-[#FFB6CC]"
+                              ? "bg-[#00F0FF] text-black font-black border-[#00F0FF]"
                               : "bg-black/40 border-white/10 text-neutral-400 hover:text-white"
                           )}
                         >
@@ -357,7 +357,7 @@ export default function RoomLobbyModal({
                   <button
                     onClick={handleCreate}
                     disabled={isLoading}
-                    className="w-full py-3.5 mt-2 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-black font-black font-mono text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,182,204,0.4)] active:scale-95 transition-all cursor-pointer"
+                    className="w-full py-3.5 mt-2 bg-[#00F0FF] hover:bg-[#38bdf8] text-black font-black font-mono text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,240,255,0.4)] active:scale-95 transition-all cursor-pointer"
                   >
                     {isLoading ? <RefreshCw className="animate-spin" size={16} /> : <Sparkles size={16} />}
                     Generate Room & Invite Operatives
@@ -367,18 +367,18 @@ export default function RoomLobbyModal({
                 <div className="flex flex-col gap-4 py-2">
                   
                   {/* ROOM CODE & DIRECT LINK BLOCK */}
-                  <div className="bg-black/80 p-4 border border-[#FFB6CC]/40 flex flex-col items-center gap-3">
-                    <span className="text-[10px] font-mono text-[#8a7076] uppercase tracking-widest">
+                  <div className="bg-black/80 p-4 border border-[#00F0FF]/40 flex flex-col items-center gap-3">
+                    <span className="text-[10px] font-mono text-[#94a3b8] uppercase tracking-widest">
                       PRIVATE ARENA READY // 6-DIGIT CODE
                     </span>
 
-                    <div className="flex items-center gap-3 bg-black px-6 py-2 border-2 border-[#FFB6CC] shadow-[0_0_25px_rgba(255,182,204,0.3)]">
-                      <span className="text-3xl font-mono font-black text-[#FFB6CC] tracking-[0.25em]">
+                    <div className="flex items-center gap-3 bg-black px-6 py-2 border-2 border-[#00F0FF] shadow-[0_0_25px_rgba(0,240,255,0.3)]">
+                      <span className="text-3xl font-mono font-black text-[#00F0FF] tracking-[0.25em]">
                         {createdCode}
                       </span>
                       <button
                         onClick={copyCodeOnly}
-                        className="p-1.5 text-[#FFB6CC] hover:bg-[#FFB6CC]/20 transition-all rounded cursor-pointer"
+                        className="p-1.5 text-[#00F0FF] hover:bg-[#00F0FF]/20 transition-all rounded cursor-pointer"
                         title="Copy Code"
                       >
                         {copiedCode ? <Check size={18} /> : <Copy size={18} />}
@@ -389,7 +389,7 @@ export default function RoomLobbyModal({
                     <div className="flex items-center gap-2 w-full mt-1">
                       <button
                         onClick={copyDirectLink}
-                        className="flex-1 py-2 px-3 bg-[#FFB6CC]/15 hover:bg-[#FFB6CC]/30 border border-[#FFB6CC]/40 text-[#FFB6CC] text-[10px] font-mono font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                        className="flex-1 py-2 px-3 bg-[#00F0FF]/15 hover:bg-[#00F0FF]/30 border border-[#00F0FF]/40 text-[#00F0FF] text-[10px] font-mono font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                       >
                         {copiedLink ? <Check size={13} /> : <Share2 size={13} />}
                         {copiedLink ? "LINK COPIED!" : "COPY 1-CLICK JOIN LINK"}
@@ -416,11 +416,11 @@ export default function RoomLobbyModal({
                   {/* LIVE ONLINE OPERATIVES DIRECTORY */}
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest">
+                      <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#00F0FF] uppercase tracking-widest">
                         <Radio size={12} className="text-emerald-400 animate-pulse" />
                         <span>LIVE ONLINE OPERATIVES ({liveUsers.length}):</span>
                       </div>
-                      <span className="text-[9px] font-mono text-[#8a7076]">1-Click Challenge</span>
+                      <span className="text-[9px] font-mono text-[#94a3b8]">1-Click Challenge</span>
                     </div>
 
                     <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
@@ -429,10 +429,10 @@ export default function RoomLobbyModal({
                         return (
                           <div
                             key={op.id}
-                            className="flex items-center justify-between bg-black/60 border border-white/10 hover:border-[#FFB6CC]/40 p-2 rounded transition-all"
+                            className="flex items-center justify-between bg-black/60 border border-white/10 hover:border-[#00F0FF]/40 p-2 rounded transition-all"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-8 h-8 rounded bg-[#1a1214] border border-[#FFB6CC]/30 overflow-hidden shrink-0">
+                              <div className="w-8 h-8 rounded bg-[#131923] border border-[#00F0FF]/30 overflow-hidden shrink-0">
                                 <img src={op.avatar} alt={op.name} className="w-full h-full object-cover" />
                               </div>
                               <div className="min-w-0">
@@ -440,7 +440,7 @@ export default function RoomLobbyModal({
                                   <span>{op.name}</span>
                                   {op.tier === "KINGPIN" && <Crown size={10} className="text-yellow-400 shrink-0" />}
                                 </div>
-                                <div className="text-[9px] font-mono text-[#8a7076] truncate">
+                                <div className="text-[9px] font-mono text-[#94a3b8] truncate">
                                   {op.tier} • {op.bounty.toLocaleString()} POPS
                                 </div>
                               </div>
@@ -452,7 +452,7 @@ export default function RoomLobbyModal({
                                 "px-3 py-1 text-[9px] font-mono font-black uppercase tracking-wider flex items-center gap-1 transition-all shrink-0 cursor-pointer",
                                 isInvited
                                   ? "bg-emerald-500/20 text-emerald-400 border border-emerald-400/50"
-                                  : "bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508]"
+                                  : "bg-[#00F0FF] hover:bg-[#38bdf8] text-[#080508]"
                               )}
                             >
                               {isInvited ? <><Check size={10} /> INVITED</> : <><UserPlus size={10} /> INVITE</>}
@@ -464,8 +464,8 @@ export default function RoomLobbyModal({
                   </div>
 
                   {/* WAITING TICKER */}
-                  <div className="flex items-center justify-center gap-2 text-xs font-mono text-[#8a7076] bg-black/60 px-4 py-2 border border-white/10">
-                    <RefreshCw className="animate-spin text-[#FFB6CC]" size={14} />
+                  <div className="flex items-center justify-center gap-2 text-xs font-mono text-[#94a3b8] bg-black/60 px-4 py-2 border border-white/10">
+                    <RefreshCw className="animate-spin text-[#00F0FF]" size={14} />
                     <span>Waiting for rival connection... Arena launches instantly!</span>
                   </div>
 
@@ -478,7 +478,7 @@ export default function RoomLobbyModal({
           {activeTab === "JOIN" && (
             <div className="mt-6 flex flex-col gap-4">
               <div>
-                <label className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest block mb-2">
+                <label className="text-[10px] font-mono text-[#00F0FF] uppercase tracking-widest block mb-2">
                   Enter 6-Digit Inviter Code:
                 </label>
                 <input
@@ -487,14 +487,14 @@ export default function RoomLobbyModal({
                   value={joinCode}
                   onChange={(e) => setJoinCode(e.target.value.replace(/\D/g, ""))}
                   placeholder="e.g. 849201"
-                  className="w-full py-3 px-4 bg-black border-2 border-[#FFB6CC]/50 focus:border-[#FFB6CC] text-center font-mono font-black text-2xl tracking-[0.3em] text-[#FFB6CC] outline-none transition-all placeholder:text-neutral-700 placeholder:tracking-normal"
+                  className="w-full py-3 px-4 bg-black border-2 border-[#00F0FF]/50 focus:border-[#00F0FF] text-center font-mono font-black text-2xl tracking-[0.3em] text-[#00F0FF] outline-none transition-all placeholder:text-neutral-700 placeholder:tracking-normal"
                 />
               </div>
 
               <button
                 onClick={handleJoin}
                 disabled={isLoading || joinCode.length !== 6}
-                className="w-full py-3.5 bg-[#FFB6CC] hover:bg-[#ffc5d6] disabled:opacity-40 text-black font-black font-mono text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,182,204,0.4)] active:scale-95 transition-all cursor-pointer"
+                className="w-full py-3.5 bg-[#00F0FF] hover:bg-[#38bdf8] disabled:opacity-40 text-black font-black font-mono text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,240,255,0.4)] active:scale-95 transition-all cursor-pointer"
               >
                 {isLoading ? <RefreshCw className="animate-spin" size={16} /> : <Play size={16} />}
                 Join Private Arena Lobby

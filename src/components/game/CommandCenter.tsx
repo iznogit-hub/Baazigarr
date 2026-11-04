@@ -388,14 +388,14 @@ export default function CommandCenter() {
               description: "5 Cities Patrol Sync: 100%. Ready for stage clash.",
             });
           }}
-          className="relative group cursor-pointer flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/80 border border-[#FFB6CC]/40 backdrop-blur-md shadow-[0_0_15px_rgba(255,182,204,0.15)]"
+          className="relative group cursor-pointer flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/80 border border-[#00F0FF]/40 backdrop-blur-md shadow-[0_0_15px_rgba(0,240,255,0.15)]"
         >
-          <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#FFB6CC]">
+          <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#00F0FF]">
             <img src="/avatars/tourist.jpg" alt="Aoi" className="w-full h-full object-cover" />
             <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-400 border border-black animate-ping" />
           </div>
           <div className="text-left">
-            <div className="text-[10px] font-black text-[#FFB6CC] uppercase leading-none">
+            <div className="text-[10px] font-black text-[#00F0FF] uppercase leading-none">
               AOI [LIVE]
             </div>
             <div className="text-[8px] text-zinc-400 font-mono">128 BPM SYNC</div>

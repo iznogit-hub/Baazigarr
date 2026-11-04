@@ -60,7 +60,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     tagline: "The Indian 3-Card Flash Syndicate Duel",
     category: "popular",
     badge: "POPULAR",
-    color: "text-[#FFB6CC]",
+    color: "text-[#00F0FF]",
     deckSize: "52 Cards (Standard)",
     playerCount: "2 Players (Heads-Up)",
     overview: "Teen Patti (3 Cards / Flash) is a fast-paced Indian card game. Players are dealt 3 cards and wager chips on who holds the superior 3-card poker hand before showdown.",
@@ -74,7 +74,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades (Hukam)", rank: 1, color: "text-[#FFB6CC]", description: "Highest in tie-breaker comparisons" },
+        { suit: "spades", symbol: "♠", name: "Spades (Hukam)", rank: 1, color: "text-[#00F0FF]", description: "Highest in tie-breaker comparisons" },
         { suit: "hearts", symbol: "♥", name: "Hearts (Paan)", rank: 2, color: "text-rose-500", description: "Second highest suit" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds (Eent)", rank: 3, color: "text-amber-400", description: "Third highest suit" },
         { suit: "clubs", symbol: "♣", name: "Clubs (Chidi)", rank: 4, color: "text-indigo-400", description: "Fourth suit" }
@@ -164,7 +164,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -279,7 +279,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -362,7 +362,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -436,7 +436,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -494,7 +494,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -560,7 +560,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -634,7 +634,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -699,7 +699,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades (Permanent Trump)", rank: 1, color: "text-[#FFB6CC]", description: "Beats any non-trump suit card regardless of rank" },
+        { suit: "spades", symbol: "♠", name: "Spades (Permanent Trump)", rank: 1, color: "text-[#00F0FF]", description: "Beats any non-trump suit card regardless of rank" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -765,7 +765,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -824,7 +824,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     suitRanking: {
       order: [
         { suit: "hearts", symbol: "♥", name: "Hearts (7♥ Initiator)", rank: 1, color: "text-rose-500", description: "First row to open" },
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 2, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 2, color: "text-[#00F0FF]" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
       ],
@@ -880,7 +880,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Trump Suit", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Trump Suit", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -939,7 +939,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     suitRanking: {
       order: [
         { suit: "spades", symbol: "♠", name: "No Trump (Highest Bidding)", rank: 0, color: "text-cyan-400" },
-        { suit: "spades", symbol: "♠", name: "Spades (Major Suit)", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades (Major Suit)", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts (Major Suit)", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds (Minor Suit)", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs (Minor Suit)", rank: 4, color: "text-indigo-400" }
@@ -984,7 +984,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     tagline: "South Asian 32-Card Point Trick Duel",
     category: "tricks",
     badge: "POINTS",
-    color: "text-[#FFB6CC]",
+    color: "text-[#00F0FF]",
     deckSize: "32 Cards (J, 9, A, 10, K, Q, 8, 7)",
     playerCount: "2-4 Players",
     overview: "32-card South Asian trick game with point values: Jack (3 pts), 9 (2 pts), Ace (1 pt), 10 (1 pt). Total 28 points in deck. Highest bidder selects hidden trump.",
@@ -996,7 +996,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Trump Suit (Hidden)", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Trump Suit (Hidden)", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -1053,7 +1053,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Queen of Spades (13 Pts Penalty)", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Queen of Spades (13 Pts Penalty)", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts (1 Pt Penalty each)", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds (Safe Suit)", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs (2♣ Opener)", rank: 4, color: "text-indigo-400" }
@@ -1110,7 +1110,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades (Most Spades = 1 Pt)", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades (Most Spades = 1 Pt)", rank: 1, color: "text-[#00F0FF]" },
         { suit: "diamonds", symbol: "♦", name: "Big Casino (10♦ = 2 Pts)", rank: 2, color: "text-amber-400" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 3, color: "text-rose-500" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -1167,7 +1167,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -1224,7 +1224,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades (Highest Suit)", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades (Highest Suit)", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 3, color: "text-indigo-400" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds (Lowest Suit)", rank: 4, color: "text-amber-400" }
@@ -1277,7 +1277,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     tagline: "Central European 24-Card 66-Point Duel",
     category: "casino",
     badge: "66 PTS",
-    color: "text-[#FFB6CC]",
+    color: "text-[#00F0FF]",
     deckSize: "24 Cards (A, 10, K, Q, J, 9)",
     playerCount: "2 Players",
     overview: "Central European trick game. First player to accumulate 66 card points wins the round. Card points: Ace (11), 10 (10), King (4), Queen (3), Jack (2), 9 (0).",
@@ -1289,7 +1289,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Trump Suit", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Trump Suit", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -1346,7 +1346,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }
@@ -1403,7 +1403,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Jokers (50 Pts Wildcard)", rank: 0, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Jokers (50 Pts Wildcard)", rank: 0, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Twos (20 Pts Wildcard)", rank: 1, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Red 3s (100 Pts Bonus)", rank: 2, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Black 3s (5 Pts Stop Card)", rank: 3, color: "text-indigo-400" }
@@ -1460,7 +1460,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Right Bower (Jack of Trump)", rank: 1, color: "text-[#FFB6CC]", description: "Highest card in entire game" },
+        { suit: "spades", symbol: "♠", name: "Right Bower (Jack of Trump)", rank: 1, color: "text-[#00F0FF]", description: "Highest card in entire game" },
         { suit: "clubs", symbol: "♣", name: "Left Bower (Jack of Same Color)", rank: 2, color: "text-indigo-400", description: "Second highest card (becomes trump suit)" },
         { suit: "hearts", symbol: "♥", name: "Ace of Trump", rank: 3, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Off-Suits (A > K > Q > 10 > 9)", rank: 4, color: "text-amber-400" }
@@ -1505,7 +1505,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     tagline: "10-Card Knock, Undercut & Big Gin Showdown",
     category: "melds",
     badge: "KNOCK",
-    color: "text-[#FFB6CC]",
+    color: "text-[#00F0FF]",
     deckSize: "52 Cards",
     playerCount: "2 Players (Heads-Up)",
     overview: "Fast 2-player Rummy game. Meld 10 cards into Sets and Runs. Knock when your unmelded cards (Deadwood) total 10 points or less, or achieve 'GIN' (0 deadwood) for big bonuses!",
@@ -1517,7 +1517,7 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
     ],
     suitRanking: {
       order: [
-        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#FFB6CC]" },
+        { suit: "spades", symbol: "♠", name: "Spades", rank: 1, color: "text-[#00F0FF]" },
         { suit: "hearts", symbol: "♥", name: "Hearts", rank: 2, color: "text-rose-500" },
         { suit: "diamonds", symbol: "♦", name: "Diamonds", rank: 3, color: "text-amber-400" },
         { suit: "clubs", symbol: "♣", name: "Clubs", rank: 4, color: "text-indigo-400" }

@@ -138,40 +138,40 @@ export default function SyndicatePassPage() {
       <ParallaxHero imageSrc="/images/casino (25).jpg" height="h-auto md:h-auto" className="mb-8 p-6 md:p-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-20">
           <div className="flex items-center gap-5">
-            <div className="w-16 h-16 bg-[#1a1214]/90 border-2 border-[#FFB6CC]/40 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(255,182,204,0.2)] backdrop-blur-md [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
-              <Ticket size={32} className="text-[#FFB6CC] animate-pulse" />
+            <div className="w-16 h-16 bg-[#131923]/90 border-2 border-[#00F0FF]/40 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(0,240,255,0.2)] backdrop-blur-md [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
+              <Ticket size={32} className="text-[#00F0FF] animate-pulse" />
             </div>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Badge variant="outline" className="border-[#FFB6CC]/40 bg-[#080508]/80 text-[#FFB6CC] text-[9px] font-mono uppercase tracking-widest backdrop-blur-md">
+                <Badge variant="outline" className="border-[#00F0FF]/40 bg-[#070A10]/80 text-[#00F0FF] text-[9px] font-mono uppercase tracking-widest backdrop-blur-md">
                   SEASON 1: UNDERWORLD BAAZI
                 </Badge>
               </div>
               <h1 className="text-2xl md:text-3xl font-black uppercase tracking-wider text-white font-orbitron drop-shadow-md">
-                SYNDICATE <span className="text-[#FFB6CC]">PASS</span>
+                SYNDICATE <span className="text-[#00F0FF]">PASS</span>
               </h1>
-              <p className="text-xs text-[#8a7076] font-mono mt-1 drop-shadow-sm">
+              <p className="text-xs text-[#94a3b8] font-mono mt-1 drop-shadow-sm">
                 Matches khelo, levels gain karo aur 50 Tiers of PopCoin rewards, avatars aur custom decks claim karo.
               </p>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
-            <div className="flex items-center gap-4 bg-[#1a1214]/90 border border-[#FFB6CC]/30 p-4 w-full md:w-auto justify-between md:justify-end backdrop-blur-md">
+            <div className="flex items-center gap-4 bg-[#131923]/90 border border-[#00F0FF]/30 p-4 w-full md:w-auto justify-between md:justify-end backdrop-blur-md">
               <div>
-                <div className="text-[9px] font-mono uppercase tracking-widest text-[#8a7076]">YOUR PASS LEVEL</div>
-                <div className="text-xl font-black font-mono text-[#FFB6CC] flex items-center gap-1.5 font-orbitron">
-                  LEVEL {userLevel} <span className="text-xs text-[#8a7076]">/ 50</span>
+                <div className="text-[9px] font-mono uppercase tracking-widest text-[#94a3b8]">YOUR PASS LEVEL</div>
+                <div className="text-xl font-black font-mono text-[#00F0FF] flex items-center gap-1.5 font-orbitron">
+                  LEVEL {userLevel} <span className="text-xs text-[#94a3b8]">/ 50</span>
                 </div>
               </div>
-              <div className="h-8 w-px bg-[#FFB6CC]/20" />
+              <div className="h-8 w-px bg-[#00F0FF]/20" />
               <div>
-                <div className="text-[9px] font-mono uppercase tracking-widest text-[#8a7076]">PASS STATUS</div>
-                <div className="text-sm font-black font-mono text-[#FFB6CC] flex items-center gap-1">
+                <div className="text-[9px] font-mono uppercase tracking-widest text-[#94a3b8]">PASS STATUS</div>
+                <div className="text-sm font-black font-mono text-[#00F0FF] flex items-center gap-1">
                   {isSovereignPassActive ? (
                     <span className="text-emerald-400 flex items-center gap-1"><Crown size={14} /> SOVEREIGN UNLOCKED</span>
                   ) : (
-                    <span className="text-[#8a7076]">FREE PASS ACTIVE</span>
+                    <span className="text-[#94a3b8]">FREE PASS ACTIVE</span>
                   )}
                 </div>
               </div>
@@ -180,7 +180,7 @@ export default function SyndicatePassPage() {
             {!isSovereignPassActive && (
               <Button
                 onClick={() => handleOpenUpgrade("monthly")}
-                className="w-full sm:w-auto bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs px-5 py-6 rounded-none cursor-pointer font-orbitron flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,182,204,0.4)]"
+                className="w-full sm:w-auto bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs px-5 py-6 rounded-none cursor-pointer font-orbitron flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,240,255,0.4)]"
               >
                 <Crown size={16} /> UNLOCK VIP TRACK (₹49/mo)
               </Button>
@@ -191,13 +191,13 @@ export default function SyndicatePassPage() {
 
       {/* PROGRESS BAR */}
       <div className="mt-2 mb-8">
-        <div className="flex justify-between items-center text-[10px] font-mono mb-2 text-[#8a7076]">
+        <div className="flex justify-between items-center text-[10px] font-mono mb-2 text-[#94a3b8]">
           <span>TAKEOVER OVERALL PROGRESS</span>
-          <span className="text-[#FFB6CC] font-bold">{Math.floor((userLevel / 50) * 100)}% COMPLETE</span>
+          <span className="text-[#00F0FF] font-bold">{Math.floor((userLevel / 50) * 100)}% COMPLETE</span>
         </div>
-        <div className="h-2 w-full bg-[#080508] border border-[#FFB6CC]/20 overflow-hidden">
+        <div className="h-2 w-full bg-[#070A10] border border-[#00F0FF]/20 overflow-hidden">
           <div 
-            className="h-full bg-gradient-to-r from-[#c9839a] to-[#FFB6CC] transition-all duration-500 shadow-[0_0_12px_rgba(255,182,204,0.6)]"
+            className="h-full bg-gradient-to-r from-[#0284c7] to-[#00F0FF] transition-all duration-500 shadow-[0_0_12px_rgba(0,240,255,0.6)]"
             style={{ width: `${(userLevel / 50) * 100}%` }}
           />
         </div>
@@ -205,18 +205,18 @@ export default function SyndicatePassPage() {
 
       {/* REWARD TIERS GRID */}
       <div className="space-y-3">
-        <div className="text-xs font-black uppercase tracking-widest text-[#8a7076] font-mono mb-4 px-1 flex items-center justify-between">
+        <div className="text-xs font-black uppercase tracking-widest text-[#94a3b8] font-mono mb-4 px-1 flex items-center justify-between">
           <span>50 SEASON PASS REWARD TIERS</span>
-          <span className="text-[#FFB6CC]">UNLOCK MORE TIERS BY PLAYING MATCHES</span>
+          <span className="text-[#00F0FF]">UNLOCK MORE TIERS BY PLAYING MATCHES</span>
         </div>
 
         {TIERS.map((tier) => (
           <div
             key={tier.level}
             className={cn(
-              "relative bg-[#0d0b0e]/95 border p-3.5 rounded-2xl transition-all duration-300 flex flex-col md:flex-row items-center justify-between gap-3",
+              "relative bg-[#0C1017]/95 border p-3.5 rounded-2xl transition-all duration-300 flex flex-col md:flex-row items-center justify-between gap-3",
               tier.isUnlocked 
-                ? "border-[#FFB6CC]/30 shadow-[0_0_20px_rgba(255,182,204,0.06)]" 
+                ? "border-[#00F0FF]/30 shadow-[0_0_20px_rgba(0,240,255,0.06)]" 
                 : "border-white/5 opacity-60"
             )}
           >
@@ -224,12 +224,12 @@ export default function SyndicatePassPage() {
             <div className="flex items-center gap-3 w-full md:w-44 shrink-0">
               <div className={cn(
                 "w-9 h-9 rounded-xl border flex items-center justify-center font-black text-xs font-orbitron shrink-0",
-                tier.isUnlocked ? "bg-[#FFB6CC] text-[#080508] border-[#FFB6CC]" : "bg-[#1a1214] text-[#8a7076] border-white/10"
+                tier.isUnlocked ? "bg-[#00F0FF] text-[#070A10] border-[#00F0FF]" : "bg-[#131923] text-[#94a3b8] border-white/10"
               )}>
                 {tier.level}
               </div>
               <div>
-                <div className="text-[9px] font-mono text-[#8a7076] uppercase">TIER #{tier.level}</div>
+                <div className="text-[9px] font-mono text-[#94a3b8] uppercase">TIER #{tier.level}</div>
                 <div className="text-xs font-black uppercase text-white font-orbitron">
                   {tier.level % 5 === 0 ? "MILESTONE VAULT" : `LEVEL ${tier.level}`}
                 </div>
@@ -237,11 +237,11 @@ export default function SyndicatePassPage() {
             </div>
 
             {/* FREE TRACK REWARD */}
-            <div className="flex-1 w-full bg-[#1a1214]/80 border border-white/10 p-3 rounded-xl flex items-center justify-between gap-3">
+            <div className="flex-1 w-full bg-[#131923]/80 border border-white/10 p-3 rounded-xl flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Coins size={16} className="text-[#FFB6CC]" />
+                <Coins size={16} className="text-[#00F0FF]" />
                 <div>
-                  <div className="text-[9px] font-mono text-[#8a7076] uppercase">FREE REWARD</div>
+                  <div className="text-[9px] font-mono text-[#94a3b8] uppercase">FREE REWARD</div>
                   <div className="text-xs font-bold text-white">{tier.freeReward.title}</div>
                 </div>
               </div>
@@ -254,22 +254,22 @@ export default function SyndicatePassPage() {
                 ) : (
                   <Button
                     onClick={() => handleClaimReward(tier.level, false, tier.freeReward.amount)}
-                    className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[10px] uppercase h-8 px-3 rounded-lg font-orbitron cursor-pointer"
+                    className="bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-[10px] uppercase h-8 px-3 rounded-lg font-orbitron cursor-pointer"
                   >
                     CLAIM
                   </Button>
                 )
               ) : (
-                <Lock size={14} className="text-[#8a7076]" />
+                <Lock size={14} className="text-[#94a3b8]" />
               )}
             </div>
 
             {/* SOVEREIGN PASS TRACK REWARD */}
-            <div className="flex-1 w-full bg-[#1a1214] border border-[#FFB6CC]/20 p-3 rounded-xl flex items-center justify-between gap-3">
+            <div className="flex-1 w-full bg-[#131923] border border-[#00F0FF]/20 p-3 rounded-xl flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Crown size={16} className="text-[#FFB6CC]" />
+                <Crown size={16} className="text-[#00F0FF]" />
                 <div>
-                  <div className="text-[9px] font-mono text-[#FFB6CC] uppercase font-bold">SOVEREIGN PASS</div>
+                  <div className="text-[9px] font-mono text-[#00F0FF] uppercase font-bold">SOVEREIGN PASS</div>
                   <div className="text-xs font-bold text-white">{tier.sovereignReward.title}</div>
                 </div>
               </div>
@@ -282,7 +282,7 @@ export default function SyndicatePassPage() {
                 ) : isSovereignPassActive ? (
                   <Button
                     onClick={() => handleClaimReward(tier.level, true, tier.sovereignReward.amount)}
-                    className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-[10px] uppercase h-8 px-3 rounded-lg font-orbitron cursor-pointer"
+                    className="bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-[10px] uppercase h-8 px-3 rounded-lg font-orbitron cursor-pointer"
                   >
                     CLAIM VIP
                   </Button>
@@ -295,7 +295,7 @@ export default function SyndicatePassPage() {
                   </Button>
                 )
               ) : (
-                <Lock size={14} className="text-[#8a7076]" />
+                <Lock size={14} className="text-[#94a3b8]" />
               )}
             </div>
 

@@ -30,7 +30,7 @@ export function Ping({ color }: { color?: string }) {
     <div
       className={cn(
         "group flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest transition-colors cursor-pointer select-none",
-        isLaggy ? "text-red-500" : "text-[#FFB6CC]"
+        isLaggy ? "text-red-500" : "text-[#00F0FF]"
       )}
       title="Server Latency"
     >

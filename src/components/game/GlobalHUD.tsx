@@ -43,12 +43,12 @@ export function GlobalHUD() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 h-[72px] px-5 flex items-center justify-between bg-[#080508]/95 backdrop-blur-2xl border-b border-[#FFB6CC]/08 select-none pointer-events-auto">
+    <header className="fixed top-0 left-0 right-0 z-50 h-[72px] px-5 flex items-center justify-between bg-[#070A10]/95 backdrop-blur-2xl border-b border-[#00F0FF]/08 select-none pointer-events-auto">
       {/* LEFT – Identity */}
       <div className="flex items-center gap-3.5">
-        <div className="w-10 h-10 rounded-xl bg-[#1a1214] border border-[#FFB6CC]/20 flex items-center justify-center overflow-hidden">
+        <div className="w-10 h-10 rounded-xl bg-[#131923] border border-[#00F0FF]/20 flex items-center justify-center overflow-hidden">
           {isVIP ? (
-            <Crown size={18} className="text-[#FFB6CC]" />
+            <Crown size={18} className="text-[#00F0FF]" />
           ) : (
             <img
               src={userData?.avatar || "/avatars/1.jpg"}
@@ -60,7 +60,7 @@ export function GlobalHUD() {
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5">
             <PingComp color="pink" />
-            <span className="text-[9px] font-mono text-[#8a7076] uppercase tracking-[0.2em]">
+            <span className="text-[9px] font-mono text-[#94a3b8] uppercase tracking-[0.2em]">
               {isVIP ? "Society_VIP" : "Operative"}
             </span>
           </div>
@@ -81,8 +81,8 @@ export function GlobalHUD() {
           className={cn(
             "w-9 h-9 rounded-xl flex items-center justify-center border transition-all cursor-pointer",
             bgmActive
-              ? "bg-[#FFB6CC]/15 border-[#FFB6CC]/45 text-[#FFB6CC] shadow-[0_0_15px_rgba(255,182,204,0.3)]"
-              : "bg-[#1a1214] border-[#FFB6CC]/12 text-[#8a7076] hover:text-[#FFB6CC]"
+              ? "bg-[#00F0FF]/15 border-[#00F0FF]/45 text-[#00F0FF] shadow-[0_0_15px_rgba(0,240,255,0.3)]"
+              : "bg-[#131923] border-[#00F0FF]/12 text-[#94a3b8] hover:text-[#00F0FF]"
           )}
           title={bgmActive ? "Mute Ambient BGM" : "Play Ambient BGM"}
         >
@@ -105,18 +105,18 @@ export function GlobalHUD() {
         {/* Ledger Wallet Pill */}
         <div
           onClick={handleTriggerStore}
-          className="group flex items-center gap-3 bg-[#FFB6CC]/06 hover:bg-[#FFB6CC]/12 border border-[#FFB6CC]/20 hover:border-[#FFB6CC]/40 px-3.5 py-2 rounded-xl cursor-pointer transition-all active:scale-95"
+          className="group flex items-center gap-3 bg-[#00F0FF]/06 hover:bg-[#00F0FF]/12 border border-[#00F0FF]/20 hover:border-[#00F0FF]/40 px-3.5 py-2 rounded-xl cursor-pointer transition-all active:scale-95"
         >
           <div className="flex flex-col items-end">
-            <span className="text-[8px] font-bold text-[#FFB6CC]/70 uppercase tracking-[0.2em] mb-0.5 group-hover:text-[#FFB6CC] transition-colors">
+            <span className="text-[8px] font-bold text-[#00F0FF]/70 uppercase tracking-[0.2em] mb-0.5 group-hover:text-[#00F0FF] transition-colors">
               PopCoins
             </span>
             <span className="text-white font-black leading-none text-[15px]">
               {tokens.toLocaleString()}
             </span>
           </div>
-          <div className="w-8 h-8 bg-[#FFB6CC]/08 rounded-lg flex items-center justify-center border border-[#FFB6CC]/18 group-hover:bg-[#FFB6CC]/18 transition-colors">
-            <Wallet size={15} className="text-[#FFB6CC]" />
+          <div className="w-8 h-8 bg-[#00F0FF]/08 rounded-lg flex items-center justify-center border border-[#00F0FF]/18 group-hover:bg-[#00F0FF]/18 transition-colors">
+            <Wallet size={15} className="text-[#00F0FF]" />
           </div>
         </div>
       </div>

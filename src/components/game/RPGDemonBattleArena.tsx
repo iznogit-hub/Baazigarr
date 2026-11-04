@@ -125,13 +125,13 @@ export function RPGDemonBattleArena() {
         
         {/* ALLIES: SHIKIGAMI FIGHTERS (240P SPRITES + SHADOW GAMBLE) */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#FFB6CC]/20 pb-2">
-            <h2 className="text-sm font-black uppercase text-[#FFB6CC] flex items-center gap-2">
+          <div className="flex items-center justify-between border-b border-[#00F0FF]/20 pb-2">
+            <h2 className="text-sm font-black uppercase text-[#00F0FF] flex items-center gap-2">
               <Swords className="w-4 h-4" />
               Shikigami Grid (Allies 3v3)
             </h2>
             <div className="text-xs text-white/50">
-              Commander Debt: <span className="text-[#FFB6CC] font-bold">{battleState.commanderDebtGauge}%</span>
+              Commander Debt: <span className="text-[#00F0FF] font-bold">{battleState.commanderDebtGauge}%</span>
             </div>
           </div>
 
@@ -201,7 +201,7 @@ export function RPGDemonBattleArena() {
               Concord Syndicate Opponents
             </h2>
             <div className="text-xs text-white/50">
-              Active Rule: <span className="font-bold text-[#FFB6CC]">{activeDomainMeta.occultName}</span>
+              Active Rule: <span className="font-bold text-[#00F0FF]">{activeDomainMeta.occultName}</span>
             </div>
           </div>
 
@@ -248,10 +248,10 @@ export function RPGDemonBattleArena() {
       {/* ========================================================= */}
       {/* COMBAT ACTIONS CONSOLE (LINKED TO ACTIVE BAAZIGARR ENGINE) */}
       {/* ========================================================= */}
-      <div className="border border-[#FFB6CC]/30 bg-[#0a050d]/90 p-4 space-y-4 rounded-xl">
+      <div className="border border-[#00F0FF]/30 bg-[#0a050d]/90 p-4 space-y-4 rounded-xl">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs">
           <div>
-            <span className="text-[#FFB6CC] font-bold uppercase tracking-wider">
+            <span className="text-[#00F0FF] font-bold uppercase tracking-wider">
               {activeDomainMeta.occultName} [{battleState.domainRule}]
             </span>
             <span className="text-white/40 ml-2">({activeDomainMeta.subtitle})</span>
@@ -267,13 +267,13 @@ export function RPGDemonBattleArena() {
             <>
               <button 
                 onClick={() => handleAction("CHAAL")}
-                className="py-2.5 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider transition-all rounded"
+                className="py-2.5 bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-wider transition-all rounded"
               >
                 ⚔️ Play Chaal (2x)
               </button>
               <button 
                 onClick={() => handleAction("BLIND")}
-                className="py-2.5 border border-[#FFB6CC]/40 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 text-xs font-bold uppercase tracking-wider rounded"
+                className="py-2.5 border border-[#00F0FF]/40 text-[#00F0FF] hover:bg-[#00F0FF]/10 text-xs font-bold uppercase tracking-wider rounded"
               >
                 🔥 Play Blind (1x)
               </button>
@@ -296,13 +296,13 @@ export function RPGDemonBattleArena() {
             <>
               <button 
                 onClick={() => handleAction("HIT")}
-                className="py-2.5 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider transition-all rounded"
+                className="py-2.5 bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-wider transition-all rounded"
               >
                 🎴 Hit Card (Combo)
               </button>
               <button 
                 onClick={() => handleAction("STAND")}
-                className="py-2.5 border border-[#FFB6CC]/40 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 text-xs font-bold uppercase tracking-wider rounded"
+                className="py-2.5 border border-[#00F0FF]/40 text-[#00F0FF] hover:bg-[#00F0FF]/10 text-xs font-bold uppercase tracking-wider rounded"
               >
                 🛡️ Stand (Lock Score)
               </button>
@@ -319,13 +319,13 @@ export function RPGDemonBattleArena() {
             <>
               <button 
                 onClick={() => handleAction("CHECK")}
-                className="py-2.5 border border-[#FFB6CC]/40 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 text-xs font-bold uppercase tracking-wider rounded"
+                className="py-2.5 border border-[#00F0FF]/40 text-[#00F0FF] hover:bg-[#00F0FF]/10 text-xs font-bold uppercase tracking-wider rounded"
               >
                 🛡️ Check
               </button>
               <button 
                 onClick={() => handleAction("CALL")}
-                className="py-2.5 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded"
+                className="py-2.5 bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-wider rounded"
               >
                 ⚡ Call Wager
               </button>
@@ -348,13 +348,13 @@ export function RPGDemonBattleArena() {
             <>
               <button 
                 onClick={() => handleAction("PLACE_BID", 3)}
-                className="py-2.5 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded"
+                className="py-2.5 bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-wider rounded"
               >
                 🎯 Bid 3 Tricks
               </button>
               <button 
                 onClick={() => handleAction("PLAY_CARD", { cardIndex: 0 })}
-                className="py-2.5 border border-[#FFB6CC]/40 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 text-xs font-bold uppercase tracking-wider rounded"
+                className="py-2.5 border border-[#00F0FF]/40 text-[#00F0FF] hover:bg-[#00F0FF]/10 text-xs font-bold uppercase tracking-wider rounded"
               >
                 🗡️ Play Lead Card
               </button>
@@ -365,13 +365,13 @@ export function RPGDemonBattleArena() {
             <>
               <button 
                 onClick={() => handleAction("GUESS_HIGHER")}
-                className="py-2.5 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider rounded"
+                className="py-2.5 bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-wider rounded"
               >
                 ⬆️ Higher Value
               </button>
               <button 
                 onClick={() => handleAction("GUESS_LOWER")}
-                className="py-2.5 border border-[#FFB6CC]/40 text-[#FFB6CC] hover:bg-[#FFB6CC]/10 text-xs font-bold uppercase tracking-wider rounded"
+                className="py-2.5 border border-[#00F0FF]/40 text-[#00F0FF] hover:bg-[#00F0FF]/10 text-xs font-bold uppercase tracking-wider rounded"
               >
                 ⬇️ Lower Value
               </button>
@@ -388,7 +388,7 @@ export function RPGDemonBattleArena() {
           {!["TEEN_PATTI", "BLACKJACK", "POKER", "CALL_BREAK", "HI_LO"].includes(battleState.domainRule) && (
             <button 
               onClick={() => handleAction("PLAY_CARD", { cardIndex: 0 })}
-              className="py-2.5 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-wider col-span-2 rounded"
+              className="py-2.5 bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-wider col-span-2 rounded"
             >
               ⚔️ Execute {activeDomainMeta.occultName} Round
             </button>
@@ -408,7 +408,7 @@ export function RPGDemonBattleArena() {
               className={`p-1.5 rounded ${
                 log.type === "DAMAGE" ? "text-rose-400 bg-rose-950/20" :
                 log.type === "COMMANDMENT" ? "text-amber-300 bg-amber-950/30 border border-amber-600/40" :
-                log.type === "GAMBLE" ? "text-[#FFB6CC] bg-[#FFB6CC]/10" :
+                log.type === "GAMBLE" ? "text-[#00F0FF] bg-[#00F0FF]/10" :
                 log.type === "VICTORY" ? "text-emerald-400 bg-emerald-950/30" : "text-white/80"
               }`}
             >

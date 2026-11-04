@@ -31,7 +31,7 @@ export default function Killfeed() {
       {messages.map((msg) => (
         <div
           key={msg.id}
-          className="bg-[#080508]/95 backdrop-blur-sm px-3 py-1.5 border-l-2 border-[#FFB6CC] shadow-lg animate-in slide-in-from-bottom-2 fade-in duration-300 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]"
+          className="bg-[#070A10]/95 backdrop-blur-sm px-3 py-1.5 border-l-2 border-[#00F0FF] shadow-lg animate-in slide-in-from-bottom-2 fade-in duration-300 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]"
         >
           <span className="text-[10px] font-mono font-bold text-white uppercase tracking-wider">
             {msg.text}

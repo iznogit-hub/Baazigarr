@@ -28,18 +28,18 @@ export default function BossVocalizer({ isActive, text }: BossVocalizerProps) {
         "relative backdrop-blur-md border px-5 py-2.5 shadow-2xl transform transition-transform",
         isActive
           ? "bg-red-950/85 border-red-500/50 shadow-[0_0_22px_rgba(239,68,68,0.3)] -rotate-1"
-          : "bg-[#1a1214]/90 border-[#FFB6CC]/35 shadow-[0_0_22px_rgba(255,182,204,0.2)] rotate-1"
+          : "bg-[#131923]/90 border-[#00F0FF]/35 shadow-[0_0_22px_rgba(0,240,255,0.2)] rotate-1"
       )}>
         <p className={cn(
           "font-mono uppercase text-[11px] tracking-widest whitespace-nowrap",
-          isActive ? "text-red-300" : "text-[#FFB6CC]"
+          isActive ? "text-red-300" : "text-[#00F0FF]"
         )}>
           <HackerText text={displayText} speed={25} />
         </p>
         {/* Jagged tail */}
         <div className={cn(
           "absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 transform rotate-45 border-b border-r",
-          isActive ? "bg-red-950/85 border-red-500/50" : "bg-[#1a1214]/90 border-[#FFB6CC]/35"
+          isActive ? "bg-red-950/85 border-red-500/50" : "bg-[#131923]/90 border-[#00F0FF]/35"
         )} />
       </div>
     </div>

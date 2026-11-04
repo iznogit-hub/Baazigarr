@@ -18,7 +18,7 @@ export interface RouletteSlice {
 
 export const ROULETTE_SLICES: RouletteSlice[] = [
   { id: 0, name: "Battery Pack", amount: "x10", icon: "🔋", color: "#00F0FF" },
-  { id: 1, name: "Field Manual", amount: "x5", icon: "📖", color: "#FFB6CC" },
+  { id: 1, name: "Field Manual", amount: "x5", icon: "📖", color: "#00F0FF" },
   { id: 2, name: "Medical Syringe", amount: "x5", icon: "💉", color: "#FF2A4D" },
   { id: 3, name: "Eridium Bolts", amount: "x10", icon: "🔩", color: "#94A3B8" },
   { id: 4, name: "Food Ration", amount: "x5", icon: "🌽", color: "#FCEE0A" },

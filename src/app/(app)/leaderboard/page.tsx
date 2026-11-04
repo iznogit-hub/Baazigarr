@@ -89,12 +89,12 @@ export default function LeaderboardPage() {
       <ParallaxHero imageSrc="/images/casino (28).jpg" height="h-auto" className="mb-8 p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-20 w-full">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-[#1a1214]/90 border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC] shadow-[0_0_25px_rgba(255,182,204,0.15)] backdrop-blur-md [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
+            <div className="w-12 h-12 bg-[#131923]/90 border border-[#00F0FF]/40 flex items-center justify-center text-[#00F0FF] shadow-[0_0_25px_rgba(0,240,255,0.15)] backdrop-blur-md [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
               <Trophy size={24} />
             </div>
             <div>
-              <div className="text-[10px] font-mono text-[#FFB6CC] tracking-[0.3em] uppercase flex items-center gap-2 drop-shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-[#FFB6CC] animate-pulse" /> LIVE FIRESTORE LEDGER
+              <div className="text-[10px] font-mono text-[#00F0FF] tracking-[0.3em] uppercase flex items-center gap-2 drop-shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-[#00F0FF] animate-pulse" /> LIVE FIRESTORE LEDGER
               </div>
               <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-widest text-white font-orbitron drop-shadow-md">
                 <HackerText text="SYNDICATE_LEADERBOARD" />
@@ -103,7 +103,7 @@ export default function LeaderboardPage() {
           </div>
 
           {/* TAB FILTER */}
-          <div className="flex bg-[#0d0b0e]/90 border border-[#FFB6CC]/30 p-1 backdrop-blur-md [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
+          <div className="flex bg-[#0C1017]/90 border border-[#00F0FF]/30 p-1 backdrop-blur-md [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
             {(["global", "weekly", "grudge"] as const).map((tab) => (
               <button
                 key={tab}
@@ -111,8 +111,8 @@ export default function LeaderboardPage() {
                 className={cn(
                   "px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all font-orbitron cursor-pointer",
                   activeTab === tab
-                    ? "bg-[#FFB6CC] text-[#080508] shadow-[0_0_15px_rgba(255,182,204,0.3)] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]"
-                    : "text-[#8a7076] hover:text-white"
+                    ? "bg-[#00F0FF] text-[#070A10] shadow-[0_0_15px_rgba(0,240,255,0.3)] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]"
+                    : "text-[#94a3b8] hover:text-white"
                 )}
               >
                 {tab === "global" ? "Sabhi-Time Rank" : tab === "weekly" ? "Hafte Ka Bounty" : "Grudge Arena"}
@@ -128,22 +128,22 @@ export default function LeaderboardPage() {
           return (
             <div
               key={op.handle || idx}
-              className="relative bg-[#0d0b0e]/95 border border-[#FFB6CC]/30 p-5 rounded-2xl flex flex-col items-center text-center shadow-xl"
+              className="relative bg-[#0C1017]/95 border border-[#00F0FF]/30 p-5 rounded-2xl flex flex-col items-center text-center shadow-xl"
             >
-              <div className="absolute top-2.5 right-2.5 bg-[#FFB6CC] text-[#080508] font-mono font-black text-xs px-2.5 py-0.5 rounded-md uppercase tracking-wider font-orbitron">
+              <div className="absolute top-2.5 right-2.5 bg-[#00F0FF] text-[#070A10] font-mono font-black text-xs px-2.5 py-0.5 rounded-md uppercase tracking-wider font-orbitron">
                 #{op.rank}
               </div>
 
-              <div className="w-18 h-18 rounded-2xl border-2 border-[#FFB6CC] mb-3 overflow-hidden shadow-[0_0_15px_rgba(255,182,204,0.3)]">
+              <div className="w-18 h-18 rounded-2xl border-2 border-[#00F0FF] mb-3 overflow-hidden shadow-[0_0_15px_rgba(0,240,255,0.3)]">
                 <img src={op.avatar} alt={op.handle} className="w-full h-full object-cover" />
               </div>
 
               <div className="text-white font-black text-base uppercase tracking-wider mb-0.5 font-orbitron">@{op.handle}</div>
-              <div className="text-[#8a7076] font-mono text-[10px] uppercase tracking-widest mb-3">{op.title}</div>
+              <div className="text-[#94a3b8] font-mono text-[10px] uppercase tracking-widest mb-3">{op.title}</div>
 
-              <div className="w-full bg-[#1a1214] border border-[#FFB6CC]/20 p-2.5 rounded-xl flex justify-between items-center text-xs font-mono">
-                <span className="text-[#8a7076]">Bankroll:</span>
-                <span className="text-[#FFB6CC] font-bold">{op.bounty.toLocaleString()} POPS</span>
+              <div className="w-full bg-[#131923] border border-[#00F0FF]/20 p-2.5 rounded-xl flex justify-between items-center text-xs font-mono">
+                <span className="text-[#94a3b8]">Bankroll:</span>
+                <span className="text-[#00F0FF] font-bold">{op.bounty.toLocaleString()} POPS</span>
               </div>
             </div>
           );
@@ -151,8 +151,8 @@ export default function LeaderboardPage() {
       </div>
 
       {/* FULL LEADERBOARD TABLE */}
-      <div className="w-full bg-[#0d0b0e]/95 border border-[#FFB6CC]/25 p-4 rounded-2xl mb-10 shadow-2xl space-y-3">
-        <div className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-widest px-1 pb-2 border-b border-[#FFB6CC]/15 flex justify-between">
+      <div className="w-full bg-[#0C1017]/95 border border-[#00F0FF]/25 p-4 rounded-2xl mb-10 shadow-2xl space-y-3">
+        <div className="text-[10px] font-mono text-[#00F0FF] uppercase tracking-widest px-1 pb-2 border-b border-[#00F0FF]/15 flex justify-between">
           <span>RANK & OPERATIVE</span>
           <span>STREAK & BANKROLL</span>
         </div>
@@ -161,37 +161,37 @@ export default function LeaderboardPage() {
           {displayList.map((op) => (
             <div
               key={op.handle || op.rank}
-              className="flex items-center justify-between p-3 bg-[#1a1214]/70 border border-[#FFB6CC]/15 hover:border-[#FFB6CC]/40 rounded-xl transition-all"
+              className="flex items-center justify-between p-3 bg-[#131923]/70 border border-[#00F0FF]/15 hover:border-[#00F0FF]/40 rounded-xl transition-all"
             >
               <div className="flex items-center gap-3">
-                <span className="w-6 font-mono font-bold text-xs text-[#8a7076]">#{op.rank}</span>
-                <div className="w-9 h-9 border border-[#FFB6CC]/30 rounded-lg overflow-hidden shrink-0">
+                <span className="w-6 font-mono font-bold text-xs text-[#94a3b8]">#{op.rank}</span>
+                <div className="w-9 h-9 border border-[#00F0FF]/30 rounded-lg overflow-hidden shrink-0">
                   <img src={op.avatar} alt={op.handle} className="w-full h-full object-cover" />
                 </div>
                 <div>
                   <div className="text-white font-bold text-xs uppercase tracking-wider font-orbitron">@{op.handle}</div>
-                  <div className="text-[#FFB6CC] font-mono text-[9px] uppercase tracking-widest">{op.tier}</div>
+                  <div className="text-[#00F0FF] font-mono text-[9px] uppercase tracking-widest">{op.tier}</div>
                 </div>
               </div>
 
               <div className="flex items-center gap-4 text-right">
-                <div className="hidden sm:flex items-center text-xs font-mono text-[#FFB6CC]">
+                <div className="hidden sm:flex items-center text-xs font-mono text-[#00F0FF]">
                   <Flame size={12} className="mr-1 animate-pulse" /> {op.streak} W
                 </div>
-                <div className="font-mono text-xs font-bold text-[#FFB6CC]">
-                  {op.bounty.toLocaleString()} <span className="text-[9px] text-[#8a7076]">POPS</span>
+                <div className="font-mono text-xs font-bold text-[#00F0FF]">
+                  {op.bounty.toLocaleString()} <span className="text-[9px] text-[#94a3b8]">POPS</span>
                 </div>
               </div>
             </div>
           ))}
 
           {/* USER SELF RANK BAR */}
-          <div className="mt-3 pt-3 border-t border-[#FFB6CC]/25 flex items-center justify-between p-3 bg-[#1a1214] border border-[#FFB6CC]/40 rounded-xl shadow-lg">
+          <div className="mt-3 pt-3 border-t border-[#00F0FF]/25 flex items-center justify-between p-3 bg-[#131923] border border-[#00F0FF]/40 rounded-xl shadow-lg">
             <div className="flex items-center gap-3">
-              <span className="font-mono font-black text-xs text-[#FFB6CC] font-orbitron">YOUR RANK: #{userRank}</span>
+              <span className="font-mono font-black text-xs text-[#00F0FF] font-orbitron">YOUR RANK: #{userRank}</span>
               <div className="text-white font-black text-xs uppercase tracking-wider font-orbitron">@{userHandle}</div>
             </div>
-            <div className="font-mono text-xs font-bold text-[#FFB6CC]">
+            <div className="font-mono text-xs font-bold text-[#00F0FF]">
               {userCoins.toLocaleString()} POPS
             </div>
           </div>

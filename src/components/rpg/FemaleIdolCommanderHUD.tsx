@@ -31,7 +31,7 @@ export function FemaleIdolCommanderHUD({
   };
 
   return (
-    <div className={`relative border border-[#FFB6CC]/30 bg-[#0d040e]/95 backdrop-blur-md p-4 rounded-xl shadow-[0_0_30px_rgba(255,182,204,0.12)] ${className}`}>
+    <div className={`relative border border-[#00F0FF]/30 bg-[#0d040e]/95 backdrop-blur-md p-4 rounded-xl shadow-[0_0_30px_rgba(0,240,255,0.12)] ${className}`}>
       
       {/* COMMANDER HEADER */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -41,13 +41,13 @@ export function FemaleIdolCommanderHUD({
           <div className="relative">
             {/* AURA GLOW SHADER */}
             <div className={`absolute -inset-1 rounded-2xl blur-md opacity-60 animate-pulse ${
-              activeSkin.auraEffect === "ROSE_GOLD_LIGHTNING" ? "bg-gradient-to-tr from-[#FFB6CC] to-amber-300" :
+              activeSkin.auraEffect === "ROSE_GOLD_LIGHTNING" ? "bg-gradient-to-tr from-[#00F0FF] to-amber-300" :
               activeSkin.auraEffect === "CYBER_PINK_HALO" ? "bg-gradient-to-tr from-pink-500 to-cyan-400" :
               "bg-gradient-to-tr from-purple-800 to-black"
             }`} />
 
-            <div className="relative w-14 h-14 rounded-xl bg-black/80 border-2 border-[#FFB6CC] flex items-center justify-center overflow-hidden">
-              <Crown className="w-7 h-7 text-[#FFB6CC] drop-shadow-[0_0_10px_rgba(255,182,204,0.8)]" />
+            <div className="relative w-14 h-14 rounded-xl bg-black/80 border-2 border-[#00F0FF] flex items-center justify-center overflow-hidden">
+              <Crown className="w-7 h-7 text-[#00F0FF] drop-shadow-[0_0_10px_rgba(0,240,255,0.8)]" />
             </div>
           </div>
 
@@ -56,7 +56,7 @@ export function FemaleIdolCommanderHUD({
               <span className="font-mono font-black text-base text-white tracking-wider uppercase">
                 {commander.name}
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FFB6CC]/20 border border-[#FFB6CC]/50 text-[#FFB6CC] font-bold uppercase tracking-widest">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00F0FF]/20 border border-[#00F0FF]/50 text-[#00F0FF] font-bold uppercase tracking-widest">
                 Idol Overwatch
               </span>
             </div>
@@ -67,7 +67,7 @@ export function FemaleIdolCommanderHUD({
 
             <div className="flex items-center gap-3 text-[10px] font-mono text-white/50 mt-1">
               <span>
-                Skin: <strong className="text-[#FFB6CC]">{activeSkin.name}</strong>
+                Skin: <strong className="text-[#00F0FF]">{activeSkin.name}</strong>
               </span>
               <span>•</span>
               <span className="flex items-center gap-1 text-rose-300">
@@ -95,7 +95,7 @@ export function FemaleIdolCommanderHUD({
           <button
             type="button"
             onClick={() => setIsWardrobeOpen(!isWardrobeOpen)}
-            className="px-3 py-1.5 bg-[#FFB6CC]/15 hover:bg-[#FFB6CC]/25 border border-[#FFB6CC]/50 text-[#FFB6CC] text-xs font-mono font-bold uppercase tracking-wider rounded-lg flex items-center gap-1 transition-colors"
+            className="px-3 py-1.5 bg-[#00F0FF]/15 hover:bg-[#00F0FF]/25 border border-[#00F0FF]/50 text-[#00F0FF] text-xs font-mono font-bold uppercase tracking-wider rounded-lg flex items-center gap-1 transition-colors"
           >
             <span>Wardrobe</span>
             <ChevronDown className="w-3.5 h-3.5" />
@@ -114,13 +114,13 @@ export function FemaleIdolCommanderHUD({
               onClick={() => handleSelectSkin(skin)}
               className={`p-2.5 rounded-lg border cursor-pointer transition-all ${
                 activeSkin.id === skin.id 
-                  ? "border-[#FFB6CC] bg-[#FFB6CC]/10 shadow-[0_0_15px_rgba(255,182,204,0.2)]" 
+                  ? "border-[#00F0FF] bg-[#00F0FF]/10 shadow-[0_0_15px_rgba(0,240,255,0.2)]" 
                   : "border-white/10 bg-black/40 hover:border-white/30"
               }`}
             >
               <div className="flex items-center justify-between text-xs font-mono font-bold text-white">
                 <span>{skin.name}</span>
-                {activeSkin.id === skin.id && <Check className="w-3.5 h-3.5 text-[#FFB6CC]" />}
+                {activeSkin.id === skin.id && <Check className="w-3.5 h-3.5 text-[#00F0FF]" />}
               </div>
               <p className="text-[10px] font-mono text-white/50 mt-1 line-clamp-2">
                 {skin.description}

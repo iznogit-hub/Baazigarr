@@ -26,13 +26,13 @@ const DAILY_REWARDS = [
 
 // ── Spin Wheel Prize Pool ──────────────────────────────────────────────────
 const SPIN_PRIZES = [
-  { id: "p1", label: "500 POPS",     coins: 500,   color: "#FFB6CC", icon: "🪙", rarity: "COMMON" },
-  { id: "p2", label: "1,000 POPS",   coins: 1000,  color: "#c9839a", icon: "💰", rarity: "COMMON" },
-  { id: "p3", label: "2,500 POPS",   coins: 2500,  color: "#FFB6CC", icon: "🪙", rarity: "UNCOMMON" },
+  { id: "p1", label: "500 POPS",     coins: 500,   color: "#00F0FF", icon: "🪙", rarity: "COMMON" },
+  { id: "p2", label: "1,000 POPS",   coins: 1000,  color: "#0284c7", icon: "💰", rarity: "COMMON" },
+  { id: "p3", label: "2,500 POPS",   coins: 2500,  color: "#00F0FF", icon: "🪙", rarity: "UNCOMMON" },
   { id: "p4", label: "5,000 POPS",   coins: 5000,  color: "#ffd700", icon: "⚡", rarity: "RARE" },
   { id: "p5", label: "BUST!",        coins: 0,     color: "#d1485a", icon: "💀", rarity: "COMMON" },
   { id: "p6", label: "10K POPS",     coins: 10000, color: "#ffd700", icon: "👑", rarity: "EPIC" },
-  { id: "p7", label: "750 POPS",     coins: 750,   color: "#FFB6CC", icon: "🪙", rarity: "COMMON" },
+  { id: "p7", label: "750 POPS",     coins: 750,   color: "#00F0FF", icon: "🪙", rarity: "COMMON" },
   { id: "p8", label: "MYSTERY BOX",  coins: 3000,  color: "#a855f7", icon: "🎁", rarity: "RARE" },
 ];
 
@@ -162,7 +162,7 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
       const tx = cx + textR * Math.cos(midAngle);
       const ty = cy + textR * Math.sin(midAngle);
       const textRotate = (i + 0.5) * SEGMENT_DEG;
-      const fill = i % 2 === 0 ? "#0d0b0e" : "#1a1214";
+      const fill = i % 2 === 0 ? "#0C1017" : "#131923";
       return { x1, y1, x2, y2, tx, ty, textRotate, fill, prize: p };
     });
 
@@ -170,7 +170,7 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
       <svg viewBox="0 0 320 320" className="w-full h-full drop-shadow-2xl">
         <defs>
           <radialGradient id="wheelGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="rgba(255,182,204,0.15)" />
+            <stop offset="0%" stopColor="rgba(0,240,255,0.15)" />
             <stop offset="100%" stopColor="transparent" />
           </radialGradient>
           <filter id="glow">
@@ -206,7 +206,7 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
         ))}
 
         {/* Outer ring */}
-        <circle cx={cx} cy={cy} r={r} fill="none" stroke="#FFB6CC" strokeWidth="2" strokeOpacity="0.5" />
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="#00F0FF" strokeWidth="2" strokeOpacity="0.5" />
 
         {/* Rarity separators */}
         {segments.map((seg, i) => (
@@ -214,41 +214,41 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
             key={`line-${i}`}
             x1={cx} y1={cy}
             x2={seg.x1} y2={seg.y1}
-            stroke="#FFB6CC" strokeWidth="0.8" strokeOpacity="0.3"
+            stroke="#00F0FF" strokeWidth="0.8" strokeOpacity="0.3"
           />
         ))}
 
         {/* Center hub */}
-        <circle cx={cx} cy={cy} r={24} fill="#0d0b0e" stroke="#FFB6CC" strokeWidth="2" />
-        <circle cx={cx} cy={cy} r={16} fill="#FFB6CC" />
-        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle" fontSize="14" fontWeight="900" fill="#080508">FS</text>
+        <circle cx={cx} cy={cy} r={24} fill="#0C1017" stroke="#00F0FF" strokeWidth="2" />
+        <circle cx={cx} cy={cy} r={16} fill="#00F0FF" />
+        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle" fontSize="14" fontWeight="900" fill="#070A10">FS</text>
       </svg>
     );
   };
 
   return (
-    <div className="fixed inset-0 z-[400] flex items-center justify-center bg-[#080508]/96 backdrop-blur-2xl p-4 pointer-events-auto text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#FFB6CC]/10 via-transparent to-transparent pointer-events-none" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,182,204,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,182,204,0.025)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
+    <div className="fixed inset-0 z-[400] flex items-center justify-center bg-[#070A10]/96 backdrop-blur-2xl p-4 pointer-events-auto text-white">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#00F0FF]/10 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(0,240,255,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(0,240,255,0.025)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
 
       <motion.div
         initial={{ scale: 0.9, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.9, opacity: 0, y: 20 }}
-        className="relative z-10 w-full max-w-lg bg-[#0d0b0e] border border-[#FFB6CC]/30 shadow-[0_0_60px_rgba(255,182,204,0.15)] flex flex-col [clip-path:polygon(0_0,calc(100%-24px)_0,100%_24px,100%_100%,24px_100%,0_calc(100%-24px))] max-h-[90dvh] overflow-y-auto"
+        className="relative z-10 w-full max-w-lg bg-[#0C1017] border border-[#00F0FF]/30 shadow-[0_0_60px_rgba(0,240,255,0.15)] flex flex-col [clip-path:polygon(0_0,calc(100%-24px)_0,100%_24px,100%_100%,24px_100%,0_calc(100%-24px))] max-h-[90dvh] overflow-y-auto"
       >
         {/* CLOSE */}
-        <button onClick={onClose} className="absolute top-4 right-4 text-[#8a7076] hover:text-white transition-colors z-10">
+        <button onClick={onClose} className="absolute top-4 right-4 text-[#94a3b8] hover:text-white transition-colors z-10">
           <X size={20} />
         </button>
 
         {/* HEADER */}
         <div className="flex items-center gap-3 p-6 pb-0">
-          <div className="w-12 h-12 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)] shadow-[0_0_15px_rgba(255,182,204,0.2)] shrink-0">
-            <Gift className="text-[#FFB6CC]" size={22} />
+          <div className="w-12 h-12 bg-[#131923] border border-[#00F0FF]/40 flex items-center justify-center [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)] shadow-[0_0_15px_rgba(0,240,255,0.2)] shrink-0">
+            <Gift className="text-[#00F0FF]" size={22} />
           </div>
           <div>
-            <div className="text-[10px] font-mono text-[#FFB6CC] uppercase tracking-[0.3em]">DAILY SYNDICATE</div>
+            <div className="text-[10px] font-mono text-[#00F0FF] uppercase tracking-[0.3em]">DAILY SYNDICATE</div>
             <h3 className="text-2xl font-black uppercase text-white tracking-widest leading-none">
               <HackerText text="OFFERS & DROPS" />
             </h3>
@@ -256,7 +256,7 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
         </div>
 
         {/* TABS */}
-        <div className="flex gap-1 mx-6 mt-5 bg-[#080508] border border-[#FFB6CC]/20 p-1 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
+        <div className="flex gap-1 mx-6 mt-5 bg-[#070A10] border border-[#00F0FF]/20 p-1 [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]">
           {(["streak", "spin"] as const).map((tab) => (
             <button
               key={tab}
@@ -264,8 +264,8 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
               className={cn(
                 "flex-1 py-2 text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer font-mono flex items-center justify-center gap-1.5",
                 activeTab === tab
-                  ? "bg-[#FFB6CC] text-[#080508] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]"
-                  : "text-[#8a7076] hover:text-white"
+                  ? "bg-[#00F0FF] text-[#070A10] [clip-path:polygon(0_0,calc(100%-6px)_0,100%_6px,100%_100%,0_100%)]"
+                  : "text-[#94a3b8] hover:text-white"
               )}
             >
               {tab === "streak" ? <><Crown size={12} /> Daily Streak</> : <><Zap size={12} /> Lucky Spin</>}
@@ -288,21 +288,21 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
                       className={cn(
                         "flex flex-col items-center justify-between p-2 h-24 border transition-all relative overflow-hidden",
                         isCurrent
-                          ? "bg-[#1a1214] border-[#FFB6CC] shadow-[0_0_15px_rgba(255,182,204,0.3)] animate-pulse"
+                          ? "bg-[#131923] border-[#00F0FF] shadow-[0_0_15px_rgba(0,240,255,0.3)] animate-pulse"
                           : isCompleted
                           ? "bg-black/60 border-emerald-500/50 text-emerald-400 opacity-80"
-                          : "bg-black/40 border-white/10 text-[#8a7076]",
-                        r.vip && "col-span-2 sm:col-span-1 border-[#FFB6CC]/50 bg-[#FFB6CC]/05"
+                          : "bg-black/40 border-white/10 text-[#94a3b8]",
+                        r.vip && "col-span-2 sm:col-span-1 border-[#00F0FF]/50 bg-[#00F0FF]/05"
                       )}
                     >
                       <div className="text-[9px] font-mono font-bold tracking-tighter uppercase">Day {r.day}</div>
                       <div className="my-1">
                         {r.vip ? (
-                          <Crown size={18} className="text-[#FFB6CC]" />
+                          <Crown size={18} className="text-[#00F0FF]" />
                         ) : isCompleted ? (
                           <Check size={16} className="text-emerald-400" />
                         ) : (
-                          <Coins size={16} className={isCurrent ? "text-[#FFB6CC]" : "text-[#8a7076]"} />
+                          <Coins size={16} className={isCurrent ? "text-[#00F0FF]" : "text-[#94a3b8]"} />
                         )}
                       </div>
                       <div className="text-[10px] font-black tracking-tighter tabular-nums">
@@ -313,14 +313,14 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
                 })}
               </div>
 
-              <p className="text-xs text-[#8a7076] font-mono mb-6 leading-relaxed">
+              <p className="text-xs text-[#94a3b8] font-mono mb-6 leading-relaxed">
                 Maintain your daily connection vector to unlock escalating PopCoin drops. Miss a day and your streak resets to Day 01.
               </p>
 
               <Button
                 onClick={handleClaim}
                 disabled={claimedToday || isClaiming}
-                className="w-full h-14 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] disabled:opacity-60 cursor-pointer"
+                className="w-full h-14 bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black uppercase tracking-widest rounded-none shadow-[0_0_15px_rgba(0,240,255,0.3)] disabled:opacity-60 cursor-pointer"
               >
                 {claimedToday ? (
                   <span className="flex items-center gap-2 text-emerald-700 font-black">
@@ -344,7 +344,7 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
               {/* Prize legend mini */}
               <div className="w-full flex flex-wrap gap-1.5 mb-4 justify-center">
                 {SPIN_PRIZES.map((p) => (
-                  <div key={p.id} className="flex items-center gap-1 text-[9px] font-mono bg-[#1a1214] border border-[#FFB6CC]/15 px-2 py-0.5 rounded-sm">
+                  <div key={p.id} className="flex items-center gap-1 text-[9px] font-mono bg-[#131923] border border-[#00F0FF]/15 px-2 py-0.5 rounded-sm">
                     <span>{p.icon}</span>
                     <span style={{ color: p.color }} className="font-bold">{p.label}</span>
                   </div>
@@ -355,7 +355,7 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
               <div className="relative w-[280px] h-[280px] sm:w-[320px] sm:h-[320px] mb-6 select-none">
                 {/* Pointer */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1 z-20 flex flex-col items-center">
-                  <div className="w-4 h-8 bg-[#FFB6CC] [clip-path:polygon(50%_100%,0%_0%,100%_0%)] shadow-[0_0_12px_rgba(255,182,204,0.8)]" />
+                  <div className="w-4 h-8 bg-[#00F0FF] [clip-path:polygon(50%_100%,0%_0%,100%_0%)] shadow-[0_0_12px_rgba(0,240,255,0.8)]" />
                 </div>
 
                 {/* Rotating Wheel */}
@@ -371,7 +371,7 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
                 </div>
 
                 {/* Outer decorative ring */}
-                <div className="absolute inset-0 rounded-full border-2 border-[#FFB6CC]/30 pointer-events-none shadow-[0_0_40px_rgba(255,182,204,0.15)] animate-pulse" />
+                <div className="absolute inset-0 rounded-full border-2 border-[#00F0FF]/30 pointer-events-none shadow-[0_0_40px_rgba(0,240,255,0.15)] animate-pulse" />
               </div>
 
               {/* Prize reveal */}
@@ -388,10 +388,10 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
                     <div className="text-lg font-black uppercase tracking-widest" style={{ color: prize.color }}>
                       {prize.label}
                     </div>
-                    <div className="text-[10px] font-mono text-[#8a7076] uppercase tracking-wider">{prize.rarity} DROP</div>
+                    <div className="text-[10px] font-mono text-[#94a3b8] uppercase tracking-wider">{prize.rarity} DROP</div>
                     {prize.coins > 0 && (
                       <div className="flex items-center gap-1 text-sm font-black text-white">
-                        <Coins size={14} className="text-[#FFB6CC]" />
+                        <Coins size={14} className="text-[#00F0FF]" />
                         +{prize.coins.toLocaleString()} PopCoins Credited
                       </div>
                     )}
@@ -403,11 +403,11 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
               <Button
                 onClick={handleSpin}
                 disabled={spinning || spunToday}
-                className="w-full h-14 bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black uppercase tracking-widest rounded-none shadow-[0_0_20px_rgba(255,182,204,0.4)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full h-14 bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black uppercase tracking-widest rounded-none shadow-[0_0_20px_rgba(0,240,255,0.4)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {spinning ? (
                   <span className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-[#080508]/30 border-t-[#080508] rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-[#070A10]/30 border-t-[#070A10] rounded-full animate-spin" />
                     {language === "en" ? "SPINNING..." : "WHEEL GHUM RAHA HAI..."}
                   </span>
                 ) : spunToday ? (
@@ -421,7 +421,7 @@ export function DailyBonusModal({ isOpen, onClose }: { isOpen: boolean; onClose:
                 )}
               </Button>
 
-              <p className="text-[10px] text-[#8a7076] font-mono mt-3 text-center">
+              <p className="text-[10px] text-[#94a3b8] font-mono mt-3 text-center">
                 1 free spin per day. Prizes are random. Bust = 0 coins. Jackpot = 10,000 POPS.
               </p>
             </motion.div>

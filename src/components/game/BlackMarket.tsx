@@ -343,31 +343,31 @@ export default function BlackMarket() {
               <div
                 key={deck.id}
                 className={cn(
-                  "flex flex-col bg-[#0d0b0e]/90 border p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] hover:border-[#FFB6CC]/50 transition-all group relative",
-                  isEquipped ? "border-[#FFB6CC]/60 shadow-[0_0_25px_rgba(255,182,204,0.25)]" : "border-[#FFB6CC]/15"
+                  "flex flex-col bg-[#0C1017]/90 border p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] hover:border-[#00F0FF]/50 transition-all group relative",
+                  isEquipped ? "border-[#00F0FF]/60 shadow-[0_0_25px_rgba(0,240,255,0.25)]" : "border-[#00F0FF]/15"
                 )}
               >
                 {isEquipped && (
-                  <div className="absolute top-0 right-3 bg-[#FFB6CC] text-[#080508] font-mono font-black text-[7px] uppercase px-2 py-0.5 tracking-widest flex items-center gap-1">
+                  <div className="absolute top-0 right-3 bg-[#00F0FF] text-[#070A10] font-mono font-black text-[7px] uppercase px-2 py-0.5 tracking-widest flex items-center gap-1">
                     <Zap size={8} /> EQUIPPED
                   </div>
                 )}
                 <div className="relative">
-                  <Badge className={cn("font-mono text-[8px] uppercase tracking-widest mb-3 w-fit", owned ? "bg-[#FFB6CC]/20 border border-[#FFB6CC]/40 text-[#FFB6CC]" : "bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC]")}>
+                  <Badge className={cn("font-mono text-[8px] uppercase tracking-widest mb-3 w-fit", owned ? "bg-[#00F0FF]/20 border border-[#00F0FF]/40 text-[#00F0FF]" : "bg-[#131923] border border-[#00F0FF]/30 text-[#00F0FF]")}>
                     {owned ? "✓ OWNED" : deck.tag}
                   </Badge>
                 </div>
 
-                <div className="w-full h-32 overflow-hidden border border-[#FFB6CC]/20 flex flex-col items-center justify-center mb-4 group-hover:scale-105 transition-transform [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
+                <div className="w-full h-32 overflow-hidden border border-[#00F0FF]/20 flex flex-col items-center justify-center mb-4 group-hover:scale-105 transition-transform [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
                   <img src={deck.img} alt={deck.name} className="w-full h-full object-cover contrast-125 saturate-125" />
-                  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[#080508]/80" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[#070A10]/80" />
                   <div className="relative z-10">
-                    <Layers size={24} className="text-[#FFB6CC]" />
+                    <Layers size={24} className="text-[#00F0FF]" />
                   </div>
                 </div>
 
                 <h3 className="text-white font-black uppercase tracking-wider text-sm mb-1">{deck.name}</h3>
-                <p className="text-[#8a7076] font-mono text-[10px] leading-relaxed mb-4 flex-1">{deck.desc}</p>
+                <p className="text-[#94a3b8] font-mono text-[10px] leading-relaxed mb-4 flex-1">{deck.desc}</p>
 
                 <Button
                   onClick={() => handleBuyItem(deck, "equippedDeck", "DECK UNLOCKED & EQUIPPED 🃏")}
@@ -376,9 +376,9 @@ export default function BlackMarket() {
                     "w-full font-black text-xs uppercase tracking-widest h-11 rounded-none cursor-pointer border flex items-center justify-center gap-1",
                     owned
                       ? isEquipped
-                        ? "bg-[#FFB6CC]/20 border-[#FFB6CC]/50 text-[#FFB6CC] hover:bg-[#FFB6CC]/30"
-                        : "bg-[#FFB6CC] border-[#FFB6CC] text-[#080508] hover:bg-[#ffc5d6]"
-                      : "bg-transparent border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10"
+                        ? "bg-[#00F0FF]/20 border-[#00F0FF]/50 text-[#00F0FF] hover:bg-[#00F0FF]/30"
+                        : "bg-[#00F0FF] border-[#00F0FF] text-[#070A10] hover:bg-[#38bdf8]"
+                      : "bg-transparent border-[#00F0FF]/30 text-[#00F0FF] hover:bg-[#00F0FF]/10"
                   )}
                 >
                   {owned ? (isEquipped ? <><PackageCheck size={14} /> EQUIPPED</> : <><Zap size={14} /> EQUIP NOW</>) : <><Coins size={14} /> {deck.price.toLocaleString()} POPS</>}
@@ -399,29 +399,29 @@ export default function BlackMarket() {
               <div
                 key={avatar.id}
                 className={cn(
-                  "flex flex-col bg-[#0d0b0e]/90 border p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] hover:border-[#FFB6CC]/50 transition-all group relative",
-                  isEquipped ? "border-[#FFB6CC]/60 shadow-[0_0_25px_rgba(255,182,204,0.25)]" : "border-[#FFB6CC]/15"
+                  "flex flex-col bg-[#0C1017]/90 border p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] hover:border-[#00F0FF]/50 transition-all group relative",
+                  isEquipped ? "border-[#00F0FF]/60 shadow-[0_0_25px_rgba(0,240,255,0.25)]" : "border-[#00F0FF]/15"
                 )}
               >
                 {isEquipped && (
-                  <div className="absolute top-3 right-3 bg-[#FFB6CC] text-[#080508] font-mono font-black text-[7px] uppercase px-2 py-0.5 tracking-widest flex items-center gap-1">
+                  <div className="absolute top-3 right-3 bg-[#00F0FF] text-[#070A10] font-mono font-black text-[7px] uppercase px-2 py-0.5 tracking-widest flex items-center gap-1">
                     <Zap size={8} /> ACTIVE
                   </div>
                 )}
                 <div className="flex items-center gap-4 mb-4">
-                  <div className="w-20 h-20 border-2 border-[#FFB6CC]/35 bg-[#1a1214] shrink-0 overflow-hidden [clip-path:polygon(20%_0%,80%_0%,100%_20%,100%_80%,80%_100%,20%_100%,0%_80%,0%_20%)]">
+                  <div className="w-20 h-20 border-2 border-[#00F0FF]/35 bg-[#131923] shrink-0 overflow-hidden [clip-path:polygon(20%_0%,80%_0%,100%_20%,100%_80%,80%_100%,20%_100%,0%_80%,0%_20%)]">
                     <img src={avatar.avatar} alt={avatar.name} className={cn("w-full h-full object-cover transition-all", owned ? "" : "grayscale group-hover:grayscale-0")} />
                   </div>
                   <div>
-                    <Badge variant="outline" className="border-[#FFB6CC]/30 text-[#FFB6CC] font-mono text-[8px] uppercase tracking-widest mb-1 flex items-center gap-1">
+                    <Badge variant="outline" className="border-[#00F0FF]/30 text-[#00F0FF] font-mono text-[8px] uppercase tracking-widest mb-1 flex items-center gap-1">
                       <MapPin size={10} /> {avatar.sector}
                     </Badge>
                     <h3 className="text-white font-black uppercase tracking-wider text-sm">{avatar.name}</h3>
-                    {owned && <span className="text-[10px] font-mono text-[#FFB6CC] font-bold">✓ UNLOCKED</span>}
+                    {owned && <span className="text-[10px] font-mono text-[#00F0FF] font-bold">✓ UNLOCKED</span>}
                   </div>
                 </div>
 
-                <p className="text-[#8a7076] font-mono text-[10px] leading-relaxed mb-6 flex-1">{avatar.desc}</p>
+                <p className="text-[#94a3b8] font-mono text-[10px] leading-relaxed mb-6 flex-1">{avatar.desc}</p>
 
                 <Button
                   onClick={() => handleBuyItem(avatar, "equippedAvatar", "AVATAR UNLOCKED & EQUIPPED 🎭")}
@@ -430,9 +430,9 @@ export default function BlackMarket() {
                     "w-full font-black text-xs uppercase tracking-widest h-11 rounded-none cursor-pointer border flex items-center justify-center gap-1",
                     owned
                       ? isEquipped
-                        ? "bg-[#FFB6CC]/20 border-[#FFB6CC]/50 text-[#FFB6CC] hover:bg-[#FFB6CC]/30"
-                        : "bg-[#FFB6CC] border-[#FFB6CC] text-[#080508] hover:bg-[#ffc5d6]"
-                      : "bg-transparent border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10"
+                        ? "bg-[#00F0FF]/20 border-[#00F0FF]/50 text-[#00F0FF] hover:bg-[#00F0FF]/30"
+                        : "bg-[#00F0FF] border-[#00F0FF] text-[#070A10] hover:bg-[#38bdf8]"
+                      : "bg-transparent border-[#00F0FF]/30 text-[#00F0FF] hover:bg-[#00F0FF]/10"
                   )}
                 >
                   {owned ? (isEquipped ? <><PackageCheck size={14} /> ACTIVE IDENTITY</> : <><Zap size={14} /> SET AS ACTIVE</>) : <><Coins size={14} /> {avatar.price.toLocaleString()} POPS – UNLOCK</>}
@@ -506,25 +506,25 @@ export default function BlackMarket() {
               <div
                 key={felt.id}
                 className={cn(
-                  "flex flex-col bg-[#0d0b0e]/90 border p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] hover:border-[#FFB6CC]/50 transition-all group relative",
-                  isEquipped ? "border-[#FFB6CC]/60 shadow-[0_0_25px_rgba(255,182,204,0.25)]" : "border-[#FFB6CC]/15"
+                  "flex flex-col bg-[#0C1017]/90 border p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] hover:border-[#00F0FF]/50 transition-all group relative",
+                  isEquipped ? "border-[#00F0FF]/60 shadow-[0_0_25px_rgba(0,240,255,0.25)]" : "border-[#00F0FF]/15"
                 )}
               >
                 {isEquipped && (
-                  <div className="absolute top-0 right-3 bg-[#FFB6CC] text-[#080508] font-mono font-black text-[7px] uppercase px-2 py-0.5 tracking-widest flex items-center gap-1">
+                  <div className="absolute top-0 right-3 bg-[#00F0FF] text-[#070A10] font-mono font-black text-[7px] uppercase px-2 py-0.5 tracking-widest flex items-center gap-1">
                     <Zap size={8} /> ACTIVE FELT
                   </div>
                 )}
-                <Badge className={cn("font-mono text-[8px] uppercase tracking-widest mb-3 w-fit", owned ? "bg-[#FFB6CC]/20 border border-[#FFB6CC]/40 text-[#FFB6CC]" : "bg-[#1a1214] border border-[#FFB6CC]/30 text-[#FFB6CC]")}>
+                <Badge className={cn("font-mono text-[8px] uppercase tracking-widest mb-3 w-fit", owned ? "bg-[#00F0FF]/20 border border-[#00F0FF]/40 text-[#00F0FF]" : "bg-[#131923] border border-[#00F0FF]/30 text-[#00F0FF]")}>
                   {owned ? "✓ OWNED" : felt.tag}
                 </Badge>
 
-                <div className="w-full h-28 overflow-hidden border border-[#FFB6CC]/20 flex flex-col items-center justify-center mb-4 group-hover:scale-105 transition-transform [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
+                <div className="w-full h-28 overflow-hidden border border-[#00F0FF]/20 flex flex-col items-center justify-center mb-4 group-hover:scale-105 transition-transform [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,0_100%)]">
                   <img src={felt.img} alt={felt.name} className="w-full h-full object-cover contrast-125 saturate-125" />
                 </div>
 
                 <h3 className="text-white font-black uppercase tracking-wider text-sm mb-1">{felt.name}</h3>
-                <p className="text-[#8a7076] font-mono text-[10px] leading-relaxed mb-4 flex-1">{felt.desc}</p>
+                <p className="text-[#94a3b8] font-mono text-[10px] leading-relaxed mb-4 flex-1">{felt.desc}</p>
 
                 <Button
                   onClick={() => handleBuyItem(felt, "equippedFelt", "TABLE FELT UNLOCKED & SET ACTIVE 🏟️")}
@@ -533,9 +533,9 @@ export default function BlackMarket() {
                     "w-full font-black text-xs uppercase tracking-widest h-11 rounded-none cursor-pointer border flex items-center justify-center gap-1",
                     owned
                       ? isEquipped
-                        ? "bg-[#FFB6CC]/20 border-[#FFB6CC]/50 text-[#FFB6CC]"
-                        : "bg-[#FFB6CC] border-[#FFB6CC] text-[#080508]"
-                      : "bg-transparent border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10"
+                        ? "bg-[#00F0FF]/20 border-[#00F0FF]/50 text-[#00F0FF]"
+                        : "bg-[#00F0FF] border-[#00F0FF] text-[#070A10]"
+                      : "bg-transparent border-[#00F0FF]/30 text-[#00F0FF] hover:bg-[#00F0FF]/10"
                   )}
                 >
                   {owned ? (isEquipped ? <><PackageCheck size={14} /> ACTIVE FELT</> : <><Zap size={14} /> EQUIP FELT</>) : <><Coins size={14} /> {felt.price.toLocaleString()} POPS</>}
@@ -556,21 +556,21 @@ export default function BlackMarket() {
               <div
                 key={t.id}
                 className={cn(
-                  "flex flex-col justify-between bg-[#0d0b0e]/90 border p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] hover:border-[#FFB6CC]/50 transition-all group relative",
-                  isEquipped ? "border-[#FFB6CC]/60 shadow-[0_0_25px_rgba(255,182,204,0.25)]" : "border-[#FFB6CC]/15"
+                  "flex flex-col justify-between bg-[#0C1017]/90 border p-5 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] hover:border-[#00F0FF]/50 transition-all group relative",
+                  isEquipped ? "border-[#00F0FF]/60 shadow-[0_0_25px_rgba(0,240,255,0.25)]" : "border-[#00F0FF]/15"
                 )}
               >
                 <div>
                   <div className="flex justify-between items-center mb-3">
-                    <Badge variant="outline" className="border-[#FFB6CC]/30 text-[#FFB6CC] font-mono text-[8px] uppercase tracking-widest">
+                    <Badge variant="outline" className="border-[#00F0FF]/30 text-[#00F0FF] font-mono text-[8px] uppercase tracking-widest">
                       {t.tag}
                     </Badge>
-                    <Award size={16} className="text-[#FFB6CC]" />
+                    <Award size={16} className="text-[#00F0FF]" />
                   </div>
                   <h3 className="text-white font-black uppercase tracking-wider text-base font-orbitron mb-2">
                     {t.name}
                   </h3>
-                  <p className="text-[#8a7076] font-mono text-xs leading-relaxed mb-6">
+                  <p className="text-[#94a3b8] font-mono text-xs leading-relaxed mb-6">
                     {t.desc}
                   </p>
                 </div>
@@ -582,9 +582,9 @@ export default function BlackMarket() {
                     "w-full font-black text-xs uppercase tracking-widest h-11 rounded-none cursor-pointer border flex items-center justify-center gap-1 font-orbitron",
                     owned
                       ? isEquipped
-                        ? "bg-[#FFB6CC]/20 border-[#FFB6CC]/50 text-[#FFB6CC]"
-                        : "bg-[#FFB6CC] border-[#FFB6CC] text-[#080508]"
-                      : "bg-transparent border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10"
+                        ? "bg-[#00F0FF]/20 border-[#00F0FF]/50 text-[#00F0FF]"
+                        : "bg-[#00F0FF] border-[#00F0FF] text-[#070A10]"
+                      : "bg-transparent border-[#00F0FF]/30 text-[#00F0FF] hover:bg-[#00F0FF]/10"
                   )}
                 >
                   {owned ? (isEquipped ? <><PackageCheck size={14} /> ACTIVE TITLE</> : <><Zap size={14} /> DISPLAY TITLE</>) : <><Coins size={14} /> {t.price.toLocaleString()} POPS</>}
@@ -598,9 +598,9 @@ export default function BlackMarket() {
       {/* ── 5. TOKEN VAULT BUNDLES (REAL MONEY INR ONLY VIA UPI) ──────────── */}
       {activeTab === "vault" && (
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-6 pb-12">
-          <div className="bg-[#1a1214]/60 border border-[#FFB6CC]/20 p-4 flex items-center gap-3">
-            <Shield size={18} className="text-[#FFB6CC] shrink-0" />
-            <p className="text-xs font-mono text-[#8a7076]">
+          <div className="bg-[#131923]/60 border border-[#00F0FF]/20 p-4 flex items-center gap-3">
+            <Shield size={18} className="text-[#00F0FF] shrink-0" />
+            <p className="text-xs font-mono text-[#94a3b8]">
               <strong className="text-white">Official Vault Policy:</strong> PopCoins can only be purchased directly with real money (INR via instant UPI handshake) or earned through verified gameplay and rewarded videos. Zero free coin handouts.
             </p>
           </div>
@@ -609,26 +609,26 @@ export default function BlackMarket() {
             {POPCOIN_PACKS.map((pack: any) => (
               <div
                 key={pack.id}
-                className="flex flex-col items-center text-center bg-[#0d0b0e]/90 border border-[#FFB6CC]/15 p-6 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] hover:border-[#FFB6CC]/50 transition-all group relative"
+                className="flex flex-col items-center text-center bg-[#0C1017]/90 border border-[#00F0FF]/15 p-6 [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)] hover:border-[#00F0FF]/50 transition-all group relative"
               >
-                <Badge className="bg-[#FFB6CC] text-[#080508] font-mono font-black text-[8px] uppercase tracking-widest mb-4">
+                <Badge className="bg-[#00F0FF] text-[#070A10] font-mono font-black text-[8px] uppercase tracking-widest mb-4">
                   {pack.tag}
                 </Badge>
 
-                <div className="w-16 h-16 bg-[#1a1214] border border-[#FFB6CC]/30 flex items-center justify-center text-[#FFB6CC] mb-4 [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)] shadow-lg group-hover:scale-110 transition-transform">
+                <div className="w-16 h-16 bg-[#131923] border border-[#00F0FF]/30 flex items-center justify-center text-[#00F0FF] mb-4 [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)] shadow-lg group-hover:scale-110 transition-transform">
                   <Coins size={28} />
                 </div>
 
                 <h3 className="text-2xl font-black text-white tracking-wider mb-1 font-orbitron">
                   {pack.coins.toLocaleString()} POPS
                 </h3>
-                <span className="text-[10px] font-mono text-[#FFB6CC] font-bold uppercase tracking-widest mb-6">
+                <span className="text-[10px] font-mono text-[#00F0FF] font-bold uppercase tracking-widest mb-6">
                   REAL MONEY UPI TOPUP
                 </span>
 
                 <Button
                   onClick={() => handleUPICheckout(pack)}
-                  className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-11 rounded-none shadow-[0_0_15px_rgba(255,182,204,0.3)] cursor-pointer font-orbitron"
+                  className="w-full bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-widest h-11 rounded-none shadow-[0_0_15px_rgba(0,240,255,0.3)] cursor-pointer font-orbitron"
                 >
                   BUY ({pack.price})
                 </Button>
@@ -645,8 +645,8 @@ export default function BlackMarket() {
           {/* SECTION A: MONTHLY SUBSCRIPTIONS */}
           <div>
             <div className="flex items-center gap-2 mb-4 px-1">
-              <Clock size={16} className="text-[#FFB6CC]" />
-              <h2 className="text-xs font-black uppercase tracking-widest text-[#FFB6CC] font-mono">
+              <Clock size={16} className="text-[#00F0FF]" />
+              <h2 className="text-xs font-black uppercase tracking-widest text-[#00F0FF] font-mono">
                 MONTHLY SYNDICATE SERVER SUBSCRIPTIONS (BILLED MONTHLY)
               </h2>
             </div>
@@ -654,66 +654,66 @@ export default function BlackMarket() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
               {/* TIER 1: HUSTLER MONTHLY */}
-              <div className="bg-[#0d0b0e]/95 border border-[#FFB6CC]/20 p-6 flex flex-col justify-between shadow-[0_0_30px_rgba(255,182,204,0.06)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]">
+              <div className="bg-[#0C1017]/95 border border-[#00F0FF]/20 p-6 flex flex-col justify-between shadow-[0_0_30px_rgba(0,240,255,0.06)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]">
                 <div>
-                  <Badge variant="outline" className="border-[#FFB6CC]/30 text-[#FFB6CC] font-mono text-[9px] uppercase tracking-widest mb-3">MONTHLY STARTER</Badge>
+                  <Badge variant="outline" className="border-[#00F0FF]/30 text-[#00F0FF] font-mono text-[9px] uppercase tracking-widest mb-3">MONTHLY STARTER</Badge>
                   <h3 className="text-xl font-black uppercase text-white mb-1">HUSTLER PASS</h3>
-                  <div className="text-2xl font-mono font-black text-[#FFB6CC] mb-4">₹49 <span className="text-xs text-[#8a7076] font-sans font-normal">/ month (30 days)</span></div>
-                  <ul className="space-y-2 text-xs font-mono text-[#8a7076] mb-6">
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> 1 Month Dedicated Game Server Access</li>
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> +50,000 PopCoins Monthly Play Drop</li>
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> Bronze Operative Badge</li>
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> 2x Daily Bonus Drops</li>
+                  <div className="text-2xl font-mono font-black text-[#00F0FF] mb-4">₹49 <span className="text-xs text-[#94a3b8] font-sans font-normal">/ month (30 days)</span></div>
+                  <ul className="space-y-2 text-xs font-mono text-[#94a3b8] mb-6">
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> 1 Month Dedicated Game Server Access</li>
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> +50,000 PopCoins Monthly Play Drop</li>
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> Bronze Operative Badge</li>
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> 2x Daily Bonus Drops</li>
                   </ul>
                 </div>
                 <Button 
                   onClick={() => handleUPICheckout(VIP_MONTHLY_PASSES[0])} 
-                  className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer font-orbitron"
+                  className="w-full bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer font-orbitron"
                 >
                   SUBSCRIBE (₹49 / MONTH)
                 </Button>
               </div>
 
               {/* TIER 2: SYNDICATE BOSS MONTHLY */}
-              <div className="bg-[#0d0b0e]/95 border-2 border-[#FFB6CC]/40 p-6 flex flex-col justify-between shadow-[0_0_40px_rgba(255,182,204,0.12)] relative [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]">
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#FFB6CC] text-[#080508] font-mono font-black text-[8px] uppercase tracking-widest px-3 py-0.5 border border-[#FFB6CC]/40">MOST POPULAR</div>
+              <div className="bg-[#0C1017]/95 border-2 border-[#00F0FF]/40 p-6 flex flex-col justify-between shadow-[0_0_40px_rgba(0,240,255,0.12)] relative [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#00F0FF] text-[#070A10] font-mono font-black text-[8px] uppercase tracking-widest px-3 py-0.5 border border-[#00F0FF]/40">MOST POPULAR</div>
                 <div>
-                  <Badge variant="outline" className="border-[#FFB6CC]/40 text-[#FFB6CC] font-mono text-[9px] uppercase tracking-widest mb-3">MONTHLY VIP</Badge>
+                  <Badge variant="outline" className="border-[#00F0FF]/40 text-[#00F0FF] font-mono text-[9px] uppercase tracking-widest mb-3">MONTHLY VIP</Badge>
                   <h3 className="text-xl font-black uppercase text-white mb-1">SYNDICATE BOSS</h3>
-                  <div className="text-2xl font-mono font-black text-[#FFB6CC] mb-4">₹199 <span className="text-xs text-[#8a7076] font-sans font-normal">/ month (30 days)</span></div>
-                  <ul className="space-y-2 text-xs font-mono text-[#8a7076] mb-6">
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> 1 Month VIP High-Stakes Server Access</li>
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> +250,000 PopCoins Monthly Play Drop</li>
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> Gold Boss Badge & VIP High-Stakes Tables</li>
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> Holographic Pink Card Deck Skin</li>
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> 0% UPI Cashout Fee</li>
+                  <div className="text-2xl font-mono font-black text-[#00F0FF] mb-4">₹199 <span className="text-xs text-[#94a3b8] font-sans font-normal">/ month (30 days)</span></div>
+                  <ul className="space-y-2 text-xs font-mono text-[#94a3b8] mb-6">
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> 1 Month VIP High-Stakes Server Access</li>
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> +250,000 PopCoins Monthly Play Drop</li>
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> Gold Boss Badge & VIP High-Stakes Tables</li>
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> Holographic Pink Card Deck Skin</li>
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> 0% UPI Cashout Fee</li>
                   </ul>
                 </div>
                 <Button 
                   onClick={() => handleUPICheckout(VIP_MONTHLY_PASSES[1])} 
-                  className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer font-orbitron"
+                  className="w-full bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer font-orbitron"
                 >
                   SUBSCRIBE (₹199 / MONTH)
                 </Button>
               </div>
 
               {/* TIER 3: SOVEREIGN KINGPIN MONTHLY */}
-              <div className="bg-[#0d0b0e]/95 border border-[#FFB6CC]/20 p-6 flex flex-col justify-between shadow-[0_0_30px_rgba(255,182,204,0.06)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]">
+              <div className="bg-[#0C1017]/95 border border-[#00F0FF]/20 p-6 flex flex-col justify-between shadow-[0_0_30px_rgba(0,240,255,0.06)] [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]">
                 <div>
-                  <Badge variant="outline" className="border-[#FFB6CC]/30 text-[#FFB6CC] font-mono text-[9px] uppercase tracking-widest mb-3">SOVEREIGN MONTHLY</Badge>
+                  <Badge variant="outline" className="border-[#00F0FF]/30 text-[#00F0FF] font-mono text-[9px] uppercase tracking-widest mb-3">SOVEREIGN MONTHLY</Badge>
                   <h3 className="text-xl font-black uppercase text-white mb-1">SOVEREIGN KINGPIN</h3>
-                  <div className="text-2xl font-mono font-black text-[#FFB6CC] mb-4">₹499 <span className="text-xs text-[#8a7076] font-sans font-normal">/ month (30 days)</span></div>
-                  <ul className="space-y-2 text-xs font-mono text-[#8a7076] mb-6">
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> +1,000,000 PopCoins Monthly Play Drop</li>
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> Sovereign Pink Aura & VIP Hotline</li>
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> 24k Gold Dragon Deck</li>
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> All 30 Indian Sector Avatars</li>
-                    <li className="flex items-center gap-2"><Check size={14} className="text-[#FFB6CC]" /> 5x Daily Bonus Drops</li>
+                  <div className="text-2xl font-mono font-black text-[#00F0FF] mb-4">₹499 <span className="text-xs text-[#94a3b8] font-sans font-normal">/ month (30 days)</span></div>
+                  <ul className="space-y-2 text-xs font-mono text-[#94a3b8] mb-6">
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> +1,000,000 PopCoins Monthly Play Drop</li>
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> Sovereign Pink Aura & VIP Hotline</li>
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> 24k Gold Dragon Deck</li>
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> All 30 Indian Sector Avatars</li>
+                    <li className="flex items-center gap-2"><Check size={14} className="text-[#00F0FF]" /> 5x Daily Bonus Drops</li>
                   </ul>
                 </div>
                 <Button 
                   onClick={() => handleUPICheckout(VIP_MONTHLY_PASSES[2])} 
-                  className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer font-orbitron"
+                  className="w-full bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-widest h-12 rounded-none cursor-pointer font-orbitron"
                 >
                   SUBSCRIBE (₹499 / MONTH)
                 </Button>
@@ -723,8 +723,8 @@ export default function BlackMarket() {
           </div>
 
           {/* SECTION B: LIFETIME SERVER LICENSE (HIGH-VALUE ONE-TIME PASS) */}
-          <div className="border-2 border-[#FFB6CC]/50 bg-gradient-to-br from-[#1a1214] via-[#0d0b0e] to-[#12080f] p-8 relative shadow-[0_0_50px_rgba(255,182,204,0.18)] [clip-path:polygon(0_0,calc(100%-24px)_0,100%_24px,100%_100%,24px_100%,0_calc(100%-24px))]">
-            <div className="absolute top-0 right-0 bg-[#FFB6CC] text-[#080508] font-mono font-black text-[9px] uppercase tracking-widest px-4 py-1 flex items-center gap-1.5 shadow-md">
+          <div className="border-2 border-[#00F0FF]/50 bg-gradient-to-br from-[#131923] via-[#0C1017] to-[#12080f] p-8 relative shadow-[0_0_50px_rgba(0,240,255,0.18)] [clip-path:polygon(0_0,calc(100%-24px)_0,100%_24px,100%_100%,24px_100%,0_calc(100%-24px))]">
+            <div className="absolute top-0 right-0 bg-[#00F0FF] text-[#070A10] font-mono font-black text-[9px] uppercase tracking-widest px-4 py-1 flex items-center gap-1.5 shadow-md">
               <Crown size={12} /> PERMANENT SERVER LICENSE // NEVER EXPIRES
             </div>
 
@@ -734,16 +734,16 @@ export default function BlackMarket() {
                   <Badge variant="outline" className="border-emerald-400/60 text-emerald-400 font-mono text-[9px] uppercase tracking-widest">
                     ZERO MONTHLY FEES FOREVER
                   </Badge>
-                  <Badge variant="outline" className="border-[#FFB6CC]/40 text-[#FFB6CC] font-mono text-[9px] uppercase tracking-widest">
+                  <Badge variant="outline" className="border-[#00F0FF]/40 text-[#00F0FF] font-mono text-[9px] uppercase tracking-widest">
                     LIFETIME SERVER HOSTING
                   </Badge>
                 </div>
                 
                 <h3 className="text-2xl sm:text-3xl font-black uppercase text-white font-orbitron tracking-wide mb-2">
-                  SOVEREIGN SYNDICATE <span className="text-[#FFB6CC]">LIFETIME PASS</span>
+                  SOVEREIGN SYNDICATE <span className="text-[#00F0FF]">LIFETIME PASS</span>
                 </h3>
                 
-                <p className="text-xs text-[#8a7076] font-mono leading-relaxed mb-6 max-w-2xl">
+                <p className="text-xs text-[#94a3b8] font-mono leading-relaxed mb-6 max-w-2xl">
                   One-time sovereign access grant. Fully covers permanent dedicated cloud game server access, low-latency table routing, and permanent VIP status with zero recurring renewal fees.
                 </p>
 
@@ -757,11 +757,11 @@ export default function BlackMarket() {
                 </div>
               </div>
 
-              <div className="bg-[#080508]/90 border border-[#FFB6CC]/40 p-6 flex flex-col items-center justify-center text-center shrink-0 w-full lg:w-72 shadow-xl [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)]">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-[#8a7076] mb-1">
+              <div className="bg-[#070A10]/90 border border-[#00F0FF]/40 p-6 flex flex-col items-center justify-center text-center shrink-0 w-full lg:w-72 shadow-xl [clip-path:polygon(0_0,calc(100%-14px)_0,100%_14px,100%_100%,0_100%)]">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-[#94a3b8] mb-1">
                   ONE-TIME LIFETIME FEE
                 </div>
-                <div className="text-3xl font-black font-mono text-[#FFB6CC] font-orbitron mb-1">
+                <div className="text-3xl font-black font-mono text-[#00F0FF] font-orbitron mb-1">
                   ₹1,499
                 </div>
                 <div className="text-[9px] font-mono text-emerald-400 font-bold mb-5">
@@ -770,7 +770,7 @@ export default function BlackMarket() {
 
                 <Button 
                   onClick={() => handleUPICheckout(LIFETIME_SERVER_PASS)}
-                  className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none shadow-[0_0_25px_rgba(255,182,204,0.4)] cursor-pointer font-orbitron flex items-center justify-center gap-2"
+                  className="w-full bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-widest h-12 rounded-none shadow-[0_0_25px_rgba(0,240,255,0.4)] cursor-pointer font-orbitron flex items-center justify-center gap-2"
                 >
                   <Crown size={14} /> UNLOCK LIFETIME PASS
                 </Button>

@@ -13,7 +13,7 @@ export default function PlayerStatusCard({ userData, className }: { userData: an
 
   return (
     <div className={cn(
-      "relative w-full bg-[#0d0b0e]/90 backdrop-blur-xl border border-[#FFB6CC]/10 p-5 flex flex-col group overflow-hidden transition-all duration-300 hover:border-[#FFB6CC]/30",
+      "relative w-full bg-[#0C1017]/90 backdrop-blur-xl border border-[#00F0FF]/10 p-5 flex flex-col group overflow-hidden transition-all duration-300 hover:border-[#00F0FF]/30",
       "[clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))]",
       className
     )}>
@@ -22,7 +22,7 @@ export default function PlayerStatusCard({ userData, className }: { userData: an
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none" />
       
       {/* Sweep Scanner Effect */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#FFB6CC]/03 to-transparent h-[200%] -translate-y-full group-hover:animate-[scan_3s_ease-in-out_infinite] pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#00F0FF]/03 to-transparent h-[200%] -translate-y-full group-hover:animate-[scan_3s_ease-in-out_infinite] pointer-events-none" />
 
       {/* Wanted Stars */}
       <div className="flex justify-between items-start mb-6 z-10">
@@ -36,7 +36,7 @@ export default function PlayerStatusCard({ userData, className }: { userData: an
             )} />
           ))}
         </div>
-        <div className="text-[9px] font-mono text-[#FFB6CC]/70 uppercase tracking-widest bg-[#FFB6CC]/06 px-2 py-1 border border-[#FFB6CC]/15">
+        <div className="text-[9px] font-mono text-[#00F0FF]/70 uppercase tracking-widest bg-[#00F0FF]/06 px-2 py-1 border border-[#00F0FF]/15">
           Status: {userData?.membership?.isVIP ? "VIP" : "GHOST"}
         </div>
       </div>
@@ -52,8 +52,8 @@ export default function PlayerStatusCard({ userData, className }: { userData: an
 
       <div className="bg-black/60 border border-white/5 p-4 z-10 relative">
         {/* Decorative corner cut on the inner box */}
-        <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#FFB6CC]/30" />
-        <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#FFB6CC]/30" />
+        <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#00F0FF]/30" />
+        <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#00F0FF]/30" />
 
         <div className="flex justify-between items-end">
           <div>
@@ -64,7 +64,7 @@ export default function PlayerStatusCard({ userData, className }: { userData: an
           </div>
           <div className="text-right">
              <p className="text-[9px] text-neutral-500 font-mono uppercase tracking-[0.2em] mb-1">Reputation</p>
-             <p className="text-sm font-bold text-[#FFB6CC] font-mono tracking-wider">
+             <p className="text-sm font-bold text-[#00F0FF] font-mono tracking-wider">
                {userData?.reputation?.trustScore || "0.0"}
              </p>
           </div>

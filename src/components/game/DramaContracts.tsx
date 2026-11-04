@@ -13,7 +13,7 @@ export default function DramaContracts({ contracts, loading }: DramaContractsPro
     return (
       <div className="space-y-3">
         {[1, 2, 3].map(i => (
-          <div key={i} className="bg-[#1a1214]/50 border border-[#FFB6CC]/10 h-24 rounded-2xl animate-pulse" />
+          <div key={i} className="bg-[#131923]/50 border border-[#00F0FF]/10 h-24 rounded-2xl animate-pulse" />
         ))}
       </div>
     );
@@ -32,12 +32,12 @@ export default function DramaContracts({ contracts, loading }: DramaContractsPro
               "p-4 rounded-2xl border backdrop-blur-sm transition-all",
               isCompleted
                 ? "bg-amber-500/10 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.1)]"
-                : "bg-[#1a1214]/80 border-[#FFB6CC]/10"
+                : "bg-[#131923]/80 border-[#00F0FF]/10"
             )}
           >
             <div className="flex justify-between items-start mb-3">
               <div className="pr-4">
-                <div className={cn("text-[10px] font-black tracking-[0.3em] uppercase mb-1", isCompleted ? "text-amber-500" : "text-[#FFB6CC]")}>
+                <div className={cn("text-[10px] font-black tracking-[0.3em] uppercase mb-1", isCompleted ? "text-amber-500" : "text-[#00F0FF]")}>
                   {contract.title}
                 </div>
                 <div className="text-white text-sm font-bold leading-tight">{contract.description}</div>
@@ -46,18 +46,18 @@ export default function DramaContracts({ contracts, loading }: DramaContractsPro
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex-1 h-1.5 bg-[#0d0b0e] rounded-full overflow-hidden">
+              <div className="flex-1 h-1.5 bg-[#0C1017] rounded-full overflow-hidden">
                 <div 
-                  className={cn("h-full transition-all duration-1000 ease-out", isCompleted ? "bg-amber-500" : "bg-[#FFB6CC]")}
-                  style={{ width: `${progressPercent}%`, boxShadow: isCompleted ? undefined : "0 0 6px rgba(255,182,204,0.5)" }}
+                  className={cn("h-full transition-all duration-1000 ease-out", isCompleted ? "bg-amber-500" : "bg-[#00F0FF]")}
+                  style={{ width: `${progressPercent}%`, boxShadow: isCompleted ? undefined : "0 0 6px rgba(0,240,255,0.5)" }}
                 />
               </div>
-              <div className="text-xs font-black text-[#8a7076] tabular-nums tracking-wider">
+              <div className="text-xs font-black text-[#94a3b8] tabular-nums tracking-wider">
                 {contract.progress}/{contract.target}
               </div>
             </div>
 
-            <div className={cn("text-[9px] font-bold tracking-[0.2em] uppercase mt-3", isCompleted ? "text-amber-400" : "text-[#8a7076]")}>
+            <div className={cn("text-[9px] font-bold tracking-[0.2em] uppercase mt-3", isCompleted ? "text-amber-400" : "text-[#94a3b8]")}>
               Reward: {contract.reward}
             </div>
           </div>

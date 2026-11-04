@@ -59,7 +59,7 @@ export const MMR_RANKS: MmrRankInfo[] = [
     name: "Sovereign Syndicate Legend",
     minMmr: 4500,
     maxMmr: 99999,
-    badgeColor: "#FFB6CC",
+    badgeColor: "#00F0FF",
     icon: "🔥",
     description: "Top 0.1% apex boss of Famous Society. Unrivaled underworld legend.",
   },

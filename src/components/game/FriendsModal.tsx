@@ -77,35 +77,35 @@ export function FriendsModal({ isOpen, onClose }: FriendsModalProps) {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[300] bg-[#080508]/96 backdrop-blur-2xl flex items-center justify-center p-4 font-sans text-white select-none">
+      <div className="fixed inset-0 z-[300] bg-[#070A10]/96 backdrop-blur-2xl flex items-center justify-center p-4 font-sans text-white select-none">
         
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0 }}
-          className="relative w-full max-w-lg bg-[#0d0b0e]/98 border-2 border-[#FFB6CC]/40 p-6 backdrop-blur-xl shadow-2xl [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))]"
+          className="relative w-full max-w-lg bg-[#0C1017]/98 border-2 border-[#00F0FF]/40 p-6 backdrop-blur-xl shadow-2xl [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))]"
         >
           {/* HEADER */}
           <div className="flex items-center justify-between mb-5 pb-3 border-b border-white/10">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC] [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
+              <div className="w-10 h-10 bg-[#131923] border border-[#00F0FF]/40 flex items-center justify-center text-[#00F0FF] [clip-path:polygon(30%_0%,70%_0%,100%_30%,100%_70%,70%_100%,30%_100%,0%_70%,0%_30%)]">
                 <Users size={20} />
               </div>
               <div>
-                <div className="text-[9px] font-mono text-[#FFB6CC] tracking-[0.3em] uppercase">SYNDICATE CREW & FRIENDS</div>
+                <div className="text-[9px] font-mono text-[#00F0FF] tracking-[0.3em] uppercase">SYNDICATE CREW & FRIENDS</div>
                 <h3 className="text-base font-black uppercase text-white font-orbitron">
                   OPERATIVE NETWORK
                 </h3>
               </div>
             </div>
 
-            <button onClick={onClose} className="text-[#8a7076] hover:text-white p-1 cursor-pointer">
+            <button onClick={onClose} className="text-[#94a3b8] hover:text-white p-1 cursor-pointer">
               <X size={18} />
             </button>
           </div>
 
           {/* MY RANK BADGE CARD */}
-          <div className="bg-[#1a1214]/90 border border-[#FFB6CC]/30 p-3.5 mb-4 flex items-center justify-between">
+          <div className="bg-[#131923]/90 border border-[#00F0FF]/30 p-3.5 mb-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="text-2xl">{myRank.icon}</div>
               <div>
@@ -113,7 +113,7 @@ export function FriendsModal({ isOpen, onClose }: FriendsModalProps) {
                   <span style={{ color: myRank.badgeColor }}>{myRank.name}</span>
                   <span className="text-[10px] font-mono text-neutral-400">({myMmr} MMR)</span>
                 </div>
-                <div className="text-[9px] font-mono text-[#8a7076] mt-0.5">
+                <div className="text-[9px] font-mono text-[#94a3b8] mt-0.5">
                   ID: <span className="text-white font-bold">{myPlayerId}</span>
                 </div>
               </div>
@@ -123,7 +123,7 @@ export function FriendsModal({ isOpen, onClose }: FriendsModalProps) {
               variant="outline"
               size="sm"
               onClick={handleCopyId}
-              className="h-8 text-[10px] font-mono border-[#FFB6CC]/30 text-[#FFB6CC] hover:bg-[#FFB6CC]/10"
+              className="h-8 text-[10px] font-mono border-[#00F0FF]/30 text-[#00F0FF] hover:bg-[#00F0FF]/10"
             >
               {copied ? <Check size={12} className="mr-1 text-emerald-400" /> : <Copy size={12} className="mr-1" />}
               {copied ? "COPIED" : "COPY ID"}
@@ -133,16 +133,16 @@ export function FriendsModal({ isOpen, onClose }: FriendsModalProps) {
           {/* SEARCH & ADD FRIEND FORM */}
           <form onSubmit={handleAddFriend} className="flex gap-2 mb-4">
             <div className="relative flex-1">
-              <Search size={14} className="absolute left-3 top-3 text-[#8a7076]" />
+              <Search size={14} className="absolute left-3 top-3 text-[#94a3b8]" />
               <input
                 type="text"
                 placeholder="Enter Operative Username / ID..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#1a1214] border border-[#FFB6CC]/20 pl-9 pr-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#FFB6CC]"
+                className="w-full bg-[#131923] border border-[#00F0FF]/20 pl-9 pr-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#00F0FF]"
               />
             </div>
-            <Button type="submit" className="bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase px-4">
+            <Button type="submit" className="bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase px-4">
               <UserPlus size={14} className="mr-1" /> ADD
             </Button>
           </form>
@@ -154,10 +154,10 @@ export function FriendsModal({ isOpen, onClose }: FriendsModalProps) {
               return (
                 <div
                   key={friend.id}
-                  className="bg-[#1a1214]/60 border border-[#FFB6CC]/15 p-3 flex items-center justify-between hover:border-[#FFB6CC]/40 transition-all"
+                  className="bg-[#131923]/60 border border-[#00F0FF]/15 p-3 flex items-center justify-between hover:border-[#00F0FF]/40 transition-all"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="relative w-9 h-9 rounded-md overflow-hidden border border-[#FFB6CC]/30 bg-[#080508]">
+                    <div className="relative w-9 h-9 rounded-md overflow-hidden border border-[#00F0FF]/30 bg-[#070A10]">
                       <img src={friend.avatar} alt={friend.username} className="w-full h-full object-cover" />
                       <div
                         className={`absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full border border-black ${
@@ -173,14 +173,14 @@ export function FriendsModal({ isOpen, onClose }: FriendsModalProps) {
                           {friendRank.icon} {friendRank.name}
                         </span>
                       </div>
-                      <div className="text-[9px] font-mono text-[#8a7076] mt-0.5">{friend.status}</div>
+                      <div className="text-[9px] font-mono text-[#94a3b8] mt-0.5">{friend.status}</div>
                     </div>
                   </div>
 
                   <Button
                     size="sm"
                     onClick={() => handleInviteFriend(friend.username)}
-                    className="h-8 bg-[#FFB6CC]/15 hover:bg-[#FFB6CC] text-[#FFB6CC] hover:text-[#080508] border border-[#FFB6CC]/30 font-black text-[10px] uppercase font-mono"
+                    className="h-8 bg-[#00F0FF]/15 hover:bg-[#00F0FF] text-[#00F0FF] hover:text-[#070A10] border border-[#00F0FF]/30 font-black text-[10px] uppercase font-mono"
                   >
                     <Send size={11} className="mr-1" /> INVITE
                   </Button>

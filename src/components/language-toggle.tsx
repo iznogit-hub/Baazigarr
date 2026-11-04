@@ -27,12 +27,12 @@ export function LanguageToggle({ className, variant = "pill" }: LanguageTogglePr
       onClick={handleClick}
       type="button"
       className={cn(
-        "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1a1214] border border-[#FFB6CC]/30 text-xs font-mono font-bold text-[#FFB6CC] hover:bg-[#FFB6CC]/15 transition-all shadow-[0_0_10px_rgba(255,182,204,0.15)] cursor-pointer select-none",
+        "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#131923] border border-[#00F0FF]/30 text-xs font-mono font-bold text-[#00F0FF] hover:bg-[#00F0FF]/15 transition-all shadow-[0_0_10px_rgba(0,240,255,0.15)] cursor-pointer select-none",
         className
       )}
       title={language === "en" ? "Switch to Hinglish (हिंदी)" : "Switch to Simple English"}
     >
-      <Globe size={14} className="text-[#FFB6CC] shrink-0" />
+      <Globe size={14} className="text-[#00F0FF] shrink-0" />
       {language === "en" ? (
         <span className="font-sans font-bold text-yellow-300">हिंदी</span>
       ) : (

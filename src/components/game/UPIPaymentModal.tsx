@@ -106,7 +106,7 @@ export function UPIPaymentModal({ isOpen, onClose, pack }: UPIPaymentModalProps)
           email: userData?.email || "hunter@demonidol.com",
         },
         theme: {
-          color: "#FFB6CC",
+          color: "#00F0FF",
         },
       };
 
@@ -170,22 +170,22 @@ export function UPIPaymentModal({ isOpen, onClose, pack }: UPIPaymentModalProps)
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[300] bg-[#080508]/96 backdrop-blur-2xl flex flex-col items-center justify-center p-4 select-none font-sans text-white">
+      <div className="fixed inset-0 z-[300] bg-[#070A10]/96 backdrop-blur-2xl flex flex-col items-center justify-center p-4 select-none font-sans text-white">
         
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0 }}
-          className="relative w-full max-w-md bg-[#0d0b0e]/98 border-2 border-[#FFB6CC]/40 p-6 backdrop-blur-xl shadow-2xl [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))]"
+          className="relative w-full max-w-md bg-[#0C1017]/98 border-2 border-[#00F0FF]/40 p-6 backdrop-blur-xl shadow-2xl [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,20px_100%,0_calc(100%-20px))]"
         >
           {/* TOP HEADER */}
           <div className="flex items-center justify-between mb-5 pb-3 border-b border-white/10">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#1a1214] border border-[#FFB6CC]/40 flex items-center justify-center text-[#FFB6CC]">
+              <div className="w-10 h-10 bg-[#131923] border border-[#00F0FF]/40 flex items-center justify-center text-[#00F0FF]">
                 {paymentType === "lifetime" ? <Crown size={20} /> : <CreditCard size={20} />}
               </div>
               <div>
-                <Badge variant="outline" className="border-[#FFB6CC]/40 text-[#FFB6CC] text-[8px] font-mono uppercase tracking-widest">
+                <Badge variant="outline" className="border-[#00F0FF]/40 text-[#00F0FF] text-[8px] font-mono uppercase tracking-widest">
                   {paymentType === "subscription"
                     ? "MONTHLY SUBSCRIPTION BRIDGE"
                     : paymentType === "lifetime"
@@ -198,31 +198,31 @@ export function UPIPaymentModal({ isOpen, onClose, pack }: UPIPaymentModalProps)
               </div>
             </div>
 
-            <button onClick={onClose} className="text-[#8a7076] hover:text-white p-1 cursor-pointer">
+            <button onClick={onClose} className="text-[#94a3b8] hover:text-white p-1 cursor-pointer">
               <X size={18} />
             </button>
           </div>
 
           {/* ITEM SUMMARY CARD */}
-          <div className="bg-[#1a1214]/80 border border-[#FFB6CC]/25 p-4 mb-4 flex items-center justify-between">
+          <div className="bg-[#131923]/80 border border-[#00F0FF]/25 p-4 mb-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#FFB6CC]/20 border border-[#FFB6CC]/30 flex items-center justify-center text-[#FFB6CC]">
+              <div className="w-10 h-10 bg-[#00F0FF]/20 border border-[#00F0FF]/30 flex items-center justify-center text-[#00F0FF]">
                 <Coins size={20} />
               </div>
               <div>
                 <div className="text-xs font-black uppercase text-white font-orbitron">
                   +{pack.coins.toLocaleString()} POPCOINS
                 </div>
-                <div className="text-[10px] font-mono text-[#8a7076]">
+                <div className="text-[10px] font-mono text-[#94a3b8]">
                   {pack.tag}
                 </div>
               </div>
             </div>
 
             <div className="text-right">
-              <div className="text-lg font-black text-[#FFB6CC] font-mono font-orbitron">
+              <div className="text-lg font-black text-[#00F0FF] font-mono font-orbitron">
                 {pack.price}
-                {pack.interval && <span className="text-[10px] text-[#8a7076] font-normal font-sans ml-1">{pack.interval}</span>}
+                {pack.interval && <span className="text-[10px] text-[#94a3b8] font-normal font-sans ml-1">{pack.interval}</span>}
               </div>
               <div className="text-[9px] font-mono text-emerald-400 font-bold flex items-center justify-end gap-1">
                 <ShieldCheck size={10} /> 0% EXTRA FEE
@@ -231,25 +231,25 @@ export function UPIPaymentModal({ isOpen, onClose, pack }: UPIPaymentModalProps)
           </div>
 
           {/* BILLING DISCLOSURE */}
-          <div className="mb-5 bg-[#080508]/80 border border-[#FFB6CC]/15 p-2.5 text-[10px] font-mono flex items-center gap-2">
+          <div className="mb-5 bg-[#070A10]/80 border border-[#00F0FF]/15 p-2.5 text-[10px] font-mono flex items-center gap-2">
             {paymentType === "subscription" ? (
               <>
-                <Clock size={14} className="text-[#FFB6CC] shrink-0" />
-                <span className="text-[#8a7076]">
+                <Clock size={14} className="text-[#00F0FF] shrink-0" />
+                <span className="text-[#94a3b8]">
                   <strong className="text-white">Monthly Subscription:</strong> ₹{pack.amountInr} covers 30 days of dedicated game server compute, table access & perks. Cancel anytime.
                 </span>
               </>
             ) : paymentType === "lifetime" ? (
               <>
                 <Crown size={14} className="text-emerald-400 shrink-0" />
-                <span className="text-[#8a7076]">
+                <span className="text-[#94a3b8]">
                   <strong className="text-white">Lifetime Access:</strong> One-time payment of ₹{pack.amountInr}. Covers permanent cloud server hosting & VIP privileges forever.
                 </span>
               </>
             ) : (
               <>
-                <Sparkles size={14} className="text-[#FFB6CC] shrink-0" />
-                <span className="text-[#8a7076]">
+                <Sparkles size={14} className="text-[#00F0FF] shrink-0" />
+                <span className="text-[#94a3b8]">
                   <strong className="text-white">Instant Topup:</strong> Tokens are credited directly to your cloud vault immediately after UPI handshake.
                 </span>
               </>
@@ -260,7 +260,7 @@ export function UPIPaymentModal({ isOpen, onClose, pack }: UPIPaymentModalProps)
           <div className="mb-4">
             <Button
               onClick={handleRazorpayGlobalPay}
-              className="w-full bg-[#1a1214] hover:bg-[#FFB6CC]/20 border-2 border-[#FFB6CC] text-[#FFB6CC] text-xs font-mono font-black h-11 rounded-none flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(255,182,204,0.2)] transition-all cursor-pointer"
+              className="w-full bg-[#131923] hover:bg-[#00F0FF]/20 border-2 border-[#00F0FF] text-[#00F0FF] text-xs font-mono font-black h-11 rounded-none flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(0,240,255,0.2)] transition-all cursor-pointer"
             >
               <CreditCard size={15} /> 🌐 RAZORPAY GLOBAL CARDS (USD / EUR / INR)
             </Button>
@@ -268,35 +268,35 @@ export function UPIPaymentModal({ isOpen, onClose, pack }: UPIPaymentModalProps)
 
           {/* UPI APP BUTTONS */}
           <div className="space-y-2 mb-5">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-[#8a7076] mb-1">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-[#94a3b8] mb-1">
               CHOOSE UPI APP (INDIA DIRECT 1-TAP):
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <Button
                 onClick={() => handleDeepLinkPay("Google Pay")}
-                className="bg-[#1a1214] hover:bg-[#FFB6CC]/15 border border-[#FFB6CC]/30 text-white text-xs font-mono font-bold h-11 rounded-none flex items-center justify-center gap-2 cursor-pointer"
+                className="bg-[#131923] hover:bg-[#00F0FF]/15 border border-[#00F0FF]/30 text-white text-xs font-mono font-bold h-11 rounded-none flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Smartphone size={14} className="text-emerald-400" /> Google Pay
               </Button>
 
               <Button
                 onClick={() => handleDeepLinkPay("PhonePe")}
-                className="bg-[#1a1214] hover:bg-[#FFB6CC]/15 border border-[#FFB6CC]/30 text-white text-xs font-mono font-bold h-11 rounded-none flex items-center justify-center gap-2 cursor-pointer"
+                className="bg-[#131923] hover:bg-[#00F0FF]/15 border border-[#00F0FF]/30 text-white text-xs font-mono font-bold h-11 rounded-none flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Smartphone size={14} className="text-purple-400" /> PhonePe
               </Button>
 
               <Button
                 onClick={() => handleDeepLinkPay("Paytm")}
-                className="bg-[#1a1214] hover:bg-[#FFB6CC]/15 border border-[#FFB6CC]/30 text-white text-xs font-mono font-bold h-11 rounded-none flex items-center justify-center gap-2 cursor-pointer"
+                className="bg-[#131923] hover:bg-[#00F0FF]/15 border border-[#00F0FF]/30 text-white text-xs font-mono font-bold h-11 rounded-none flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Smartphone size={14} className="text-sky-400" /> Paytm UPI
               </Button>
 
               <Button
                 onClick={() => handleDeepLinkPay("BHIM UPI")}
-                className="bg-[#1a1214] hover:bg-[#FFB6CC]/15 border border-[#FFB6CC]/30 text-white text-xs font-mono font-bold h-11 rounded-none flex items-center justify-center gap-2 cursor-pointer"
+                className="bg-[#131923] hover:bg-[#00F0FF]/15 border border-[#00F0FF]/30 text-white text-xs font-mono font-bold h-11 rounded-none flex items-center justify-center gap-2 cursor-pointer"
               >
                 <QrCode size={14} className="text-orange-400" /> BHIM QR
               </Button>
@@ -308,7 +308,7 @@ export function UPIPaymentModal({ isOpen, onClose, pack }: UPIPaymentModalProps)
             <Button
               onClick={handleSimulatePaymentVerify}
               disabled={isVerifying || isSuccess}
-              className="w-full bg-[#FFB6CC] hover:bg-[#ffc5d6] text-[#080508] font-black text-xs uppercase tracking-widest h-12 rounded-none font-orbitron shadow-[0_0_20px_rgba(255,182,204,0.3)] flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-[#00F0FF] hover:bg-[#38bdf8] text-[#070A10] font-black text-xs uppercase tracking-widest h-12 rounded-none font-orbitron shadow-[0_0_20px_rgba(0,240,255,0.3)] flex items-center justify-center gap-2 cursor-pointer"
             >
               {isVerifying ? (
                 <>

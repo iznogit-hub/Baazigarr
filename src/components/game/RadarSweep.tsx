@@ -13,20 +13,20 @@ import { useSfx } from "@/hooks/use-sfx";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const PK = "#FFB6CC";
-const PK_DIM = "rgba(255,182,204,0.6)";
-const PK_FAINT = "rgba(255,182,204,0.12)";
-const PK_BORDER = "rgba(255,182,204,0.25)";
-const DARK = "#080508";
-const DARK2 = "#0d0b0e";
+const PK = "#00F0FF";
+const PK_DIM = "rgba(0,240,255,0.6)";
+const PK_FAINT = "rgba(0,240,255,0.12)";
+const PK_BORDER = "rgba(0,240,255,0.25)";
+const DARK = "#070A10";
+const DARK2 = "#0C1017";
 
 const QUICK_PROTOCOLS = [
   { id: "TEEN_PATTI",  name: "Teen Patti",    icon: Swords,   color: "text-[#ffb185]", tags: ["BLIND BETS"] },
-  { id: "BLACKJACK",  name: "Blackjack",      icon: Spade,    color: "text-[#FFB6CC]", tags: ["RACE TO 21"] },
+  { id: "BLACKJACK",  name: "Blackjack",      icon: Spade,    color: "text-[#00F0FF]", tags: ["RACE TO 21"] },
   { id: "POKER",      name: "Texas Hold'em",  icon: Crown,    color: "text-yellow-400", tags: ["HIGH STAKES"] },
-  { id: "HI_LO",     name: "Hi-Lo Arcade",   icon: Flame,    color: "text-[#FFB6CC]", tags: ["RAPID FIRE"] },
-  { id: "ANDAR_BAHAR",name: "Andar Bahar",   icon: Gamepad2, color: "text-[#c9839a]", tags: ["50/50 ODDS"] },
-  { id: "RUMMY",      name: "Indian Rummy",   icon: Sparkles, color: "text-[#FFB6CC]", tags: ["SEQUENCES"] },
+  { id: "HI_LO",     name: "Hi-Lo Arcade",   icon: Flame,    color: "text-[#00F0FF]", tags: ["RAPID FIRE"] },
+  { id: "ANDAR_BAHAR",name: "Andar Bahar",   icon: Gamepad2, color: "text-[#0284c7]", tags: ["50/50 ODDS"] },
+  { id: "RUMMY",      name: "Indian Rummy",   icon: Sparkles, color: "text-[#00F0FF]", tags: ["SEQUENCES"] },
 ];
 
 export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () => void }) {
@@ -103,12 +103,12 @@ export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () =>
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full blur-[140px]" style={{ background: PK_FAINT }} />
         <div className="absolute bottom-0 right-0 w-[300px] h-[300px] rounded-full blur-[100px]" style={{ background: "rgba(201,131,154,0.08)" }} />
-        <div className="absolute top-0 left-0 w-[300px] h-[300px] rounded-full blur-[100px]" style={{ background: "rgba(255,182,204,0.06)" }} />
+        <div className="absolute top-0 left-0 w-[300px] h-[300px] rounded-full blur-[100px]" style={{ background: "rgba(0,240,255,0.06)" }} />
       </div>
 
       {/* Background Grid */}
       <div className="absolute inset-0 pointer-events-none" style={{
-        backgroundImage: `linear-gradient(rgba(255,182,204,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,182,204,0.025) 1px, transparent 1px)`,
+        backgroundImage: `linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,240,255,0.025) 1px, transparent 1px)`,
         backgroundSize: "48px 48px"
       }} />
       <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(circle at center, transparent 30%, ${DARK} 90%)` }} />
@@ -136,7 +136,7 @@ export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () =>
             ◈ TARGET IDENTIFICATION IN PROGRESS ◈
           </div>
           <h2 className="text-2xl md:text-3xl font-black uppercase tracking-widest" style={{
-            background: `linear-gradient(135deg, ${PK} 0%, #c9839a 50%, #ffd4e2 100%)`,
+            background: `linear-gradient(135deg, ${PK} 0%, #0284c7 50%, #ffd4e2 100%)`,
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text"
@@ -150,14 +150,14 @@ export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () =>
           style={{
             borderColor: PK_BORDER,
             background: "rgba(8,5,8,0.7)",
-            boxShadow: `0 0 60px ${PK_FAINT}, inset 0 0 60px rgba(255,182,204,0.03)`
+            boxShadow: `0 0 60px ${PK_FAINT}, inset 0 0 60px rgba(0,240,255,0.03)`
           }}>
           
           {/* Concentric Rings */}
           <div className="absolute inset-0 rounded-full border animate-ping" style={{ borderColor: PK_BORDER, animationDuration: "2.5s" }} />
-          <div className="absolute inset-6 rounded-full border" style={{ borderColor: "rgba(255,182,204,0.10)" }} />
+          <div className="absolute inset-6 rounded-full border" style={{ borderColor: "rgba(0,240,255,0.10)" }} />
           <div className="absolute inset-12 rounded-full border" style={{ borderColor: "rgba(201,131,154,0.10)" }} />
-          <div className="absolute inset-20 rounded-full border" style={{ borderColor: "rgba(255,182,204,0.06)" }} />
+          <div className="absolute inset-20 rounded-full border" style={{ borderColor: "rgba(0,240,255,0.06)" }} />
 
           {/* Crosshairs */}
           <div className="absolute inset-0 flex items-center justify-center">
@@ -168,7 +168,7 @@ export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () =>
           {/* Sweeping Pink Beam */}
           <div className="absolute inset-0 rounded-full overflow-hidden">
             <div className="absolute top-1/2 left-1/2 w-40 h-40 origin-top-left animate-[spin_1.8s_linear_infinite]" style={{
-              background: `linear-gradient(135deg, rgba(255,182,204,0.4), rgba(201,131,154,0.15), transparent)`
+              background: `linear-gradient(135deg, rgba(0,240,255,0.4), rgba(201,131,154,0.15), transparent)`
             }} />
           </div>
 
@@ -177,7 +177,7 @@ export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () =>
             animate={{ scale: [1, 1.6, 1], opacity: [0.8, 1, 0.8] }}
             transition={{ repeat: Infinity, duration: 0.8 }}
             className="absolute top-14 right-16 w-5 h-5 rounded-full border-2 border-white z-30"
-            style={{ background: PK, boxShadow: `0 0 20px rgba(255,182,204,1)` }}
+            style={{ background: PK, boxShadow: `0 0 20px rgba(0,240,255,1)` }}
           />
 
           {/* Secondary Blip */}
@@ -185,7 +185,7 @@ export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () =>
             animate={{ scale: [1, 1.3, 1], opacity: [0.5, 0.9, 0.5] }}
             transition={{ repeat: Infinity, duration: 1.2, delay: 0.4 }}
             className="absolute bottom-12 left-12 w-3 h-3 rounded-full z-30"
-            style={{ background: "#c9839a", boxShadow: "0 0 12px rgba(201,131,154,1)" }}
+            style={{ background: "#0284c7", boxShadow: "0 0 12px rgba(201,131,154,1)" }}
           />
 
           {/* Center Crosshair */}
@@ -205,8 +205,8 @@ export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () =>
               className="h-full"
               style={{
                 width: `${scanProgress}%`,
-                background: `linear-gradient(to right, #c9839a, ${PK}, #ffd4e2)`,
-                boxShadow: `0 0 8px rgba(255,182,204,0.7)`
+                background: `linear-gradient(to right, #0284c7, ${PK}, #ffd4e2)`,
+                boxShadow: `0 0 8px rgba(0,240,255,0.7)`
               }}
               transition={{ ease: "linear" }}
             />
@@ -268,14 +268,14 @@ export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () =>
                 style={{ background: "rgba(0,0,0,0.6)", border: `1px solid ${PK_BORDER}` }}>
                 <button
                   onClick={() => setMatchMode("GLOBAL")}
-                  className={cn("flex-1 py-2 text-[10px] font-black font-mono uppercase tracking-widest transition-all", matchMode === "GLOBAL" ? "text-[#080508]" : "text-[#8a7076] hover:text-white")}
-                  style={matchMode === "GLOBAL" ? { background: PK, boxShadow: `0 0 15px rgba(255,182,204,0.4)` } : {}}
+                  className={cn("flex-1 py-2 text-[10px] font-black font-mono uppercase tracking-widest transition-all", matchMode === "GLOBAL" ? "text-[#070A10]" : "text-[#94a3b8] hover:text-white")}
+                  style={matchMode === "GLOBAL" ? { background: PK, boxShadow: `0 0 15px rgba(0,240,255,0.4)` } : {}}
                 >
                   🌐 Global Arena
                 </button>
                 <button
                   onClick={() => setMatchMode("FRIENDS")}
-                  className={cn("flex-1 py-2 text-[10px] font-black font-mono uppercase tracking-widest transition-all", matchMode === "FRIENDS" ? "text-black" : "text-[#8a7076] hover:text-white")}
+                  className={cn("flex-1 py-2 text-[10px] font-black font-mono uppercase tracking-widest transition-all", matchMode === "FRIENDS" ? "text-black" : "text-[#94a3b8] hover:text-white")}
                   style={matchMode === "FRIENDS" ? { background: "linear-gradient(to right, #f59e0b, #fbbf24)", boxShadow: "0 0 15px rgba(245,158,11,0.5)" } : {}}
                 >
                   👥 Friends Only
@@ -294,7 +294,7 @@ export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () =>
                     >
                       <Icon size={22} className={cn("mb-2 transition-transform group-hover:scale-110", p.color)} />
                       <span className={cn("text-xs font-black uppercase tracking-wider", p.color)}>{p.name}</span>
-                      <span className="text-[8px] font-mono text-[#8a7076] uppercase mt-0.5">{p.tags[0]}</span>
+                      <span className="text-[8px] font-mono text-[#94a3b8] uppercase mt-0.5">{p.tags[0]}</span>
                     </button>
                   );
                 })}
