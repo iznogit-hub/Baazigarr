@@ -97,7 +97,7 @@ export function UPIPaymentModal({ isOpen, onClose, pack }: UPIPaymentModalProps)
         currency: "INR",
         name: "My Demon Idol: Iron Legacy",
         description: pack.name || `${pack.coins.toLocaleString()} Soul Slag / Diamonds`,
-        image: "/kaigif/kai_idle.gif",
+        image: "/avatars/tourist.jpg",
         handler: async () => {
           handleSimulatePaymentVerify();
         },

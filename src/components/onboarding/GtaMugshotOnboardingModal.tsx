@@ -9,6 +9,8 @@ import { LOBBY_AVATARS, LobbyAvatar } from "@/lib/rpg/assets-manifest";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { toast } from "sonner";
+import { MediaDirector } from "@/lib/media/MediaDirector";
+import { usePerformance } from "@/lib/performance/PerformanceContext";
 
 interface GtaMugshotOnboardingModalProps {
   isOpen: boolean;
@@ -20,11 +22,27 @@ export function GtaMugshotOnboardingModal({
   onComplete,
 }: GtaMugshotOnboardingModalProps) {
   const { play } = useSfx();
+  const { isPotato } = usePerformance();
   const [step, setStep] = useState<"INTRO_CUTSCENE" | "MUGSHOT_LINEUP" | "CONTRACT_SEAL">("INTRO_CUTSCENE");
   const [selectedAvatar, setSelectedAvatar] = useState<LobbyAvatar>(LOBBY_AVATARS[0]);
   const [codename, setCodename] = useState<string>("OPERATIVE_KAI");
   const [isStamped, setIsStamped] = useState(false);
   const [isCameraFlash, setIsCameraFlash] = useState(false);
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  React.useEffect(() => {
+    const video = videoRef.current;
+    if (isOpen && video && !isPotato) {
+      MediaDirector.register(video);
+      video.play().catch(() => {});
+    }
+    return () => {
+      if (video) {
+        MediaDirector.unregister(video);
+      }
+    };
+  }, [isOpen, step, selectedAvatar.id, isPotato]);
 
   if (!isOpen) return null;
 
@@ -89,14 +107,23 @@ export function GtaMugshotOnboardingModal({
 
           {/* Central Video Viewport with Dark Vignette */}
           <div className="relative w-full max-w-4xl aspect-[16/9] rounded-2xl overflow-hidden border-2 border-white/20 shadow-[0_0_60px_rgba(0,0,0,0.9)]">
-            <video
-              src="/kaivid/kai_domain_1080p.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-full h-full object-cover"
-            />
+            {!isPotato ? (
+              <video
+                ref={videoRef}
+                src="/kaivid/kai_domain_1080p.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <img
+                src="/avatars/tourist.jpg"
+                alt="Kai Domain"
+                className="w-full h-full object-cover"
+              />
+            )}
             {/* Dark Vignette & CRT Scanlines */}
             <div className="absolute inset-0 bg-radial-gradient from-transparent via-black/40 to-black/90 pointer-events-none" />
             <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.4)_50%)] bg-[length:100%_4px] pointer-events-none opacity-50" />
@@ -163,15 +190,24 @@ export function GtaMugshotOnboardingModal({
               </div>
 
               {/* Live Character Video */}
-              <video
-                key={selectedAvatar.id}
-                src={selectedAvatar.hd1080p}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-full h-full object-cover scale-105"
-              />
+              {!isPotato ? (
+                <video
+                  ref={videoRef}
+                  key={selectedAvatar.id}
+                  src={selectedAvatar.hd1080p}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover scale-105"
+                />
+              ) : (
+                <img
+                  src={selectedAvatar.avatar}
+                  alt={selectedAvatar.name}
+                  className="w-full h-full object-cover scale-105"
+                />
+              )}
 
               {/* Police Booking Slate (Held by character) */}
               <div className="absolute bottom-3 inset-x-3 p-2.5 rounded-xl bg-black/90 border border-white/30 backdrop-blur-md text-center">

@@ -12,6 +12,8 @@ import {
   Sliders, Plus, Check
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MediaDirector } from "@/lib/media/MediaDirector";
+import { usePerformance } from "@/lib/performance/PerformanceContext";
 
 // 5-TIER OCCULT ROSTER
 const DEFAULT_SQUAD_TIERS = [
@@ -33,10 +35,24 @@ export default function ProfilePage() {
   const { play } = useSfx();
   const { userData, user, loading, logout, addPoints } = useAuth() as any;
   const router = useRouter();
+  const { isPotato } = usePerformance();
 
   const [squadTiers, setSquadTiers] = useState(DEFAULT_SQUAD_TIERS);
   const [kaiLevel, setKaiLevel] = useState(14);
   const [isUpgrading, setIsUpgrading] = useState(false);
+
+  const kaiVideoRef = React.useRef<HTMLVideoElement | null>(null);
+
+  React.useEffect(() => {
+    const video = kaiVideoRef.current;
+    if (video && !isPotato) {
+      const unregister = MediaDirector.register(video);
+      video.play().catch(() => {});
+      return () => {
+        unregister();
+      };
+    }
+  }, [isPotato]);
 
   const soulSlag = userData?.wallet?.popCoins ?? 245500;
   const bloodDiamonds = userData?.wallet?.diamonds ?? 1250;
@@ -130,14 +146,26 @@ export default function ProfilePage() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-5 relative z-10">
           
           <div className="flex items-center gap-4">
-            {/* Animated Kai Sprite Node */}
-            <div className="w-24 h-24 sm:w-28 sm:h-28 border-2 border-black bg-black shrink-0 relative overflow-hidden shadow-[2px_2px_0px_#000]">
-              <img 
-                src="/kaigif/kai_idle.gif" 
-                alt="Kai The Fool" 
-                className="w-full h-full object-contain" 
-              />
-              <div className="absolute top-1 left-1 px-1 py-0.2 bg-[#FCEE0A] text-black font-mono font-black text-[7px] border border-black">
+            {/* 1080P MP4 KAI VIDEO PREVIEW NODE */}
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 border-cyan-500/50 bg-black shrink-0 relative overflow-hidden shadow-lg">
+              {!isPotato ? (
+                <video
+                  ref={kaiVideoRef}
+                  src="/kaivid/kai_idle_1080p.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover scale-105"
+                />
+              ) : (
+                <img 
+                  src="/avatars/tourist.jpg" 
+                  alt="Kai The Fool" 
+                  className="w-full h-full object-cover" 
+                />
+              )}
+              <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-[#FCEE0A] text-black font-mono font-black text-[7px] rounded">
                 ARCANA 0
               </div>
             </div>

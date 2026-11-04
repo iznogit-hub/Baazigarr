@@ -463,10 +463,10 @@
   .scrollbar-hide::-webkit-scrollbar { display: none; }
   .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
-  /* ── Glow utilities (mono pink only) ── */
-  .glow-pink   { box-shadow: 0 0 25px rgba(255,182,204,0.45), 0 0 50px rgba(255,182,204,0.15); }
-  .glow-purple { box-shadow: 0 0 25px rgba(255,182,204,0.45), 0 0 50px rgba(255,182,204,0.15); }
-  .glow-cyan   { box-shadow: 0 0 25px rgba(255,182,204,0.45), 0 0 50px rgba(255,182,204,0.15); }
+  /* ── Glow utilities (tactical cyan / gold) ── */
+  .glow-pink   { box-shadow: 0 0 25px rgba(0,240,255,0.45), 0 0 50px rgba(0,240,255,0.15); }
+  .glow-purple { box-shadow: 0 0 25px rgba(176,38,255,0.45), 0 0 50px rgba(176,38,255,0.15); }
+  .glow-cyan   { box-shadow: 0 0 25px rgba(0,240,255,0.45), 0 0 50px rgba(0,240,255,0.15); }
   .glow-gold   { box-shadow: 0 0 25px rgba(255,182,204,0.45), 0 0 50px rgba(255,182,204,0.15); }
   .glow-red    { box-shadow: 0 0 25px rgba(209,72,90,0.45),   0 0 50px rgba(209,72,90,0.15); }
   .glow-green  { box-shadow: 0 0 25px rgba(255,182,204,0.45), 0 0 50px rgba(255,182,204,0.15); }
@@ -595,15 +595,15 @@
 }
 
 /* ==========================================================================
-   5. SCROLLBAR THEMING — MONO PINK
+   5. SCROLLBAR THEMING — TACTICAL CYAN
    ========================================================================== */
-::-webkit-scrollbar { width: 3px; height: 3px; }
-::-webkit-scrollbar-track { background: #080508; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #070A10; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255,182,204,0.4);
+  background: rgba(0,240,255,0.3);
   border-radius: 2px;
 }
-::-webkit-scrollbar-thumb:hover { background: #FFB6CC; }
+::-webkit-scrollbar-thumb:hover { background: #00F0FF; }
 
 /* ==========================================================================
    6. THIRD-PARTY CLEANUP

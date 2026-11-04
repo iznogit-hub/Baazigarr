@@ -11,11 +11,13 @@ import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { toast } from "sonner";
 import { UPIPaymentModal, PaymentPack } from "@/components/game/UPIPaymentModal";
+import { MediaDirector } from "@/lib/media/MediaDirector";
+import { usePerformance } from "@/lib/performance/PerformanceContext";
 
 // 🌟 GACHA POOL ROSTER
 const GACHA_POOL = [
   // SSR (2.5%)
-  { id: "kai_the_fool", name: "Kai: The Fool", title: "ARCANA 0", rarity: "SSR", avatar: "/kaigif/kai_idle.gif", role: "Dual Blade Vanguard", quote: "My blades answer to the beat.", cp: "+4,500 CP" },
+  { id: "kai_the_fool", name: "Kai: The Fool", title: "ARCANA 0", rarity: "SSR", avatar: "/avatars/tourist.jpg", role: "Dual Blade Vanguard", quote: "My blades answer to the beat.", cp: "+4,500 CP" },
   { id: "high_priestess", name: "The High Priestess", title: "ARCANA II", rarity: "SSR", avatar: "/avatars/assassin_1.jpg", role: "Hype Conduit / Healer", quote: "Light purges all corrupted frequencies.", cp: "+4,200 CP" },
   { id: "the_emperor", name: "The Emperor", title: "ARCANA IV", rarity: "SSR", avatar: "/agents/agent (10).jpg", role: "Titan Frontline Shield", quote: "None shall breach my domain.", cp: "+4,800 CP" },
   
@@ -33,6 +35,7 @@ const GACHA_POOL = [
 export default function VIPClubPage() {
   const { play } = useSfx();
   const { userData, addPoints } = useAuth() as any;
+  const { isPotato } = usePerformance();
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedPack, setSelectedPack] = useState<PaymentPack | null>(null);
 
@@ -40,6 +43,19 @@ export default function VIPClubPage() {
   const [pityCounter, setPityCounter] = useState(34);
   const [isPulling, setIsPulling] = useState(false);
   const [pulledCards, setPulledCards] = useState<any[] | null>(null);
+
+  const bannerVideoRef = React.useRef<HTMLVideoElement | null>(null);
+
+  React.useEffect(() => {
+    const video = bannerVideoRef.current;
+    if (video && !isPotato) {
+      const unregister = MediaDirector.register(video);
+      video.play().catch(() => {});
+      return () => {
+        unregister();
+      };
+    }
+  }, [isPotato, activeBanner]);
 
   const bloodDiamonds = userData?.wallet?.diamonds ?? 1250;
 
@@ -207,14 +223,31 @@ export default function VIPClubPage() {
             </div>
           </div>
 
-          {/* RIGHT: ANIMATED PREVIEW SPRITE */}
+          {/* RIGHT: ANIMATED 1080P MP4 SHOWCASE PREVIEW */}
           <div className="relative flex items-center justify-center">
-            <div className="w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
-              <img 
-                src={activeBanner === "KAI" ? "/kaigif/kai_victory.gif" : "/avatars/assassin_1.jpg"} 
-                alt="Banner Vanguard"
-                className="w-full h-full object-contain filter drop-shadow-[0_10px_25px_rgba(252,238,10,0.3)]"
-              />
+            <div className="w-56 h-56 sm:w-64 sm:h-64 rounded-2xl overflow-hidden border-2 border-cyan-500/40 bg-black/60 shadow-[0_0_30px_rgba(0,240,255,0.3)] flex items-center justify-center relative">
+              {!isPotato ? (
+                <video
+                  ref={bannerVideoRef}
+                  key={activeBanner}
+                  src={activeBanner === "KAI" ? "/kaivid/kai_victory_1080p.mp4" : "/kaivid/avatar_gauntlet_1080p.mp4"}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <img 
+                  src={activeBanner === "KAI" ? "/avatars/tourist.jpg" : "/avatars/assassin_1.jpg"} 
+                  alt="Banner Vanguard"
+                  className="w-full h-full object-cover"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/70 border border-cyan-400 text-[8px] font-orbitron font-black text-cyan-300 uppercase">
+                1080P SAKUGA PREVIEW
+              </div>
             </div>
           </div>
 

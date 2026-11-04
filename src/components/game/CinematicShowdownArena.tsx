@@ -573,11 +573,9 @@ export function CinematicShowdownArena({
               className="absolute top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2 rounded-xl bg-black/90 border-2 shadow-[0_0_30px_currentColor] backdrop-blur-md"
               style={{ borderColor: activeAssistCutIn.color, color: activeAssistCutIn.color }}
             >
-              <video
-                src={activeAssistCutIn.video}
-                autoPlay
-                muted
-                playsInline
+              <img
+                src={activeAssistCutIn.avatar}
+                alt={activeAssistCutIn.name}
                 className="w-10 h-10 rounded-lg object-cover border border-white/20"
               />
               <div>

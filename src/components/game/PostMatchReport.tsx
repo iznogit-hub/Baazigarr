@@ -22,6 +22,8 @@ import RoomLobbyModal from "@/components/game/RoomLobbyModal";
 
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
+import { MediaDirector } from "@/lib/media/MediaDirector";
+import { usePerformance } from "@/lib/performance/PerformanceContext";
 
 interface PostMatchProps {
   status: "WIN" | "LOSS" | "DRAW";
@@ -66,10 +68,25 @@ export default function PostMatchReport({
   const joinPvPRoom = useGameStore((state) => state.joinPvPRoom);
 
   const isPvP = Boolean(currentMatch?.isPvP);
+  const { isPotato } = usePerformance();
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [showGameSelector, setShowGameSelector] = useState(false);
   const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
   const [randomImageSrc, setRandomImageSrc] = useState<string>("/images/casino (1).jpg");
+
+  const isWin = status === "WIN";
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video && !isPotato) {
+      const unregister = MediaDirector.register(video);
+      video.play().catch(() => {});
+      return () => {
+        unregister();
+      };
+    }
+  }, [isPotato, status]);
 
   const isWin = status === "WIN";
   const { play } = useSfx();
@@ -173,14 +190,26 @@ export default function PostMatchReport({
   };
 
   const handleNextLevel = () => {
+    MediaDirector.stopAll();
     const currentAgentId = currentMatch?.agentId || 1;
     const protocolId = currentMatch?.gameState?.gameType || "TEEN_PATTI";
     startBotMatch(Math.min(50, currentAgentId + 1), protocolId);
   };
 
   const handleProtocolRematch = (protocolId: string) => {
+    MediaDirector.stopAll();
     const agentId = currentMatch?.agentId || 1;
     startBotMatch(agentId, protocolId);
+  };
+
+  const handleExitClick = () => {
+    MediaDirector.stopAll();
+    onExit();
+  };
+
+  const handleRematchClick = () => {
+    MediaDirector.stopAll();
+    onRematch();
   };
 
   return (
@@ -202,13 +231,26 @@ export default function PostMatchReport({
             : "bg-[#0C1017]/97 border-red-500/50 shadow-[0_0_80px_rgba(239,68,68,0.25)]"
         )}
       >
-        {/* ARTWORK FRAME (KAI VICTORY / DEFEAT ANIMATION MATRIX) */}
-        <div className="relative w-full h-40 sm:h-48 mb-3 overflow-hidden border border-white/20 rounded-2xl group bg-black flex items-center justify-center">
-          <img
-            src={isWin ? "/kaigif/kai_victory.gif" : "/kaigif/kai_defeat.gif"}
-            alt={isWin ? "Kai Victory Pose" : "Kai Defeat Pose"}
-            className="w-full h-full object-cover contrast-125 brightness-95 group-hover:scale-105 transition-all duration-700 pointer-events-none select-none"
-          />
+        {/* ARTWORK FRAME (1080P MP4 CINEMATIC SYSTEM WITH POTATO FALLBACK) */}
+        <div className="relative w-full h-44 sm:h-52 mb-3 overflow-hidden border border-white/20 rounded-2xl group bg-black flex items-center justify-center shadow-lg">
+          {!isPotato ? (
+            <video
+              ref={videoRef}
+              key={isWin ? "win_video" : "loss_video"}
+              src={isWin ? "/kaivid/kai_victory_1080p.mp4" : "/kaivid/kai_defeat_1080p.mp4"}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover brightness-105 contrast-105 scale-105"
+            />
+          ) : (
+            <img
+              src={isWin ? "/avatars/tourist.jpg" : "/avatars/assassin_1.jpg"}
+              alt={isWin ? "Kai Victory" : "Kai Defeat"}
+              className="w-full h-full object-cover contrast-125 brightness-95 pointer-events-none select-none"
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0C1017] via-transparent to-transparent pointer-events-none" />
         </div>
 
@@ -284,7 +326,7 @@ export default function PostMatchReport({
               <Button
                 size="lg"
                 className="w-full h-11 text-xs bg-gradient-to-r from-[#00F0FF] via-cyan-400 to-blue-500 hover:brightness-110 text-black font-black font-orbitron uppercase tracking-widest rounded-xl shadow-[0_0_20px_rgba(0,240,255,0.5)] cursor-pointer"
-                onClick={onRematch}
+                onClick={handleRematchClick}
               >
                 <Swords className="mr-2" size={15} /> REMATCH RIVAL (@{opponentHandle})
               </Button>
@@ -378,7 +420,7 @@ export default function PostMatchReport({
             variant="outline"
             size="lg"
             className="w-full h-10 text-xs border-white/15 text-neutral-300 hover:bg-white/10 rounded-xl font-bold font-orbitron uppercase tracking-widest cursor-pointer"
-            onClick={onRematch}
+            onClick={handleRematchClick}
           >
             <RotateCcw className="mr-2" size={14} />
             {isEn ? (isWin ? "Play Again" : "Retry Match") : (isWin ? "Phir Se Match Khelo" : "Dobara Try Karo (Rematch)")}
@@ -407,7 +449,7 @@ export default function PostMatchReport({
             <Button
               variant="ghost"
               className="flex-1 h-9 text-[10px] text-zinc-400 hover:text-white rounded-xl uppercase font-orbitron font-bold cursor-pointer"
-              onClick={onExit}
+              onClick={handleExitClick}
             >
               {isEn ? "Return to Lobby" : "Lobby Wapas"}
             </Button>

@@ -10,6 +10,8 @@ import { LOBBY_AVATARS, LobbyAvatar, KAI_ANIMATIONS } from "@/lib/rpg/assets-man
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { toast } from "sonner";
+import { MediaDirector } from "@/lib/media/MediaDirector";
+import { usePerformance } from "@/lib/performance/PerformanceContext";
 
 export interface SurvivorOperative {
   id: string;
@@ -204,6 +206,7 @@ export const SURVIVORS_DATA: SurvivorOperative[] = [
     soulSlag: 15,
     intimacy: 30,
     avatar: "/agents/agent (1).jpg",
+    video: "/kaivid/kai_sprint_1080p.mp4",
     weaponName: "Steel Cleaver",
     weaponLevel: 2,
     weaponMaxLevel: 10,
@@ -229,6 +232,8 @@ export function SurvivorsRosterScreen({
   initialMode = "ROSTER",
 }: SurvivorsRosterScreenProps) {
   const { play } = useSfx();
+  const { isPotato } = usePerformance();
+  const videoRef = React.useRef<HTMLVideoElement>(null);
   const [viewMode, setViewMode] = useState<"ROSTER" | "SELECT_SURVIVOR">(initialMode);
   const [activeSideTab, setActiveSideTab] = useState<"CAMP" | "SURVIVORS">("SURVIVORS");
   const [selectedSort, setSelectedSort] = useState<"Grade" | "Power" | "Rarity">("Grade");
@@ -238,6 +243,18 @@ export function SurvivorsRosterScreen({
 
   // Selected card index for "SELECT YOUR SURVIVOR" carousel mode (matching 115b6541)
   const [selectedCardIndex, setSelectedCardIndex] = useState<number>(2); // Alpha by default
+
+  React.useEffect(() => {
+    if (isOpen && videoRef.current && !isPotato) {
+      MediaDirector.register(videoRef.current);
+      videoRef.current.play().catch(() => {});
+    }
+    return () => {
+      if (videoRef.current) {
+        MediaDirector.unregister(videoRef.current);
+      }
+    };
+  }, [isOpen, selectedId, isPotato, viewMode]);
 
   const squadCards = [
     {
@@ -612,19 +629,11 @@ export function SurvivorsRosterScreen({
 
                   {/* Character Avatar Preview */}
                   <div className="w-full h-20 rounded-xl overflow-hidden bg-black/60 flex items-center justify-center mb-1">
-                    {s.id === "kai" ? (
-                      <img
-                        src="/kaigif/kai_idle.gif"
-                        alt={s.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src={s.avatar}
-                        alt={s.name}
-                        className="w-full h-full object-cover"
-                      />
-                    )}
+                    <img
+                      src={s.avatar}
+                      alt={s.name}
+                      className="w-full h-full object-cover object-top"
+                    />
                   </div>
 
                   {/* Name & Stars */}
@@ -692,6 +701,50 @@ export function SurvivorsRosterScreen({
               >
                 DEPLOY
               </button>
+            </div>
+          </div>
+
+          {/* Operative 1080p Cinematic Showcase Viewport */}
+          <div className="relative w-full h-44 sm:h-52 rounded-2xl overflow-hidden border border-white/10 bg-black/60 shadow-[0_0_20px_rgba(0,0,0,0.6)] my-4 shrink-0 group">
+            {selectedSurvivor.video && !isPotato ? (
+              <video
+                ref={videoRef}
+                key={selectedSurvivor.video}
+                src={selectedSurvivor.video}
+                poster={selectedSurvivor.avatar}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full object-cover object-top"
+              />
+            ) : (
+              <img
+                src={selectedSurvivor.avatar}
+                alt={selectedSurvivor.name}
+                className="w-full h-full object-cover object-top"
+              />
+            )}
+
+            {/* Scanline + Cyber Vignette */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D15] via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(0,240,255,0.03)_1px,transparent_1px)] bg-[size:100%_4px] pointer-events-none" />
+
+            {/* HUD Badges */}
+            <div className="absolute top-2 left-3 flex items-center gap-2">
+              <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/70 border border-[#00F0FF]/40 text-[9px] font-mono text-[#00F0FF] uppercase tracking-wider backdrop-blur-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00F0FF] animate-ping" />
+                1080P SAKUGA // {isPotato ? "POTATO 2D" : "60 FPS FEED"}
+              </div>
+            </div>
+
+            <div className="absolute bottom-2 right-3 text-right">
+              <div className="text-[10px] font-orbitron font-black text-white/80 tracking-wider">
+                {selectedSurvivor.codename}
+              </div>
+              <div className="text-[8px] font-mono text-zinc-400">
+                TACTICAL ID: {selectedSurvivor.id.toUpperCase()}-00{selectedSurvivor.stars}
+              </div>
             </div>
           </div>
 

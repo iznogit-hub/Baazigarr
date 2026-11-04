@@ -388,7 +388,7 @@ export default function ActionConsole({
           <button className={FOLD} onClick={() => handleAction("CALL_BLUFF")}>
             <div className="flex flex-col items-center">
               <span className="text-xs font-black">Call Bluff!</span>
-              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">challenge rival's claim</span>
+              <span className="text-[8px] opacity-75 font-normal tracking-normal lowercase">challenge rival&apos;s claim</span>
             </div>
           </button>
         </Wrapper>

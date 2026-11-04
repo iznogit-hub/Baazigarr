@@ -39,7 +39,7 @@ export default function TermsPage() {
             <Sparkles size={18} /> Welcome to Season 01!
           </h2>
           <p className="text-xs font-sans text-neutral-300 leading-relaxed">
-            Famous Society Season 01 me aapka swagat hai. Yahan aap Teen Patti, Blackjack, Texas Hold'em, Rummy, aur 19 doosre card protocols (kul 23 protocols) bina kisi download ke direct browser me play kar sakte hain.
+            Famous Society Season 01 me aapka swagat hai. Yahan aap Teen Patti, Blackjack, Texas Hold&apos;em, Rummy, aur 19 doosre card protocols (kul 23 protocols) bina kisi download ke direct browser me play kar sakte hain.
           </p>
         </section>
 

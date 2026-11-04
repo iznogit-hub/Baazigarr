@@ -73,15 +73,12 @@ export function RosterPanel({
                 }}
               >
                 <div className="flex items-center justify-between gap-3">
-                  {/* Avatar Mini Video / Thumbnail */}
+                  {/* Avatar Mini Thumbnail */}
                   <div className="w-16 h-20 rounded-xl overflow-hidden border border-white/20 shrink-0 bg-black">
-                    <video
-                      src={avatar.hd1080p}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="w-full h-full object-cover"
+                    <img
+                      src={avatar.avatar}
+                      alt={avatar.name}
+                      className="w-full h-full object-cover object-top"
                     />
                   </div>
 
