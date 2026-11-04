@@ -30,6 +30,14 @@ export const KAI_ANIMATIONS: Record<CharacterAnimationState, string> = {
   pickup: "/kaigif/kai_pickup.gif"            // Card draw / Soul Slag harvest
 };
 
+/**
+ * 1080p Hardware-Accelerated MP4 Cutscenes for Kai
+ */
+export const KAI_VIDEOS = {
+  shockwave: "/videos/kai_energy_shockwave_1080p.mp4",
+  stagger: "/videos/kai_stagger_heavy_hit_1080p.mp4",
+};
+
 export interface SagaBoySpriteSet {
   id: string;
   name: string;

@@ -80,6 +80,49 @@ export interface SakugaOverlayState {
   durationMs: number;
 }
 
+// ==========================================
+// OCCULT UNIT TIERS (LORE-COMPLIANT ROSTER)
+// ==========================================
+export type OccultTier = "FANATIC" | "TRAINEE" | "CIPHER" | "TITAN" | "APEX";
+
+export interface OccultSquadUnit {
+  id: string;
+  tier: OccultTier;
+  name: string;
+  count: number;
+  maxHp: number;
+  currentHp: number;
+  attack: number;
+  defense: number;
+  roleDescription: string;
+}
+
+// ==========================================
+// BEAT-DROP RHYTHM QTE COMBAT TYPES
+// ==========================================
+export type RhythmHitQuality = "MISS" | "GOOD" | "PERFECT";
+
+export interface RhythmQTEPrompt {
+  id: string;
+  actionType: "HEAL" | "STRIKE" | "PARRY";
+  targetTimeMs: number;
+  windowMs: number;
+  label: string;
+  sublabel: string;
+}
+
+export interface ShowdownState {
+  armyHp: number;
+  maxArmyHp: number;
+  enemyArmyHp: number;
+  maxEnemyArmyHp: number;
+  overdrivePct: number; // 0 to 100%
+  stageHypePct: number; // 0 to 100%
+  isDomainExpanded: boolean;
+  activeQTE: RhythmQTEPrompt | null;
+  lastHitQuality: RhythmHitQuality | null;
+}
+
 export interface RPGBattleState {
   battleId: string;
   round: number;
@@ -90,6 +133,8 @@ export interface RPGBattleState {
   femaleCommander: FemaleIdolCommander;
   playerParty: SagaBoy[]; // 3 Shikigami Fighters
   enemyParty: EnemyUnit[]; // 3 Syndicate Monsters
+  occultSquad?: OccultSquadUnit[]; // 5-Tier Squad Units
+  showdownState?: ShowdownState;
   commanderDebtGauge: number; // 0 to 100%
   soulSlagAccumulated: number;
   activeSakuga: SakugaOverlayState | null;
