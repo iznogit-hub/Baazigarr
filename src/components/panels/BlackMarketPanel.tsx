@@ -1,183 +1,388 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { X, ShoppingBag, Coins, Zap, Crown, Shield, Check, Sparkles } from "lucide-react";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { PinballButton } from "@/components/ui/3d/PinballButton";
-import { UPIPaymentModal, PaymentPack } from "@/components/game/UPIPaymentModal";
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+  ChevronLeft, ShoppingBag, Coins, Gem, Flame, Crown, 
+  Shield, Check, Sparkles, Zap, Package, Award, ArrowRight
+} from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSfx } from "@/hooks/use-sfx";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface BlackMarketPanelProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const CHIP_PACKS: PaymentPack[] = [
-  { id: "pack_starter", name: "Rookie Exorcist Pack", coins: 50000, chips: 50000, inr: 49, amount: 49, bonus: "+10% BONUS" },
-  { id: "pack_shadow", name: "Shadow Operative Stash", coins: 150000, chips: 150000, inr: 149, amount: 149, bonus: "+25% BONUS" },
-  { id: "pack_syndicate", name: "Syndicate Enforcer Chest", coins: 500000, chips: 500000, inr: 399, amount: 399, bonus: "+40% BONUS" },
-  { id: "pack_archon", name: "Archon Overlord Vault", coins: 2000000, chips: 2000000, inr: 999, amount: 999, bonus: "SSR WEAPON INCLUDED" },
-];
+type ShopRailCategory = "SPECIAL" | "GOLD" | "BULLET" | "UPGRADE" | "VIP";
 
 export function BlackMarketPanel({ isOpen, onClose }: BlackMarketPanelProps) {
   const { play } = useSfx();
-  const [selectedPack, setSelectedPack] = useState<PaymentPack | null>(null);
-  const [activeTab, setActiveTab] = useState<"PACKS" | "PASS" | "SKINS">("PACKS");
+  const [activeCategory, setActiveCategory] = useState<ShopRailCategory>("SPECIAL");
+  const [claimedDailyFree, setClaimedDailyFree] = useState(false);
 
   if (!isOpen) return null;
 
+  const handlePurchase = (itemName: string, costText: string) => {
+    triggerHaptic("win");
+    play("win");
+    toast.success(`PURCHASE SUCCESSFUL: ${itemName}! 🛍️`, {
+      description: `${costText} processed via Syndicate Vault.`,
+    });
+  };
+
+  const handleClaimFreeDailyGold = () => {
+    if (claimedDailyFree) return;
+    triggerHaptic("win");
+    play("win");
+    setClaimedDailyFree(true);
+    toast.success("FREE DAILY GOLD CLAIMED: +2,500 🪙! 🎁", {
+      description: "Daily syndicate stipend credited to your vault.",
+    });
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-sm select-none font-mono">
+    <AnimatePresence>
       <motion.div
-        initial={{ x: "100%" }}
-        animate={{ x: 0 }}
-        exit={{ x: "100%" }}
-        transition={{ type: "spring", damping: 26, stiffness: 220 }}
-        className="w-full max-w-lg h-full bg-[#0B0D15]/95 border-l-2 border-white/20 p-4 sm:p-6 flex flex-col justify-between overflow-y-auto"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4 select-none font-mono"
       >
-        {/* Top Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-[#39FF14]" />
-            <span className="text-sm font-black text-white uppercase tracking-widest">
-              BLACK MARKET // SYNDICATE VAULT
-            </span>
-          </div>
-          <button
-            onClick={() => {
-              play("click");
-              onClose();
-            }}
-            className="p-1.5 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* 3 Vault Category Tabs */}
-        <div className="grid grid-cols-3 gap-2 my-3">
-          {(["PACKS", "PASS", "SKINS"] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => {
-                play("click");
-                triggerHaptic("tap");
-                setActiveTab(tab);
-              }}
-              className={`py-2 rounded-xl border text-center text-[10px] font-black uppercase transition-all ${
-                activeTab === tab
-                  ? "border-[#39FF14] bg-[#39FF14]/15 text-[#39FF14] shadow-[0_0_15px_rgba(57,255,20,0.3)]"
-                  : "border-white/10 bg-black/40 text-zinc-400 hover:text-white"
-              }`}
-            >
-              {tab === "PACKS" ? "CHIPS & COINS" : tab === "PASS" ? "SYNDICATE PASS" : "WARDROBE"}
-            </button>
-          ))}
-        </div>
-
-        {/* Tab 1: Chips & Coin Packs */}
-        {activeTab === "PACKS" && (
-          <div className="flex-1 space-y-3 overflow-y-auto pr-1">
-            {CHIP_PACKS.map((pack) => (
-              <GlassCard
-                key={pack.id}
-                className="p-3.5 border-white/15 hover:border-[#39FF14] transition-all flex items-center justify-between gap-3"
+        <motion.div
+          initial={{ scale: 0.95, y: 20 }}
+          animate={{ scale: 1, y: 0 }}
+          exit={{ scale: 0.95, y: 20 }}
+          className="relative w-full max-w-5xl h-[94vh] max-h-[860px] bg-[#0c1017] border-2 border-slate-700 rounded-2xl flex flex-col overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.9)]"
+          style={{
+            clipPath: "polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px))",
+          }}
+        >
+          {/* Top Bar */}
+          <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-[#131923] border-b border-slate-800">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => {
+                  play("click");
+                  onClose();
+                }}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 transition-colors"
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-cyan-500 flex items-center justify-center text-black font-black">
-                    <Coins className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-black text-white">{pack.name}</div>
-                    <div className="text-[11px] font-black text-[#FCEE0A]">
-                      {pack.chips?.toLocaleString()} 🪙
-                    </div>
-                    {pack.bonus && (
-                      <span className="text-[8px] font-bold px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300 border border-emerald-500">
-                        {pack.bonus}
-                      </span>
-                    )}
-                  </div>
+                <ChevronLeft className="w-4 h-4" />
+                <span className="hidden sm:inline">RETURN</span>
+              </button>
+              <div>
+                <h2 className="text-sm sm:text-base font-black text-white uppercase tracking-wider flex items-center gap-2">
+                  <ShoppingBag className="w-4 h-4 text-[#39FF14]" />
+                  <span>BLACK MARKET</span>
+                  <span className="text-slate-500">//</span>
+                  <span className="text-[#39FF14]">SYNDICATE VAULT</span>
+                </h2>
+                <div className="text-[10px] text-slate-400">
+                  OFFICIAL ARMS SUPPLIER • INSTANT DIGITAL DISPATCH
                 </div>
+              </div>
+            </div>
 
+            {/* Currency Readout */}
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-[#FCEE0A]">
+                <Coins className="w-3.5 h-3.5" />
+                <span className="font-black">25,000</span>
+              </div>
+              <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-[#00F0FF]">
+                <Gem className="w-3.5 h-3.5" />
+                <span className="font-black">1,250</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Body: Left Vertical Category Rail + Right Items Grid */}
+          <div className="flex-1 flex overflow-hidden">
+            
+            {/* Left Rail (matching 8b72a8bc, 270cc33f, 67cdfe53) */}
+            <div className="w-28 sm:w-44 bg-[#0a0d14] border-r border-slate-800 p-2 sm:p-3 flex flex-col gap-2 shrink-0">
+              {[
+                { id: "SPECIAL", label: "SPECIAL", icon: "🎁" },
+                { id: "GOLD", label: "GOLD", icon: "🪙" },
+                { id: "BULLET", label: "BULLET", icon: "🔫" },
+                { id: "UPGRADE", label: "UPGRADE", icon: "⚙️" },
+                { id: "VIP", label: "VIP SHOP", icon: "👑" },
+              ].map((tab) => (
                 <button
+                  key={tab.id}
                   onClick={() => {
                     play("click");
-                    triggerHaptic("heavy");
-                    setSelectedPack(pack);
+                    triggerHaptic("tap");
+                    setActiveCategory(tab.id as ShopRailCategory);
                   }}
-                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-400 text-black font-black text-xs uppercase shadow-[0_0_15px_rgba(57,255,20,0.4)] active:scale-95 transition-all"
+                  className={cn(
+                    "p-3 rounded-xl border flex flex-col sm:flex-row items-center gap-2 text-left transition-all",
+                    activeCategory === tab.id
+                      ? "bg-[#00F0FF]/15 border-[#00F0FF] text-white shadow-[0_0_15px_rgba(0,240,255,0.3)]"
+                      : "bg-slate-900/40 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
+                  )}
                 >
-                  ₹{pack.inr || pack.amount}
+                  <span className="text-lg">{tab.icon}</span>
+                  <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-center sm:text-left">
+                    {tab.label}
+                  </span>
                 </button>
-              </GlassCard>
-            ))}
-          </div>
-        )}
+              ))}
 
-        {/* Tab 2: Syndicate Pass */}
-        {activeTab === "PASS" && (
-          <div className="flex-1 space-y-4 overflow-y-auto pr-1">
-            <GlassCard className="p-4 border-[#FCEE0A]/40 bg-gradient-to-b from-[#1C1A0F]/60 to-black">
-              <div className="flex items-center gap-2 mb-2">
-                <Crown className="w-5 h-5 text-[#FCEE0A]" />
-                <span className="text-sm font-black text-[#FCEE0A] uppercase tracking-wider">
-                  SEASON 01 // OCCULT SYNDICATE PASS
-                </span>
-              </div>
-              <p className="text-xs text-zinc-300 leading-relaxed">
-                Unlock 50 Exclusive Tiers: Neon Void Blade skin for Kai, +50% AFK Patrol Harvest, and Special Grade Exorcist title.
-              </p>
-              <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
-                <div>
-                  <div className="text-[10px] text-zinc-400">UNLIMITED ACCESS</div>
-                  <div className="text-base font-black text-white">₹299 / SEASON</div>
+              {/* Free User Daily Stipend Card in Rail */}
+              <div className="mt-auto p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
+                <div className="text-[9px] font-black text-[#FCEE0A] uppercase mb-1">
+                  DAILY STIPEND
                 </div>
                 <button
-                  onClick={() => {
-                    setSelectedPack({
-                      id: "pass_s1",
-                      name: "Occult Syndicate Pass S1",
-                      amount: 299,
-                      inr: 299,
-                      coins: 100000,
-                    });
-                  }}
-                  className="px-4 py-2 rounded-xl bg-[#FCEE0A] text-black font-black text-xs uppercase hover:bg-yellow-400 shadow-[0_0_20px_rgba(252,238,10,0.5)] active:scale-95 transition-all"
+                  disabled={claimedDailyFree}
+                  onClick={handleClaimFreeDailyGold}
+                  className={cn(
+                    "w-full py-1.5 rounded-lg text-[9px] font-black uppercase transition-all",
+                    claimedDailyFree
+                      ? "bg-slate-800 text-slate-500 cursor-not-allowed"
+                      : "bg-gradient-to-r from-amber-500 to-[#FCEE0A] text-black shadow active:scale-95"
+                  )}
                 >
-                  UPGRADE PASS
+                  {claimedDailyFree ? "CLAIMED ✓" : "FREE 2.5K 🪙"}
                 </button>
               </div>
-            </GlassCard>
-          </div>
-        )}
+            </div>
 
-        {/* Tab 3: Wardrobe Skins */}
-        {activeTab === "SKINS" && (
-          <div className="flex-1 space-y-3 overflow-y-auto pr-1 text-center py-8 text-zinc-400 text-xs">
-            <Sparkles className="w-8 h-8 text-[#00F0FF] mx-auto mb-2 animate-spin" />
-            <div>NEW SAKUGA WARDROBE DROPPING THIS CHAPTER</div>
-          </div>
-        )}
+            {/* Right Side: Product Cards Grid */}
+            <div className="flex-1 p-4 sm:p-5 overflow-y-auto">
+              
+              {/* CATEGORY 1: SPECIAL PACKS (67cdfe53) */}
+              {activeCategory === "SPECIAL" && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="p-4 rounded-xl bg-slate-900 border border-amber-500/50 flex flex-col justify-between">
+                    <div>
+                      <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[9px] font-black uppercase">
+                        2X VALUE // LIMITED
+                      </span>
+                      <h3 className="text-base font-black text-white uppercase mt-1">Special Supply</h3>
+                      <p className="text-xs text-slate-400 mt-1">Materials 1,000 • Bottle Caps 50 • Barbed Wire 30</p>
+                      <div className="text-4xl my-3">📦</div>
+                    </div>
+                    <button
+                      onClick={() => handlePurchase("Special Supply Pack", "USD $1.99")}
+                      className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-[#FCEE0A] text-black font-black text-xs uppercase shadow hover:brightness-110 active:scale-95"
+                    >
+                      USD $1.99 (TEST FREE)
+                    </button>
+                  </div>
 
-        {/* UPI Payment Modal Bridge */}
-        {selectedPack && (
-          <UPIPaymentModal
-            isOpen={!!selectedPack}
-            onClose={() => setSelectedPack(null)}
-            pack={selectedPack}
-            onSuccess={() => {
-              setSelectedPack(null);
-              toast.success("TRANSACTION VERIFIED // CHIPS DEPOSITED!");
-            }}
-          />
-        )}
+                  <div className="p-4 rounded-xl bg-slate-900 border border-[#00F0FF]/50 flex flex-col justify-between">
+                    <div>
+                      <span className="px-2 py-0.5 rounded bg-[#00F0FF]/20 text-[#00F0FF] text-[9px] font-black uppercase">
+                        5X VALUE // FIRST PURCHASE
+                      </span>
+                      <h3 className="text-base font-black text-white uppercase mt-1">First Purchase Pack</h3>
+                      <p className="text-xs text-slate-400 mt-1">Bullets 1,000 + Permanent 20% XP Booster</p>
+                      <div className="text-4xl my-3">🗃️</div>
+                    </div>
+                    <button
+                      onClick={() => handlePurchase("First Purchase Pack", "USD $2.99")}
+                      className="w-full py-2.5 rounded-xl bg-[#00F0FF] text-black font-black text-xs uppercase shadow hover:brightness-110 active:scale-95"
+                    >
+                      USD $2.99 (TEST FREE)
+                    </button>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-900 border border-purple-500/50 flex flex-col justify-between">
+                    <div>
+                      <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 text-[9px] font-black uppercase">
+                        15 DAYS SUBSCRIPTION
+                      </span>
+                      <h3 className="text-base font-black text-white uppercase mt-1">15 Day Bullet Pass</h3>
+                      <p className="text-xs text-slate-400 mt-1">Get 2,000 Daily Bullets delivered to mailbox for 15 days!</p>
+                      <div className="text-4xl my-3">📅</div>
+                    </div>
+                    <button
+                      onClick={() => handlePurchase("15 Day Bullet Pass", "USD $9.99")}
+                      className="w-full py-2.5 rounded-xl bg-purple-600 text-white font-black text-xs uppercase shadow hover:brightness-110 active:scale-95"
+                    >
+                      USD $9.99 (TEST FREE)
+                    </button>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-900 border border-rose-500/50 flex flex-col justify-between">
+                    <div>
+                      <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 text-[9px] font-black uppercase">
+                        SPECIAL CHEST PACK
+                      </span>
+                      <h3 className="text-base font-black text-white uppercase mt-1">Archon Overlord Chest</h3>
+                      <p className="text-xs text-slate-400 mt-1">Materials 10,000 • Bottle Caps 500 • Barbed Wire 300</p>
+                      <div className="text-4xl my-3">🧰</div>
+                    </div>
+                    <button
+                      onClick={() => handlePurchase("Archon Overlord Chest", "USD $4.99")}
+                      className="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 text-white font-black text-xs uppercase shadow hover:brightness-110 active:scale-95"
+                    >
+                      USD $4.99 (TEST FREE)
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* CATEGORY 2: GOLD PACKS (270cc33f) */}
+              {activeCategory === "GOLD" && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-center flex flex-col justify-between">
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400">POPULAR</span>
+                      <div className="text-3xl my-2">🪙</div>
+                      <div className="text-sm font-black text-white">1,000 PopCoins</div>
+                    </div>
+                    <button
+                      onClick={() => handlePurchase("1,000 PopCoins", "90 Bullets")}
+                      className="w-full mt-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#FCEE0A] font-bold text-xs border border-slate-700"
+                    >
+                      90 BULLETS 🔫
+                    </button>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-900 border border-amber-500/50 text-center flex flex-col justify-between">
+                    <div>
+                      <span className="text-[10px] font-bold text-amber-400">BEST VALUE (10% BONUS)</span>
+                      <div className="text-3xl my-2">💰</div>
+                      <div className="text-sm font-black text-white">2,800 PopCoins</div>
+                    </div>
+                    <button
+                      onClick={() => handlePurchase("2,800 PopCoins", "250 Bullets")}
+                      className="w-full mt-3 py-2 rounded-lg bg-amber-500 text-black font-black text-xs shadow hover:brightness-110"
+                    >
+                      250 BULLETS 🔫
+                    </button>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-900 border border-purple-500/50 text-center flex flex-col justify-between">
+                    <div>
+                      <span className="text-[10px] font-bold text-purple-400">35% MEGA BONUS</span>
+                      <div className="text-3xl my-2">🏆</div>
+                      <div className="text-sm font-black text-white">13,500 PopCoins</div>
+                    </div>
+                    <button
+                      onClick={() => handlePurchase("13,500 PopCoins", "900 Bullets")}
+                      className="w-full mt-3 py-2 rounded-lg bg-purple-600 text-white font-black text-xs shadow hover:brightness-110"
+                    >
+                      900 BULLETS 🔫
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* CATEGORY 3: BULLET PACKS */}
+              {activeCategory === "BULLET" && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-center flex flex-col justify-between">
+                    <div>
+                      <div className="text-3xl my-2">🔫</div>
+                      <div className="text-sm font-black text-white">200 Bullets</div>
+                    </div>
+                    <button
+                      onClick={() => handlePurchase("200 Bullets", "USD $0.99")}
+                      className="w-full mt-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#00F0FF] font-bold text-xs border border-slate-700"
+                    >
+                      USD $0.99
+                    </button>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-900 border border-[#00F0FF]/50 text-center flex flex-col justify-between">
+                    <div>
+                      <span className="text-[10px] font-bold text-[#00F0FF]">5% BONUS</span>
+                      <div className="text-3xl my-2">⚡</div>
+                      <div className="text-sm font-black text-white">550 Bullets</div>
+                    </div>
+                    <button
+                      onClick={() => handlePurchase("550 Bullets", "USD $2.99")}
+                      className="w-full mt-3 py-2 rounded-lg bg-[#00F0FF] text-black font-black text-xs shadow hover:brightness-110"
+                    >
+                      USD $2.99
+                    </button>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-900 border border-amber-500/50 text-center flex flex-col justify-between">
+                    <div>
+                      <span className="text-[10px] font-bold text-amber-400">10% BONUS</span>
+                      <div className="text-3xl my-2">💎</div>
+                      <div className="text-sm font-black text-white">1,200 Bullets</div>
+                    </div>
+                    <button
+                      onClick={() => handlePurchase("1,200 Bullets", "USD $5.99")}
+                      className="w-full mt-3 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-[#FCEE0A] text-black font-black text-xs shadow hover:brightness-110"
+                    >
+                      USD $5.99
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* CATEGORY 4: UPGRADE ITEMS (f250b44a) */}
+              {activeCategory === "UPGRADE" && (
+                <div className="space-y-3">
+                  {[
+                    { name: "Frag Grenade", tier: "NORMAL", desc: "LV.1 ➔ LV.2 (Damage +700 ➔ +1,000)", cost: 30, icon: "💣" },
+                    { name: "Field Manual", tier: "EPIC", desc: "LV.3 ➔ LV.4 (Max Level for all survivors +10 ➔ +12)", cost: 70, icon: "📖" },
+                    { name: "Combat Knife", tier: "RARE", desc: "LV.3 ➔ LV.4 (Activation per Play +1 ➔ +2)", cost: 200, icon: "🗡️" },
+                    { name: "Stimulant Syringe", tier: "UNIQUE", desc: "LV.1 ➔ LV.2 (Speed +6 ➔ +9)", cost: 100, icon: "💉" },
+                  ].map((up, i) => (
+                    <div key={i} className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span className="text-3xl">{up.icon}</span>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-black text-white uppercase">{up.name}</span>
+                            <span className="px-1.5 py-0.2 rounded bg-slate-800 text-[8px] font-bold text-slate-300 border border-slate-700">
+                              {up.tier}
+                            </span>
+                          </div>
+                          <div className="text-xs text-slate-400 font-mono mt-0.5">{up.desc}</div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => handlePurchase(`${up.name} Upgrade`, `${up.cost} Caps`)}
+                        className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase shadow active:scale-95 shrink-0"
+                      >
+                        {up.cost} CAPS 🪙
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* CATEGORY 5: VIP SHOP */}
+              {activeCategory === "VIP" && (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-r from-purple-900/40 via-slate-900 to-slate-900 border border-purple-500/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                      <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-black uppercase">
+                        SEASON 1 ACCESS
+                      </span>
+                      <h3 className="text-base font-black text-white uppercase mt-1">
+                        Syndicate Battle Pass [PREMIUM]
+                      </h3>
+                      <p className="text-xs text-slate-400 mt-1">
+                        Unlocks 50 tiers of rewards, instant SS Kai Cyber Skin, and 2x daily mission currencies.
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => handlePurchase("Syndicate Battle Pass", "USD $9.99")}
+                      className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-[#FCEE0A] text-black font-black text-xs uppercase shadow hover:brightness-110 active:scale-95 shrink-0"
+                    >
+                      ACTIVATE ($9.99)
+                    </button>
+                  </div>
+                </div>
+              )}
+
+            </div>
+          </div>
+        </motion.div>
       </motion.div>
-    </div>
+    </AnimatePresence>
   );
 }
-
-export default BlackMarketPanel;
