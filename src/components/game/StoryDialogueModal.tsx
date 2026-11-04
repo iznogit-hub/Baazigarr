@@ -18,27 +18,27 @@ interface StoryDialogueModalProps {
 }
 
 const AGENT_DIALOGUES_WIN_EN = [
-  "Impressive move, Operative. Marine Drive's tides are turning in your favor...",
-  "Hats off to your card bluffs! The underworld syndicate acknowledges your dominance.",
-  "All regional bosses are taking note of your streak. The next sector won't be this easy!",
+  "Incredible execution, Hunter. The agency's demonic frequency is synchronizing in your favor...",
+  "Flawless rhythm timing! Kai's dual blades sliced clean through my Shikigami wards.",
+  "All Sector commanders are taking note of your streak. The next agency tower won't be this easy!",
 ];
 
 const AGENT_DIALOGUES_LOSS_EN = [
-  "Head back to the practice tables, Operative!",
-  "Underworld tables demand real precision. Better luck next hand!",
-  "Refine your card strategy. Re-train for the next sector assault!",
+  "Your 128 BPM rhythm fell out of sync, Hunter! Recalibrate and strike again.",
+  "Rogue Shikigami demons grant zero mercy. Perfect your parry window before returning!",
+  "Refine your squad formation. Re-train with Sovereign Aoi for the next sector assault!",
 ];
 
 const AGENT_DIALOGUES_WIN_HINGLISH = [
-  "Aapki chaal mein dum tha, Operative. Marine Drive ka mausam badal raha hai...",
-  "Hats off to your card bluffs! Underworld syndicate accepts your dominance in this sector.",
-  "Sabhi boss tumhare baare mein baat kar rahe hain. Next sector won't be this easy!",
+  "Shandar execution, Hunter! Agency towers ka demonic frequency aapke favor me sync ho raha hai...",
+  "Kamaal ka rhythm timing! Kai ke obsidian blades ne Shikigami barrier ko dharashayi kar diya.",
+  "Sabhi Sector bosses tumhari streak notice kar rahe hain. Next agency tower will be brutal!",
 ];
 
 const AGENT_DIALOGUES_LOSS_HINGLISH = [
-  "Abhi gully mein wapas jao aur Teen Patti ki practice karo, Operative!",
-  "Underworld tables request real stakes. Better luck next hand!",
-  "Chor Bazaar ka rasta yahin se jata hai. Train for the next sector assault!",
+  "Aapka 128 BPM rhythm drop out-of-sync tha, Hunter! Recalibrate karke wapas aao.",
+  "Rogue Shikigami demons reham nahi karte. Parry timing perfect karo boss!",
+  "Squad formation improve karo. Sovereign Aoi ke saath train karke agla sector assault launch karo!",
 ];
 
 

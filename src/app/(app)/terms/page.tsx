@@ -36,34 +36,34 @@ export default function TermsPage() {
         {/* 1. WELCOME TO SEASON 1 */}
         <section className="bg-[#131923]/60 border border-[#00F0FF]/20 p-5 [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)]">
           <h2 className="text-lg font-black text-[#00F0FF] font-orbitron uppercase mb-2 flex items-center gap-2">
-            <Sparkles size={18} /> Welcome to Season 01!
+            <Sparkles size={18} /> Welcome to My Demon Idol: Iron Legacy!
           </h2>
           <p className="text-xs font-sans text-neutral-300 leading-relaxed">
-            Famous Society Season 01 me aapka swagat hai. Yahan aap Teen Patti, Blackjack, Texas Hold&apos;em, Rummy, aur 19 doosre card protocols (kul 23 protocols) bina kisi download ke direct browser me play kar sakte hain.
+            Welcome to My Demon Idol: Iron Legacy (Season 01). Command Kai: The Fool (Arcana 0) and the 5-Tier Occult Squad across overrun K-Pop agency sectors. Master the 128 BPM Beat-Drop rhythm combat protocols directly in your browser with zero downloads.
           </p>
         </section>
 
         {/* 2. FAIR PLAY RULES */}
         <section className="space-y-2">
-          <h3 className="text-base font-black text-white font-orbitron uppercase">1. Simple Game Rules & Fair Play</h3>
+          <h3 className="text-base font-black text-white font-orbitron uppercase">1. Combat Protocols & Fair Play</h3>
           <p className="text-xs font-sans text-[#94a3b8] leading-relaxed">
-            Sabhi 23 card games standard probability math rules aur SHA-256 Provably Fair cryptographic protocol par chalte hain. Fair play mandatory hai.
+            All tactical combat encounters and rhythm QTE inputs run on deterministic 60 FPS combat simulation with SHA-256 Provably Fair verification. Macro cheating and client modification are strictly prohibited.
           </p>
         </section>
 
         {/* 3. VIRTUAL CURRENCY */}
         <section className="space-y-2">
-          <h3 className="text-base font-black text-white font-orbitron uppercase">2. PopCoins & Wallet Chips</h3>
+          <h3 className="text-base font-black text-white font-orbitron uppercase">2. Soul Slag & Demon Diamonds</h3>
           <p className="text-xs font-sans text-[#94a3b8] leading-relaxed">
-            PopCoins in-game entertainment credits hain jo table wagers, tournament entry fees, aur card skins ke liye use hote hain.
+            Soul Slag and Demon Diamonds are in-game progression currencies utilized for Operative weapon refinement, Major Arcana Audition summons, and Sector clearance bounties.
           </p>
         </section>
 
         {/* 4. INSTAGRAM INTENT CONNECT */}
         <section className="space-y-2">
-          <h3 className="text-base font-black text-white font-orbitron uppercase">3. Friend Invites & Instagram Deep-Links</h3>
+          <h3 className="text-base font-black text-white font-orbitron uppercase">3. Operative Squad Invites & Clan Duels</h3>
           <p className="text-xs font-sans text-[#94a3b8] leading-relaxed">
-            Aap dosto ko direct Instagram handle links ke through challenge kar sakte hain.
+            Challenge rival Idol Commanders directly via encrypted syndicate duel links and climb the Global Agency Billboard leaderboard.
           </p>
         </section>
 

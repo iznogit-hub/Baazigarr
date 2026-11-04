@@ -20,9 +20,9 @@ interface FriendsModalProps {
 
 const MOCK_FRIENDS = [
   { id: "op_99", username: "Vikrant_Don", mmr: 2450, isOnline: true, avatar: "/agents/agent (1).jpg", status: "In Live Arena" },
-  { id: "op_42", username: "Naina_Queen", mmr: 4800, isOnline: true, avatar: "/avatars/assassin_1.jpg", status: "In High-Roller Lobby" },
+  { id: "op_42", username: "Naina_Queen", mmr: 4800, isOnline: true, avatar: "/avatars/assassin_1.jpg", status: "In Apex Raid Lobby" },
   { id: "op_15", username: "Rawat_Enforcer", mmr: 1850, isOnline: false, avatar: "/agents/agent (11).jpg", status: "Offline (2h ago)" },
-  { id: "op_07", username: "Srinivas_Tech", mmr: 3200, isOnline: true, avatar: "/agents/agent (31).jpg", status: "In Rummy Table" },
+  { id: "op_07", username: "Srinivas_Tech", mmr: 3200, isOnline: true, avatar: "/agents/agent (31).jpg", status: "In Domain Purge Arena" },
 ];
 
 export function FriendsModal({ isOpen, onClose }: FriendsModalProps) {

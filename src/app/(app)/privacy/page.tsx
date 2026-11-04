@@ -39,7 +39,7 @@ export default function PrivacyPage() {
             <Lock size={18} /> Simple Privacy Promise
           </h2>
           <p className="text-xs font-sans text-neutral-300 leading-relaxed">
-            Famous Society me aapki privacy 100% safe hai. Google Sign-In se hum sirf basic profile info (name, email, avatar) lete hain taaki aapke PopCoins aur rank progress secure Google Firestore me save ho sake.
+            My Demon Idol: Iron Legacy protects your operative identity and game progression. Google Sign-In secures your account so that Soul Slag, Demon Diamonds, Operative roster levels, and Billboard raid rankings are synchronized in real-time.
           </p>
         </section>
 
@@ -47,9 +47,9 @@ export default function PrivacyPage() {
         <section className="space-y-2">
           <h3 className="text-base font-black text-white font-orbitron uppercase">1. Information We Collect</h3>
           <p className="text-xs font-sans text-[#94a3b8] leading-relaxed">
-            • Aapka Google profile name aur email login account ke liye.<br />
-            • In-game statistics, PopCoin wallet balance, aur tournament ranks.<br />
-            • Koi bhi sensitive personal financial password ya document collect nahi hota.
+            • Your authenticated commander handle and email address.<br />
+            • In-game combat statistics, Soul Slag balances, and Sector clear ratings.<br />
+            • Zero banking or sensitive financial information is ever stored or processed on our servers.
           </p>
         </section>
 

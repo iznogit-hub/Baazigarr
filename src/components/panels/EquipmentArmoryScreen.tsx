@@ -51,7 +51,7 @@ export const ARMORY_INVENTORY: EquipmentItem[] = [
   },
   {
     id: "eq_2",
-    name: "Arcana Void Cards",
+    name: "Arcana Void Seals",
     slot: "SUB",
     icon: "🎴",
     tier: "EPIC",

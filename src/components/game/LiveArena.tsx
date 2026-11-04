@@ -223,36 +223,36 @@ export function LiveArena() {
       } else if (status === "AGENT_WIN" || status === "PLAYER_BUST") {
         return `ROUND COMPLETE. ${currentMatch?.opponentName || 'Opponent'} took the pot.`;
       }
-      return "Hand finished. Stakes distributed.";
+      return "Combat clash complete. Sector rewards allocated.";
     }
 
     if (isMyTurn) {
       if (gameType === "TEEN_PATTI") {
         return myState?.isBlind 
-          ? "⚡ YOUR TURN (Playing Blind) — Bet at half rate with 'Blind', or tap 'See Cards' to view your hand."
-          : `⚡ YOUR TURN (Seen Cards) — Tap 'Chaal' to match the bet (${myState?.currentStake || 100} PopCoins), 'Show' to compare cards, or 'Fold'.`;
+          ? "⚡ YOUR TURN (Blind Stance) — Strike at half rate with 'Blind Rush', or tap 'Focus Stance' to engage 2x Overdrive."
+          : `⚡ YOUR TURN (Focused Stance) — Tap 'Kinetic Strike' to match clash stakes, 'Execution Clash' to duel, or 'Disengage'.`;
       }
       if (gameType === "POKER") {
-        return "⚡ YOUR TURN — 'Check' to pass for free, 'Call' to match the bet, 'Raise' to double stakes, or 'Fold'.";
+        return "⚡ YOUR TURN — 'Hold Stance' to pass, 'Match Line' to hold battleline, 'Overdrive Surge' to push, or 'Retreat Squad'.";
       }
       if (gameType === "BLACKJACK") {
-        return `⚡ YOUR TURN (Total: ${myState?.score || 0}) — 'Hit' to draw another card, 'Stand' to hold, or 'Double Down'.`;
+        return `⚡ YOUR TURN (Frequency: ${myState?.score || 0}) — 'Beat-Drop Strike' to attack on 128 BPM, 'Lock Frequency' to hold, or 'Limit Break'.`;
       }
       if (gameType === "RUMMY") {
         return !myState?.hasDrawnThisTurn 
-          ? "⚡ YOUR TURN — Draw 1 card from the Main Deck or Discard Pile to start."
-          : "⚡ YOUR TURN — Pick a card from your hand and tap 'Discard', or tap 'Declare' if your sets are ready.";
+          ? "⚡ YOUR TURN — Summon 1 Arcana Seal from Occult Pool or harvest from the Slag Pile."
+          : "⚡ YOUR TURN — Select a seal to purge, or tap 'Domain Expansion' when your 13-seal formation is complete.";
       }
       if (gameType === "HI_LO") {
-        return "⚡ YOUR TURN — Predict if the next card will be Higher or Lower than the visible card.";
+        return "⚡ YOUR TURN — Predict if the next kinetic burst will exceed current frequency.";
       }
       if (gameType === "ANDAR_BAHAR") {
-        return "⚡ YOUR TURN — Place your wager on either Andar (Inside) or Bahar (Outside).";
+        return "⚡ YOUR TURN — Select Assault Stance or Counter Stance for the next clash.";
       }
       if (gameType === "WAR") {
         return gameState?.isInWar 
-          ? "🔥 WAR DECLARED! Double your bet to Go to War, or Surrender half your stake."
-          : "⚡ YOUR TURN — Draw your battle card to challenge your opponent.";
+          ? "🔥 ALL-OUT OVERDRIVE! Double down to push through, or Disengage."
+          : "⚡ YOUR TURN — Deploy your vanguard kinetic strike.";
       }
       return "⚡ YOUR TURN — Choose your action below to resolve your move.";
     } else {
@@ -527,14 +527,14 @@ export function LiveArena() {
               <span className="hidden sm:inline">HINT</span>
             </button>
 
-            {/* HAND RANKINGS & SUIT CHART BUTTON */}
+            {/* COMBAT FORMATIONS & STANCE CHART BUTTON */}
             <button
               onClick={() => { play("click"); triggerHaptic("tap"); setShowHandChartModal(true); }}
-              title="Inspect Suit Hierarchy & Hand Rankings (Press H)"
+              title="Inspect Stance Hierarchy & Combat Formations (Press H)"
               className="flex items-center gap-1 bg-[#00F0FF]/15 hover:bg-[#00F0FF]/30 border border-[#00F0FF]/45 text-[#00F0FF] px-2 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_10px_rgba(0,240,255,0.25)]"
             >
               <Trophy size={11} className="text-[#00F0FF]" />
-              <span className="hidden sm:inline">HAND RANKINGS</span>
+              <span className="hidden sm:inline">FORMATIONS</span>
             </button>
 
             {/* PROVABLY FAIR BUTTON */}

@@ -70,7 +70,7 @@ const SECTORS = [
     protocol: "RUMMY",
     threatLevel: "CRITICAL",
     minMmr: 2000,
-    loot: "+150,000 Soul Slag & Wall Street Deck",
+    loot: "+150,000 Soul Slag & Wall Street Occult Core",
     desc: "Skyscraper penthouses and algorithmic high-stakes financial vaults run by rogue demons.",
     isUnlocked: true,
     coords: { top: "35%", left: "25%" },
@@ -90,6 +90,14 @@ const SECTORS = [
     coords: { top: "52%", left: "58%" },
   },
 ];
+
+const PROTOCOL_NAMES: Record<string, string> = {
+  TEEN_PATTI: "TACTICAL BLADE DUEL (3-STRIKE)",
+  POKER: "OCCULT ARMY CLASH (5-TIER)",
+  BLACKJACK: "128 BPM RHYTHM ASSAULT",
+  RUMMY: "SHIKIGAMI DOMAIN PURGE",
+  GIN_RUMMY: "ARCANA COUNTER MELD",
+};
 
 export default function SectorMapPage() {
   const router = useRouter();
@@ -222,7 +230,7 @@ export default function SectorMapPage() {
 
           <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-neutral-400">
             <span>6 SECTORS READY FOR INFILTRATION</span>
-            <span className="text-[#FCEE0A] font-bold">ACTIVE PROTOCOL: {selectedSector.protocol}</span>
+            <span className="text-[#FCEE0A] font-bold">COMBAT PROTOCOL: {PROTOCOL_NAMES[selectedSector.protocol] || selectedSector.protocol}</span>
           </div>
         </div>
 

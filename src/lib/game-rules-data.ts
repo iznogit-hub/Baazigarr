@@ -56,21 +56,21 @@ export interface GameRuleData {
 export const GAME_RULES_DATA: Record<string, GameRuleData> = {
   TEEN_PATTI: {
     id: "TEEN_PATTI",
-    name: "Teen Patti",
-    tagline: "The Indian 3-Card Flash Syndicate Duel",
+    name: "Tactical Blade Duel (3-Strike)",
+    tagline: "Kai's 3-Strike Kinetic Combat Protocol",
     category: "popular",
-    badge: "POPULAR",
+    badge: "CORE ARENA",
     color: "text-[#00F0FF]",
-    deckSize: "52 Cards (Standard)",
-    playerCount: "2 Players (Heads-Up)",
-    overview: "Teen Patti (3 Cards / Flash) is a fast-paced Indian card game. Players are dealt 3 cards and wager chips on who holds the superior 3-card poker hand before showdown.",
-    overviewHi: "Teen Patti 3-card ka lokpriya desi game hai jisme sabse badi 3-card ranking hand pot jeetti hai.",
+    deckSize: "3 Kinetic Blade Charges",
+    playerCount: "1v1 Head-to-Head Clash",
+    overview: "Tactical Blade Duel is Kai's signature combat protocol. Strike with dual obsidian daggers in rapid 3-beat sequences. Switch between Blind Stance (unfocused 1x overdrive) and Focused Stance (2x hype concentration) before triggering the final execution clash.",
+    overviewHi: "Kai ka signature 3-strike kinetic protocol: Blind Stance me half overdrive se strike karein ya Focused Stance me 2x hype deploy karein.",
     howToPlay: [
-      { step: 1, title: "Boot / Ante Wager", desc: "Both players deposit equal boot chips into the center table pot." },
-      { step: 2, title: "Card Deal", desc: "Each player receives 3 cards face-down." },
-      { step: 3, title: "Blind vs Seen Mode", desc: "You can wager without looking ('BLIND' at 1x cost) or peek at your cards ('CHAAL' at 2x cost)." },
-      { step: 4, title: "Betting Rounds", desc: "Raise stakes, match bets, or 'PACK' (fold) to minimize chip loss." },
-      { step: 5, title: "Showdown & Victory", desc: "When only 2 players remain, call 'SHOW' to compare 3-card hand rankings. Highest hand takes the pot." }
+      { step: 1, title: "Combat Ante", desc: "Both operatives deposit equal combat stakes into the central domain pool." },
+      { step: 2, title: "Blade Charging", desc: "Each operative primes 3 kinetic blade strike charges." },
+      { step: 3, title: "Blind vs Focused Stance", desc: "Strike without target lock ('BLIND RUSH' at 1x cost) or focus tactical sight ('FOCUSED STANCE' at 2x cost)." },
+      { step: 4, title: "Combat Exchanges", desc: "Escalate kinetic force, match strikes, or 'DISENGAGE' to preserve Soul Slag." },
+      { step: 5, title: "Execution Clash", desc: "When clash resolves, compare 3-strike formation rankings. Superior formation claims the sector bounty." }
     ],
     suitRanking: {
       order: [
@@ -147,20 +147,20 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
 
   POKER: {
     id: "POKER",
-    name: "Texas Hold'em Poker",
-    tagline: "High Stakes No-Limit Poker Warfare",
+    name: "Occult Army Clash (5-Tier)",
+    tagline: "5-Tier Occult Squad Clash with K-Pop Rhythm QTE",
     category: "popular",
-    badge: "HIGH STAKES",
+    badge: "5-TIER SQUAD",
     color: "text-amber-400",
-    deckSize: "52 Cards",
-    playerCount: "2 Players (Heads-Up)",
-    overview: "Texas Hold'em is the world's most famous poker game. Players combine their 2 private hole cards with 5 shared community cards on board to formulate the best 5-card poker hand.",
+    deckSize: "5-Tier Squad Formations",
+    playerCount: "1v1 Head-to-Head Clash",
+    overview: "Occult Army Clash pits your 5-tier agency squad (Fanatics, Trainees, Ciphers, Titans, Apex Sub-Bosses) against rogue Shikigami bosses. Assemble cohesive strike formations to break the enemy frontline.",
     howToPlay: [
-      { step: 1, title: "Blinds Posted", desc: "Small Blind & Big Blind are posted into the pot." },
-      { step: 2, title: "Pre-Flop Deal", desc: "Each player receives 2 private hole cards face-down." },
-      { step: 3, title: "The Flop", desc: "3 community cards are dealt face-up on the center board. First post-flop betting round." },
-      { step: 4, title: "The Turn & River", desc: "4th and 5th community cards dealt one by one, each followed by betting (Check, Call, Raise, Fold)." },
-      { step: 5, title: "Showdown", desc: "Best 5-card combination from 7 available cards wins the pot." }
+      { step: 1, title: "Frontline Stakes", desc: "Small & Big Overdrive stakes are committed to the battlefield." },
+      { step: 2, title: "Squad Priming", desc: "Each commander primes 2 private operative seals." },
+      { step: 3, title: "The Frontline Clash", desc: "3 community tactical battlefield zones are revealed. First formation response round." },
+      { step: 4, title: "The Overdrive Surge", desc: "4th and 5th battlefield frequencies deploy. Match lines, surge overdrive, or fall back." },
+      { step: 5, title: "Final Resolution", desc: "Best 5-unit formation from 7 deployed seals breaches the enemy line." }
     ],
     suitRanking: {
       order: [
@@ -262,20 +262,20 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
 
   BLACKJACK: {
     id: "BLACKJACK",
-    name: "Blackjack 21",
-    tagline: "Beat the Syndicate House Dealer to 21",
+    name: "128 BPM Rhythm Assault",
+    tagline: "Limit Break 21: High-Frequency Beat-Drop Combat",
     category: "popular",
-    badge: "ALGO 21",
+    badge: "128 BPM",
     color: "text-indigo-400",
-    deckSize: "52 Cards (Multi-deck Shoe)",
-    playerCount: "1 Player vs Dealer",
-    overview: "Aim for a total hand score closer to 21 than the dealer without going over (busting). Face cards are worth 10, Aces are 1 or 11.",
+    deckSize: "Demonic Rhythm Frequency",
+    playerCount: "1 Commander vs Sector Boss",
+    overview: "Aim for a harmonic frequency score closest to 21 without overloading your demonic core (overcharging). Sync beat-drop strikes with the 128 BPM K-Pop anthem to maximize damage.",
     howToPlay: [
-      { step: 1, title: "Place Bet", desc: "Set your wager chip amount on the table." },
-      { step: 2, title: "Initial Deal", desc: "Player receives 2 cards face-up. Dealer gets 1 card up, 1 down." },
-      { step: 3, title: "Player Actions", desc: "Hit (request extra card), Stand (lock current total), or Double Down (double bet for 1 card)." },
-      { step: 4, title: "Dealer Turn", desc: "Dealer reveals hidden card and must hit until reaching at least 17." },
-      { step: 5, title: "Payout Resolution", desc: "Natural Blackjack pays 3:2. Higher score <= 21 wins 1:1." }
+      { step: 1, title: "Combat Ante", desc: "Commit Soul Slag stakes to initialize the rhythm clash." },
+      { step: 2, title: "Opening Frequency", desc: "You receive 2 initial frequency charges; the sector boss shows 1 active charge." },
+      { step: 3, title: "Combat Actions", desc: "Beat-Drop Strike (trigger extra frequency pulse), Lock Frequency (store charge), or Limit Break 2x (double down for final blow)." },
+      { step: 4, title: "Boss Retaliation", desc: "Sector boss charges frequency until reaching threshold 17." },
+      { step: 5, title: "Climax Resolution", desc: "Perfect 21 Limit Break triggers instant critical overdrive." }
     ],
     suitRanking: {
       order: [
@@ -478,19 +478,19 @@ export const GAME_RULES_DATA: Record<string, GameRuleData> = {
 
   RUMMY: {
     id: "RUMMY",
-    name: "Indian Rummy",
-    tagline: "13-Card Melds & Pure Sequence Mastery",
+    name: "Shikigami Domain Purge",
+    tagline: "13-Arcana Seal Formation & Domain Expansion",
     category: "popular",
-    badge: "MELDS",
+    badge: "DOMAIN PURGE",
     color: "text-purple-400",
-    deckSize: "104 Cards (2 Decks + 2 Printed Jokers)",
-    playerCount: "2 Players (Heads-Up)",
-    overview: "Form 13 cards into valid sets and sequences. A valid declaration requires at least TWO sequences, one of which MUST be a Pure Sequence (without Jokers).",
+    deckSize: "Occult Arcana Deck",
+    playerCount: "1v1 Head-to-Head Clash",
+    overview: "Cleanse corrupted demonic frequency zones by aligning pure sequences of Arcana seals. Assemble a full 13-seal formation to trigger the reality-warping Domain Expansion finisher.",
     howToPlay: [
-      { step: 1, title: "13 Cards Dealt", desc: "Each player receives 13 cards; wild Joker is cut from deck." },
-      { step: 2, title: "Draw Card", desc: "On your turn, draw one card from closed deck or open discard pile." },
-      { step: 3, title: "Meld Cards", desc: "Arrange into Pure Sequences, Impure Sequences, and Sets." },
-      { step: 4, title: "Discard & Declare", desc: "Discard 1 card into finish slot to declare valid 13-card showdown." }
+      { step: 1, title: "13 Seals Primed", desc: "Each commander receives 13 occult seals; wild Arcana Joker is drawn." },
+      { step: 2, title: "Draw Seal", desc: "On your turn, summon one seal from the occult pool or harvest from the slag pile." },
+      { step: 3, title: "Form Sequences", desc: "Align seals into Pure Sequences and harmonic Arcana sets." },
+      { step: 4, title: "Domain Expansion", desc: "Purge 1 unaligned seal and trigger the 13-seal Domain Expansion finisher." }
     ],
     suitRanking: {
       order: [

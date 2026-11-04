@@ -26,20 +26,20 @@ export function generateTacticalHint(
 ): TacticalAdvice {
   const normalizedGame = gameType || "TEEN_PATTI";
 
-  // 1. BLIND STATE (Teen Patti / Blind Mode)
+  // 1. BLIND STATE (Blind Stance)
   if (isBlind && normalizedGame === "TEEN_PATTI") {
     return {
       gameType: normalizedGame,
-      gameName: "Teen Patti",
-      expertName: "Vikrant 'The Ghost' Roy",
-      expertTitle: "Syndicate High-Roller Strategist",
-      recommendedAction: "STAY BLIND FOR 1-2 ROUNDS OR SEE CARDS",
+      gameName: "Tactical Blade Duel",
+      expertName: "Sovereign Aoi",
+      expertTitle: "Occult Overwatch Commander",
+      recommendedAction: "MAINTAIN BLIND RUSH STANCE OR ENGAGE FOCUSED SIGHT",
       actionType: "CAUTIOUS",
       confidenceScore: 78,
       riskLevel: "BALANCED",
-      strategicRationale: "Playing blind costs 50% less chips than seen players (1x vs 2x). Staying blind for 2 rounds exerts psychological and financial pressure on seen opponents.",
-      statisticalInsight: "Seen players pay double stake every turn. If your bankroll is comfortable, force them to pay the premium before seeing your cards.",
-      proTip: "If opponent raises aggressively more than 2x, click 'SEE CARDS' immediately to evaluate your true hand strength."
+      strategicRationale: "Striking in Blind Stance consumes 50% less Overdrive than focused strikes (1x vs 2x). Sustaining Blind Stance exerts heavy psychological pressure on rival targets.",
+      statisticalInsight: "Focused opponents pay double Overdrive every combat turn. Force them to expend reserves before focusing your blade sights.",
+      proTip: "If opponent surges with aggressive force, activate 'FOCUS STANCE' immediately to engage 2x Overdrive."
     };
   }
 
@@ -501,14 +501,14 @@ function getDefaultAdvice(gameType: string, gameName: string): TacticalAdvice {
   return {
     gameType,
     gameName,
-    expertName: "Syndicate AI Tactician",
-    expertTitle: "Autonomous Probability Engine",
-    recommendedAction: "MAINTAIN DISCIPLINED BET SIZING & OBSERVE SUIT HIERARCHY",
+    expertName: "Sovereign Aoi",
+    expertTitle: "Occult Overwatch Commander",
+    recommendedAction: "MAINTAIN DISCIPLINED OVERDRIVE CHARGE & TIMED COUNTERS",
     actionType: "NEUTRAL",
     confidenceScore: 75,
     riskLevel: "BALANCED",
-    strategicRationale: `Evaluate current card combinations and trump hierarchy in ${gameName}. Protect your stack and seize positive expectation opportunities.`,
-    statisticalInsight: "Consistency and bankroll management yield over 65% long-term edge in heads-up matches.",
-    proTip: "Press 'H' at any time to inspect the full Suit Hierarchy & Hand Rankings chart."
+    strategicRationale: `Synchronize kinetic attacks and parry windows in ${gameName}. Protect your Soul Slag reserves and capitalize on positive beat-drop windows.`,
+    statisticalInsight: "Precision 128 BPM timing and disciplined formation management yield a 65% edge in sector clearances.",
+    proTip: "Press 'H' at any time to inspect the full Stance Hierarchy & Combat Formations chart."
   };
 }

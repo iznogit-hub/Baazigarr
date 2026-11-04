@@ -51,7 +51,7 @@ export default function TacticalRadar({
         return {
           label: res.name,
           scorePercentage: scorePct,
-          subtext: `Hand Rank: ${res.rank.replace(/_/g, " ")} • Power ${scorePct}%`,
+          subtext: `Formation: ${res.rank.replace(/_/g, " ")} • Power ${scorePct}%`,
           tier
         };
       }
@@ -60,21 +60,21 @@ export default function TacticalRadar({
         const fullCards = [...playerCards, ...communityCards];
         const score = evaluatePoker(fullCards);
         const scorePct = Math.min(99, Math.max(10, Math.round((score / 100) * 100)));
-        let name = "High Card";
-        if (score >= 90) name = "Royal / Straight Flush";
-        else if (score >= 80) name = "Four of a Kind";
-        else if (score >= 70) name = "Full House";
-        else if (score >= 60) name = "Flush";
-        else if (score >= 50) name = "Straight";
-        else if (score >= 40) name = "Three of a Kind";
-        else if (score >= 30) name = "Two Pair";
-        else if (score >= 20) name = "One Pair";
+        let name = "Vanguard Unit";
+        if (score >= 90) name = "Apex Royal Deluge";
+        else if (score >= 80) name = "Tier 4 Titan Quads";
+        else if (score >= 70) name = "Full Agency Lineup";
+        else if (score >= 60) name = "Harmonic Surge";
+        else if (score >= 50) name = "Continuous Rush";
+        else if (score >= 40) name = "Triple Infiltrator";
+        else if (score >= 30) name = "Dual Stance";
+        else if (score >= 20) name = "Cipher Pair";
 
         const tier = score >= 60 ? "god" : score >= 30 ? "strong" : score >= 20 ? "moderate" : "weak";
         return {
           label: name,
           scorePercentage: scorePct,
-          subtext: `${fullCards.length} Cards evaluated • Score Index: ${score}`,
+          subtext: `${fullCards.length} Arcana Seals • Combat Index: ${score}`,
           tier
         };
       }
@@ -86,9 +86,9 @@ export default function TacticalRadar({
         const isBust = score > 21;
 
         return {
-          label: isBust ? "BUST (>21)" : is21 ? "BLACKJACK 21!" : `TOTAL COUNT: ${score}`,
+          label: isBust ? "OVERHEAT (>21)" : is21 ? "LIMIT BREAK 21!" : `FREQUENCY: ${score}`,
           scorePercentage: isBust ? 0 : Math.round((score / 21) * 100),
-          subtext: isBust ? "Round lost" : is21 ? "Max payout possible" : `Hit Bust Risk: ${bustRisk}%`,
+          subtext: isBust ? "Demonic core overheated" : is21 ? "1080p Limit Break primed" : `Overheat Risk: ${bustRisk}%`,
           tier: is21 ? "god" : score >= 18 ? "strong" : score >= 12 ? "moderate" : "weak"
         };
       }

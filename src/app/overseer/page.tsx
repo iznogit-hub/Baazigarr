@@ -228,7 +228,7 @@ export default function OverseerTerminal() {
                 
                 <motion.div variants={itemVariants} className="bg-red-950/20 border border-red-500/30 p-6 md:p-8 relative overflow-hidden backdrop-blur-md [clip-path:polygon(0_0,calc(100%-20px)_0,100%_20px,100%_100%,0_100%)]">
                   <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter mb-2 font-orbitron"><HackerText text="OVERSEER_SYSTEM_ACTIVE" /></h2>
-                  <p className="text-xs font-mono text-neutral-400">All 13 Syndicate card game protocols active. Real-time Firestore sync enabled.</p>
+                  <p className="text-xs font-mono text-neutral-400">All 13 Occult combat protocols and 128 BPM Beat-Drop engines active. Real-time Firestore sync enabled.</p>
                 </motion.div>
 
                 <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-3 gap-4">

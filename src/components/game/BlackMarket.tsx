@@ -108,29 +108,29 @@ const CARD_DECKS = [
 // ─── 3. TABLE FELT THEMES (ARENA TABLE SKINS) ──────────────────────────────
 
 const TABLE_FELTS = [
-  { id: "felt_emerald_classic", name: "Classic Emerald Casino", color: "Emerald Green", desc: "Original velvet casino felt used in world championship tables.", price: 10000, tag: "CLASSIC", img: "/images/casino (1).jpg" },
-  { id: "felt_cyber_pink", name: "Cyber Neon Pink Felt", color: "Cyber Pink", desc: "Glow-in-the-dark neon pink syndicate arena table.", price: 25000, tag: "NEON", img: "/images/casino (2).jpg" },
-  { id: "felt_midnight_velvet", name: "Midnight High-Roller Felt", color: "Midnight Black", desc: "Deep dark velvet surface with gold betting rings.", price: 30000, tag: "VIP", img: "/images/casino (3).jpg" },
-  { id: "felt_gold_sovereign", name: "24k Gold Sovereign Felt", color: "Solid Gold", desc: "Luxury woven gold fabric table for kingpin showdowns.", price: 50000, tag: "SOVEREIGN", img: "/images/casino (4).jpg" },
-  { id: "felt_crimson_blood", name: "Crimson Syndicate Table", color: "Crimson Red", desc: "Underworld blood red table with syndicate watermark.", price: 20000, tag: "SYNDICATE", img: "/images/casino (5).jpg" },
-  { id: "felt_mandovi_yacht", name: "Mandovi Floating Yacht Felt", color: "Ocean Navy", desc: "Offshore Goan poker cruise luxury oak & navy felt.", price: 35000, tag: "GOA", img: "/images/casino (6).jpg" },
-  { id: "felt_royal_ruby", name: "Royal Palace Ruby Felt", color: "Ruby Velvet", desc: "Jaipur palace royal card room ruby texture.", price: 40000, tag: "PALACE", img: "/images/casino (7).jpg" },
-  { id: "felt_matrix_grid", name: "Underworld Cyber Grid Felt", color: "Matrix Cyan", desc: "Holographic grid table projecting live pot odds.", price: 45000, tag: "CYBER", img: "/images/casino (8).jpg" },
+  { id: "felt_emerald_classic", name: "Tokyo Akihabara Pulse Stage", color: "Pulse Cyan", desc: "Rainy underground cyber arena where rogue Shikigami clash for domain control.", price: 10000, tag: "AKIHABARA", img: "/images/casino (1).jpg" },
+  { id: "felt_cyber_pink", name: "Seoul Gangnam Agency Holo Grid", color: "Cyber Violet", desc: "128 BPM Neon agency towers overlooking Gangnam district.", price: 25000, tag: "GANGNAM", img: "/images/casino (2).jpg" },
+  { id: "felt_midnight_velvet", name: "London Docklands Occult Spire", color: "Midnight Smoke", desc: "Foggy industrial Thames warehouses converted into clandestine occult clashing grounds.", price: 30000, tag: "DOCKLANDS", img: "/images/casino (3).jpg" },
+  { id: "felt_gold_sovereign", name: "Dubai Sovereign Sky Pavilion", color: "Solid Gold", desc: "The supreme seat of the Iron Concord. Only apex Idol Hunter commanders dare ascend.", price: 50000, tag: "SOVEREIGN", img: "/images/casino (4).jpg" },
+  { id: "felt_crimson_blood", name: "Catacomb Blood Chamber", color: "Crimson Red", desc: "Ancient catacomb domain where blood contracts and Tier 5 Apex beasts awaken.", price: 20000, tag: "CATACOMB", img: "/images/casino (5).jpg" },
+  { id: "felt_mandovi_yacht", name: "Offshore Flagship Arena", color: "Ocean Navy", desc: "Floating occult battleship equipped with heavy frequency nullifiers.", price: 35000, tag: "OFFSHORE", img: "/images/casino (6).jpg" },
+  { id: "felt_royal_ruby", name: "Jaipur Ruby Fortress Stage", color: "Ruby Velvet", desc: "Ancient Rajasthani palace fortified with anti-demon kinetic barrier wards.", price: 40000, tag: "FORTRESS", img: "/images/casino (7).jpg" },
+  { id: "felt_matrix_grid", name: "Arcana 0 Void Reality Stage", color: "Matrix Cyan", desc: "Kai's reality-warping 1080p stadium packed with 80,000 screaming cultist fans.", price: 45000, tag: "VOID DOMAIN", img: "/images/casino (8).jpg" },
 ];
 
 // ─── 4. PRESTIGE TITLES & BADGES ───────────────────────────────────────────
 
 const PRESTIGE_TITLES = [
-  { id: "title_hustler", name: "STREET HUSTLER", desc: "Basic street credibility badge for active players.", price: 2500, tag: "COMMON" },
-  { id: "title_highroller", name: "GOA HIGH ROLLER", desc: "Flex status across Goan coastal card lobbies.", price: 10000, tag: "UNCOMMON" },
-  { id: "title_mumbai_don", name: "MUMBAI DON", desc: "Display Marine Drive kingpin insignia on your avatar.", price: 25000, tag: "RARE" },
-  { id: "title_hitman", name: "SYNDICATE HITMAN", desc: "Feared operative badge awarded to high bounty takers.", price: 35000, tag: "EPIC" },
-  { id: "title_cyber_enforcer", name: "CYBER ENFORCER", desc: "Futuristic neon badge showing advanced bot victories.", price: 20000, tag: "RARE" },
+  { id: "title_hustler", name: "RECRUIT INFILTRATOR", desc: "Basic street credibility badge for active Idol Hunters.", price: 2500, tag: "COMMON" },
+  { id: "title_highroller", name: "SPECIAL GRADE HUNTER", desc: "Flex status across competitive Sector billboard ranks.", price: 10000, tag: "UNCOMMON" },
+  { id: "title_mumbai_don", name: "128 BPM RHYTHM MASTER", desc: "Master of beat-drop precision timing and counter parries.", price: 25000, tag: "RARE" },
+  { id: "title_hitman", name: "OCCULT AGENCY HITMAN", desc: "Feared operative badge awarded to high bounty takers.", price: 35000, tag: "EPIC" },
+  { id: "title_cyber_enforcer", name: "CYBER ENFORCER", desc: "Futuristic neon badge showing advanced Shikigami exorcisms.", price: 20000, tag: "RARE" },
   { id: "title_shadow_broker", name: "SHADOW BROKER", desc: "Private room host prestige insignia.", price: 30000, tag: "EPIC" },
-  { id: "title_underworld_banker", name: "UNDERWORLD BANKER", desc: "Bounty hunter elite title with glowing aura.", price: 50000, tag: "LEGENDARY" },
-  { id: "title_golden_emperor", name: "GOLDEN EMPEROR", desc: "Pure 24k gold title badge next to your handle.", price: 75000, tag: "MYTHIC" },
-  { id: "title_sovereign_overseer", name: "SOVEREIGN OVERSEER", desc: "Supreme Syndicate leadership prestige title.", price: 100000, tag: "SOVEREIGN" },
-  { id: "title_untouchable", name: "THE UNTOUCHABLE", desc: "Godfather-tier title for highest win-rate operatives.", price: 150000, tag: "GODFATHER" },
+  { id: "title_underworld_banker", name: "SOUL SLAG BARON", desc: "Bounty hunter elite title with glowing aura.", price: 50000, tag: "LEGENDARY" },
+  { id: "title_golden_emperor", name: "APEX IDOL COMMANDER", desc: "Pure 24k gold title badge next to your handle.", price: 75000, tag: "MYTHIC" },
+  { id: "title_sovereign_overseer", name: "SOVEREIGN OVERSEER", desc: "Supreme Occult Agency leadership prestige title.", price: 100000, tag: "SOVEREIGN" },
+  { id: "title_untouchable", name: "VOID BLADER // ARCANA 0", desc: "The Fool's ultimate title for highest win-rate operatives.", price: 150000, tag: "ARCANA 0" },
 ];
 
 // ─── 5. POPCOIN TOKEN VAULT PACKS (REAL MONEY INR VIA UPI ONLY) ───────────
@@ -305,13 +305,13 @@ export default function BlackMarket() {
         <div className="flex bg-[#0C0D12]/95 border-2 border-black p-1.5 flex-wrap gap-1.5 shadow-[2px_2px_0px_#000] mt-4 relative z-20">
           {(
             [
-              { id: "decks", label: "🃏 Card Decks (20)" },
-              { id: "avatars", label: "🎭 Operatives (30)" },
-              { id: "absolution", label: "🩸 Absolution & Wardrobe" },
-              { id: "felts", label: "🏟️ Table Felts (8)" },
-              { id: "titles", label: "🎖️ Titles & Badges (10)" },
-              { id: "vault", label: "💰 PopCoin Vault (INR)" },
-              { id: "pass", label: "👑 VIP & Passes (INR)" },
+              { id: "decks", label: "🎴 Arcana Void Seals (20)" },
+              { id: "avatars", label: "🎭 Demon Idol Operatives (30)" },
+              { id: "absolution", label: "🩸 Wardrobe & Outfits" },
+              { id: "felts", label: "🏟️ Domain Holo Stages (8)" },
+              { id: "titles", label: "🎖️ Hunter Titles & Badges (10)" },
+              { id: "vault", label: "💎 Slag & Diamonds Vault (INR)" },
+              { id: "pass", label: "👑 Syndicate Hunter Pass (INR)" },
             ] as const
           ).map((tab) => (
             <button

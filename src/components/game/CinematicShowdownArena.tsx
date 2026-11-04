@@ -118,7 +118,7 @@ export function CinematicShowdownArena({
       id: "trickster",
       name: "Neon Trickster",
       title: "CIPHER INFILTRATOR",
-      role: "Card Bleed Strike",
+      role: "Arcana Void Strike",
       video: "/kaivid/avatar_trickster_1080p.mp4",
       avatar: "/agents/agent (3).jpg",
       color: "#B026FF",
@@ -126,7 +126,7 @@ export function CinematicShowdownArena({
       heal: 0,
       cooldownSec: 12,
       currentCooldown: 0,
-      voiceLine: "Flipping aces! Watch their HP bleed!",
+      voiceLine: "Flipping Arcana seals! Watch their HP bleed!",
     },
     {
       id: "alchemist",

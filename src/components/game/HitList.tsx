@@ -75,16 +75,16 @@ const INITIAL_CONTRACTS = [
 ];
 
 const PROTOCOL_MAP: Record<string, string> = {
-  SHOWDOWN: "Beat-Drop Showdown",
-  TEEN_PATTI: "Beat-Drop Showdown",
-  POKER: "Occult Army Duel",
-  BLACKJACK: "128 BPM Rhythm Clash",
-  HI_LO: "Rapid Exorcism",
-  ANDAR_BAHAR: "Domain Clash",
-  RUMMY: "Arcana Melds",
-  CALL_BREAK: "Void Strike",
-  BLUFF: "Shadow Mirage",
-  BACCARAT: "Apex Showdown",
+  SHOWDOWN: "Tactical Blade Duel",
+  TEEN_PATTI: "Tactical Blade Duel (3-Strike)",
+  POKER: "Occult Army Clash (5-Tier)",
+  BLACKJACK: "128 BPM Rhythm Assault",
+  HI_LO: "Kinetic Drift QTE",
+  ANDAR_BAHAR: "Void Stance Shift",
+  RUMMY: "Shikigami Domain Purge",
+  CALL_BREAK: "Soul Break Execution",
+  BLUFF: "Arcana Deception",
+  BACCARAT: "Kinetic Counter Strike",
 };
 
 const PROTOCOL_KEYS = Object.keys(PROTOCOL_MAP);

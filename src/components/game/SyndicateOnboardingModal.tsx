@@ -20,31 +20,31 @@ interface OnboardingProps {
 const STEPS_EN = [
   {
     step: 1,
-    title: "13 GAME PROTOCOLS",
+    title: "13 COMBAT PROTOCOLS",
     tag: "DIRECT BROWSER GAMEPLAY",
     icon: Gamepad2,
     color: "text-[#00F0FF]",
     borderColor: "border-[#00F0FF]/30",
     glowColor: "shadow-[0_0_40px_rgba(0,240,255,0.12)]",
-    description: "Play 13 high-stakes card games directly in your web browser with zero additional app downloads required.",
+    description: "Command Kai and the 5-Tier Occult Squad across 13 combat protocols with 128 BPM Beat-Drop mechanics in your browser with zero downloads.",
     highlights: [
-      "Teen Patti, Texas Hold'em, Blackjack & Hi-Lo Arcade",
-      "Andar Bahar, Indian Rummy, Call Break & Satte Pe Satta",
-      "Casino War, Bluff, Duplicate Bridge, Baccarat & Teen Do Paanch"
+      "Tactical Blade Duel, Occult Army Clash, 128 BPM Rhythm Assault & Kinetic Drift QTE",
+      "Void Stance Shift, Shikigami Domain Purge, Soul Break Execution & Sector 7 Purge",
+      "Frontline Meatgrinder, Arcana Deception, Apex Coronation & Pentagram Seal"
     ]
   },
   {
     step: 2,
-    title: "50 UNDERWORLD AGENT LADDER",
+    title: "50 SECTOR BOSS LADDER",
     tag: "TAKEOVER 23 CITY SECTORS",
     icon: Trophy,
     color: "text-[#00F0FF]",
     borderColor: "border-[#00F0FF]/30",
     glowColor: "shadow-[0_0_40px_rgba(0,240,255,0.12)]",
-    description: "Compete against 50 Underworld Bosses across 23 city sectors. Claim bounties to rise from a Rookie Hustler to a Sovereign Kingpin.",
+    description: "Compete against 50 Rogue Shikigami Bosses across 23 city sectors. Claim bounties to rise from a Rookie Hunter to an Apex Sovereign.",
     highlights: [
-      "Level Progression: Defeat agents to unlock higher ladder tiers",
-      "Bounty Claims: Win matches and stack PopCoins in your wallet",
+      "Level Progression: Defeat sector bosses to unlock higher ladder tiers",
+      "Bounty Claims: Win matches and stack Soul Slag and Diamonds in your wallet",
       "AI Emotes & Voice Engine: Real-time reactions and boss vocalizations during matches"
     ]
   },
@@ -58,9 +58,9 @@ const STEPS_EN = [
     glowColor: "shadow-[0_0_40px_rgba(0,240,255,0.12)]",
     description: "Send direct match warrants to your friends or rivals using their Instagram handle with zero login friction.",
     highlights: [
-      "Send direct match wager links to any @username",
+      "Send direct match duel links to any @username",
       "Native Instagram DM and Share sheet support",
-      "Claim an instant +50,000 PopCoin bonus when signing in with Google"
+      "Claim an instant +50,000 Soul Slag bonus when signing in with Google"
     ]
   }
 ];
@@ -68,17 +68,17 @@ const STEPS_EN = [
 const STEPS_HINGLISH = [
   {
     step: 1,
-    title: "13 GAME PROTOCOLS",
+    title: "13 COMBAT PROTOCOLS",
     tag: "DIRECT BROWSER GAMEPLAY",
     icon: Gamepad2,
     color: "text-[#00F0FF]",
     borderColor: "border-[#00F0FF]/30",
     glowColor: "shadow-[0_0_40px_rgba(0,240,255,0.12)]",
-    description: "13 High-stakes card games direct apne browser me bina kisi extra app download ke Instant play karo.",
+    description: "Kai aur 5-Tier Occult Squad ko command karein 13 combat protocols aur 128 BPM Beat-Drop mechanics me bina kisi app download ke.",
     highlights: [
-      "Teen Patti, Texas Hold'em, Blackjack & Hi-Lo Arcade",
-      "Andar Bahar, Indian Rummy, Call Break & Satte Pe Satta",
-      "Casino War, Bluff, Duplicate Bridge, Baccarat & Teen Do Paanch"
+      "Tactical Blade Duel, Occult Army Clash, 128 BPM Rhythm Assault & Kinetic Drift QTE",
+      "Void Stance Shift, Shikigami Domain Purge, Soul Break Execution & Sector 7 Purge",
+      "Frontline Meatgrinder, Arcana Deception, Apex Coronation & Pentagram Seal"
     ]
   },
   {

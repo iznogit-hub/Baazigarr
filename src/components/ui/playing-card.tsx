@@ -50,8 +50,8 @@ export function PlayingCard({ suit, value, isFlipped = true, className, isNeon =
   };
 
   const isRed = suit === "hearts" || suit === "diamonds";
-  // GTA NEON THEME: Red suits become Hot Pink, Black suits become Electric Cyan
-  const textColor = isRed ? "text-primary drop-shadow-[0_0_8px_rgba(255,0,127,0.8)]" : "text-secondary drop-shadow-[0_0_8px_rgba(0,240,255,0.8)]";
+  // MY DEMON IDOL: Gold / Crimson for Red suits, Electric Cyan for Black suits
+  const textColor = isRed ? "text-[#FCEE0A] drop-shadow-[0_0_8px_rgba(252,238,10,0.8)]" : "text-[#00F0FF] drop-shadow-[0_0_8px_rgba(0,240,255,0.8)]";
   const suitSymbol = suitSymbols[suit];
 
   const dimensions = { sm: "w-16 h-24", md: "w-28 h-40", lg: "w-40 h-56" }[size];
@@ -62,8 +62,8 @@ export function PlayingCard({ suit, value, isFlipped = true, className, isNeon =
         
         {/* FRONT */}
         <div className={cn(
-          "absolute inset-0 backface-hidden bg-background rounded-xl select-none overflow-hidden",
-          isNeon ? "border-2 border-secondary shadow-[0_0_25px_rgba(0,240,255,0.3)]" : "border-2 border-border"
+          "absolute inset-0 backface-hidden bg-[#0C1017] rounded-xl select-none overflow-hidden",
+          isNeon ? "border-2 border-[#00F0FF] shadow-[0_0_25px_rgba(0,240,255,0.3)]" : "border-2 border-slate-800"
         )}>
           <CornerIndex value={value} suitSymbol={suitSymbol} textColor={textColor} size={size} position="top-left" />
           <div className={cn("absolute inset-0 flex flex-col items-center justify-center font-black tracking-tighter", textColor, size === "sm" ? "text-4xl" : "text-6xl")}>
@@ -75,13 +75,17 @@ export function PlayingCard({ suit, value, isFlipped = true, className, isNeon =
         {/* BACK */}
         <div
           className={cn(
-            "absolute inset-0 backface-hidden rotate-y-180 rounded-xl flex items-center justify-center overflow-hidden bg-cover bg-center",
-            isNeon ? "border-2 border-primary shadow-[0_0_20px_rgba(255,0,127,0.5)]" : "border-2 border-border bg-card"
+            "absolute inset-0 backface-hidden rotate-y-180 rounded-xl flex items-center justify-center overflow-hidden bg-cover bg-center bg-[#070A10]",
+            isNeon ? "border-2 border-[#00F0FF] shadow-[0_0_20px_rgba(0,240,255,0.5)]" : "border-2 border-slate-800"
           )}
           style={skinImage ? { backgroundImage: `url('${skinImage}')` } : undefined}
         >
           {skinImage && <div className="absolute inset-0 bg-black/40 mix-blend-overlay" />}
-          {!skinImage && <div className="w-12 h-12 rounded-full border-4 border-primary border-dashed animate-[spin_10s_linear_infinite]" />}
+          {!skinImage && (
+            <div className="w-12 h-12 rounded-full border-2 border-[#00F0FF]/60 flex items-center justify-center font-orbitron font-black text-[10px] text-[#00F0FF] shadow-[0_0_15px_rgba(0,240,255,0.3)]">
+              ARC 0
+            </div>
+          )}
         </div>
       </div>
     </div>

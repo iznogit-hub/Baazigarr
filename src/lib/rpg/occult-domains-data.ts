@@ -18,13 +18,13 @@ export interface OccultDomainMeta {
 export const OCCULT_DOMAINS_MAP: Record<GameType, OccultDomainMeta> = {
   TEEN_PATTI: {
     gameType: "TEEN_PATTI",
-    occultName: "The Threefold Pact",
-    subtitle: "Indian 3-Card Flash Syndicate Duel",
+    occultName: "Tactical Blade Duel",
+    subtitle: "Kai's 3-Strike Kinetic Combat Protocol",
     category: "CLASH",
-    loreDescription: "Under the Threefold Pact, Shikigami fight in rapid 3-card skirmishes. Aggression is dictated by Blind (1x) vs. Chaal (2x) pacing.",
-    mechanicsSummary: "Trail and Pure Sequence trigger wide-area team burst strikes. Shikigami move erratically, prioritizing flanking angles.",
+    loreDescription: "Under the Threefold Pact, Kai and the Occult Agency strike in rapid 3-beat sequences. Aggression is dictated by Blind (1x) vs. Focused (2x) pacing.",
+    mechanicsSummary: "Trail and Pure Sequence trigger wide-area team burst strikes. Operatives move erratically, prioritizing flanking angles.",
     sakugaTrigger: {
-      condition: "Trail of Aces / Trio",
+      condition: "Triple Blade Burst / Trio",
       cinematicTitle: "Threefold Heavenly Cleave",
       effectDescription: "3.5x AoE critical strike. Flashes the arena with a golden cross-slash.",
       videoFallbackType: "black_flash"
@@ -32,13 +32,13 @@ export const OCCULT_DOMAINS_MAP: Record<GameType, OccultDomainMeta> = {
   },
   BLACKJACK: {
     gameType: "BLACKJACK",
-    occultName: "The 21st Execution",
-    subtitle: "Push-Your-Luck Overdrive Chamber",
+    occultName: "128 BPM Rhythm Assault",
+    subtitle: "Push-Your-Luck 128 BPM Overdrive Chamber",
     category: "PUSH_LUCK",
-    loreDescription: "An absolute pressure cooker. Each Hit commands the Shikigami to chain additional physical strikes, building heat toward the threshold.",
-    mechanicsSummary: "Natural 21 triggers an unblockable 5.0x Limit Break. Busting (>21) causes a 25% Max HP strangulation recoil penalty to your own team.",
+    loreDescription: "A high-frequency pressure cooker synced with K-Pop vocal anthems. Each Beat-Drop strike chains physical blows building toward the 21-frequency threshold.",
+    mechanicsSummary: "Harmonic 21 triggers an unblockable 5.0x Limit Break. Overloading (>21) causes a 25% Max HP strangulation recoil penalty to your own team.",
     sakugaTrigger: {
-      condition: "Natural 21 (Blackjack)",
+      condition: "Harmonic 21 Limit Break",
       cinematicTitle: "Overdrive: Twenty-First Decapitation",
       effectDescription: "Unblockable 5.0x screen-shattering execution cinematic.",
       videoFallbackType: "limit_break_21"
@@ -46,13 +46,13 @@ export const OCCULT_DOMAINS_MAP: Record<GameType, OccultDomainMeta> = {
   },
   POKER: {
     gameType: "POKER",
-    occultName: "The Abyssal River",
-    subtitle: "Texas Hold'em 4-Phase Climax",
+    occultName: "5-Tier Occult Squad Clash",
+    subtitle: "Frontline Squad Clash with K-Pop Rhythm QTE",
     category: "CLASH",
-    loreDescription: "Tension steadily mounts through Pre-Flop, Flop, Turn, and River. Shared community sigils manifest in the central pool.",
-    mechanicsSummary: "All accumulated multipliers detonate at once during the River Showdown. High Card = standard hit; Flush = 2.5x Deluge; Royal Flush = 9999 team wipe.",
+    loreDescription: "Command the 5-Tier Occult Squad through frontline battle phases. Shared community tactical frequencies manifest in the central pool.",
+    mechanicsSummary: "All accumulated multipliers detonate at once during the River Showdown. High Rank = standard hit; Flush = 2.5x Deluge; Royal Formation = 9999 team wipe.",
     sakugaTrigger: {
-      condition: "Royal Flush / Flush",
+      condition: "Apex Royal Formation / Deluge",
       cinematicTitle: "The Abyssal Deluge & Reality Shatter",
       effectDescription: "Water deluge floods the DOM grid followed by a screen-inversion Black Flash.",
       videoFallbackType: "water_deluge"
@@ -60,13 +60,13 @@ export const OCCULT_DOMAINS_MAP: Record<GameType, OccultDomainMeta> = {
   },
   RUMMY: {
     gameType: "RUMMY",
-    occultName: "The 13-Card Ritual",
-    subtitle: "Indian 13-Card Meld Synchronization",
+    occultName: "Shikigami Domain Purge",
+    subtitle: "13-Arcana Seal Formation & Domain Expansion",
     category: "MELD_COMBO",
-    loreDescription: "Shikigami manipulate the cosmic discard weave to synchronize their spiritual frequencies.",
-    mechanicsSummary: "Drawing and melding pure sequences builds protective stalling wards. A 13-card pure declaration unleashes an instant 9999 Synchronization Team Wipe.",
+    loreDescription: "Shikigami manipulate the cosmic discard weave to synchronize their spiritual frequencies into a 13-seal formation, triggering the 1080p Domain Expansion.",
+    mechanicsSummary: "Drawing and melding pure sequences builds protective stalling wards. A 13-seal pure formation unleashes an instant 9999 Synchronization Team Wipe.",
     sakugaTrigger: {
-      condition: "13-Card Pure Meld Declaration",
+      condition: "13-Seal Pure Formation Declaration",
       cinematicTitle: "Thirteenth Resonance: Obliteration",
       effectDescription: "Bypasses all enemy shields and executes the opposing frontline.",
       videoFallbackType: "black_flash"

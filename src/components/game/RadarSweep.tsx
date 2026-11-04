@@ -21,12 +21,12 @@ const DARK = "#070A10";
 const DARK2 = "#0C1017";
 
 const QUICK_PROTOCOLS = [
-  { id: "TEEN_PATTI",  name: "Teen Patti",    icon: Swords,   color: "text-[#ffb185]", tags: ["BLIND BETS"] },
-  { id: "BLACKJACK",  name: "Blackjack",      icon: Spade,    color: "text-[#00F0FF]", tags: ["RACE TO 21"] },
-  { id: "POKER",      name: "Texas Hold'em",  icon: Crown,    color: "text-yellow-400", tags: ["HIGH STAKES"] },
-  { id: "HI_LO",     name: "Hi-Lo Arcade",   icon: Flame,    color: "text-[#00F0FF]", tags: ["RAPID FIRE"] },
-  { id: "ANDAR_BAHAR",name: "Andar Bahar",   icon: Gamepad2, color: "text-[#0284c7]", tags: ["50/50 ODDS"] },
-  { id: "RUMMY",      name: "Indian Rummy",   icon: Sparkles, color: "text-[#00F0FF]", tags: ["SEQUENCES"] },
+  { id: "TEEN_PATTI",  name: "Blade Duel (3-Strike)",   icon: Swords,   color: "text-[#00F0FF]", tags: ["3-BEAT RHYTHM"] },
+  { id: "BLACKJACK",   name: "128 BPM Rhythm Assault",  icon: Flame,    color: "text-[#00F0FF]", tags: ["LIMIT BREAK 21"] },
+  { id: "POKER",       name: "Occult Army Clash",       icon: Crown,    color: "text-yellow-400", tags: ["5-TIER SQUAD"] },
+  { id: "HI_LO",      name: "Kinetic Drift QTE",       icon: Flame,    color: "text-[#00F0FF]", tags: ["RAPID COMBOS"] },
+  { id: "ANDAR_BAHAR", name: "Void Stance Shift",       icon: Gamepad2, color: "text-[#0284c7]", tags: ["ASSAULT/COUNTER"] },
+  { id: "RUMMY",       name: "Shikigami Domain Purge",  icon: Sparkles, color: "text-[#00F0FF]", tags: ["13-SEAL PURGE"] },
 ];
 
 export default function RadarSweep({ onSweepComplete }: { onSweepComplete: () => void }) {

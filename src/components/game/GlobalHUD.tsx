@@ -61,7 +61,7 @@ export function GlobalHUD() {
           <div className="flex items-center gap-1.5">
             <PingComp color="pink" />
             <span className="text-[9px] font-mono text-[#94a3b8] uppercase tracking-[0.2em]">
-              {isVIP ? "Society_VIP" : "Operative"}
+              {isVIP ? "Apex_Sovereign" : "Idol_Hunter"}
             </span>
           </div>
           <div className="text-white font-black uppercase tracking-widest leading-none mt-0.5 text-[13px]">
@@ -94,7 +94,7 @@ export function GlobalHUD() {
           <button
             onClick={handleBailoutAction}
             className="flex items-center gap-1.5 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-400/60 text-yellow-300 px-2.5 sm:px-3 py-1.5 rounded-xl font-mono text-[10px] font-black uppercase tracking-wider animate-pulse transition-all cursor-pointer shadow-[0_0_15px_rgba(234,179,8,0.4)]"
-            title="Recharge or Topup PopCoins"
+            title="Recharge or Topup Soul Slag"
           >
             <Sparkles size={13} className="text-yellow-400 shrink-0" />
             <span className="hidden sm:inline">VAULT</span>
@@ -109,7 +109,7 @@ export function GlobalHUD() {
         >
           <div className="flex flex-col items-end">
             <span className="text-[8px] font-bold text-[#00F0FF]/70 uppercase tracking-[0.2em] mb-0.5 group-hover:text-[#00F0FF] transition-colors">
-              PopCoins
+              Soul Slag
             </span>
             <span className="text-white font-black leading-none text-[15px]">
               {tokens.toLocaleString()}

@@ -34,19 +34,19 @@ interface PostMatchProps {
 }
 
 const ALL_PROTOCOLS = [
-  { id: "TEEN_PATTI",     name: "Teen Patti",       icon: Swords },
-  { id: "POKER",          name: "Texas Hold'em",    icon: Spade },
-  { id: "BLACKJACK",      name: "Blackjack",        icon: Crown },
-  { id: "HI_LO",         name: "Hi-Lo Arcade",     icon: ArrowUpRight },
-  { id: "ANDAR_BAHAR",    name: "Andar Bahar",      icon: SplitSquareHorizontal },
-  { id: "RUMMY",          name: "Rummy",            icon: Layers },
-  { id: "BACCARAT",       name: "Baccarat",         icon: Coins },
-  { id: "WAR",            name: "Casino War",       icon: ShieldAlert },
-  { id: "CALL_BREAK",     name: "Call Break",       icon: Shuffle },
-  { id: "BLUFF",          name: "Bluff",            icon: EyeOff },
-  { id: "SATTE_PE_SATTA", name: "Satte Pe Satta",   icon: ListOrdered },
-  { id: "TEEN_DO_PAANCH", name: "Teen Do Paanch",   icon: Grid },
-  { id: "BRIDGE",         name: "Duplicate Bridge", icon: Crown }
+  { id: "TEEN_PATTI",     name: "Blade Duel (3-Strike)",    icon: Swords },
+  { id: "POKER",          name: "Occult Army Clash",        icon: Flame },
+  { id: "BLACKJACK",      name: "128 BPM Rhythm Assault",   icon: Crown },
+  { id: "HI_LO",          name: "Kinetic Drift QTE",        icon: ArrowUpRight },
+  { id: "ANDAR_BAHAR",    name: "Void Stance Shift",        icon: SplitSquareHorizontal },
+  { id: "RUMMY",          name: "Shikigami Domain Purge",   icon: Layers },
+  { id: "BACCARAT",       name: "Kinetic Counter Strike",   icon: Coins },
+  { id: "WAR",            name: "Frontline Meatgrinder",    icon: ShieldAlert },
+  { id: "CALL_BREAK",     name: "Soul Break Execution",     icon: Shuffle },
+  { id: "BLUFF",          name: "Arcana Deception",         icon: EyeOff },
+  { id: "SATTE_PE_SATTA", name: "Sector 7 Purge",          icon: ListOrdered },
+  { id: "TEEN_DO_PAANCH", name: "Pentagram Seal",           icon: Grid },
+  { id: "BRIDGE",         name: "Apex Idol Coronation",     icon: Crown }
 ];
 
 export default function PostMatchReport({

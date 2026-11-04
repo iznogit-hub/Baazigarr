@@ -44,31 +44,31 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://famous-web.store"),
-  title: "Famous Society | High-Stakes Card Arena",
+  title: "My Demon Idol: Iron Legacy | 2D Anime Action Fighter",
   description:
-    "Play high-stakes card games in the underground syndicate. Zero downloads. Bankrupt rivals, claim turf, flex your wins. Enter Famous Society.",
+    "Command the 5-Tier Occult Squad and unleash 1080p Sakuga Beat-Drop Combos with Kai: The Fool (Arcana 0) against rogue Shikigami idol bosses. Enter My Demon Idol: Iron Legacy.",
   openGraph: {
-    title: "Famous Society | High-Stakes Card Arena",
+    title: "My Demon Idol: Iron Legacy | 2D Anime Action Fighter",
     description:
-      "The most ruthless underground arena. Play instantly in your browser, steal tokens, and dominate. Powered by famous-web.",
+      "Command the 5-Tier Occult Squad and unleash 1080p Sakuga Beat-Drop Combos with Kai: The Fool (Arcana 0) against rogue Shikigami idol bosses.",
     url: "https://famous-web.store",
-    siteName: "Famous Society",
+    siteName: "My Demon Idol: Iron Legacy",
     images: [
       {
         url: "/opengraph-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Famous Society — Enter the Arena",
+        alt: "My Demon Idol: Iron Legacy — 2D Anime Action Fighter",
       },
     ],
-    locale: "en_IN",
+    locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Famous Society | High-Stakes Card Arena",
+    title: "My Demon Idol: Iron Legacy | 2D Anime Action Fighter",
     description:
-      "The most ruthless underground arena. Play instantly, steal tokens, dominate. famous-web.store",
+      "Command the 5-Tier Occult Squad and unleash 1080p Sakuga Beat-Drop Combos with Kai: The Fool (Arcana 0).",
     images: ["/opengraph-image.jpg"],
   },
   icons: {

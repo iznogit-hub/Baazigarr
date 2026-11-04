@@ -89,7 +89,7 @@ export function HowToPlayModal({ isOpen, onClose, initialProtocol = "TEEN_PATTI"
                   </span>
                 </div>
                 <h2 className="text-lg sm:text-xl font-black uppercase text-white tracking-wider font-orbitron truncate mt-0.5">
-                  {gameData.name} — <span className="text-[#00F0FF]">HOW TO PLAY</span>
+                  {gameData.name} — <span className="text-[#00F0FF]">COMBAT BRIEFING</span>
                 </h2>
               </div>
             </div>
@@ -128,9 +128,9 @@ export function HowToPlayModal({ isOpen, onClose, initialProtocol = "TEEN_PATTI"
           {/* NAVIGATION TABS */}
           <div className="flex items-center gap-2 px-4 sm:px-6 pt-3 pb-2 border-b border-white/10 bg-black/40 overflow-x-auto no-scrollbar">
             {[
-              { id: "how_to", label: "📖 HOW TO PLAY", icon: BookOpen },
-              { id: "hand_rankings", label: "🏆 HAND RANKINGS", icon: Trophy },
-              { id: "suit_hierarchy", label: "♠ SUIT & TRUMP RULES", icon: Spade },
+              { id: "how_to", label: "📖 COMBAT PROTOCOL", icon: BookOpen },
+              { id: "hand_rankings", label: "🏆 COMBO TIERS", icon: Trophy },
+              { id: "suit_hierarchy", label: "⚡ STANCES & CHARGES", icon: Zap },
               { id: "tips", label: "💡 PRO STRATEGY", icon: Sparkles },
             ].map((tab) => {
               const Icon = tab.icon;
