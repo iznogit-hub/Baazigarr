@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { CanvasFightingArena } from "@/components/fighter/CanvasFightingArena";
+import { CyberToastBanner } from "@/components/ui/CyberToastBanner";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -35,6 +36,7 @@ export default function DemonIdolPage() {
         onVictory={handleVictory}
         onDefeat={handleDefeat}
       />
+      <CyberToastBanner />
     </div>
   );
 }

@@ -36,6 +36,7 @@ import { AgencyTransportUpgradeModal } from "@/components/panels/AgencyTransport
 import { InboxModal } from "@/components/panels/InboxModal";
 import { GameSettingsModal } from "@/components/panels/GameSettingsModal";
 import { SystemDialogsModal, SystemDialogType } from "@/components/panels/SystemDialogsModal";
+import { CyberToastBanner, showCyberAlert } from "@/components/ui/CyberToastBanner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { usePerformance } from "@/lib/performance/PerformanceContext";
 import { MediaDirector } from "@/lib/media/MediaDirector";
@@ -725,6 +726,8 @@ export default function CommandCenter() {
         dialogType={systemDialog}
         onClose={() => setSystemDialog(null)}
       />
+
+      <CyberToastBanner />
 
       <BountyPanel
         isOpen={isBountyPanelOpen}
