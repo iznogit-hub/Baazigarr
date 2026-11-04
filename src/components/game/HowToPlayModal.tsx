@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   X, BookOpen, Trophy, Spade, Sparkles, Play, 
   ChevronRight, Swords, HelpCircle, Layers, CheckCircle2,
-  Flame, ShieldCheck, Gamepad2, Info
+  Flame, ShieldCheck, Gamepad2, Info, Zap
 } from "lucide-react";
 import { GAME_RULES_DATA, GameRuleData } from "@/lib/game-rules-data";
 import PhysicsCard from "@/components/game/PhysicsCard";
