@@ -339,8 +339,11 @@ export default function VIPClubPage() {
         pack={selectedPack || {
           tag: "DIAMOND_VAULT",
           name: "Blood Diamond Cache",
+          price: "$2.49 / ₹199",
+          amountInr: 199,
           amount: 199,
-          type: "pack",
+          type: "coins",
+          coins: 2500,
           chips: 2500,
           bonus: "+500 Bonus 💎",
           badge: "RECOMMENDED",

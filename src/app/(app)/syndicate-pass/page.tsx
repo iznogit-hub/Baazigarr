@@ -74,11 +74,12 @@ export default function SyndicatePassPage() {
         amountInr: 399,
         interval: "/ season",
         type: "subscription",
+        coins: 250000,
         chips: 250000,
         bonus: "+1,200 Blood Diamonds",
         badge: "SEASON 1",
         color: "border-[#FCEE0A] text-[#FCEE0A]",
-      } as any);
+      });
     } else {
       setSelectedPack({
         name: "SOVEREIGN APEX LICENSE",
@@ -87,11 +88,12 @@ export default function SyndicatePassPage() {
         amountInr: 1499,
         interval: "Lifetime",
         type: "lifetime",
+        coins: 2500000,
         chips: 2500000,
         bonus: "+10,000 Blood Diamonds",
         badge: "VIP SOVEREIGN",
         color: "border-[#00F0FF] text-[#00F0FF]",
-      } as any);
+      });
     }
     setShowPaymentModal(true);
   };

@@ -20,8 +20,13 @@ export interface PaymentPack {
   amountInr: number;
   tag: string;
   name?: string;
-  type?: "subscription" | "lifetime" | "coins";
+  type?: "subscription" | "lifetime" | "coins" | "pack";
   interval?: string;
+  bonus?: string;
+  badge?: string;
+  color?: string;
+  chips?: number;
+  amount?: number;
 }
 
 interface UPIPaymentModalProps {
