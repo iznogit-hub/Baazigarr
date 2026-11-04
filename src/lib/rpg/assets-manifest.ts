@@ -106,6 +106,7 @@ export interface LobbyAvatar {
   fallback720p: string;
   voiceLine: string;
   color: string;
+  avatar: string;
 }
 
 export const LOBBY_AVATARS: LobbyAvatar[] = [
@@ -120,6 +121,7 @@ export const LOBBY_AVATARS: LobbyAvatar[] = [
     fallback720p: "/kaivid/kai_idle_720p.mp4",
     voiceLine: "My daggers are tuned to 128 BPM, Commander.",
     color: "#FCEE0A",
+    avatar: "/kaigif/kai_idle.gif",
   },
   {
     id: "commander",
@@ -132,6 +134,7 @@ export const LOBBY_AVATARS: LobbyAvatar[] = [
     fallback720p: "/kaivid/avatar_gauntlet_1080p.mp4",
     voiceLine: "Gauntlets calibrated. Let's purge this cursed district.",
     color: "#00F0FF",
+    avatar: "/avatars/assassin_1.jpg",
   },
   {
     id: "trickster",
@@ -144,6 +147,7 @@ export const LOBBY_AVATARS: LobbyAvatar[] = [
     fallback720p: "/kaivid/avatar_trickster_1080p.mp4",
     voiceLine: "Pick a card. Any card. It'll be your last.",
     color: "#B026FF",
+    avatar: "/agents/agent (1).jpg",
   },
   {
     id: "alchemist",
@@ -156,6 +160,7 @@ export const LOBBY_AVATARS: LobbyAvatar[] = [
     fallback720p: "/kaivid/avatar_alchemist_1080p.mp4",
     voiceLine: "One snap, and the cursed frequencies burn to ash.",
     color: "#FF7700",
+    avatar: "/agents/agent (2).jpg",
   },
   {
     id: "berserker",
@@ -168,6 +173,7 @@ export const LOBBY_AVATARS: LobbyAvatar[] = [
     fallback720p: "/kaivid/avatar_berserker_1080p.mp4",
     voiceLine: "Unleash my chains. I will crush their vanguard.",
     color: "#FF2A4D",
+    avatar: "/agents/agent (10).jpg",
   },
   {
     id: "glitch",
@@ -180,6 +186,7 @@ export const LOBBY_AVATARS: LobbyAvatar[] = [
     fallback720p: "/kaivid/avatar_glitch_1080p.mp4",
     voiceLine: "Neural sync locked at 99.8%. Slicing firewalls now.",
     color: "#39FF14",
+    avatar: "/agents/agent (11).jpg",
   },
   {
     id: "heart_seal",
@@ -192,6 +199,7 @@ export const LOBBY_AVATARS: LobbyAvatar[] = [
     fallback720p: "/kaivid/avatar_heart_1080p.mp4",
     voiceLine: "Harmonizing our frequencies! Let's drop the beat together!",
     color: "#00F0FF",
+    avatar: "/avatars/tourist.jpg",
   },
 ];
 

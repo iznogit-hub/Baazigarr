@@ -202,7 +202,7 @@ export function GtaMugshotOnboardingModal({
                 />
               ) : (
                 <img
-                  src={selectedAvatar.avatar}
+                  src={selectedAvatar.avatar || "/kaigif/kai_idle.gif"}
                   alt={selectedAvatar.name}
                   className="w-full h-full object-cover scale-105"
                 />
