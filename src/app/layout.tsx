@@ -9,6 +9,7 @@ import Script from "next/script";
 import { AuthProvider } from "@/lib/context/auth-context";
 import { LanguageProvider } from "@/lib/context/language-context";
 import { ThemeProvider } from "@/components/theme-provider";
+import { PerformanceProvider } from "@/lib/performance/PerformanceContext";
 
 import { SoundProvider } from "@/components/sound-provider";
 import { RealtimeProvider } from "@/providers/realtime-provider";
@@ -119,7 +120,9 @@ export default function RootLayout({
 
                 <CyberContextMenu />
 
-                {children}
+                <PerformanceProvider>
+                  {children}
+                </PerformanceProvider>
 
                 <Toaster
                   position="bottom-right"

@@ -1,31 +1,47 @@
 "use client";
 
 import * as React from "react";
-import { Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
+import { Zap, Sparkles } from "lucide-react";
+import { usePerformance } from "@/lib/performance/PerformanceContext";
 import { useSfx } from "@/hooks/use-sfx";
 import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 interface ThemeToggleProps {
   className?: string;
 }
 
+/**
+ * REPURPOSED HARDWARE FIDELITY SWITCH
+ * Toggles between:
+ *  - SAKUGA_1080P: Full frosted glass, 1080p MP4s, post-processing bloom, haptics, CRT scanlines
+ *  - POTATO_2D: 120 FPS lightweight line UI, zero blurs, GIFs/720p fallback, zero GPU lag
+ */
 export function ThemeToggle({ className }: ThemeToggleProps) {
-  const { setTheme, resolvedTheme } = useTheme();
+  const { mode, isPotato, toggleMode } = usePerformance();
   const { play } = useSfx();
   const [mounted, setMounted] = React.useState(false);
 
-  // Avoid hydration mismatch
   React.useEffect(() => setMounted(true), []);
 
-  const isDark = !mounted || resolvedTheme === "dark";
+  if (!mounted) {
+    return <div className={cn("h-8 w-24 bg-black/40 rounded-full border border-white/10", className)} />;
+  }
 
   const handleToggle = () => {
     play("click");
     triggerHaptic("tap");
-    const nextTheme = isDark ? "light" : "dark";
-    setTheme(nextTheme);
+    toggleMode();
+    if (isPotato) {
+      toast.success("SAKUGA HD ENGAGED", {
+        description: "1080p cutscenes & tinted glass post-processing enabled.",
+      });
+    } else {
+      toast("POTATO 2D MODE (120 FPS)", {
+        description: "Zero blur, lightweight line UI, battery saver active.",
+      });
+    }
   };
 
   return (
@@ -33,21 +49,24 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       type="button"
       onClick={handleToggle}
       className={cn(
-        "h-9 px-3 border-2 border-black dark:border-[#FCEE0A] bg-[#14161F] text-[#FCEE0A] light:bg-[#FAF6EB] light:text-[#101216] flex items-center gap-1.5 font-mono text-[10px] font-black uppercase tracking-wider shadow-[2px_2px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all cursor-pointer shrink-0 select-none",
+        "h-8 px-2.5 rounded-full border flex items-center gap-1.5 font-mono text-[9px] font-black uppercase tracking-wider transition-all active:scale-95 cursor-pointer shrink-0 select-none shadow-sm",
+        isPotato
+          ? "border-emerald-500/80 bg-emerald-950/40 text-emerald-300 hover:bg-emerald-900/50"
+          : "border-[#FCEE0A]/80 bg-black/60 text-[#FCEE0A] hover:bg-amber-950/40 shadow-[0_0_12px_rgba(252,238,10,0.25)]",
         className
       )}
-      title={isDark ? "Switch to Pandora Outpost (Light Theme)" : "Switch to Vault Hunter Ops (Dark Theme)"}
-      aria-label="Toggle theme"
+      title={isPotato ? "Switch to Sakuga 1080p HD" : "Switch to 120 FPS Potato 2D Wireframe"}
+      aria-label="Toggle graphics performance"
     >
-      {isDark ? (
+      {isPotato ? (
         <>
-          <Sun size={14} className="text-[#FCEE0A] animate-pulse" />
-          <span className="hidden sm:inline">OPS_DARK</span>
+          <Zap size={12} className="text-emerald-400 animate-pulse" />
+          <span>2D 120FPS</span>
         </>
       ) : (
         <>
-          <Moon size={14} className="text-[#D91438]" />
-          <span className="hidden sm:inline">OUTPOST_LIGHT</span>
+          <Sparkles size={12} className="text-[#FCEE0A] animate-spin" />
+          <span>SAKUGA HD</span>
         </>
       )}
     </button>

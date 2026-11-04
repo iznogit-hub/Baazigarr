@@ -2,7 +2,21 @@
 @import "tw-animate-css";
 
 /* ==========================================================================
-   1. UNIFIED COLOR PALETTE & CSS VARIABLES — BORDERLANDS 3 x DEMON IDOL
+   POTATO 2D WIREFRAME MODE (ZERO GPU CHOKE // 120 FPS BATTERY SAVER)
+   ========================================================================== */
+.mode-potato-2d * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.mode-potato-2d .backdrop-blur-md,
+.mode-potato-2d .backdrop-blur-xl,
+.mode-potato-2d .backdrop-blur-2xl {
+  background-color: rgba(10, 12, 18, 0.96) !important;
+}
+
    Customizable token architecture: Easy theme and accent reconfiguration.
    ========================================================================== */
 :root {

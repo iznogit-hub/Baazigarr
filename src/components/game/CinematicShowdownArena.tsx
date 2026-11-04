@@ -8,7 +8,8 @@ import {
   Skull, Crosshair, Activity, ChevronRight, FastForward
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { GuitarFretboardQTE } from "@/components/combat/GuitarFretboardQTE";
+import { PinballButton } from "@/components/ui/3d/PinballButton";
 import { 
   KAI_ANIMATIONS, 
   KAI_VIDEO_ACTIONS, 
@@ -665,33 +666,13 @@ export function CinematicShowdownArena({
               }`}
             />
 
-            <div className="relative w-36 h-48 sm:w-56 sm:h-72 rounded-xl border-2 border-white/20 bg-black/80 overflow-hidden flex items-center justify-center shadow-[0_0_25px_rgba(0,0,0,0.8)]">
-              <video
-                key={`kai_${kaiState}`}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-full h-full object-cover select-none pointer-events-none"
-              >
-                {/* 1080p Desktop Source */}
-                <source 
-                  src={KAI_VIDEO_ACTIONS[kaiState]?.hd1080p} 
-                  media="(min-width: 768px)" 
-                  type="video/mp4" 
-                />
-                {/* 720p Mobile Fallback Source */}
-                <source 
-                  src={KAI_VIDEO_ACTIONS[kaiState]?.fallback720p || KAI_VIDEO_ACTIONS[kaiState]?.hd1080p} 
-                  type="video/mp4" 
-                />
-                {/* Fallback Static Image/GIF */}
-                <img
-                  src={KAI_ANIMATIONS[kaiState] || KAI_ANIMATIONS.idle}
-                  alt="Kai The Fool"
-                  className="w-full h-full object-cover select-none pointer-events-none"
-                />
-              </video>
+            <div className="relative w-36 h-48 sm:w-56 sm:h-72 rounded-2xl bg-black overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(0,0,0,0.95)]">
+              {/* Fallback Static Image/GIF Blended on Pure Void #000000 */}
+              <img
+                src={KAI_ANIMATIONS[kaiState] || KAI_ANIMATIONS.idle}
+                alt="Kai The Fool"
+                className="w-full h-full object-cover select-none pointer-events-none opacity-95 mix-blend-screen"
+              />
 
               {/* STANCE BADGE */}
               <div
@@ -727,40 +708,20 @@ export function CinematicShowdownArena({
         </div>
 
         {/* ========================================================
-            CENTER CLASH: RHYTHM QTE BEAT PROMPT & OVERDRIVE
+            CENTER CLASH: GUITAR FRETBOARD QTE & OVERDRIVE
            ======================================================== */}
-        <div className="relative z-30 flex flex-col items-center justify-center gap-3">
-          
-          {/* DYNAMIC QTE FLASH BANNER */}
-          <AnimatePresence>
-            {activeQTE && (
-              <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.8, opacity: 0 }}
-                className="p-3 sm:p-4 rounded-xl border-2 border-[#FCEE0A] bg-black/90 backdrop-blur-md text-center shadow-[0_0_30px_rgba(252,238,10,0.5)] animate-pulse"
-              >
-                <div className="text-xs font-black text-[#FCEE0A] tracking-widest uppercase">
-                  {activeQTE.label}
-                </div>
-                <div className="text-[10px] text-white/70 font-mono tracking-wider mt-0.5">
-                  {activeQTE.sublabel}
-                </div>
-                <div className="mt-2 flex gap-1.5 justify-center">
-                  <Button
-                    size="sm"
-                    onClick={() => handleRhythmInput(activeQTE.actionType)}
-                    className="bg-[#FCEE0A] text-black hover:bg-yellow-400 font-black text-xs px-4"
-                  >
-                    HIT NOW!
-                  </Button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+        <div className="relative z-30 flex-1 flex flex-col items-center justify-center px-2">
+          {/* GUITAR FRETBOARD 3-STRING RHYTHM TRACK */}
+          <GuitarFretboardQTE
+            stringCount={3}
+            bpm={128}
+            feverMultiplier={feverMultiplier}
+            onHitAction={(action, quality) => handleRhythmInput(action)}
+            className="w-full"
+          />
 
           {/* OVERDRIVE FINISHER CHARGE BAR */}
-          <div className="w-32 sm:w-44 space-y-1 text-center">
+          <div className="w-32 sm:w-48 mt-2 space-y-1 text-center">
             <div className="flex justify-between items-center text-[9px] font-bold text-[#FCEE0A] tracking-widest">
               <span>OVERDRIVE</span>
               <span>{Math.round(overdrivePct)}%</span>
@@ -775,7 +736,7 @@ export function CinematicShowdownArena({
         </div>
 
         {/* ========================================================
-            RIGHT FIGHTER: ENEMY STORY BOSS & RIVAL SQUAD (VIDEO DRIVEN)
+            RIGHT FIGHTER: ENEMY STORY BOSS (BLENDED GIF ON VOID)
            ======================================================== */}
         <div className="relative z-20 flex flex-col items-center gap-2">
           {/* BOSS HP BAR WITH TRAILING HIT-LAG DECAY */}
@@ -798,30 +759,20 @@ export function CinematicShowdownArena({
             </div>
           </div>
 
-          {/* BOSS SPRITE / VIDEO AVATAR */}
+          {/* BOSS SPRITE (Feathered Edge Blended on Pure Void #000000) */}
           <div className="relative group">
             <div className="absolute -inset-2 rounded-2xl blur-md opacity-50 bg-gradient-to-tr from-red-600 to-purple-900 animate-pulse" />
 
-            <div className="relative w-36 h-48 sm:w-56 sm:h-72 rounded-xl border-2 border-red-500/50 bg-black/80 overflow-hidden flex items-center justify-center shadow-[0_0_25px_rgba(0,0,0,0.8)]">
-              <video
-                key={`boss_${bossState}`}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className={`w-full h-full object-cover transition-all duration-200 select-none pointer-events-none ${
+            <div className="relative w-36 h-48 sm:w-56 sm:h-72 rounded-2xl bg-black overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(0,0,0,0.95)]">
+              <img
+                src={bossAvatar}
+                alt={bossName}
+                className={`w-full h-full object-cover select-none pointer-events-none opacity-95 mix-blend-screen transition-all duration-150 ${
                   bossState === "hit" 
                     ? "scale-95 brightness-150 contrast-125 saturate-200 hue-rotate-15" 
                     : "scale-100"
                 }`}
-              >
-                <source src={bossVideo} type="video/mp4" />
-                <img
-                  src={bossAvatar}
-                  alt={bossName}
-                  className="w-full h-full object-cover select-none pointer-events-none"
-                />
-              </video>
+              />
 
               <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-red-950/80 border border-red-500 text-red-200">
                 SPECIAL GRADE BOSS
