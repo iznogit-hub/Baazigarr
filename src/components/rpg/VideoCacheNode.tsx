@@ -58,7 +58,7 @@ export const VideoCacheNode = forwardRef<VideoCacheNodeRef, VideoCacheNodeProps>
       },
 
       playStaggerHit: (onComplete) => {
-        triggerHaptic("damage");
+        triggerHaptic("heavy");
         setActiveVideo("STAGGER");
 
         if (staggerRef.current) {

@@ -3,7 +3,7 @@
  * Provides tactile vibration feedback on mobile browsers (Android / IG Webview)
  */
 
-export const triggerHaptic = (pattern: "tap" | "deal" | "bet" | "win" | "heavy") => {
+export const triggerHaptic = (pattern: "tap" | "deal" | "bet" | "win" | "heavy" | "damage") => {
   if (typeof window === "undefined" || !("vibrate" in navigator)) return;
 
   try {
@@ -21,6 +21,7 @@ export const triggerHaptic = (pattern: "tap" | "deal" | "bet" | "win" | "heavy")
         navigator.vibrate([40, 60, 40, 60, 80]);
         break;
       case "heavy":
+      case "damage":
         navigator.vibrate([80, 100, 80]);
         break;
     }
