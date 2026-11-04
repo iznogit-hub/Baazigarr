@@ -245,15 +245,15 @@ export function SurvivorsRosterScreen({
   const [selectedCardIndex, setSelectedCardIndex] = useState<number>(2); // Alpha by default
 
   React.useEffect(() => {
-    if (isOpen && videoRef.current && !isPotato) {
-      MediaDirector.register(videoRef.current);
-      videoRef.current.play().catch(() => {});
+    const video = videoRef.current;
+    if (isOpen && video && !isPotato) {
+      const cleanup = MediaDirector.register(video);
+      video.play().catch(() => {});
+      return () => {
+        cleanup();
+        MediaDirector.unregister(video);
+      };
     }
-    return () => {
-      if (videoRef.current) {
-        MediaDirector.unregister(videoRef.current);
-      }
-    };
   }, [isOpen, selectedId, isPotato, viewMode]);
 
   const squadCards = [

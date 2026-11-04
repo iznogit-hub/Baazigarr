@@ -34,14 +34,13 @@ export function GtaMugshotOnboardingModal({
   React.useEffect(() => {
     const video = videoRef.current;
     if (isOpen && video && !isPotato) {
-      MediaDirector.register(video);
+      const cleanup = MediaDirector.register(video);
       video.play().catch(() => {});
-    }
-    return () => {
-      if (video) {
+      return () => {
+        cleanup();
         MediaDirector.unregister(video);
-      }
-    };
+      };
+    }
   }, [isOpen, step, selectedAvatar.id, isPotato]);
 
   if (!isOpen) return null;

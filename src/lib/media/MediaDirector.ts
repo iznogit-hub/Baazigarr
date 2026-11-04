@@ -33,6 +33,17 @@ class MediaDirectorSingleton {
     };
   }
 
+  public unregister(video: HTMLVideoElement) {
+    if (this.activeVideoElement === video) {
+      try {
+        video.pause();
+        video.muted = true;
+      } catch {}
+      this.activeVideoElement = null;
+      this.notify();
+    }
+  }
+
   public stopAll() {
     if (this.activeVideoElement) {
       try {
