@@ -56,6 +56,21 @@ export function CanvasFightingArena({
   const [isPaused, setIsPaused] = useState(false);
   const [killBadge, setKillBadge] = useState<KillTier | null>(null);
 
+  // Intro Transition (matching screenshot 7e15e499)
+  const [isIntroActive, setIsIntroActive] = useState(true);
+
+  // Speed and Auto (matching screenshot 20fd1373)
+  const [battleSpeed, setBattleSpeed] = useState<"x1" | "x2" | "x4">("x4");
+  const [isAutoBattle, setIsAutoBattle] = useState(false);
+
+  // Active Survivor Deck (matching screenshot 20fd1373)
+  const [tacticalDeck, setTacticalDeck] = useState([
+    { id: "tom", name: "Tom", tier: "B", tierBg: "bg-blue-600", stars: 2, energy: 85, cost: 3, avatar: "/agents/agent (1).jpg" },
+    { id: "zeta", name: "Zeta", tier: "S", tierBg: "bg-amber-600", stars: 1, energy: 100, cost: 8, avatar: "/agents/agent (4).jpg" },
+    { id: "alpha", name: "Alpha", tier: "A", tierBg: "bg-purple-600", stars: 2, energy: 60, cost: 2, avatar: "/avatars/cyber_1.jpg" },
+    { id: "bobby", name: "Bobby", tier: "C", tierBg: "bg-emerald-600", stars: 1, energy: 20, cost: 99, avatar: "/avatars/tourist.jpg" },
+  ]);
+
   // Input State Ref (Continuous polling for 60Hz simulation)
   const inputStateRef = useRef<FighterInputState>({
     left: false, right: false, up: false, down: false,
@@ -151,10 +166,15 @@ export function CanvasFightingArena({
         // Send current buffered inputs to engine
         engine.setP1Inputs(inputStateRef.current);
 
-        // Fixed simulation ticks
-        while (accumulator >= TICK_RATE) {
-          engine.tick();
-          accumulator -= TICK_RATE;
+        // Fixed simulation ticks (paused during intro or pause modal)
+        if (!isIntroActive && !isPaused) {
+          const speedMultiplier = battleSpeed === "x4" ? 2 : battleSpeed === "x2" ? 1.5 : 1;
+          while (accumulator >= (TICK_RATE / speedMultiplier)) {
+            engine.tick();
+            accumulator -= (TICK_RATE / speedMultiplier);
+          }
+        } else {
+          accumulator = 0;
         }
 
         // Sync React HUD state
@@ -188,7 +208,50 @@ export function CanvasFightingArena({
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [matchResult, onVictory, onDefeat]);
+  }, [matchResult, onVictory, onDefeat, isIntroActive, isPaused, battleSpeed]);
+
+  // Auto-battle loop
+  useEffect(() => {
+    if (!isAutoBattle || isIntroActive || isPaused || matchResult) return;
+    const interval = setInterval(() => {
+      const inputs = inputStateRef.current;
+      const rand = Math.random();
+      if (rand < 0.45) {
+        inputs.lightAttack = true;
+        setTimeout(() => (inputs.lightAttack = false), 80);
+      } else if (rand < 0.75) {
+        inputs.heavyAttack = true;
+        setTimeout(() => (inputs.heavyAttack = false), 80);
+      } else if (rand < 0.9) {
+        inputs.specialAttack = true;
+        setTimeout(() => (inputs.specialAttack = false), 80);
+      } else {
+        inputs.right = true;
+        setTimeout(() => (inputs.right = false), 150);
+      }
+    }, 400);
+    return () => clearInterval(interval);
+  }, [isAutoBattle, isIntroActive, isPaused, matchResult]);
+
+  const handleTriggerAssist = (cardId: string) => {
+    triggerHaptic("heavy");
+    play("click");
+    const engine = engineRef.current;
+    if (engine) {
+      engine.p2.hp = Math.max(0, engine.p2.hp - 450);
+      engine.screenShakeFrames = 14;
+      engine.screenShakeIntensity = 10;
+      engine.floatingTexts.push({
+        text: "TACTICAL STRIKE! -450",
+        x: engine.p2.x,
+        y: engine.p2.y - 100,
+        color: "#00F0FF",
+        life: 50,
+        scale: 1.5,
+      });
+      toast.success("TACTICAL STRIKE DEPLOYED!");
+    }
+  };
 
   // =========================================================================
   // HIGH-PERFORMANCE 60 FPS CANVAS RENDERING FUNCTION
@@ -328,68 +391,90 @@ export function CanvasFightingArena({
     <div className={`relative w-full max-w-5xl mx-auto flex flex-col justify-between p-2 sm:p-4 select-none font-mono ${className}`}>
       
       {/* ========================================================
-          1. TEKKEN / KOF SEGMENTED TRAILING HP BARS & ROUND TIMER
+          1. AAA BATTLE TOP HUD (MATCHING SCREENSHOT 20fd1373)
          ======================================================== */}
-      <div className="relative z-20 flex items-center justify-between gap-3 px-3 py-2 rounded-2xl bg-[#0A0C14]/90 border border-white/10 backdrop-blur-md shadow-2xl mb-2">
-        {/* P1 KAI HEALTH BAR */}
-        <div className="flex-1 space-y-1">
-          <div className="flex justify-between items-center text-[10px] font-black text-[#00F0FF]">
-            <span>KAI: THE FOOL</span>
-            <span>{Math.round((p1Hp / 3600) * 100)}%</span>
-          </div>
-          <div className="relative w-full h-3.5 bg-black/90 rounded-full border border-cyan-500/50 overflow-hidden p-0.5">
-            {/* Trailing Yellow Hit-Lag Bar */}
-            <div
-              className="absolute inset-y-0.5 left-0.5 bg-amber-400/80 rounded-full transition-all duration-500 ease-out"
-              style={{ width: `${(p1TrailingHp / 3600) * 100}%` }}
-            />
-            {/* Current Real-Time HP Bar */}
-            <div
-              className="relative h-full bg-gradient-to-r from-cyan-500 to-blue-400 rounded-full transition-all duration-100 ease-out shadow-[0_0_10px_#00F0FF]"
-              style={{ width: `${(p1Hp / 3600) * 100}%` }}
-            />
-          </div>
-        </div>
-
-        {/* CENTER MATCH TIMER & ROUND + PAUSE */}
-        <div className="flex flex-col items-center justify-center shrink-0 px-3">
-          <div className="flex items-center gap-1.5">
-            <div className="text-xl sm:text-2xl font-black font-orbitron text-[#FCEE0A] drop-shadow-[0_0_10px_rgba(252,238,10,0.8)]">
-              {timerSec}
+      <div className="relative z-20 flex items-center justify-between gap-2 sm:gap-4 px-3 py-2 rounded-2xl bg-[#0C1017]/95 border-2 border-white/10 backdrop-blur-md shadow-2xl mb-2">
+        {/* LEFT PLAYER: AVATAR + NAME + TROPHY + BLUE HP BAR */}
+        <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+          {/* Avatar with Angled Corner & Warning Pin */}
+          <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden border-2 border-cyan-400 bg-black/80 shrink-0">
+            <img src={KAI_ANIMATIONS.idle} alt="Kai" className="w-full h-full object-cover" />
+            <div className="absolute top-0 right-0 w-3 h-3 bg-red-600 rounded-bl flex items-center justify-center text-[7px] font-black text-white">
+              !
             </div>
-            <button
-              onClick={() => {
-                triggerHaptic("tap");
-                play("click");
-                setIsPaused(true);
-              }}
-              className="p-1 rounded-md bg-white/10 hover:bg-white/20 text-slate-300 transition-colors cursor-pointer"
-            >
-              <Pause className="w-3.5 h-3.5" />
-            </button>
           </div>
-          <div className="text-[8px] font-black text-white/60 uppercase tracking-widest">
-            ROUND 1
+
+          <div className="flex-1 min-w-0 space-y-0.5">
+            <div className="flex items-center justify-between text-[10px] sm:text-xs font-black">
+              <span className="text-white truncate">Player Name</span>
+              <span className="text-amber-400 font-bold shrink-0">9250 🏆</span>
+            </div>
+            {/* Blue HP Bar with numeric fraction */}
+            <div className="relative w-full h-3.5 bg-black/90 rounded-md border border-cyan-500/50 overflow-hidden">
+              <div
+                className="absolute inset-y-0 left-0 bg-amber-400/80 transition-all duration-500"
+                style={{ width: `${(p1TrailingHp / 3600) * 100}%` }}
+              />
+              <div
+                className="relative h-full bg-gradient-to-r from-blue-600 via-cyan-500 to-[#00F0FF] transition-all duration-100"
+                style={{ width: `${(p1Hp / 3600) * 100}%` }}
+              />
+              <span className="absolute inset-0 flex items-center justify-center text-[8px] font-black text-white/90 drop-shadow">
+                {Math.round(p1Hp).toLocaleString()} / 3,500
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* P2 BOSS HEALTH BAR */}
-        <div className="flex-1 space-y-1 text-right">
-          <div className="flex justify-between items-center text-[10px] font-black text-[#FF2A4D]">
-            <span>{Math.round((p2Hp / bossMaxHp) * 100)}%</span>
-            <span className="truncate max-w-[120px]">{bossName}</span>
+        {/* CENTER MATCH HUD: BLUE SCORE [7] | TIMER [01:29.9] | RED SCORE [3] */}
+        <div className="flex items-center gap-1.5 shrink-0 px-1 sm:px-2">
+          {/* Blue Score */}
+          <div className="w-7 sm:w-9 h-7 sm:h-8 rounded-lg bg-blue-600/90 border border-blue-400 flex items-center justify-center text-white font-black font-orbitron text-xs sm:text-sm shadow-[0_0_10px_rgba(37,99,235,0.8)]">
+            7
           </div>
-          <div className="relative w-full h-3.5 bg-black/90 rounded-full border border-red-500/50 overflow-hidden p-0.5">
-            {/* Trailing Hit-Lag Bar */}
-            <div
-              className="absolute inset-y-0.5 right-0.5 bg-yellow-400/80 rounded-full transition-all duration-500 ease-out"
-              style={{ width: `${(p2TrailingHp / bossMaxHp) * 100}%` }}
-            />
-            {/* Current Real-Time HP Bar */}
-            <div
-              className="relative h-full bg-gradient-to-l from-red-600 via-rose-500 to-amber-500 rounded-full transition-all duration-100 ease-out shadow-[0_0_10px_#FF2A4D]"
-              style={{ width: `${(p2Hp / bossMaxHp) * 100}%` }}
-            />
+
+          {/* Center Timer */}
+          <div className="px-2.5 py-1 rounded-xl bg-black/80 border border-white/20 flex flex-col items-center">
+            <div className="text-xs sm:text-sm font-black font-orbitron text-white">
+              01:{timerSec < 10 ? `0${timerSec}` : timerSec}.9
+            </div>
+            <div className="text-[7px] text-zinc-400 font-bold uppercase tracking-wider">
+              MATCH TIME
+            </div>
+          </div>
+
+          {/* Red Score */}
+          <div className="w-7 sm:w-9 h-7 sm:h-8 rounded-lg bg-red-600/90 border border-red-400 flex items-center justify-center text-white font-black font-orbitron text-xs sm:text-sm shadow-[0_0_10px_rgba(239,68,68,0.8)]">
+            3
+          </div>
+        </div>
+
+        {/* RIGHT OPPONENT: TROPHY + NAME + RED HP BAR + AVATAR */}
+        <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 justify-end">
+          <div className="flex-1 min-w-0 space-y-0.5 text-right">
+            <div className="flex items-center justify-between text-[10px] sm:text-xs font-black">
+              <span className="text-amber-400 font-bold shrink-0">8702 🏆</span>
+              <span className="text-white truncate max-w-[110px]">{bossName}</span>
+            </div>
+            {/* Red HP Bar with numeric fraction */}
+            <div className="relative w-full h-3.5 bg-black/90 rounded-md border border-red-500/50 overflow-hidden">
+              <div
+                className="absolute inset-y-0 right-0 bg-yellow-400/80 transition-all duration-500"
+                style={{ width: `${(p2TrailingHp / bossMaxHp) * 100}%` }}
+              />
+              <div
+                className="relative h-full bg-gradient-to-l from-red-600 via-rose-500 to-amber-500 transition-all duration-100 float-right"
+                style={{ width: `${(p2Hp / bossMaxHp) * 100}%` }}
+              />
+              <span className="absolute inset-0 flex items-center justify-center text-[8px] font-black text-white/90 drop-shadow">
+                {Math.round(p2Hp).toLocaleString()} / {bossMaxHp.toLocaleString()}
+              </span>
+            </div>
+          </div>
+
+          {/* Boss Avatar */}
+          <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden border-2 border-red-500 bg-black/80 shrink-0">
+            <img src={bossAvatar} alt={bossName} className="w-full h-full object-cover" />
           </div>
         </div>
       </div>
@@ -397,7 +482,7 @@ export function CanvasFightingArena({
       {/* ========================================================
           2. HIGH-SPEED 60 FPS HTML5 CANVAS STAGE
          ======================================================== */}
-      <div className="relative w-full aspect-[16/9] min-h-[360px] sm:min-h-[440px] rounded-2xl overflow-hidden border-2 border-white/15 bg-black shadow-[0_0_50px_rgba(0,0,0,0.95)]">
+      <div className="relative w-full aspect-[16/9] min-h-[380px] sm:min-h-[460px] rounded-2xl overflow-hidden border-2 border-white/15 bg-black shadow-[0_0_50px_rgba(0,0,0,0.95)]">
         
         {/* Dynamic Combo Counter */}
         {comboCount >= 2 && (
@@ -418,6 +503,160 @@ export function CanvasFightingArena({
           height={450}
           className="w-full h-full object-cover"
         />
+
+        {/* ========================================================
+            BATTLE INTRO OVERLAY (MATCHING SCREENSHOT 7e15e499)
+           ======================================================== */}
+        {isIntroActive && (
+          <div className="absolute inset-0 z-40 bg-black/60 backdrop-blur-[2px] flex flex-col justify-between items-center py-6 px-4">
+            {/* Top Red Warning Caution Banner */}
+            <div className="w-full h-10 sm:h-12 bg-gradient-to-r from-red-600 via-rose-600 to-red-700 flex items-center justify-around overflow-hidden shadow-[0_0_30px_rgba(255,0,50,0.8)] border-y-2 border-red-400">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <span
+                  key={i}
+                  className="text-white font-black font-orbitron text-sm sm:text-base tracking-widest italic uppercase drop-shadow"
+                >
+                  WARNING!!
+                </span>
+              ))}
+            </div>
+
+            {/* Center "RESCUE SURVIVOR!" Bracket Title */}
+            <div className="relative my-auto flex flex-col items-center">
+              <div className="h-[2px] w-48 sm:w-72 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
+              <div className="py-3 px-8 text-2xl sm:text-4xl font-black font-orbitron text-amber-400 tracking-widest uppercase drop-shadow-[0_0_25px_rgba(251,191,36,0.8)]">
+                RESCUE SURVIVOR!
+              </div>
+              <div className="h-[2px] w-48 sm:w-72 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
+            </div>
+
+            {/* Right Pulsing "GO! ▶" Button */}
+            <button
+              onClick={() => {
+                triggerHaptic("win");
+                play("win");
+                setIsIntroActive(false);
+              }}
+              className="absolute right-4 sm:right-10 top-1/2 -translate-y-1/2 w-28 sm:w-36 h-16 sm:h-20 bg-gradient-to-r from-blue-600 via-cyan-500 to-[#00F0FF] hover:brightness-125 active:scale-95 text-white font-black font-orbitron text-2xl sm:text-3xl flex items-center justify-center gap-1 shadow-[0_0_40px_rgba(0,240,255,0.9)] cursor-pointer transition-all rounded-2xl border-2 border-white/40 animate-pulse"
+              style={{ clipPath: "polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%)" }}
+            >
+              <span>GO!</span>
+            </button>
+          </div>
+        )}
+
+        {/* ========================================================
+            IN-GAME BOTTOM BATTLE DECK & HUD OVERLAY (MATCHING SCREENSHOT 20fd1373)
+           ======================================================== */}
+        {!isIntroActive && (
+          <div className="absolute inset-x-0 bottom-2 z-30 px-3 flex items-end justify-between gap-2 pointer-events-none">
+            
+            {/* BOTTOM LEFT: MINI TACTICAL RADAR FORMATION */}
+            <div className="pointer-events-auto w-24 sm:w-32 h-24 sm:h-32 rounded-2xl bg-black/85 border border-cyan-500/40 p-2 flex flex-col justify-between backdrop-blur-md shadow-xl shrink-0">
+              <div className="flex items-center justify-between text-[8px] font-black text-cyan-400">
+                <span>RADAR</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+              </div>
+              <div className="relative flex-1 flex items-center justify-center">
+                <div className="w-14 sm:w-18 h-14 sm:h-18 rotate-45 border border-cyan-500/30 flex items-center justify-center">
+                  <div className="w-8 sm:w-10 h-8 sm:h-10 border border-cyan-500/50" />
+                </div>
+                {/* Operative Nodes */}
+                <div className="absolute top-1 left-2 text-[10px]">⚠️</div>
+                <div className="absolute bottom-2 left-3 text-[10px]">👤</div>
+                <div className="absolute top-3 right-3 text-[10px]">💀</div>
+                <div className="absolute center text-[10px]">🎯</div>
+              </div>
+            </div>
+
+            {/* BOTTOM CENTER: 4 SURVIVOR SUPPORT CARDS (Tom, Zeta, Alpha, Bobby) */}
+            <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-3 overflow-x-auto py-1">
+              {tacticalDeck.map((card) => (
+                <div
+                  key={card.id}
+                  onClick={() => handleTriggerAssist(card.id)}
+                  className="relative w-16 sm:w-22 h-24 sm:h-30 rounded-xl bg-slate-900/90 border-2 border-white/20 p-1 flex flex-col justify-between hover:border-cyan-400 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-lg shrink-0 overflow-hidden"
+                >
+                  {/* Hex Tier Badge & Cost Badge */}
+                  <div className="flex items-center justify-between z-10">
+                    <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded text-[8px] sm:text-[9px] font-black text-white flex items-center justify-center ${card.tierBg}`}>
+                      {card.tier}
+                    </span>
+                    <span className="px-1 rounded bg-black/70 text-[8px] font-black text-cyan-300">
+                      {card.cost}
+                    </span>
+                  </div>
+
+                  {/* Character Avatar */}
+                  <div className="absolute inset-0 z-0">
+                    <img src={card.avatar} alt={card.name} className="w-full h-full object-cover opacity-80" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+                  </div>
+
+                  {/* Name & Energy Gauge */}
+                  <div className="relative z-10 flex flex-col gap-0.5">
+                    <div className="flex items-center text-[7px] text-amber-400">
+                      {Array.from({ length: card.stars }).map((_, i) => (
+                        <span key={i}>★</span>
+                      ))}
+                    </div>
+                    <span className="text-[9px] sm:text-[10px] font-black text-white uppercase truncate">
+                      {card.name}
+                    </span>
+                    {/* Energy Bar */}
+                    <div className="w-full h-1 bg-black/80 rounded-full overflow-hidden">
+                      <div className="h-full bg-gradient-to-r from-amber-500 to-yellow-400 rounded-full" style={{ width: `${card.energy}%` }} />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* BOTTOM RIGHT: SPEED x4 + AUTO + PAUSE */}
+            <div className="pointer-events-auto flex flex-col gap-1.5 shrink-0">
+              <button
+                onClick={() => {
+                  triggerHaptic("tap");
+                  play("click");
+                  setBattleSpeed((prev) => (prev === "x1" ? "x2" : prev === "x2" ? "x4" : "x1"));
+                }}
+                className="px-2.5 py-1.5 rounded-xl bg-black/85 border border-white/20 text-white font-black text-[9px] sm:text-[10px] flex items-center gap-1 hover:bg-white/10 active:scale-95 transition-all cursor-pointer shadow-md"
+              >
+                <span>▶▶</span>
+                <span>{battleSpeed}</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  triggerHaptic("heavy");
+                  play("click");
+                  setIsAutoBattle((prev) => !prev);
+                  toast(isAutoBattle ? "AUTO BATTLE OFF" : "AUTO BATTLE ENGAGED!");
+                }}
+                className={`px-2.5 py-1.5 rounded-xl border text-[9px] sm:text-[10px] font-black flex items-center gap-1 transition-all cursor-pointer shadow-md ${
+                  isAutoBattle
+                    ? "bg-[#00F0FF] text-black border-[#00F0FF] shadow-[0_0_12px_rgba(0,240,255,0.7)]"
+                    : "bg-black/85 text-zinc-300 border-white/20 hover:bg-white/10"
+                }`}
+              >
+                <span>⚡</span>
+                <span>AUTO</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  triggerHaptic("tap");
+                  play("click");
+                  setIsPaused(true);
+                }}
+                className="w-8 h-8 self-end rounded-xl bg-black/85 border border-white/20 text-zinc-300 flex items-center justify-center hover:bg-white/10 active:scale-95 transition-all cursor-pointer shadow-md"
+              >
+                <Pause className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+          </div>
+        )}
 
         {/* Match Result Overlay */}
         {matchResult && (
