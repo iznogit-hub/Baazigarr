@@ -219,19 +219,64 @@ interface SurvivorsRosterScreenProps {
   isOpen: boolean;
   onClose: () => void;
   onDeploySurvivor?: (survivor: SurvivorOperative) => void;
+  initialMode?: "ROSTER" | "SELECT_SURVIVOR";
 }
 
 export function SurvivorsRosterScreen({
   isOpen,
   onClose,
   onDeploySurvivor,
+  initialMode = "ROSTER",
 }: SurvivorsRosterScreenProps) {
   const { play } = useSfx();
+  const [viewMode, setViewMode] = useState<"ROSTER" | "SELECT_SURVIVOR">(initialMode);
   const [activeSideTab, setActiveSideTab] = useState<"CAMP" | "SURVIVORS">("SURVIVORS");
   const [selectedSort, setSelectedSort] = useState<"Grade" | "Power" | "Rarity">("Grade");
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string>("kai");
   const [activeDetailTab, setActiveDetailTab] = useState<"STATS" | "SKILL">("STATS");
+
+  // Selected card index for "SELECT YOUR SURVIVOR" carousel mode (matching 115b6541)
+  const [selectedCardIndex, setSelectedCardIndex] = useState<number>(2); // Alpha by default
+
+  const squadCards = [
+    {
+      id: "zeta",
+      tier: "C",
+      tierColor: "from-amber-600 to-orange-700",
+      tierBadgeColor: "border-orange-500 text-orange-400 bg-orange-950/60",
+      role: "Bully",
+      name: "Zeta",
+      rarity: "NORMAL",
+      stars: 2,
+      maxStars: 5,
+      avatar: "/agents/agent (4).jpg",
+    },
+    {
+      id: "john",
+      tier: "A",
+      tierColor: "from-blue-600 to-indigo-700",
+      tierBadgeColor: "border-blue-500 text-blue-400 bg-blue-950/60",
+      role: "Policeman",
+      name: "John",
+      rarity: "RARE",
+      stars: 3,
+      maxStars: 5,
+      avatar: "/avatars/tourist.jpg",
+    },
+    {
+      id: "alpha",
+      tier: "S",
+      tierColor: "from-fuchsia-600 to-purple-800",
+      tierBadgeColor: "border-purple-500 text-purple-400 bg-purple-950/60",
+      role: "Soldier",
+      name: "Alpha",
+      rarity: "UNIQUE",
+      stars: 5,
+      maxStars: 5,
+      avatar: "/avatars/cyber_1.jpg",
+    },
+  ];
 
   if (!isOpen) return null;
 
@@ -275,7 +320,7 @@ export function SurvivorsRosterScreen({
     <div className="fixed inset-0 z-50 flex flex-col bg-[#0A0D14] text-foreground select-none font-mono overflow-hidden">
       
       {/* =========================================================================
-          1. TOP NAVIGATION HEADER (MATCHING SCREENSHOT 975d2fb4)
+          1. TOP NAVIGATION HEADER (MATCHING SCREENSHOT 975d2fb4 & 115b6541)
           ========================================================================= */}
       <div className="w-full h-14 bg-[#111622] border-b border-white/10 px-4 flex items-center justify-between shrink-0">
         {/* Back Button & Title */}
@@ -289,16 +334,46 @@ export function SurvivorsRosterScreen({
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <div className="flex items-baseline gap-1.5">
-            <h1 className="text-sm sm:text-base font-black tracking-wide text-white uppercase">
-              SURVIVORS
+          <div className="flex items-baseline gap-2">
+            <h1 className="text-sm sm:text-base font-black tracking-wide text-white uppercase font-orbitron">
+              {viewMode === "SELECT_SURVIVOR" ? "SELECT YOUR SURVIVOR" : "SURVIVORS ROSTER"}
             </h1>
             <span className="text-xs text-zinc-400 font-bold">5 / 7</span>
           </div>
         </div>
 
+        {/* View Mode Switcher Toggle */}
+        <div className="flex items-center gap-1 bg-black/60 p-1 rounded-xl border border-white/10">
+          <button
+            onClick={() => {
+              play("click");
+              setViewMode("ROSTER");
+            }}
+            className={`px-3 py-1 rounded-lg text-[10px] sm:text-xs font-black transition-all ${
+              viewMode === "ROSTER"
+                ? "bg-[#00F0FF] text-black shadow-[0_0_12px_rgba(0,240,255,0.6)]"
+                : "text-zinc-400 hover:text-white"
+            }`}
+          >
+            ROSTER
+          </button>
+          <button
+            onClick={() => {
+              play("click");
+              setViewMode("SELECT_SURVIVOR");
+            }}
+            className={`px-3 py-1 rounded-lg text-[10px] sm:text-xs font-black transition-all ${
+              viewMode === "SELECT_SURVIVOR"
+                ? "bg-[#00F0FF] text-black shadow-[0_0_12px_rgba(0,240,255,0.6)]"
+                : "text-zinc-400 hover:text-white"
+            }`}
+          >
+            SELECT SQUAD
+          </button>
+        </div>
+
         {/* Currency Top Badges */}
-        <div className="flex items-center gap-2 sm:gap-4 text-xs font-black">
+        <div className="hidden sm:flex items-center gap-2 sm:gap-4 text-xs font-black">
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 border border-amber-500/30 text-[#FCEE0A]">
             <span>🪙 9,999,999</span>
           </div>
@@ -312,9 +387,136 @@ export function SurvivorsRosterScreen({
       </div>
 
       {/* =========================================================================
-          2. MAIN SPLIT BODY (LEFT CARDS + RIGHT DETAIL INSPECTOR)
+          2. MAIN BODY CONDITIONAL: SELECT YOUR SURVIVOR (115b6541) vs ROSTER (975d2fb4)
           ========================================================================= */}
-      <div className="flex-1 flex overflow-hidden">
+      {viewMode === "SELECT_SURVIVOR" ? (
+        <div className="flex-1 flex flex-col justify-between items-center p-4 sm:p-6 bg-gradient-to-b from-[#0B0F19] to-[#06080E] overflow-y-auto">
+          {/* Top Cyber Bracket Header */}
+          <div className="relative flex items-center justify-center my-2 shrink-0">
+            <div className="h-[2px] w-12 sm:w-24 bg-gradient-to-r from-transparent to-[#00F0FF]/40" />
+            <div className="px-6 py-1 border-t-2 border-b-2 border-[#00F0FF]/40 text-[#00F0FF] font-black font-orbitron tracking-widest text-xs sm:text-sm uppercase">
+              SELECT YOUR SURVIVOR
+            </div>
+            <div className="h-[2px] w-12 sm:w-24 bg-gradient-to-l from-transparent to-[#00F0FF]/40" />
+          </div>
+
+          {/* Cards Row */}
+          <div className="flex-1 w-full max-w-5xl flex items-center justify-center gap-3 sm:gap-6 py-4 overflow-x-auto">
+            {squadCards.map((card, index) => {
+              const isSelected = selectedCardIndex === index;
+              return (
+                <div
+                  key={card.id}
+                  onClick={() => {
+                    play("click");
+                    triggerHaptic("tap");
+                    setSelectedCardIndex(index);
+                  }}
+                  className={`relative w-48 sm:w-60 h-[340px] sm:h-[400px] rounded-3xl p-3 sm:p-4 flex flex-col justify-between transition-all duration-300 cursor-pointer overflow-hidden border-2 shrink-0 ${
+                    isSelected
+                      ? "border-[#00F0FF] bg-[#101726] shadow-[0_0_30px_rgba(0,240,255,0.4)] scale-105 z-10"
+                      : "border-slate-800 bg-[#0E131E]/90 hover:border-slate-600 hover:scale-[1.02]"
+                  }`}
+                >
+                  {/* Hexagon Tier Badge */}
+                  <div className="relative z-10 flex items-center justify-between">
+                    <div
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center font-black font-orbitron text-xs sm:text-sm text-white shadow-lg bg-gradient-to-br ${card.tierColor} border border-white/30`}
+                      style={{ clipPath: "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)" }}
+                    >
+                      {card.tier}
+                    </div>
+
+                    {isSelected && (
+                      <div className="px-2 py-0.5 rounded-full bg-[#00F0FF] text-black text-[9px] font-black uppercase tracking-wider">
+                        ACTIVE
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Character Illustration / Avatar */}
+                  <div className="relative flex-1 my-2 sm:my-3 rounded-2xl overflow-hidden border border-white/10 bg-black/40">
+                    <img
+                      src={card.avatar}
+                      alt={card.name}
+                      className="w-full h-full object-cover object-top"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0E131E] via-transparent to-transparent" />
+                  </div>
+
+                  {/* Bottom Character Info */}
+                  <div className="relative z-10 flex flex-col gap-0.5 sm:gap-1">
+                    {/* Star Rating */}
+                    <div className="flex items-center gap-0.5 text-[#FCEE0A] text-xs">
+                      {Array.from({ length: card.maxStars }).map((_, i) => (
+                        <span key={i} className={i < card.stars ? "text-[#FCEE0A]" : "text-zinc-600"}>
+                          ★
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Role & Name */}
+                    <div className="text-[10px] uppercase font-bold text-zinc-400">{card.role}</div>
+                    <div className="text-lg sm:text-xl font-black font-orbitron text-white uppercase tracking-wider">
+                      {card.name}
+                    </div>
+
+                    {/* Rarity Pill Badge */}
+                    <div className="mt-0.5">
+                      <span className={`inline-block px-2 py-0.5 rounded-md border text-[9px] font-black uppercase ${card.tierBadgeColor}`}>
+                        {card.rarity}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* + ADD Slot Card */}
+            <div
+              onClick={() => {
+                triggerHaptic("heavy");
+                play("click");
+                toast("SLOT LOCKED", {
+                  description: "Reach Agency Level 10 or Sector 3 to unlock 4th Strike Operative slot!",
+                });
+              }}
+              className="relative w-48 sm:w-60 h-[340px] sm:h-[400px] rounded-3xl p-6 flex flex-col items-center justify-center gap-4 border-2 border-dashed border-slate-700 bg-slate-900/40 hover:border-slate-500 hover:bg-slate-900/60 transition-all cursor-pointer shrink-0"
+            >
+              <div className="w-12 h-12 rounded-full border-2 border-slate-600 flex items-center justify-center text-slate-400 text-2xl font-light">
+                +
+              </div>
+              <span className="text-xs font-black uppercase tracking-widest text-slate-400">
+                ADD
+              </span>
+            </div>
+          </div>
+
+          {/* Bottom Confirm [ SELECT ] CTA */}
+          <div className="my-2 sm:my-4 flex flex-col items-center gap-1.5 shrink-0">
+            <button
+              onClick={() => {
+                triggerHaptic("heavy");
+                play("win");
+                const chosen = squadCards[selectedCardIndex];
+                toast.success(`${chosen.name.toUpperCase()} ASSIGNED TO COMBAT DECK!`);
+                if (onDeploySurvivor) {
+                  const mapped = SURVIVORS_DATA.find((s) => s.name.toLowerCase() === chosen.name.toLowerCase()) || SURVIVORS_DATA[0];
+                  onDeploySurvivor(mapped);
+                }
+                onClose();
+              }}
+              className="px-14 sm:px-20 py-3 rounded-2xl bg-gradient-to-r from-[#00F0FF] via-cyan-400 to-blue-500 text-black font-black font-orbitron text-sm sm:text-base tracking-widest uppercase shadow-[0_0_30px_rgba(0,240,255,0.7)] hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+            >
+              SELECT
+            </button>
+            <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">
+              DEPLOY CURRENT OPERATIVE INTO ARENA
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="flex-1 flex overflow-hidden">
         
         {/* --- LEFT NAVIGATION RAIL (CAMP vs SURVIVORS) --- */}
         <div className="w-18 sm:w-22 bg-[#0E121C] border-r border-white/10 flex flex-col py-3 shrink-0">
@@ -625,6 +827,7 @@ export function SurvivorsRosterScreen({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }
