@@ -102,13 +102,15 @@ export const VideoCacheNode = forwardRef<VideoCacheNodeRef, VideoCacheNodeProps>
           loop={activeVideo !== "SHOCKWAVE"}
           autoPlay
           preload="auto"
-          src="/videos/kai_energy_shockwave_1080p.mp4"
           className={`object-cover transition-opacity duration-200 ${
             activeVideo === "SHOCKWAVE"
               ? "fixed inset-0 w-full h-full z-[9999] opacity-100 mix-blend-screen bg-black"
               : "fixed -top-full -left-full w-1 h-1 opacity-[0.001] z-[-1]"
           }`}
-        />
+        >
+          <source src="/kaivid/kai_domain_1080p.mp4" media="(min-width: 768px)" type="video/mp4" />
+          <source src="/kaivid/kai_domain_1080p.mp4" type="video/mp4" />
+        </video>
 
         {/* ========================================================
             2. STAGGER HIT REACTION (6b87cee3) — PRE-WARMED ON MOUNT
@@ -120,13 +122,15 @@ export const VideoCacheNode = forwardRef<VideoCacheNodeRef, VideoCacheNodeProps>
           loop={activeVideo !== "STAGGER"}
           autoPlay
           preload="auto"
-          src="/videos/kai_stagger_heavy_hit_1080p.mp4"
           className={`object-cover transition-opacity duration-200 ${
             activeVideo === "STAGGER"
               ? "fixed inset-0 w-full h-full z-[9998] opacity-100 mix-blend-screen bg-black"
               : "fixed -top-full -left-full w-1 h-1 opacity-[0.001] z-[-1]"
           }`}
-        />
+        >
+          <source src="/kaivid/kai_hit_1080p.mp4" media="(min-width: 768px)" type="video/mp4" />
+          <source src="/kaivid/kai_hit_720p.mp4" type="video/mp4" />
+        </video>
 
         {/* DOMAIN EXPANSION LETTERBOX FRAME OVERLAY */}
         {isVisible && (

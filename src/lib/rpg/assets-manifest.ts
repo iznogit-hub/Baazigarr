@@ -34,9 +34,166 @@ export const KAI_ANIMATIONS: Record<CharacterAnimationState, string> = {
  * 1080p Hardware-Accelerated MP4 Cutscenes for Kai
  */
 export const KAI_VIDEOS = {
-  shockwave: "/videos/kai_energy_shockwave_1080p.mp4",
-  stagger: "/videos/kai_stagger_heavy_hit_1080p.mp4",
+  shockwave: "/kaivid/kai_domain_1080p.mp4",
+  stagger: "/kaivid/kai_hit_1080p.mp4",
 };
+
+export interface VideoResolutionSet {
+  hd1080p: string;
+  fallback720p: string;
+}
+
+export const KAI_VIDEO_ACTIONS: Record<CharacterAnimationState, VideoResolutionSet> = {
+  idle: {
+    hd1080p: "/kaivid/kai_idle_1080p.mp4",
+    fallback720p: "/kaivid/kai_idle_720p.mp4",
+  },
+  attack: {
+    hd1080p: "/kaivid/kai_attack_1080p.mp4",
+    fallback720p: "/kaivid/kai_attack_720p.mp4",
+  },
+  dodge: {
+    hd1080p: "/kaivid/kai_dodge_1080p.mp4",
+    fallback720p: "/kaivid/kai_dodge_720p.mp4",
+  },
+  hit: {
+    hd1080p: "/kaivid/kai_hit_1080p.mp4",
+    fallback720p: "/kaivid/kai_hit_720p.mp4",
+  },
+  heavyHit: {
+    hd1080p: "/kaivid/kai_hit_1080p.mp4",
+    fallback720p: "/kaivid/kai_hit_720p.mp4",
+  },
+  exhausted: {
+    hd1080p: "/kaivid/kai_exhausted_1080p.mp4",
+    fallback720p: "/kaivid/kai_exhausted_720p.mp4",
+  },
+  victory: {
+    hd1080p: "/kaivid/kai_victory_1080p.mp4",
+    fallback720p: "/kaivid/kai_victory_720p.mp4",
+  },
+  defeat: {
+    hd1080p: "/kaivid/kai_defeat_1080p.mp4",
+    fallback720p: "/kaivid/kai_defeat_720p.mp4",
+  },
+  sprint: {
+    hd1080p: "/kaivid/kai_sprint_1080p.mp4",
+    fallback720p: "/kaivid/kai_sprint_720p.mp4",
+  },
+  walk: {
+    hd1080p: "/kaivid/kai_walk_1080p.mp4",
+    fallback720p: "/kaivid/kai_walk_720p.mp4",
+  },
+  pickup: {
+    hd1080p: "/kaivid/kai_pickup_1080p.mp4",
+    fallback720p: "/kaivid/kai_pickup_720p.mp4",
+  },
+};
+
+export const KAI_DOMAIN_FINISHER: VideoResolutionSet = {
+  hd1080p: "/kaivid/kai_domain_1080p.mp4",
+  fallback720p: "/kaivid/kai_domain_1080p.mp4",
+};
+
+export interface LobbyAvatar {
+  id: string;
+  name: string;
+  title: string;
+  role: string;
+  rarity: "SSR" | "SR";
+  cp: string;
+  hd1080p: string;
+  fallback720p: string;
+  voiceLine: string;
+  color: string;
+}
+
+export const LOBBY_AVATARS: LobbyAvatar[] = [
+  {
+    id: "kai",
+    name: "Kai: The Fool",
+    title: "ARCANA 0 // WILDCARD",
+    role: "Dual Kinetic Blades",
+    rarity: "SSR",
+    cp: "84,200 CP",
+    hd1080p: "/kaivid/kai_idle_1080p.mp4",
+    fallback720p: "/kaivid/kai_idle_720p.mp4",
+    voiceLine: "My daggers are tuned to 128 BPM, Commander.",
+    color: "#FCEE0A",
+  },
+  {
+    id: "commander",
+    name: "Idol Commander",
+    title: "OVERWATCH CORE",
+    role: "Gauntlet Brawler",
+    rarity: "SSR",
+    cp: "78,500 CP",
+    hd1080p: "/kaivid/avatar_gauntlet_1080p.mp4",
+    fallback720p: "/kaivid/avatar_gauntlet_1080p.mp4",
+    voiceLine: "Gauntlets calibrated. Let's purge this cursed district.",
+    color: "#00F0FF",
+  },
+  {
+    id: "trickster",
+    name: "Neon Trickster",
+    title: "ARCANA I // CIPHER",
+    role: "Card Flipper / Infiltrator",
+    rarity: "SR",
+    cp: "62,100 CP",
+    hd1080p: "/kaivid/avatar_trickster_1080p.mp4",
+    fallback720p: "/kaivid/avatar_trickster_1080p.mp4",
+    voiceLine: "Pick a card. Any card. It'll be your last.",
+    color: "#B026FF",
+  },
+  {
+    id: "alchemist",
+    name: "Flame Alchemist",
+    title: "ARCANA III // CONDUIT",
+    role: "Ignition Caster",
+    rarity: "SR",
+    cp: "59,800 CP",
+    hd1080p: "/kaivid/avatar_alchemist_1080p.mp4",
+    fallback720p: "/kaivid/avatar_alchemist_1080p.mp4",
+    voiceLine: "One snap, and the cursed frequencies burn to ash.",
+    color: "#FF7700",
+  },
+  {
+    id: "berserker",
+    name: "Titan Berserker",
+    title: "ARCANA IV // BRUISER",
+    role: "Heavy Frontline Juggernaut",
+    rarity: "SSR",
+    cp: "76,400 CP",
+    hd1080p: "/kaivid/avatar_berserker_1080p.mp4",
+    fallback720p: "/kaivid/avatar_berserker_1080p.mp4",
+    voiceLine: "Unleash my chains. I will crush their vanguard.",
+    color: "#FF2A4D",
+  },
+  {
+    id: "glitch",
+    name: "Cyber Samurai",
+    title: "NEO-TOKYO RONIN",
+    role: "Data Slicer",
+    rarity: "SR",
+    cp: "64,300 CP",
+    hd1080p: "/kaivid/avatar_glitch_1080p.mp4",
+    fallback720p: "/kaivid/avatar_glitch_1080p.mp4",
+    voiceLine: "Neural sync locked at 99.8%. Slicing firewalls now.",
+    color: "#39FF14",
+  },
+  {
+    id: "heart_seal",
+    name: "Idol Duo",
+    title: "STAGE CONCORD",
+    role: "Heart Seal Conduits",
+    rarity: "SR",
+    cp: "54,000 CP",
+    hd1080p: "/kaivid/avatar_heart_1080p.mp4",
+    fallback720p: "/kaivid/avatar_heart_1080p.mp4",
+    voiceLine: "Harmonizing our frequencies! Let's drop the beat together!",
+    color: "#FFB6CC",
+  },
+];
 
 export interface SagaBoySpriteSet {
   id: string;
