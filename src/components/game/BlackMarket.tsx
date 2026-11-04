@@ -80,18 +80,6 @@ const SECTOR_AVATARS = [
   },
 ];
 
-  // Gujarat Sector
-  { id: "avatar_ahmedabad_patel", name: "Patel Seth High Roller", sector: "Ahmedabad SG Highway", desc: "Textile magnate wagering crores on every Chaal.", price: 70000, avatar: "/agents/agent (17).jpg" },
-  { id: "avatar_surat_jariwala", name: "Diamond Merchant Jariwala", sector: "Surat Diamond Bourse", desc: "Diamond cutter wagering raw carats on Teen Patti.", price: 65000, avatar: "/agents/agent (18).jpg" },
-
-  // UP & Maharashtra Sector
-  { id: "avatar_lucknow_mirza", name: "Mirza Shahnawaz", sector: "Lucknow Hazratganj", desc: "Nawabi elegance, ruthless poker bluff calculation.", price: 58000, avatar: "/agents/agent (19).jpg" },
-  { id: "avatar_pune_deshmukh", name: "Sahil Deshmukh", sector: "Pune Koregaon Park", desc: "Automotive cartel heir dominating Blackjack rooms.", price: 34000, avatar: "/agents/agent (20).jpg" },
-  { id: "avatar_kochi_varghese", name: "Captain Varghese", sector: "Kochi Marine Drive", desc: "Arabian Sea contraband poker cruise commander.", price: 52000, avatar: "/agents/agent (23).jpg" },
-  { id: "avatar_indore_holkar", name: "Holkar The Bull", sector: "Indore Sarafa Bazaar", desc: "Midnight gold market kingpin playing high-limit Hi-Lo.", price: 44000, avatar: "/agents/agent (24).jpg" },
-  { id: "avatar_godfather_izno", name: "Godfather Izno", sector: "Famous Society Central HQ", desc: "Supreme Syndicate Overseer. The Untouchable ruler.", price: 250000, avatar: "/agents/agent (25).jpg" },
-];
-
 // ─── 2. 20 EXOTIC CARD DECK SKINS (5X EXPANDED) ─────────────────────────────
 
 const CARD_DECKS = [

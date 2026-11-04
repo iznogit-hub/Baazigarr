@@ -137,9 +137,6 @@ export default function PostMatchReport({
     const message = isWin
       ? `🔥 Direct Exorcism! Defeated @${opponentHandle} for ${tokensExchanged.toLocaleString()} Soul Slag on My Demon Idol!`
       : `⚔️ High-stakes Beat-Drop duel with @${opponentHandle} on My Demon Idol!`;
-      : (isEn
-          ? `⚔️ Intense match against @${opponentHandle} on Famous Society! Rematch coming soon!`
-          : `⚔️ @${opponentHandle} ke saath intense match hua Famous Society me. Revenge match jaldi hoga!`);
 
     const result = await IGRouter.triggerFlexShare("Famous Society Flex", message, window.location.href);
     if (result === "copied") {
