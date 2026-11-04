@@ -241,14 +241,7 @@ export function CanvasFightingArena({
       engine.p2.hp = Math.max(0, engine.p2.hp - 450);
       engine.screenShakeFrames = 14;
       engine.screenShakeIntensity = 10;
-      engine.floatingTexts.push({
-        text: "TACTICAL STRIKE! -450",
-        x: engine.p2.x,
-        y: engine.p2.y - 100,
-        color: "#00F0FF",
-        life: 50,
-        scale: 1.5,
-      });
+      engine.spawnFloatingText("TACTICAL STRIKE! -450", "#00F0FF", engine.p2.x, engine.p2.y - 100, 1.5);
       toast.success("TACTICAL STRIKE DEPLOYED!");
     }
   };
