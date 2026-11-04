@@ -54,8 +54,8 @@ interface LiveOperative {
 interface RoomLobbyModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreateRoom: (gameType: GameType, tier: string) => Promise<{ code: string } | null>;
-  onJoinRoom: (code: string) => Promise<boolean>;
+  onCreateRoom?: (gameType: GameType, tier: string) => Promise<{ code: string } | null>;
+  onJoinRoom?: (code: string) => Promise<boolean>;
 }
 
 export default function RoomLobbyModal({
@@ -74,6 +74,8 @@ export default function RoomLobbyModal({
 
   const { userData, user } = useAuth() as any;
   const currentMatch = useGameStore((state: any) => state.currentMatch);
+  const storeCreateRoom = useGameStore((state: any) => state.createPvPRoom);
+  const storeJoinRoom = useGameStore((state: any) => state.joinPvPRoom);
 
   // Auto-close when room match becomes active
   useEffect(() => {
@@ -146,9 +148,11 @@ export default function RoomLobbyModal({
     : "";
 
   const handleCreate = async () => {
+    const createFn = onCreateRoom || storeCreateRoom;
+    if (!createFn) return;
     setIsLoading(true);
     triggerHaptic("heavy");
-    const res = await onCreateRoom(selectedGame, selectedTier);
+    const res = await createFn(selectedGame, selectedTier);
     setIsLoading(false);
     if (res?.code) {
       setCreatedCode(res.code);
@@ -161,9 +165,11 @@ export default function RoomLobbyModal({
       toast.error("INVALID CODE", { description: "Please enter a valid 6-digit room code." });
       return;
     }
+    const joinFn = onJoinRoom || storeJoinRoom;
+    if (!joinFn) return;
     setIsLoading(true);
     triggerHaptic("heavy");
-    const success = await onJoinRoom(joinCode);
+    const success = await joinFn(joinCode);
     setIsLoading(false);
     if (success) {
       toast.success("CONNECTED!", { description: "Entered PvP Lobby. Match starting!" });

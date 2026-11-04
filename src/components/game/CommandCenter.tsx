@@ -128,6 +128,7 @@ export default function CommandCenter() {
   const { play } = useSfx();
   const startBotMatch = useGameStore((state) => state.startBotMatch);
   const createPvPRoom = useGameStore((state: any) => state.createPvPRoom);
+  const joinPvPRoom = useGameStore((state: any) => state.joinPvPRoom);
 
   const [activeKaiState, setActiveKaiState] = useState<string>("kai_idle.gif");
   const [speechBubble, setSpeechBubble] = useState<string>(KAI_VOICE_LINES[0]);
@@ -440,6 +441,8 @@ export default function CommandCenter() {
       <RoomLobbyModal
         isOpen={isPvPModalOpen}
         onClose={() => setIsPvPModalOpen(false)}
+        onCreateRoom={createPvPRoom}
+        onJoinRoom={joinPvPRoom}
       />
 
     </div>
