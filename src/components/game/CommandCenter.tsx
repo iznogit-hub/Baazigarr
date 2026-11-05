@@ -33,6 +33,7 @@ import { ArcadeRankingScreen } from "@/components/panels/ArcadeRankingScreen";
 import { DailyRouletteModal } from "@/components/panels/DailyRouletteModal";
 import { MysteryChestModal } from "@/components/panels/MysteryChestModal";
 import { AgencyTransportUpgradeModal } from "@/components/panels/AgencyTransportUpgradeModal";
+import { KaiCharacterShowcaseModal } from "@/components/fighter/KaiCharacterShowcaseModal";
 import { InboxModal } from "@/components/panels/InboxModal";
 import { GameSettingsModal } from "@/components/panels/GameSettingsModal";
 import { SystemDialogsModal, SystemDialogType } from "@/components/panels/SystemDialogsModal";
@@ -164,6 +165,7 @@ export default function CommandCenter() {
   const [isCarUpgradeOpen, setIsCarUpgradeOpen] = useState(false);
   const [isInboxOpen, setIsInboxOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isKaiShowcaseOpen, setIsKaiShowcaseOpen] = useState(false);
   const [systemDialog, setSystemDialog] = useState<SystemDialogType | null>(null);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [hasHarvestedAfk, setHasHarvestedAfk] = useState(false);
@@ -538,6 +540,18 @@ export default function CommandCenter() {
         <button
           onClick={() => {
             play("click");
+            triggerHaptic("heavy");
+            setIsKaiShowcaseOpen(true);
+          }}
+          className="px-2.5 py-1 rounded-lg bg-cyan-950/80 hover:bg-cyan-900/90 border border-[#00F0FF]/60 hover:border-[#00F0FF] text-[#00F0FF] font-mono font-bold text-[9px] sm:text-[10px] tracking-wider uppercase backdrop-blur-md transition-all flex items-center gap-1 shadow-[0_0_10px_rgba(0,240,255,0.25)] active:scale-95 cursor-pointer"
+        >
+          <Sparkles className="w-3 h-3 text-[#00F0FF]" />
+          <span>🥋 KAI SPRITE LAB</span>
+        </button>
+
+        <button
+          onClick={() => {
+            play("click");
             triggerHaptic("tap");
             setIsMissionsOpen(true);
           }}
@@ -695,6 +709,12 @@ export default function CommandCenter() {
       <SystemDialogsModal
         dialogType={systemDialog}
         onClose={() => setSystemDialog(null)}
+      />
+
+      {/* Kai 16-Action Sprite Showcase Modal */}
+      <KaiCharacterShowcaseModal
+        isOpen={isKaiShowcaseOpen}
+        onClose={() => setIsKaiShowcaseOpen(false)}
       />
 
       <CyberToastBanner />

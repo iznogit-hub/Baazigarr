@@ -16,6 +16,7 @@ export type FighterActionState =
   | "ATTACK_LIGHT" // i10 jab / fast card flick
   | "ATTACK_HEAVY" // i16 hard slash / kinetic cleave
   | "ATTACK_SPECIAL" // i20 projectile / long-range card surge
+  | "ATTACK_SUPER" // i24 Arcana Void Overdrive
   | "BLOCK_STUN"   // Blocked an attack, pushed back, frame advantage/disadvantage applies
   | "HIT_STUN"     // Took damage, flinching
   | "COUNTER_HIT"  // Struck during startup! Extra hit-stop + crumple/launch

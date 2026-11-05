@@ -16,6 +16,13 @@ import { CombatPauseModal } from "@/components/panels/CombatPauseModal";
 import { StageClearEvaluationModal } from "@/components/panels/StageClearEvaluationModal";
 import { InfectionDefeatModal } from "@/components/panels/InfectionDefeatModal";
 import { KillNotificationBadge, KillTier } from "@/components/panels/KillNotificationBadge";
+import { 
+  KAI_SPRITE_ANIMATIONS, 
+  KaiAnimationKey, 
+  getKaiFrameCoordinates, 
+  preloadKaiSprites 
+} from "@/lib/rpg/kai-spritesheet-manifest";
+import { KaiCharacterShowcaseModal } from "@/components/fighter/KaiCharacterShowcaseModal";
 
 interface CanvasFightingArenaProps {
   bossName?: string;
@@ -41,6 +48,8 @@ export function CanvasFightingArena({
 
   // Preloaded Image Cache
   const spriteCacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
+  const kaiSpriteCacheRef = useRef<Map<KaiAnimationKey, HTMLImageElement>>(new Map());
+  const [isSpriteLabOpen, setIsSpriteLabOpen] = useState(false);
 
   // React State for HUD
   const [p1Hp, setP1Hp] = useState(3600);
@@ -81,6 +90,11 @@ export function CanvasFightingArena({
   useEffect(() => {
     const engine = new FighterEngine(bossName, bossMaxHp);
     engineRef.current = engine;
+
+    // Preload Kai High-Definition 16-Action Sprite Sheets
+    preloadKaiSprites().then((cache) => {
+      kaiSpriteCacheRef.current = cache;
+    });
 
     // Preload Sprites
     const urlsToPreload = [
@@ -329,10 +343,97 @@ export function CanvasFightingArena({
     // Dynamic Facing Scale (-1 flips horizontally)
     ctx.scale(f.facing, 1);
 
-    // Select sprite based on action state
+    // KAI 16-ACTION SPRITESHEET SYSTEM (Arcana 0: The Fool)
+    if (isP1) {
+      let animKey: KaiAnimationKey = "idle";
+
+      if (f.state === "ATTACK_SUPER") {
+        animKey = "ultimate";
+      } else if (f.state === "ATTACK_SPECIAL") {
+        animKey = "throwCard";
+      } else if (f.state === "ATTACK_HEAVY") {
+        animKey = "heavyAttack";
+      } else if (f.state === "ATTACK_LIGHT") {
+        animKey = "lightAttack";
+      } else if (f.state === "BLOCK_STUN") {
+        animKey = f.stateFrame < 4 ? "parry" : "block";
+      } else if (f.state === "HIT_STUN") {
+        animKey = "hitLight";
+      } else if (f.state === "COUNTER_HIT") {
+        animKey = "hitHeavy";
+      } else if (f.state === "WALL_SPLAT") {
+        animKey = "knockdown";
+      } else if (f.state === "KNOCKDOWN") {
+        animKey = f.stateFrame < 28 ? "knockdown" : "wakeUp";
+      } else if (f.state === "BACKDASH") {
+        animKey = "dodge";
+      } else if (f.state === "JUMP_STARTUP" || f.state === "JUMP_AIR" || f.state === "JUMP_LANDING") {
+        animKey = "dodge";
+      } else if (f.state === "WALK_FWD" || f.state === "DASH_FWD") {
+        animKey = "walk";
+      } else if (f.state === "WALK_BACK") {
+        animKey = inputStateRef.current.down ? "lowGuard" : "block";
+      } else if (f.state === "VICTORY") {
+        animKey = "victory";
+      } else if (f.state === "DEFEAT") {
+        animKey = "defeat";
+      } else {
+        animKey = "idle";
+      }
+
+      const kaiImg = kaiSpriteCacheRef.current.get(animKey);
+      if (kaiImg && kaiImg.complete && kaiImg.naturalWidth > 0) {
+        const spec = KAI_SPRITE_ANIMATIONS[animKey];
+        let frameIdx = Math.floor((f.stateFrame * spec.fps) / 60);
+        if (spec.loop) {
+          frameIdx = frameIdx % spec.totalFrames;
+        } else {
+          frameIdx = Math.min(spec.totalFrames - 1, frameIdx);
+        }
+
+        const coords = getKaiFrameCoordinates(animKey, frameIdx);
+        const drawHeight = 175;
+        const drawWidth = (spec.frameWidth / spec.frameHeight) * drawHeight; // ~156px
+
+        // Overdrive / Void Aura
+        if (f.overdrive >= 50) {
+          ctx.save();
+          ctx.shadowColor = f.overdrive >= 100 ? "#FCEE0A" : "#00F0FF";
+          ctx.shadowBlur = 18;
+          ctx.strokeStyle = f.overdrive >= 100 ? "rgba(252, 238, 10, 0.7)" : "rgba(0, 240, 255, 0.45)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(0, -drawHeight / 2, drawWidth * 0.42, drawHeight * 0.48, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Hit-Stun Flash filter
+        if (f.state === "HIT_STUN" || f.state === "COUNTER_HIT") {
+          ctx.filter = "brightness(2) contrast(1.4)";
+        }
+
+        ctx.drawImage(
+          kaiImg,
+          coords.sx,
+          coords.sy,
+          coords.sw,
+          coords.sh,
+          -drawWidth / 2,
+          -drawHeight,
+          drawWidth,
+          drawHeight
+        );
+        ctx.filter = "none";
+        ctx.restore();
+        return;
+      }
+    }
+
+    // Fallback or Boss rendering
     let spriteUrl = isP1 ? KAI_ANIMATIONS.idle : bossAvatar;
     if (isP1) {
-      if (f.state === "ATTACK_LIGHT" || f.state === "ATTACK_HEAVY" || f.state === "ATTACK_SPECIAL") {
+      if (f.state === "ATTACK_LIGHT" || f.state === "ATTACK_HEAVY" || f.state === "ATTACK_SPECIAL" || f.state === "ATTACK_SUPER") {
         spriteUrl = KAI_ANIMATIONS.attack;
       } else if (f.state === "WALK_FWD" || f.state === "DASH_FWD") {
         spriteUrl = KAI_ANIMATIONS.sprint;
@@ -349,11 +450,9 @@ export function CanvasFightingArena({
 
     const img = spriteCacheRef.current.get(spriteUrl);
     if (img && img.complete) {
-      // Draw anchored at feet (0, 0)
       const w = 120;
       const h = 150;
 
-      // Hit-Stun Flash filter
       if (f.state === "HIT_STUN" || f.state === "COUNTER_HIT") {
         ctx.filter = "brightness(1.8) saturate(2)";
       }
@@ -366,7 +465,7 @@ export function CanvasFightingArena({
   };
 
   // Virtual Controls Trigger Helpers
-  const handleTouchAttack = (type: "LIGHT" | "HEAVY" | "SPECIAL") => {
+  const handleTouchAttack = (type: "LIGHT" | "HEAVY" | "SPECIAL" | "SUPER") => {
     const inputs = inputStateRef.current;
     if (type === "LIGHT") {
       inputs.lightAttack = true;
@@ -377,6 +476,9 @@ export function CanvasFightingArena({
     } else if (type === "SPECIAL") {
       inputs.specialAttack = true;
       setTimeout(() => (inputs.specialAttack = false), 60);
+    } else if (type === "SUPER") {
+      inputs.superAttack = true;
+      setTimeout(() => (inputs.superAttack = false), 60);
     }
   };
 
@@ -640,6 +742,19 @@ export function CanvasFightingArena({
                 onClick={() => {
                   triggerHaptic("tap");
                   play("click");
+                  setIsSpriteLabOpen(true);
+                }}
+                className="px-2.5 py-1.5 rounded-xl bg-cyan-950/80 border border-[#00F0FF]/50 text-[#00F0FF] font-black text-[9px] sm:text-[10px] flex items-center justify-center gap-1 hover:bg-[#00F0FF]/20 active:scale-95 transition-all cursor-pointer shadow-md"
+                title="Preview Kai 16-Action Sprite Lab"
+              >
+                <span>🥋</span>
+                <span>LAB</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  triggerHaptic("tap");
+                  play("click");
                   setIsPaused(true);
                 }}
                 className="w-8 h-8 self-end rounded-xl bg-black/85 border border-white/20 text-zinc-300 flex items-center justify-center hover:bg-white/10 active:scale-95 transition-all cursor-pointer shadow-md"
@@ -736,6 +851,16 @@ export function CanvasFightingArena({
             label="PARRY"
             onClick={() => handleTouchAttack("HEAVY")}
           />
+          {/* OVERDRIVE ULTIMATE BURST */}
+          {p1Overdrive >= 100 && (
+            <PinballButton
+              colorVariant="gold"
+              sizeVariant="md"
+              icon={<Crown className="w-4 h-4 text-black animate-pulse" />}
+              label="BURST"
+              onClick={() => handleTouchAttack("SUPER")}
+            />
+          )}
         </div>
       </div>
 
@@ -804,6 +929,12 @@ export function CanvasFightingArena({
           setMatchResult(null);
           if (onDefeat) onDefeat();
         }}
+      />
+
+      {/* Kai 16-Action Sprite Showcase Modal */}
+      <KaiCharacterShowcaseModal
+        isOpen={isSpriteLabOpen}
+        onClose={() => setIsSpriteLabOpen(false)}
       />
     </div>
   );

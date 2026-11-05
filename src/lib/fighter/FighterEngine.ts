@@ -10,7 +10,7 @@ import {
 // =========================================================================
 // FRAME-DATA CONSTANTS (60Hz DISCRETE TICKS)
 // =========================================================================
-export const KAI_MOVES: Record<"LIGHT" | "HEAVY" | "SPECIAL", AttackFrameData> = {
+export const KAI_MOVES: Record<"LIGHT" | "HEAVY" | "SPECIAL" | "ULTIMATE", AttackFrameData> = {
   LIGHT: {
     id: "kai_light_jab",
     name: "Kinetic Dagger Flick",
@@ -56,6 +56,21 @@ export const KAI_MOVES: Record<"LIGHT" | "HEAVY" | "SPECIAL", AttackFrameData> =
     pushbackOnBlock: 35,
     cancelWindow: [22, 26],
     hitboxOffset: { x: 50, y: -90, width: 120, height: 70 },
+  },
+  ULTIMATE: {
+    id: "kai_arcana_void_super",
+    name: "Arcana Void Overdrive [THE FOOL]",
+    startupFrames: 24, // High-impact cinematic flash
+    activeFrames: 8,
+    recoveryFrames: 24,
+    onBlockFrames: +4, // Advantage on block
+    onHitFrames: +30,  // Full launcher/crumple
+    damage: 950,
+    chipDamage: 120,
+    pushbackOnHit: 90,
+    pushbackOnBlock: 50,
+    cancelWindow: [28, 32],
+    hitboxOffset: { x: 50, y: -100, width: 140, height: 80 },
   },
 };
 
@@ -289,15 +304,22 @@ export class FighterEngine {
       case "IDLE":
       case "WALK_FWD":
       case "WALK_BACK":
-        // 1. Attack Interrupts
-        if (input.lightAttack) {
-          this.executeMove(f, KAI_MOVES.LIGHT);
+        // 1. Attack Interrupts (Super > Special > Heavy > Light)
+        if (input.superAttack && f.overdrive >= 100) {
+          f.overdrive = 0;
+          this.executeMove(f, KAI_MOVES.ULTIMATE);
+          this.screenShakeFrames = 15;
+          this.screenShakeIntensity = 10;
+          this.spawnFloatingText("ARCANA VOID OVERDRIVE!", "#00F0FF", f.x, f.y - 120, 1.8);
+          return;
+        } else if (input.specialAttack) {
+          this.executeMove(f, KAI_MOVES.SPECIAL);
           return;
         } else if (input.heavyAttack) {
           this.executeMove(f, KAI_MOVES.HEAVY);
           return;
-        } else if (input.specialAttack) {
-          this.executeMove(f, KAI_MOVES.SPECIAL);
+        } else if (input.lightAttack) {
+          this.executeMove(f, KAI_MOVES.LIGHT);
           return;
         } else if (input.up && f.isGrounded) {
           // Jump
@@ -327,6 +349,7 @@ export class FighterEngine {
       case "ATTACK_LIGHT":
       case "ATTACK_HEAVY":
       case "ATTACK_SPECIAL":
+      case "ATTACK_SUPER":
         if (!f.currentMove) {
           f.state = "IDLE";
           f.stateFrame = 0;
@@ -343,10 +366,17 @@ export class FighterEngine {
           f.stateFrame <= f.currentMove.cancelWindow[1];
 
         if (canCancel) {
-          if (input.heavyAttack && f.state === "ATTACK_LIGHT") {
+          if (input.superAttack && f.overdrive >= 100 && f.state !== "ATTACK_SUPER") {
+            f.overdrive = 0;
+            this.executeMove(f, KAI_MOVES.ULTIMATE);
+            this.screenShakeFrames = 15;
+            this.screenShakeIntensity = 10;
+            this.spawnFloatingText("SUPER CANCEL!", "#FCEE0A", f.x, f.y - 120, 2.0);
+            return;
+          } else if (input.heavyAttack && f.state === "ATTACK_LIGHT") {
             this.executeMove(f, KAI_MOVES.HEAVY);
             return;
-          } else if (input.specialAttack) {
+          } else if (input.specialAttack && (f.state === "ATTACK_LIGHT" || f.state === "ATTACK_HEAVY")) {
             this.executeMove(f, KAI_MOVES.SPECIAL);
             return;
           }
@@ -392,6 +422,14 @@ export class FighterEngine {
           f.stateFrame = 0;
         }
         break;
+
+      case "KNOCKDOWN":
+        // Grounded & Wake-up recovery
+        if (f.stateFrame >= 48) {
+          f.state = "IDLE";
+          f.stateFrame = 0;
+        }
+        break;
     }
   }
 
@@ -404,11 +442,12 @@ export class FighterEngine {
     boss.vx *= 0.82;
     boss.x = Math.max(this.stageMinX, Math.min(this.stageMaxX, boss.x));
 
-    if (boss.state === "BLOCK_STUN" || boss.state === "HIT_STUN" || boss.state === "COUNTER_HIT" || boss.state === "WALL_SPLAT" || boss.state === "DEFEAT") {
+    if (boss.state === "BLOCK_STUN" || boss.state === "HIT_STUN" || boss.state === "COUNTER_HIT" || boss.state === "WALL_SPLAT" || boss.state === "KNOCKDOWN" || boss.state === "DEFEAT") {
       if (boss.state === "BLOCK_STUN" && boss.stateFrame >= 12) boss.state = "IDLE";
       if (boss.state === "HIT_STUN" && boss.stateFrame >= 16) boss.state = "IDLE";
       if (boss.state === "COUNTER_HIT" && boss.stateFrame >= 28) boss.state = "IDLE";
       if (boss.state === "WALL_SPLAT" && boss.stateFrame >= 24) boss.state = "IDLE";
+      if (boss.state === "KNOCKDOWN" && boss.stateFrame >= 48) boss.state = "IDLE";
       return;
     }
 
@@ -429,7 +468,7 @@ export class FighterEngine {
     const dist = Math.abs(boss.x - target.x);
 
     // If Kai is mid-attack and in range, 65% chance Boss guards!
-    const isTargetAttacking = target.state === "ATTACK_LIGHT" || target.state === "ATTACK_HEAVY" || target.state === "ATTACK_SPECIAL";
+    const isTargetAttacking = target.state === "ATTACK_LIGHT" || target.state === "ATTACK_HEAVY" || target.state === "ATTACK_SPECIAL" || target.state === "ATTACK_SUPER";
     if (isTargetAttacking && dist < 140 && Math.random() < 0.65) {
       boss.state = "WALK_BACK";
       boss.vx = boss.facing * -2.2;
@@ -455,7 +494,15 @@ export class FighterEngine {
   // EXECUTE ATTACK MOVE
   // =========================================================================
   private executeMove(f: FighterEntity, move: AttackFrameData) {
-    f.state = move.id.includes("heavy") ? "ATTACK_HEAVY" : move.id.includes("special") ? "ATTACK_SPECIAL" : "ATTACK_LIGHT";
+    if (move.id.includes("super") || move.id.includes("ultimate")) {
+      f.state = "ATTACK_SUPER";
+    } else if (move.id.includes("heavy")) {
+      f.state = "ATTACK_HEAVY";
+    } else if (move.id.includes("special")) {
+      f.state = "ATTACK_SPECIAL";
+    } else {
+      f.state = "ATTACK_LIGHT";
+    }
     f.stateFrame = 0;
     f.currentMove = move;
     f.hasConnectedThisMove = false;

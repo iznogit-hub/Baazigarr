@@ -12,6 +12,7 @@ import { useSfx } from "@/hooks/use-sfx";
 import { toast } from "sonner";
 import { MediaDirector } from "@/lib/media/MediaDirector";
 import { usePerformance } from "@/lib/performance/PerformanceContext";
+import { KaiCharacterShowcaseModal } from "@/components/fighter/KaiCharacterShowcaseModal";
 
 export interface SurvivorOperative {
   id: string;
@@ -240,6 +241,7 @@ export function SurvivorsRosterScreen({
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string>("kai");
   const [activeDetailTab, setActiveDetailTab] = useState<"STATS" | "SKILL">("STATS");
+  const [isKaiSpriteLabOpen, setIsKaiSpriteLabOpen] = useState(false);
 
   // Selected card index for "SELECT YOUR SURVIVOR" carousel mode (matching 115b6541)
   const [selectedCardIndex, setSelectedCardIndex] = useState<number>(2); // Alpha by default
@@ -689,6 +691,20 @@ export function SurvivorsRosterScreen({
 
             {/* PROMOTE & DEPLOY BUTTONS */}
             <div className="flex items-center gap-2">
+              {selectedSurvivor.id === "kai" && (
+                <button
+                  onClick={() => {
+                    play("click");
+                    triggerHaptic("heavy");
+                    setIsKaiSpriteLabOpen(true);
+                  }}
+                  className="px-3 py-2.5 rounded-xl bg-cyan-950/90 border border-[#00F0FF] text-[#00F0FF] font-black text-xs uppercase tracking-wider hover:bg-[#00F0FF]/20 active:translate-y-[2px] transition-all shadow-[0_0_15px_rgba(0,240,255,0.3)] flex items-center gap-1.5 cursor-pointer"
+                  title="Inspect all 16 sprite sheet actions"
+                >
+                  <span>🥋</span>
+                  <span>SPRITE LAB</span>
+                </button>
+              )}
               <button
                 onClick={handlePromote}
                 className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-black font-black text-xs uppercase tracking-wider hover:brightness-110 active:translate-y-[2px] transition-all shadow-[0_0_20px_rgba(0,240,255,0.4)] cursor-pointer"
@@ -737,6 +753,21 @@ export function SurvivorsRosterScreen({
                 1080P SAKUGA // {isPotato ? "POTATO 2D" : "60 FPS FEED"}
               </div>
             </div>
+
+            {selectedSurvivor.id === "kai" && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  play("click");
+                  triggerHaptic("heavy");
+                  setIsKaiSpriteLabOpen(true);
+                }}
+                className="absolute top-2 right-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/85 border border-[#00F0FF] text-[9px] font-orbitron font-black text-[#00F0FF] hover:bg-[#00F0FF]/20 active:scale-95 transition-all shadow-[0_0_12px_rgba(0,240,255,0.4)] cursor-pointer"
+              >
+                <span>🥋</span>
+                <span>16-ACTION LAB</span>
+              </button>
+            )}
 
             <div className="absolute bottom-2 right-3 text-right">
               <div className="text-[10px] font-orbitron font-black text-white/80 tracking-wider">
@@ -881,6 +912,12 @@ export function SurvivorsRosterScreen({
         </div>
       </div>
       )}
+
+      {/* Kai 16-Action Sprite Showcase Modal */}
+      <KaiCharacterShowcaseModal
+        isOpen={isKaiSpriteLabOpen}
+        onClose={() => setIsKaiSpriteLabOpen(false)}
+      />
     </div>
   );
 }
