@@ -1,13 +1,13 @@
 {
-  "name": "Famous Society Casino Arena",
-  "short_name": "FamousSociety",
-  "description": "High-stakes underground card arena with 23 casino games, AI agents & PvP rooms.",
+  "name": "My Demon Idol: Iron Legacy",
+  "short_name": "MyDemonIdol",
+  "description": "Dark ink-wash 2D anime action fighter featuring Arcana Occult combat and 60 FPS arena showdowns.",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#080508",
-  "theme_color": "#FFB6CC",
-  "categories": ["games", "entertainment"],
+  "orientation": "landscape",
+  "background_color": "#0D0E12",
+  "theme_color": "#FF2A4D",
+  "categories": ["games", "entertainment", "action"],
   "icons": [
     {
       "src": "/favicon.ico",

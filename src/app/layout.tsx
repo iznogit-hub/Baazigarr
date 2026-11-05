@@ -18,6 +18,7 @@ import { RealtimeProvider } from "@/providers/realtime-provider";
 import { Cursor } from "@/components/ui/cursor";
 import { CyberContextMenu } from "@/components/ui/cyber-context-menu";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
+import { LandscapeOrientationLock } from "@/components/layout/LandscapeOrientationLock";
 
 // --- FONTS ---
 // Josefin Sans: closest Google Fonts match to Kozuki Gothic geometric sans
@@ -121,7 +122,9 @@ export default function RootLayout({
                 <CyberContextMenu />
 
                 <PerformanceProvider>
-                  {children}
+                  <LandscapeOrientationLock>
+                    {children}
+                  </LandscapeOrientationLock>
                 </PerformanceProvider>
 
                 <Toaster

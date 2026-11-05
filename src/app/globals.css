@@ -24,7 +24,16 @@
   color-scheme: dark;
   --radius: 0.25rem;
 
-  /* ⚡ BORDERLANDS 3 ICONIC COLOR TOKENS */
+  /* ⛩️ MY DEMON IDOL // SUMI-E INK & WASH COLOR SYSTEM */
+  --sumie-washi: #F5F2EB;
+  --sumie-ink: #18181B;
+  --sumie-vermilion: #C73E2E;
+  --sumie-celadon: #8EA793;
+  --sumie-indigo: #2D4875;
+  --sumie-ochre: #C79748;
+  --sumie-slate: #51717C;
+
+  /* ⚡ LEGACY THEME COMPATIBILITY TOKENS */
   --bl-yellow: #FCEE0A;       /* Vault Hunter Yellow / Legendary Drop Gold */
   --bl-cyan: #00F0FF;         /* Maliwan / ECHO Wireframe Cyan */
   --bl-crimson: #FF2A4D;      /* Psycho Crimson / Critical Red */
