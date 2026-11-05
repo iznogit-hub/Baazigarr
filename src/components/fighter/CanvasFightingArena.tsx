@@ -92,7 +92,7 @@ export function CanvasFightingArena({
     engineRef.current = engine;
 
     // Preload Kai High-Definition 16-Action Sprite Sheets
-    preloadKaiSprites().then((cache) => {
+    preloadKaiSprites().then((cache: Map<KaiAnimationKey, HTMLImageElement>) => {
       kaiSpriteCacheRef.current = cache;
     });
 

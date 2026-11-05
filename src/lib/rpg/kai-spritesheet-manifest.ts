@@ -306,14 +306,14 @@ export function getKaiFrameCoordinates(animKey: KaiAnimationKey, frameIndex: num
 /**
  * Preloads all Kai sprite sheets into memory
  */
-export function preloadKaiSprites(onProgress?: (loaded: number, total: number) => void): Promise<Map<string, HTMLImageElement>> {
+export function preloadKaiSprites(onProgress?: (loaded: number, total: number) => void): Promise<Map<KaiAnimationKey, HTMLImageElement>> {
   return new Promise((resolve) => {
     if (typeof window === "undefined") {
-      resolve(new Map());
+      resolve(new Map<KaiAnimationKey, HTMLImageElement>());
       return;
     }
 
-    const cache = new Map<string, HTMLImageElement>();
+    const cache = new Map<KaiAnimationKey, HTMLImageElement>();
     const entries = Object.values(KAI_SPRITE_ANIMATIONS);
     let loaded = 0;
 
