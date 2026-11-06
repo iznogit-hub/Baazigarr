@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { auth } from "@/lib/firebase";
-import { signInAnonymously } from "firebase/auth";
 
 interface TitleScreenProps {
   onStartComplete?: (player: any) => void;
@@ -12,56 +10,32 @@ export default function TitleScreen({ onStartComplete }: TitleScreenProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleStartClick = async () => {
+  const handleStartClick = () => {
     if (isProcessing) return;
 
     // 1. Immediately disable button to prevent double-clicks
     setIsProcessing(true);
     setErrorMessage(null);
 
-    try {
-      // 2. Trigger secure authentication (proper session / guest-to-account upgrade path)
-      let currentAuthUser = auth.currentUser;
-      if (!currentAuthUser) {
-        const credential = await signInAnonymously(auth);
-        currentAuthUser = credential.user;
-      }
+    // Bypassing auth and SQL database player creation for now as requested
+    const guestPlayer = {
+      id: "guest_player",
+      auth_user_id: "local_guest",
+      username: "Hunter",
+      level: 1,
+      exp: 0,
+      stamina: 100,
+      gold: 500,
+      diamonds: 50,
+      starter_character: "Kai",
+      created_at: new Date().toISOString(),
+    };
 
-      if (!currentAuthUser?.uid) {
-        throw new Error("Unable to establish secure authentication session.");
-      }
-
-      // 3. Send POST request to create player record in SQL database
-      const response = await fetch("/api/player", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          authUserId: currentAuthUser.uid,
-          username: currentAuthUser.isAnonymous
-            ? `Hunter_${currentAuthUser.uid.slice(-4).toUpperCase()}`
-            : currentAuthUser.displayName || "Hunter",
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || "Failed to initialize player database record.");
-      }
-
-      const data = await response.json();
-
-      // 4. On success, transition to next screen
+    setTimeout(() => {
       if (onStartComplete) {
-        onStartComplete(data.player);
+        onStartComplete(guestPlayer);
       }
-    } catch (err: any) {
-      console.error("Title Screen Start Error:", err);
-      // 5. On failure, show minimal non-blocking error and re-enable button
-      setErrorMessage(err?.message || "Connection failed. Please tap START again.");
-      setIsProcessing(false);
-    }
+    }, 150);
   };
 
   return (
