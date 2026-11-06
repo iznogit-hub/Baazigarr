@@ -120,29 +120,23 @@ export function KaiSpriteCharacter({
           if (img && img.complete) {
             ctx.save();
 
-            // Center origin at bottom center of canvas
-            ctx.translate(canvas.width / 2, canvas.height - 12);
+            // Center origin at bottom center of canvas for pixel-perfect ground contact
+            ctx.translate(canvas.width / 2, canvas.height - 2);
             ctx.scale(facing, 1);
 
-            // Optional Shadow
+            // Optional Shadow (disabled when external ground shadow is active)
             if (showShadow) {
-              ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+              ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
               ctx.beginPath();
-              ctx.ellipse(0, 4, canvas.width * 0.22, 8, 0, 0, Math.PI * 2);
-              ctx.fill();
-
-              // Cyan Occult Glow under feet
-              ctx.fillStyle = "rgba(0, 240, 255, 0.2)";
-              ctx.beginPath();
-              ctx.ellipse(0, 4, canvas.width * 0.18, 5, 0, 0, Math.PI * 2);
+              ctx.ellipse(0, 2, canvas.width * 0.22, 6, 0, 0, Math.PI * 2);
               ctx.fill();
             }
 
-            // Hit Stun or Overdrive filters
+            // Hit Stun or Overdrive filters (authentic ink-wash style)
             if (isHitStun) {
-              ctx.filter = "brightness(2) saturate(2) drop-shadow(0 0 10px #FF2A4D)";
+              ctx.filter = "brightness(1.8) contrast(1.2) drop-shadow(0 0 8px #C73E2E)";
             } else if (isOverdrive) {
-              ctx.filter = "drop-shadow(0 0 15px #FCEE0A) drop-shadow(0 0 8px #FF0055)";
+              ctx.filter = "drop-shadow(0 0 12px #C79748) drop-shadow(0 0 6px #C73E2E)";
             }
 
             // Frame clip coordinates

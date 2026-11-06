@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Fighter } from "@/components/fighter-select/FighterSelectScreen";
+import { KaiSpriteCharacter } from "@/components/fighter/KaiSpriteCharacter";
+import { KaiAnimationKey } from "@/lib/rpg/kai-spritesheet-manifest";
 
 interface BattleArenaScreenProps {
   p1Fighter?: Fighter | null;
@@ -26,10 +28,9 @@ export default function BattleArenaScreen({
   p2Fighter,
   onExitToHub,
 }: BattleArenaScreenProps) {
-  // Fighter resolution
-  const p1Name = (p1Fighter?.name || "MIRA").toUpperCase();
+  // Fighter resolution (Player 1 uses official Kai test sprites)
+  const p1Name = "KAI";
   const p2Name = (p2Fighter?.name || "SENA").toUpperCase();
-  const p1Sprite = SPRITE_MAP[p1Name.toLowerCase()] || "/assets/gameplay/fighters/mira_body.png";
   const p2Sprite = SPRITE_MAP[p2Name.toLowerCase()] || "/assets/gameplay/fighters/sena_body.png";
 
   // Match State
@@ -384,6 +385,24 @@ export default function BattleArenaScreen({
   const p1FacesRight = p1X <= p2X;
   const p2FacesLeft = p2X >= p1X;
 
+  // Kai 16-Action Sprite Sheet Animation Selector
+  const getKaiAnimation = useCallback((): KaiAnimationKey => {
+    if (showVictoryBanner) return "victory";
+    if (showKoBanner && p1Health <= 0) return "defeat";
+    if (p1State === "KNOCKDOWN") return "knockdown";
+    if (p1State === "HITSTUN") return "hitLight";
+    if (p1State === "BLOCKSTUN") return "block";
+    if (p1State === "DASH") return "dodge";
+    if (p1State === "JUMP") return "dodge";
+    if (p1State === "ATTACK") {
+      if (activeAttack === "LIGHT") return "lightAttack";
+      if (activeAttack === "MEDIUM") return "throwCard";
+      if (activeAttack === "HEAVY") return "heavyAttack";
+    }
+    if (p1State === "WALK") return "walk";
+    return "idle";
+  }, [showVictoryBanner, showKoBanner, p1Health, p1State, activeAttack]);
+
   return (
     <div
       className={`fixed inset-0 z-[999999] w-screen h-[100dvh] overflow-hidden bg-black flex items-center justify-center select-none ${
@@ -420,37 +439,30 @@ export default function BattleArenaScreen({
       {/* =========================================================================
           FIGHTERS ON GROUND PLANE (Solid Stone Platform, No Floating)
           ========================================================================= */}
-      {/* P1 Fighter */}
+      {/* P1 Fighter: KAI 16-Action Sprite Sheet Animation Engine */}
       <div
-        className="absolute bottom-[17.5%] sm:bottom-[18.5%] flex flex-col items-center pointer-events-none z-10 transition-[left] duration-75"
+        className="absolute bottom-[17.5%] sm:bottom-[18%] flex flex-col items-center pointer-events-none z-10 transition-[left] duration-75"
         style={{
           left: `${p1X}%`,
           transform: `translateY(-${p1Y}px)`,
         }}
       >
-        {/* Ground Contact Shadow (scales with jump height) */}
+        {/* Ground Contact Shadow (anchored, scales and fades with jump height) */}
         <div
-          className="w-28 sm:w-36 h-4 bg-black/60 rounded-full blur-[4px] -mb-2 transition-all duration-75"
+          className="w-28 sm:w-36 h-3.5 bg-black/65 rounded-full blur-[3px] -mb-1 transition-all duration-75"
           style={{
-            transform: `scale(${Math.max(0.4, 1 - p1Y / 160)})`,
-            opacity: Math.max(0.2, 1 - p1Y / 180),
+            transform: `scale(${Math.max(0.35, 1 - p1Y / 150)})`,
+            opacity: Math.max(0.2, 1 - p1Y / 170),
           }}
         />
-        <img
-          src={p1Sprite}
-          alt={p1Name}
-          className={`h-[42vh] sm:h-[48vh] max-h-[380px] w-auto object-contain select-none transition-transform duration-100 ${
-            p1FacesRight ? "scale-x-1" : "scale-x-[-1]"
-          } ${
-            p1State === "ATTACK"
-              ? activeAttack === "LIGHT"
-                ? "translate-x-3 brightness-110"
-                : activeAttack === "MEDIUM"
-                ? "translate-x-6 brightness-125"
-                : "translate-x-9 brightness-150"
-              : ""
-          }`}
-          draggable={false}
+        <KaiSpriteCharacter
+          animation={getKaiAnimation()}
+          facing={p1FacesRight ? 1 : -1}
+          width={240}
+          height={270}
+          showShadow={false}
+          isHitStun={p1State === "HITSTUN"}
+          className="select-none pointer-events-none"
         />
       </div>
 
